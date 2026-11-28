@@ -99,12 +99,12 @@
 .pick:hover{filter:brightness(1.08);}
 .card{position:fixed;width:460px;max-width:calc(100vw - 24px);padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:0 16px 40px rgba(10,20,40,.22);}
 .head{display:flex;align-items:center;gap:8px;}
-.icons{order:1;flex:none;display:flex;align-items:center;margin:-7px -6px -7px 0;}
+.icons{order:1;flex:none;display:flex;align-items:center;margin:-6px -6px -8px 0;}
 .icons .lv{margin-right:6px;}
 .term{flex:1;min-width:0;display:block;min-height:16px;padding:0;margin:0;border:0;border-radius:0;font-size:22px;line-height:30px;font-weight:700;color:var(--ink);background:none;outline:none;cursor:text;overflow-wrap:anywhere;}
 .icon{flex:none;display:flex;align-items:center;justify-content:center;height:30px;padding:0 6px;border:0;border-radius:8px;background:none;color:var(--ink-2);font-size:16px;line-height:20px;cursor:pointer;}
 .icon:hover{background:var(--bg-2);color:var(--ink);}
-.reading{margin-top:12px;font-size:14px;line-height:20px;color:var(--py);}
+.reading{margin-top:15px;font-size:14px;line-height:20px;color:var(--py);}
 .reading:empty{display:none;}
 .body{display:flex;flex-direction:column;gap:16px;margin-top:16px;}
 .body > div:empty:not(.meaning){display:none;}
@@ -186,10 +186,14 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
 .dd em{display:block;margin-bottom:2px;font-style:normal;font-size:12px;line-height:16px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--green);}
 .dnote{margin:0;font-size:14px;line-height:20px;color:var(--ink-2);font-style:italic;}
 .card .defs, .card .exs, .card .srcs{margin-top:0;}
-.card :is(.term, .reading, .field.meaning, .exs p, .sub){text-box:trim-both cap alphabetic;}
-.card .exs p > .pick-ex{top:-8px;}
-.card .srcs:not(:empty){margin-top:-5px;}
-.card .foot{position:sticky;bottom:-20px;z-index:1;margin:0 -20px -20px;padding:4px 20px 20px;background:var(--bg);}
+.card :is(.term, .reading, .field.meaning, .sub){text-box:trim-both cap alphabetic;}
+.card .exs p{padding-top:2px;}
+.card .exs p > .pick-ex{top:0;}
+.card .srcs:not(:empty){margin-top:-4px;}
+.card{padding-top:23px;}
+.card .body{margin-top:19px;}
+.card .src{margin-top:-3px;}
+.card .foot{position:sticky;bottom:-20px;z-index:1;margin:0 -20px -20px;padding:0 20px 20px;background:var(--bg);}
 .card{max-height:calc(100vh - 16px);overflow-y:auto;overscroll-behavior:contain;}
 .yt{position:fixed;left:16px;bottom:16px;display:flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 6px;border:0;border-radius:20px;background:var(--green);color:#fff;font:700 14px/20px Inter, system-ui, sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;}
 .yt:hover{filter:brightness(1.08);}
