@@ -104,7 +104,7 @@
 .term{flex:1;min-width:0;display:block;min-height:16px;padding:0;margin:0;border:0;border-radius:0;font-size:22px;line-height:30px;font-weight:700;color:var(--ink);background:none;outline:none;cursor:text;overflow-wrap:anywhere;}
 .icon{flex:none;display:flex;align-items:center;justify-content:center;height:30px;padding:0 6px;border:0;border-radius:8px;background:none;color:var(--ink-2);font-size:16px;line-height:20px;cursor:pointer;}
 .icon:hover{background:var(--bg-2);color:var(--ink);}
-.reading{margin-top:15px;font-size:14px;line-height:20px;color:var(--py);}
+.reading{margin-top:21px;font-size:14px;line-height:20px;color:var(--py);}
 .reading:empty{display:none;}
 .body{display:flex;flex-direction:column;gap:16px;margin-top:16px;}
 .body > div:empty:not(.meaning){display:none;}
