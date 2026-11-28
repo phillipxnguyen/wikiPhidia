@@ -989,6 +989,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-118 | `9c34d26` | Extension 1.6.74: thẻ từ cách đều đo theo chữ (từ, pinyin, nghĩa, tab từ điển, câu), nút ✕ thẳng mép phải, ＋ ngang dòng đầu câu; từ vừa tạo trên trang tô xanh như từ trong app, không còn xám |
 | LOOKUP-119 | `8f78f0a` | Extension 1.6.75: thẻ từ cân đều toàn bộ, đo theo nét chữ: viền 20px bốn phía, từ → pinyin 10px, mọi phần khác cách nhau 16px (nghĩa, tab, ô từ điển, câu, nút ＋, nguồn, Add); biểu tượng ngang giữa chữ |
 | LOOKUP-120 | `0a3eead` | Extension 1.6.76: pinyin cách từ 16px như mọi phần khác, cả thẻ một khoảng duy nhất |
+| LOOKUP-121 | `8a52c7c` | Bong bóng nghĩa (app + extension 1.6.77) cân đều theo nét chữ: trên, dưới, hai bên và pinyin → nghĩa cùng khoảng 13px (tính cả dấu và đuôi chữ) |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
