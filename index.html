@@ -1848,8 +1848,7 @@ window.onYouTubeIframeAPIReady = function(){
   .swipe-ghost.row{align-items:center;border-radius:var(--radius);font-size:20px;}
   .swipe-ghost.good{color:var(--a-label);border-color:currentColor;}
   .swipe-ghost.again{color:var(--danger);border-color:currentColor;}
-  .swipe-ghost.again.mark, .swipe-ghost.delete, .touch-bar .tb-again.tb-mark{-webkit-text-stroke:.04em currentColor;}
-  .swipe-ghost.delete{color:var(--text);border-color:currentColor;}
+  .swipe-ghost.again.mark, .touch-bar .tb-again.tb-mark{-webkit-text-stroke:.04em currentColor;}
   .swipe-ghost.to-vocab{color:#1e9466;border-color:currentColor;}
   .swipe-ghost.copy > *{flex:1;min-width:0;background:none;padding:0;}
   .session-complete{
@@ -15405,12 +15404,12 @@ function swipe(parts, dir, update, next, label = dir > 0 ? "Good" : "Again") {
   dragGhost = null;
   if (ghost) {
     ghost.classList.remove("good", "again");
-    ghost.classList.add(label === "Delete" ? "delete" : label === "Vocab" ? "to-vocab" : dir > 0 ? "good" : "again");
-    ghost.textContent = label === "Delete" ? "✕" : label === "Vocab" ? "字" : gradeMark(dir < 0);
+    ghost.classList.add(label === "Vocab" ? "to-vocab" : dir > 0 ? "good" : "again");
+    ghost.textContent = label === "Vocab" ? "字" : gradeMark(dir < 0);
     ghost.animate([ {
       transform: from
     }, {
-      transform: `translate(${dir * 110}vw, ${label === "Delete" || label === "Vocab" ? -25 : 25}vh) rotate(${dir * 24}deg)`
+      transform: `translate(${dir * 110}vw, ${label === "Vocab" ? -25 : 25}vh) rotate(${dir * 24}deg)`
     } ], {
       duration: 750,
       easing: "ease-in-out",
@@ -20342,7 +20341,15 @@ function sliceAway(parts) {
   const shown = parts.filter(el => el && el.isConnected && el.getBoundingClientRect().height > 1);
   if (!shown.length) return false;
   const rs = shown.map(el => el.getBoundingClientRect()), L = Math.min(...rs.map(r => r.left)), T = Math.min(...rs.map(r => r.top)), R = Math.max(...rs.map(r => r.right)), B = Math.max(...rs.map(r => r.bottom));
-  if (T > innerHeight || B < 0) return false;
+  let vl = 0, vt = 0, vr = innerWidth, vb = innerHeight;
+  for (let a = shown[0].parentElement; a && a !== document.body; a = a.parentElement) {
+    const st = getComputedStyle(a);
+    if (st.overflowX === "visible" && st.overflowY === "visible") continue;
+    const r = a.getBoundingClientRect();
+    vl = Math.max(vl, r.left), vt = Math.max(vt, r.top), vr = Math.min(vr, r.right), vb = Math.min(vb, r.bottom);
+  }
+  const bl = Math.max(L - 2, vl), bt = Math.max(T - 2, vt), br = Math.min(R + 2, vr), bb = Math.min(B + 2, vb);
+  if (br - bl < 2 || bb - bt < 2) return false;
   const w = R - L, h = B - T, cx = Math.round(L + w / 2), cy = Math.round(T + h / 2);
   const most = Math.min(35, Math.atan2(h * .7, w) * 180 / Math.PI);
   sliceLast = -Math.sign(sliceLast || 1);
@@ -20368,7 +20375,7 @@ function sliceAway(parts) {
     wrap.className = "slice-layer";
     layer.className = "slice-stage";
     shown.forEach(el => layer.appendChild(liveCopy(el)));
-    const box = [ [ L - 2, T - 2 ], [ R + 2, T - 2 ], [ R + 2, B + 2 ], [ L - 2, B + 2 ] ], keep = [], on = ([x, y]) => side * ((x - cx) * nx + (y - cy) * ny);
+    const box = [ [ bl, bt ], [ br, bt ], [ br, bb ], [ bl, bb ] ], keep = [], on = ([x, y]) => side * ((x - cx) * nx + (y - cy) * ny);
     box.forEach((p, i) => {
       const q = box[(i + 1) % 4], a = on(p), b = on(q);
       if (a >= 0) keep.push(p);
