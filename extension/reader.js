@@ -90,7 +90,7 @@
 *{box-sizing:border-box;}
 .wrap{--py:#c0582a;--py-on-ink:#f0a070;--sel:#b9d4fb;--green:#1e9466;--green-soft:rgba(30,148,102,.12);--ink:#1d2330;--ink-2:#5e6878;--line:#dfe4ec;--bg:#fff;--bg-2:#f4f6fa;--answer:#1b6b44;--mark:rgba(255,206,40,.55);font:14px/20px Inter, system-ui, -apple-system, "Segoe UI", sans-serif;color:var(--ink);}
 @media (prefers-color-scheme: dark){.wrap{--py:#f0a070;--py-on-ink:#c0582a;--sel:#2a4f80;--green:#3cc48d;--green-soft:rgba(60,196,141,.16);--ink:#e8ecf3;--ink-2:#9aa4b4;--line:#323a48;--bg:#1b2029;--bg-2:#242a35;--answer:#6fd3a0;--mark:rgba(240,190,40,.38);}}
-.look{position:fixed;max-width:300px;padding:16px 12px;text-box:trim-both ex alphabetic;border:1px solid var(--ink);border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;line-height:20px;font-weight:600;box-shadow:0 8px 24px rgba(10,20,40,.16);pointer-events:none;overflow-wrap:anywhere;animation:lookIn .16s ease-out;}
+.look{position:fixed;max-width:300px;padding:12px;border:1px solid var(--ink);border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;line-height:20px;font-weight:600;box-shadow:0 8px 24px rgba(10,20,40,.16);pointer-events:none;overflow-wrap:anywhere;animation:lookIn .16s ease-out;}
 .look::after{content:"";position:absolute;left:calc(var(--ax, 20px) - 6px);top:-7px;width:12px;height:12px;border-left:1px solid var(--ink);border-top:1px solid var(--ink);border-radius:2px 0 0;background:var(--ink);transform:rotate(45deg);}
 .look[data-up]::after{top:auto;bottom:-7px;transform:rotate(225deg);}
 .look.wait{opacity:.75;font-weight:400;}
@@ -144,7 +144,9 @@ textarea[hidden], .sent-view[hidden]{display:none;}
 .tip-say path{fill:currentColor;}
 .tip-say path + path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
 .tip-r{font-size:16px;line-height:22px;color:var(--py);}
-.look .lk-py{display:block;margin-bottom:8px;font-weight:600;color:var(--py-on-ink);}
+.look :is(.lk-py, .lk-m){display:block;text-box:trim-both cap alphabetic;}
+.look .lk-py{letter-spacing:.02em;color:var(--py-on-ink);}
+.look .lk-py + .lk-m{margin-top:12px;}
 .tip-m{font-size:18px;line-height:26px;font-weight:700;color:var(--answer);overflow-wrap:anywhere;}
 .tip-ex{margin:8px 0 0;font-size:18px;line-height:26px;color:var(--ink);overflow-wrap:anywhere;}
 .tip-ex mark{padding:0 2px;border-radius:4px;background:var(--mark);color:inherit;font-weight:700;}
@@ -563,7 +565,11 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
     };
     const py = /[\u3400-\u9fff]/.test(term) && !/[\u3040-\u30ff]/.test(term) && term.length <= 12 && window.pinyinPro ? pinyinPro.pinyin(term) : "";
     const set = (t, wait) => {
-      el.textContent = t;
+      el.textContent = "";
+      const m = document.createElement("span");
+      m.className = "lk-m";
+      m.textContent = t;
+      el.appendChild(m);
       if (py) {
         const r = document.createElement("span");
         r.className = "lk-py";
