@@ -986,7 +986,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-115 | `ff7cdf9` | 🔍 về cỡ nhỏ (không kéo rộng theo nhãn từ loại dài nhất); khi gõ, ô Type the meaning chiếm dòng trên, các pill xuống dòng 2; khoảng 🔍 → chữ bằng khoảng nhãn → chữ trong pill ở hàng dưới |
 | LOOKUP-116 | `e914b6e` | Chữ Type the meaning cách 🔍 8px (bằng khoảng nhãn → pill), thẳng mép với các pill dòng dưới |
 | LOOKUP-117 | `915ba1b` | Extension 1.6.73: chạy cả trên các trang GitHub Pages khác của bạn (sách In the Chair); chỉ tránh trang wikiPhidia |
-| LOOKUP-118 | `MERGE` | Extension 1.6.74: thẻ từ cách đều đo theo chữ (từ, pinyin, nghĩa, tab từ điển, câu), nút ✕ thẳng mép phải, ＋ ngang dòng đầu câu; từ vừa tạo trên trang tô xanh như từ trong app, không còn xám |
+| LOOKUP-118 | `9c34d26` | Extension 1.6.74: thẻ từ cách đều đo theo chữ (từ, pinyin, nghĩa, tab từ điển, câu), nút ✕ thẳng mép phải, ＋ ngang dòng đầu câu; từ vừa tạo trên trang tô xanh như từ trong app, không còn xám |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
