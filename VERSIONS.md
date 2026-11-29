@@ -993,6 +993,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-120 | `0a3eead` | Extension 1.6.76: pinyin cách từ 16px như mọi phần khác, cả thẻ một khoảng duy nhất |
 | LOOKUP-121 | `8a52c7c` | Bong bóng nghĩa (app + extension 1.6.77) cân đều theo nét chữ: trên, dưới, hai bên và pinyin → nghĩa cùng khoảng 13px (tính cả dấu và đuôi chữ) |
 | LOOKUP-122 | `c6f8bc0` | Trả bong bóng nghĩa của app về như cũ; extension 1.6.78 làm bong bóng giống hệt app (pinyin và nghĩa hai khối riêng, cách 12px, khoảng quanh chữ 12px) |
+| LOOKUP-123 | `6ba7d6f` | Translating…: ba chấm hiện lần lượt từng chấm, lặp lại, ở mọi chỗ trong app và extension 1.6.79 (chữ giữ nguyên) |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
