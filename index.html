@@ -1174,6 +1174,10 @@ window.onYouTubeIframeAPIReady = function(){
   .toolbar #listJoin{box-sizing:border-box;height:var(--tb-h);padding:0 12px 0 36px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%237a8494' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M3 5h14M3 10h14M3 15h9'/%3E%3C/svg%3E") 12px 50% / 18px 18px no-repeat;color:var(--text);font:inherit;font-size:15px;cursor:pointer;}
   .toolbar #listJoin[hidden]{display:none;}
   .tr-wait{font-family:"Doto", system-ui, sans-serif;font-weight:800;color:var(--placeholder);}
+  .dots{display:inline-block;animation:dotsRun 1.2s steps(1, end) infinite;}
+  @keyframes dotsRun{0%{clip-path:inset(0 100% 0 0);}25%{clip-path:inset(0 67% 0 0);}50%{clip-path:inset(0 33% 0 0);}75%{clip-path:inset(0 0 0 0);}}
+  :is(.read-card .rc-meaning, .od-float .od-mean-in)[data-placeholder="Translating…"]:empty:not(:focus)::before{content:"Translating";}
+  :is(.read-card .rc-meaning, .od-float .od-mean-in)[data-placeholder="Translating…"]:empty:not(:focus)::after{content:"…";display:inline-block;color:var(--placeholder);font-family:"Doto", system-ui, sans-serif;font-weight:800;animation:dotsRun 1.2s steps(1, end) infinite;}
   .tr-search{display:grid;grid-template-columns:repeat(var(--n), 40px);gap:8px 6px;justify-content:center;width:max-content;max-width:100%;margin:0 auto;padding:8px 0;font-style:normal;}
   .tr-search .tg{display:flex;align-items:center;justify-content:center;width:40px;height:44px;border-radius:12px;font-family:system-ui, sans-serif;font-size:28px;line-height:32px;font-weight:700;font-style:normal;color:currentColor;opacity:.16;animation:tgWave 1.8s ease-in-out infinite;animation-delay:var(--d);}
   @keyframes tgWave{0%, 100%{opacity:.16;transform:translateY(0) scale(.86);filter:blur(1px);background:transparent;}50%{opacity:1;transform:translateY(-6px) scale(1.08);filter:blur(0);background:color-mix(in srgb, currentColor 10%, transparent);text-shadow:0 0 12px color-mix(in srgb, currentColor 60%, transparent);}}
@@ -4086,7 +4090,7 @@ function viLineHtml(r) {
   const tl = viTrLang(), src = oneLine(r.q || ""), main = viSame(tl, src) ? "" : viTrOf(tl, src), wait = !!tl && !main && !viSame(tl, src) && viTrPending.has(tl + "\u0001" + src);
   const text = main || src, lang = detectLang(text).split("-")[0], pin = watch.prefs.pin && typeof pinyinPro !== "undefined" && /[\u3400-\u9fff]/.test(text);
   const html = watchWordsHtml(highlightVocabInHtml(main ? escapeHtml(main) : r.qHtml || escapeHtml(r.q), r.id), lang, pin);
-  return `<div class="w-text${pin ? " w-ruby" : ""}">${html}</div>` + (main ? `<div class="w-tr">${escapeHtml(src)}</div>` : wait ? '<div class="w-tr tr-wait">Translating…</div>' : "");
+  return `<div class="w-text${pin ? " w-ruby" : ""}">${html}</div>` + (main ? `<div class="w-tr">${escapeHtml(src)}</div>` : wait ? '<div class="w-tr tr-wait">Translating<span class="dots">…</span></div>' : "");
 }
 
 function viTrPill() {
@@ -4112,7 +4116,7 @@ function watchLineHtml(r) {
   const tr = !p.trans ? "" : otl ? viSame(otl, osrc) ? "" : viTrOf(otl, osrc) : watchLineTr(r), wait = p.trans && !tr && (otl ? !viSame(otl, osrc) && viTrPending.has(otl + "\u0001" + osrc) : !!answerFill && answerFill.has(r.id));
   const lang = detectLang(r.q || "").split("-")[0];
   const text = watchWordsHtml(highlightVocabInHtml(r.qHtml || escapeHtml(r.q), r.id), lang, pin && /[\u3400-\u9fff]/.test(r.q || ""));
-  return `<div class="w-text${pin ? " w-ruby" : ""}">${text}</div>` + (wait ? '<div class="w-tr tr-wait">Translating…</div>' : tr ? `<div class="w-tr">${escapeHtml(tr)}</div>` : "");
+  return `<div class="w-text${pin ? " w-ruby" : ""}">${text}</div>` + (wait ? '<div class="w-tr tr-wait">Translating<span class="dots">…</span></div>' : tr ? `<div class="w-tr">${escapeHtml(tr)}</div>` : "");
 }
 
 function watchWordMeaning(w) {
@@ -5896,7 +5900,7 @@ function showToast(message) {
   container.innerHTML = "";
   const toast = document.createElement("div");
   toast.className = "toast";
-  toast.textContent = message;
+  if (message === "Translating…") toast.innerHTML = 'Translating<span class="dots">…</span>'; else toast.textContent = message;
   container.appendChild(toast);
   requestAnimationFrame(() => toast.classList.add("show"));
   setTimeout(() => {
@@ -7323,7 +7327,7 @@ function openReadCard(found) {
   $(".rc-tr").addEventListener("click", async () => {
     const out = $(".rc-sub");
     if (out.textContent) return out.textContent = "";
-    out.textContent = "Translating…";
+    out.innerHTML = 'Translating<span class="dots">…</span>';
     const translated = await translateText(sentEl.value.trim(), to()).then(r => r.translated, () => "");
     if (readCard === card) out.textContent = translated || "Couldn't translate it now";
   });
@@ -9347,7 +9351,7 @@ function buildRowTr(r) {
   const wait = !!answerFill && answerFill.has(r.id) && !hasAnswer(r);
   const vi = r.time != null && !groupState && listVi(), viTr = vi ? listViTr(r) : "", viWait = vi && !viTr && !viSame(viTrLang(), oneLine(r.q || "")) && viTrPending.has(viTrLang() + "\u0001" + oneLine(r.q || ""));
   const otl = !vi && listTrOn && r.time != null && !groupState ? viTrLang() : "", oTr = otl ? listViTr(r) : "", oWait = !!otl && !oTr && !viSame(otl, oneLine(r.q || "")) && viTrPending.has(otl + "\u0001" + oneLine(r.q || ""));
-  const trLine = vi || otl ? (vi ? viTr : oTr) || (vi ? viWait : oWait) ? `<div class="cell shown row-tr" data-field="tr" data-id="${r.id}">${vi ? viTr ? escapeHtml(viTr) : '<span class="tr-wait">Translating…</span>' : oTr ? escapeHtml(oTr) : '<span class="tr-wait">Translating…</span>'}</div>` : "" : (listTrOn && r.time != null || wait) && !groupState && !hasAnswer(r) && !watchTranslation(r) ? `<div class="cell shown row-tr" data-field="tr" data-id="${r.id}">${wait && !listTr(r) ? '<span class="tr-wait">Translating…</span>' : escapeHtml(listTr(r))}</div>` : "";
+  const trLine = vi || otl ? (vi ? viTr : oTr) || (vi ? viWait : oWait) ? `<div class="cell shown row-tr" data-field="tr" data-id="${r.id}">${vi ? viTr ? escapeHtml(viTr) : '<span class="tr-wait">Translating<span class="dots">…</span></span>' : oTr ? escapeHtml(oTr) : '<span class="tr-wait">Translating<span class="dots">…</span></span>'}</div>` : "" : (listTrOn && r.time != null || wait) && !groupState && !hasAnswer(r) && !watchTranslation(r) ? `<div class="cell shown row-tr" data-field="tr" data-id="${r.id}">${wait && !listTr(r) ? '<span class="tr-wait">Translating<span class="dots">…</span></span>' : escapeHtml(listTr(r))}</div>` : "";
   const own = !r.aHidden && !r.qHidden ? cardNotesHtml(r) : "";
   const notes = own;
   const a = trLine || `<div class="cell ${r.aHidden ? "hidden" : "shown"}${r.time != null ? " row-tr" : ""}" data-field="a">${aCellContent(r)}</div>`;
@@ -23127,7 +23131,7 @@ function cardsListHtml(head, subs) {
   const tail = x => `<span class="vl-sub-st">${vocabStatusIcon(vocabStateOf(x))}</span><button type="button" class="vl-sub-del" aria-label="Delete this card" title="Delete this card">✕</button>`;
   const mean = x => headMeaning(x) ? `<span class="vl-sub-m">${meaningHtml(headMeaning(x))}</span>` : "";
   const exList = list => list.length ? `<div class="vl-exs${list.length > 1 ? " many" : ""}">${list.map(t => `<div class="vl-ex">${vocabSentenceHtml(t, head.term, head.card, false, true)}</div>`).join("")}</div>` : "";
-  const vi = wordViTerms(head), wait = e => wordFill && wordFill.has(e.key) && !meaningLines(e.meaning || "").length ? '<span class="vl-dict-t tr-wait">Translating…</span>' : "", pill = (t, my) => `<span class="vl-dict-t${my ? " vl-my" : ""}" data-m="${escapeAttr(t)}">${escapeHtml(t)}<button type="button" class="vl-pill-x" aria-label="Remove this meaning"></button></span>`;
+  const vi = wordViTerms(head), wait = e => wordFill && wordFill.has(e.key) && !meaningLines(e.meaning || "").length ? '<span class="vl-dict-t tr-wait">Translating<span class="dots">…</span></span>' : "", pill = (t, my) => `<span class="vl-dict-t${my ? " vl-my" : ""}" data-m="${escapeAttr(t)}">${escapeHtml(t)}<button type="button" class="vl-pill-x" aria-label="Remove this meaning"></button></span>`;
   const roots = head.entries.map((e, n) => `<div class="vl-sub vl-root" data-sub="${escapeAttr(e.key)}"><span class="vl-sub-t">${wait(e)}${meaningLines(e.meaning || "").map(t => pill(t, true)).join("")}${n ? "" : vi.map((t, k) => pill(t, !k && !meaningLines(e.meaning || "").length)).join("")}</span>${tail(e)}</div>`);
   const own = head.entries.map(e => {
     const sentence = vocabContext(e).sentence || "", noted = noteSentence(e), rest = noted ? noted.rest.replace(/^(\s|<br\s*\/?>|<div>\s*<\/div>)+/i, "") : wordNotesOf(e);

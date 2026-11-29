@@ -114,6 +114,11 @@
 .field.meaning:focus{border-left-color:var(--green);box-shadow:none;}
 .field.meaning{overflow-wrap:anywhere;cursor:text;}
 .field.meaning:empty::before{content:attr(data-placeholder);color:var(--ink-2);}
+.dots{display:inline-block;animation:dotsRun 1.2s steps(1, end) infinite;}
+@keyframes dotsRun{0%{clip-path:inset(0 100% 0 0);}25%{clip-path:inset(0 67% 0 0);}50%{clip-path:inset(0 33% 0 0);}75%{clip-path:inset(0 0 0 0);}}
+@media (prefers-reduced-motion: reduce){.dots, .field.meaning:empty::after{animation:none !important;}}
+.field.meaning[data-placeholder="Translating…"]:empty::before{content:"Translating";}
+.field.meaning[data-placeholder="Translating…"]:empty::after{content:"…";display:inline-block;color:var(--ink-2);animation:dotsRun 1.2s steps(1, end) infinite;}
 textarea.field{display:block;padding:9px 11px;border-color:var(--green);background:var(--green-soft);font-size:16px;line-height:24px;overflow:hidden;}
 .alts{display:flex;flex-wrap:wrap;gap:6px;}
 .alts:empty{display:none;}
@@ -845,7 +850,7 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
     cardTranslate = () => {
       const out = $(".sent-tr");
       if (out.textContent) return out.textContent = "";
-      out.textContent = "Translating…";
+      out.innerHTML = 'Translating<span class="dots">…</span>';
       chrome.runtime.sendMessage({ type: "translate", text: sentEl.value.trim(), to: settings.lang }, res => {
         if (!card) return;
         out.textContent = !chrome.runtime.lastError && res && res.ok ? res.text : "Couldn't translate it now";
