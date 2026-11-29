@@ -114,11 +114,11 @@
 .field.meaning:focus{border-left-color:var(--green);box-shadow:none;}
 .field.meaning{overflow-wrap:anywhere;cursor:text;}
 .field.meaning:empty::before{content:attr(data-placeholder);color:var(--ink-2);}
-.dots{display:inline-block;background:linear-gradient(currentColor, currentColor);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;background:linear-gradient(currentColor, currentColor);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:dotsRun 1.2s steps(1, end) infinite;}
-@keyframes dotsRun{0%{background-image:linear-gradient(90deg, currentColor 0 33%, color-mix(in srgb, currentColor 30%, transparent) 33% 100%);}33%{background-image:linear-gradient(90deg, color-mix(in srgb, currentColor 30%, transparent) 0 33%, currentColor 33% 67%, color-mix(in srgb, currentColor 30%, transparent) 67% 100%);}67%{background-image:linear-gradient(90deg, color-mix(in srgb, currentColor 30%, transparent) 0 67%, currentColor 67% 100%);}}
+.dots{display:inline-block;background:linear-gradient(currentColor, currentColor);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;background:linear-gradient(currentColor, currentColor);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:dotsRun 1.6s steps(1, end) infinite;}
+@keyframes dotsRun{0%{background-image:linear-gradient(color-mix(in srgb, currentColor 30%, transparent), color-mix(in srgb, currentColor 30%, transparent));}25%{background-image:linear-gradient(90deg, currentColor 0 33%, color-mix(in srgb, currentColor 30%, transparent) 33% 100%);}50%{background-image:linear-gradient(90deg, currentColor 0 67%, color-mix(in srgb, currentColor 30%, transparent) 67% 100%);}75%{background-image:linear-gradient(currentColor, currentColor);}}
 @media (prefers-reduced-motion: reduce){.dots, .field.meaning:empty::after{animation:none !important;}}
 .field.meaning[data-placeholder="Translating…"]:empty::before{content:"Translating";}
-.field.meaning[data-placeholder="Translating…"]:empty::after{content:"…";display:inline-block;color:var(--ink-2);background:linear-gradient(currentColor, currentColor);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:dotsRun 1.2s steps(1, end) infinite;}
+.field.meaning[data-placeholder="Translating…"]:empty::after{content:"…";display:inline-block;color:var(--ink-2);background:linear-gradient(currentColor, currentColor);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:dotsRun 1.6s steps(1, end) infinite;}
 textarea.field{display:block;padding:9px 11px;border-color:var(--green);background:var(--green-soft);font-size:16px;line-height:24px;overflow:hidden;}
 .alts{display:flex;flex-wrap:wrap;gap:6px;}
 .alts:empty{display:none;}
