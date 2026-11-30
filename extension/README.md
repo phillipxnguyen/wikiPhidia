@@ -44,6 +44,10 @@ The box of cards a page can make opens by itself in the bottom right corner as s
 
 Every part of a card in the box can be corrected before it is added: click the sentence, or the phrase or its meaning, and type (Return ends the edit); a field shows no outline until it is being edited. ✕ beside a card leaves it out (the list stays where it was); at the bottom ✕ clears the box and ↻ makes cards from the page again (the same as the popup's button) after it has grown, and what it found on a page is kept until you add it: the box shows it again, with anything new, the next time you make cards there. **Add N cards** sends them like any word you save: into the lesson named after the page, ordinary cards studied by the usual rules.
 
+## Words from the In the Chair book
+
+On the *In the Chair* book (phillipxnguyen.github.io/inthechair), the words, phrases and grammar patterns picked out in the book's Vietnamese explanations go straight into wikiPhidia: **Send** beside the Notes panel's Vocabulary heading sends the chosen line or the open pages, and ⋯ → Vocabulary for wikiPhidia → **Send this section** or **Send this chapter** sends the part you have open. Each becomes a Vocabulary card (the word or phrase on the front; its pinyin or hanja reading and Vietnamese meaning, and the book's sentence it comes from, on the back) in a lesson named after the chapter and language, such as *In the Chair · Ch 1 Toothache · 中文*, made the first time. Words already in wikiPhidia, or already waiting, are skipped. They wait in the extension like any saved word and go in as soon as wikiPhidia is open. Without the extension the book saves the list as a file instead.
+
 ## Words you already have
 
 Every page marks the words that are already in wikiPhidia, the way the app does: the same green for words in the app and for words just picked up and still waiting to be sent. Point at one (or tap it on a phone) and the same small bubble shows its meaning under it, nothing else: no word, dictionaries, definitions, examples, notes or lesson name. It goes once the pointer leaves the word or the page scrolls.

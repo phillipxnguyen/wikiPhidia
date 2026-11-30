@@ -1207,6 +1207,48 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
     }
   });
 
+  const BOOK = /^https:\/\/phillipxnguyen\.github\.io\/inthechair(\/|$|#|\?)/i.test(location.href) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\//.test(location.href);
+  const bookPost = msg => window.postMessage(Object.assign({ from: "wikiphidia-reader" }, msg), "*");
+  if (BOOK) {
+    window.addEventListener("message", async e => {
+      if (e.source !== window || !e.data || e.data.to !== "wikiphidia-reader") return;
+      if (gone()) return;
+      if (e.data.type === "ping") {
+        bookPost({ type: "pong", on: on(), lessons: (app.lessons || []).length });
+        return;
+      }
+      if (e.data.type !== "addWords" || !Array.isArray(e.data.words)) return;
+      if (!on()) {
+        bookPost({ type: "wordsQueued", id: e.data.id, n: 0, total: e.data.words.length, off: true });
+        return;
+      }
+      const at = Date.now(), lessonName = String(e.data.lessonName || "In the Chair").slice(0, 120);
+      const { pending: now } = await chrome.storage.local.get("pending");
+      const have = new Set((now || []).filter(w => w.lessonName === lessonName).map(w => norm(w.term)));
+      const inApp = new Set((app.words || []).map(w => norm(w.term || w.q || w.w || "")));
+      const fresh = [], seen = new Set();
+      e.data.words.slice(0, 600).forEach(w => {
+        const term = String(w && w.term || "").trim().slice(0, 200), meaning = String(w && w.meaning || "").trim().slice(0, 500);
+        const k = norm(term);
+        if (!term || !meaning || seen.has(k) || have.has(k) || inApp.has(k)) return;
+        seen.add(k);
+        fresh.push({ term, meaning, sentence: String(w.sentence || "").trim().slice(0, 500) });
+      });
+      const next = (now || []).concat(fresh.map((w, i) => Object.assign({
+        id: at.toString(36) + i.toString(36) + Math.random().toString(36).slice(2, 6),
+        url: location.href,
+        title: lessonName,
+        lessonId: "",
+        lessonName,
+        at
+      }, w)));
+      pending = next;
+      await chrome.storage.local.set({ pending: next });
+      bookPost({ type: "wordsQueued", id: e.data.id, n: fresh.length, total: e.data.words.length });
+    });
+    bookPost({ type: "pong", on: on(), lessons: 0 });
+  }
+
   chrome.runtime.onMessage.addListener(msg => {
     if (msg && msg.type === "collectAll" && on()) collect();
     if (msg && msg.type === "collectOpen" && on()) paintSents(true);
