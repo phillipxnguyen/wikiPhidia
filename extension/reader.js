@@ -573,7 +573,7 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
       el.textContent = "";
       const m = document.createElement("span");
       m.className = "lk-m";
-      m.textContent = t;
+      if (t === "…") m.innerHTML = '<span class="dots">…</span>'; else m.textContent = t;
       el.appendChild(m);
       if (py) {
         const r = document.createElement("span");
