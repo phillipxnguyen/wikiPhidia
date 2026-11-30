@@ -996,6 +996,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-123 | `6ba7d6f` | Translating…: ba chấm hiện lần lượt từng chấm, lặp lại, ở mọi chỗ trong app và extension 1.6.79 (chữ giữ nguyên) |
 | LOOKUP-124 | `32e767c` | Translating…: ba chấm luôn có sẵn nhưng mờ, sáng lần lượt từng chấm (app + extension 1.6.80) |
 | LOOKUP-125 | `1539444` | Translating…: ba chấm mờ đầy dần (1, 2, 3 chấm đậm) rồi lặp lại (app + extension 1.6.81) |
+| LOOKUP-126 | `03aea46` | Extension 1.6.82: bong bóng nghĩa khi đang dịch cũng dùng ba chấm mờ đầy dần |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
