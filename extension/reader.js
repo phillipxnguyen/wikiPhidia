@@ -27,7 +27,7 @@
   const norm = s => (s || "").replace(/\s+/g, " ").trim().toLowerCase();
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[c]);
   const on = () => settings.enabled !== false;
-  let autoTimer = 0;
+  let autoTimer = 0, sentsOpen = false;
   const marking = () => on() && settings.highlight;
   const langOf = s => KANA.test(s) ? "ja" : CJK.test(s) ? "zh" : HANGUL.test(s) ? "ko" : "";
   const alive = () => {
@@ -56,6 +56,10 @@
   root.innerHTML = `<style>
 :host{all:initial;}
 .sents{position:fixed;right:16px;bottom:16px;display:flex;flex-direction:column;width:400px;max-width:calc(100vw - 32px);max-height:min(520px, calc(100vh - 32px));border:1px solid var(--line);border-radius:12px;background:var(--bg);box-shadow:0 16px 40px rgba(10,20,40,.22);overflow:hidden;}
+.sents.mini{width:auto;max-width:none;border:0;border-radius:20px;background:none;box-shadow:none;overflow:visible;}
+.sents-pill{display:flex;align-items:center;gap:8px;height:40px;padding:0 16px 0 6px;border:0;border-radius:20px;background:var(--green);color:#fff;font:700 14px/20px Inter, system-ui, sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.3);cursor:pointer;}
+.sents-pill:hover{filter:brightness(1.08);}
+.sents-pill span{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:14px;background:rgba(255,255,255,.2);font-size:16px;line-height:20px;}
 .sents-list{flex:1;min-height:0;margin:0;padding:0;overflow-y:auto;overscroll-behavior:contain;list-style:none;}
 .sents-list li{display:flex;align-items:flex-start;gap:12px;padding:16px;}
 .sents-list li + li{border-top:1px solid var(--line);}
@@ -1062,13 +1066,13 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
     }
     return out;
   }
-  function addItems(list) {
+  function addItems(list, open) {
     let n = 0;
     list.forEach(x => {
       if (!sents.some(y => itemKey(y) === itemKey(x))) sents.push(x), n++;
     });
     saveDraft();
-    paintSents(true);
+    paintSents(open);
     return n;
   }
   function autoSoon() {
@@ -1089,11 +1093,12 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
     chrome.storage.local.set({ sentsSeen: Object.fromEntries(keep.map(x => [ x, all[x] ])) });
   }
   function collect() {
-    const n = addItems(pageItems());
+    const n = addItems(pageItems(), true);
     toast(n ? `${n} card${n === 1 ? "" : "s"} found` : "Nothing new to make cards from on this page");
   }
   function paintSents(open) {
     if (!sents.length && !open && !sentsEl) return;
+    if (open) sentsOpen = true;
     mount();
     if (!sentsEl) {
       sentsEl = document.createElement("div");
@@ -1111,6 +1116,11 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
           if (again) again.scrollTop = top;
           return;
         }
+        if (b.dataset.act === "expand") return paintSents(true);
+        if (b.dataset.act === "fold") {
+          sentsOpen = false;
+          return paintSents();
+        }
         if (b.dataset.act === "all") return collect();
         if (b.dataset.act === "send") return sendSents();
         if (b.dataset.act === "close") {
@@ -1119,6 +1129,7 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
           saveDraft();
           sentsEl.remove();
           sentsEl = null;
+          sentsOpen = false;
         }
       });
       sentsEl.addEventListener("input", e => {
@@ -1141,7 +1152,12 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
     };
     const ed = (i, f, tag, html, ph) => `<${tag} class="ed" contenteditable="plaintext-only" autocapitalize="off" autocorrect="off" spellcheck="false" data-i="${i}" data-f="${f}" data-ph="${ph}">${html}</${tag}>`;
     const row = (x, i) => x.kind === "word" ? `<span class="ab">${ed(i, "term", "span", esc(x.term), "Word or phrase")}<span class="ab-c">:</span>${ed(i, "meaning", "span", esc(x.meaning), "Meaning")}</span>` : ed(i, "t", "span", marked(x.t, x.word), "Sentence");
-    sentsEl.innerHTML = `${sents.length ? `<ul class="sents-list">${sents.map((x, i) => `<li><span class="st">${row(x, i)}</span><button type="button" class="sx" data-i="${i}" title="Leave this one out">✕</button></li>`).join("")}</ul>` : ""}<div class="sents-foot"><button type="button" class="icon" data-act="close" title="Clear and close" aria-label="Clear and close">✕</button><button type="button" class="icon" data-act="all" title="Make cards from this page" aria-label="Make cards from this page">↻</button><span class="gap"></span><button type="button" class="btn" data-act="send"${sents.length ? "" : " disabled"}>Add ${sents.length === 1 ? "1 card" : (sents.length || "") + " cards"}</button></div>`;
+    sentsEl.classList.toggle("mini", !sentsOpen);
+    if (!sentsOpen) {
+      sentsEl.innerHTML = `<button type="button" class="sents-pill" data-act="expand" title="Show the cards found on this page"><span>字</span>${sents.length === 1 ? "1 card" : sents.length + " cards"}</button>`;
+      return wrap.appendChild(sentsEl);
+    }
+    sentsEl.innerHTML = `${sents.length ? `<ul class="sents-list">${sents.map((x, i) => `<li><span class="st">${row(x, i)}</span><button type="button" class="sx" data-i="${i}" title="Leave this one out">✕</button></li>`).join("")}</ul>` : ""}<div class="sents-foot"><button type="button" class="icon" data-act="fold" title="Fold away" aria-label="Fold away">⌄</button><button type="button" class="icon" data-act="close" title="Clear and close" aria-label="Clear and close">✕</button><button type="button" class="icon" data-act="all" title="Make cards from this page" aria-label="Make cards from this page">↻</button><span class="gap"></span><button type="button" class="btn" data-act="send"${sents.length ? "" : " disabled"}>Add ${sents.length === 1 ? "1 card" : (sents.length || "") + " cards"}</button></div>`;
     wrap.appendChild(sentsEl);
   }
   function pageItems() {
@@ -1197,6 +1213,7 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
     saveDraft();
     if (sentsEl) sentsEl.remove();
     sentsEl = null;
+    sentsOpen = false;
     toast(`${n} card${n === 1 ? "" : "s"} sent to wikiPhidia`);
   }
   chrome.storage.local.get("sentDrafts").then(({ sentDrafts }) => {
