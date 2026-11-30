@@ -1155,6 +1155,11 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
     const ed = (i, f, tag, html, ph) => `<${tag} class="ed" contenteditable="plaintext-only" autocapitalize="off" autocorrect="off" spellcheck="false" data-i="${i}" data-f="${f}" data-ph="${ph}">${html}</${tag}>`;
     const row = (x, i) => x.kind === "word" ? `<span class="ab">${ed(i, "term", "span", esc(x.term), "Word or phrase")}<span class="ab-c">:</span>${ed(i, "meaning", "span", esc(x.meaning), "Meaning")}</span>` : ed(i, "t", "span", marked(x.t, x.word), "Sentence");
     sentsEl.classList.toggle("mini", !sentsOpen);
+    if (!sentsOpen && !sents.length) {
+      sentsEl.remove();
+      sentsEl = null;
+      return;
+    }
     if (!sentsOpen) {
       sentsEl.innerHTML = `<button type="button" class="sents-pill" data-act="expand" title="Show the cards found on this page"><span>字</span>${sents.length === 1 ? "1 card" : sents.length + " cards"}</button>`;
       return wrap.appendChild(sentsEl);
