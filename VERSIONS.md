@@ -303,6 +303,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-220 | `db2c2ef` | Extension 1.6.72: cắt theo câu trọn (lấy dư tối đa 1 phút để hết câu, không có thì lùi về câu trọn gần nhất); 3 phút đổi thành 2 phút |
 | THEATER-221 | `2ce1c0e` | Video tiếng Việt: mặt sau Interpreter như theater thường (hiện chữ và phát lại câu từ video), không đọc tiếng Anh nữa; mặt trước vẫn là video tiếng Việt với chữ che |
 | THEATER-222 | `f33d7ed` | Video tiếng Việt: Show khi câu đang phát thì phát tiếp tới hết (không cắt, không phát lại từ đầu), câu đã dừng thì phát lại; theo luật chung front/back cùng tiếng |
+| THEATER-223 | `dd003ab` | Interpreter: câu không lấy được bản dịch (máy dịch từ chối hoặc quá 8 giây) thì mặt trước phát câu từ video (chữ vẫn che), không còn im lặng; Show thì phát tiếp |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
