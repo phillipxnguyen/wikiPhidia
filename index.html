@@ -4294,7 +4294,7 @@ function watchTime() {
 function paintWatchSound(state) {
   const btn = document.querySelector("#watchPop .w-sound");
   if (!btn || !watch) return;
-  const cap = document.querySelector("#watchPop .w-capline"), hidden = watch.prefs.cabin && cap && !cap.classList.contains("reveal") && !watchVi();
+  const cap = document.querySelector("#watchPop .w-capline"), hidden = watch.prefs.cabin && cap && !cap.classList.contains("reveal") && !watchVi() && !watch.frontClip;
   const L = watch.lines, r = L[watch.at], next = L[watch.at + 1];
   let p = hidden ? speechProgress() : null;
   if (p != null || state === 1) document.documentElement.classList.add("zap-spent");
@@ -4317,7 +4317,7 @@ function paintWatchSound(state) {
 function watchSoundBtn() {
   const cap = document.querySelector("#watchPop .w-capline");
   if (watch.prefs.cabin && cap && !cap.classList.contains("reveal")) {
-    if (watchVi()) {
+    if (watchVi() || watch.frontClip) {
       let on = false;
       try {
         on = watch.player.getPlayerState() === YT.PlayerState.PLAYING;
@@ -4451,6 +4451,7 @@ function watchSeek(i, play) {
   const cabin = watch.prefs.cabin && !play && !watchVi();
   videoActionSeq++;
   watch.at = i;
+  watch.frontClip = false;
   watch.pausedAt = cabin ? i : -1;
   watch.waitSince = performance.now();
   paintWatchLine(true);
@@ -4467,20 +4468,35 @@ function watchSeek(i, play) {
   updateTouchBar();
 }
 
+function cabinClip(r) {
+  const cap = document.querySelector("#watchPop .w-capline");
+  if (!watch || !r || cap && cap.classList.contains("reveal")) return;
+  watch.frontClip = true;
+  watch.pausedAt = -1;
+  watch.waitSince = performance.now();
+  watchArm(watch.lines.indexOf(r));
+  try {
+    watch.player.seekTo(r.time, true);
+    watch.player.playVideo();
+  } catch (e) {}
+}
+
 async function cabinSay(r, text) {
   speechSynthesis.cancel();
   watch.waitSince = performance.now();
   const token = watch.sayToken = (watch.sayToken || 0) + 1;
   const otl = !text && viTrLang(), osrc = oneLine(r.q || "");
   let tr = text || (otl ? viSame(otl, osrc) ? osrc : viTrOf(otl, osrc) : watchLineTr(r));
+  const most = job => Promise.race([ job, new Promise(res => setTimeout(res, 8e3)) ]).catch(() => {});
   if (!tr && otl) {
-    await viTrFill();
+    await most(viTrFill());
     tr = viTrOf(otl, osrc);
   } else if (!tr) {
-    await mtFill([ r ]);
+    await most(mtFill([ r ]));
     tr = watchLineTr(r);
   }
-  if (!watch || watch.sayToken !== token || !tr) return;
+  if (!watch || watch.sayToken !== token) return;
+  if (!tr) return cabinClip(r);
   const lang = detectLang(tr), parts = speechChunks(tr).map(cleanForSpeech), total = parts.reduce((n, t) => n + t.length, 0), whole = parts.join(" ");
   const say = k => {
     if (!watch || watch.sayToken !== token || k >= parts.length) return;
@@ -4552,7 +4568,7 @@ function cabinReveal() {
   if (!watch || !line || line.classList.contains("reveal")) return;
   speechSynthesis.cancel();
   let going = false;
-  if (watchVi()) try {
+  if (watchVi() || watch.frontClip) try {
     const r = watch.lines[watch.at], next = watch.lines[watch.at + 1], t = watchTime(), st = watch.player.getPlayerState();
     going = !!r && (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING) && t >= r.time - .5 && t < (next ? next.time : r.time + 8);
   } catch (e) {}
