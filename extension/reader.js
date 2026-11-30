@@ -86,7 +86,9 @@
 .sents-list .sx:hover{background:var(--bg-2);color:var(--ink);}
 .sents-foot{display:flex;align-items:center;gap:0;padding:16px 16px 16px 6px;border-top:1px solid var(--line);background:var(--bg);}
 .sents-foot .icon{width:36px;height:36px;padding:0;border-radius:8px;}
-.sents-foot .gap{flex:1;}
+.sents-foot .gap{flex:1;align-self:stretch;cursor:pointer;}
+.sents-foot{cursor:pointer;}
+.sents-foot :is(button){cursor:pointer;}
 .sents-foot .btn{height:36px;padding:0 16px;line-height:20px;}
 .sents-foot .icon[data-act=all]{font-size:18px;}
 .ghost{flex:none;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;}
@@ -1105,6 +1107,10 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
       sentsEl.className = "sents";
       sentsEl.addEventListener("click", e => {
         const b = e.target.closest("button");
+        if (!b && e.target.closest(".sents-foot")) {
+          sentsOpen = false;
+          return paintSents();
+        }
         if (!b) return;
         if (b.classList.contains("sx")) {
           const list = sentsEl.querySelector(".sents-list"), top = list ? list.scrollTop : 0;
@@ -1117,10 +1123,6 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
           return;
         }
         if (b.dataset.act === "expand") return paintSents(true);
-        if (b.dataset.act === "fold") {
-          sentsOpen = false;
-          return paintSents();
-        }
         if (b.dataset.act === "all") return collect();
         if (b.dataset.act === "send") return sendSents();
         if (b.dataset.act === "close") {
@@ -1157,7 +1159,7 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
       sentsEl.innerHTML = `<button type="button" class="sents-pill" data-act="expand" title="Show the cards found on this page"><span>字</span>${sents.length === 1 ? "1 card" : sents.length + " cards"}</button>`;
       return wrap.appendChild(sentsEl);
     }
-    sentsEl.innerHTML = `${sents.length ? `<ul class="sents-list">${sents.map((x, i) => `<li><span class="st">${row(x, i)}</span><button type="button" class="sx" data-i="${i}" title="Leave this one out">✕</button></li>`).join("")}</ul>` : ""}<div class="sents-foot"><button type="button" class="icon" data-act="fold" title="Fold away" aria-label="Fold away">⌄</button><button type="button" class="icon" data-act="close" title="Clear and close" aria-label="Clear and close">✕</button><button type="button" class="icon" data-act="all" title="Make cards from this page" aria-label="Make cards from this page">↻</button><span class="gap"></span><button type="button" class="btn" data-act="send"${sents.length ? "" : " disabled"}>Add ${sents.length === 1 ? "1 card" : (sents.length || "") + " cards"}</button></div>`;
+    sentsEl.innerHTML = `${sents.length ? `<ul class="sents-list">${sents.map((x, i) => `<li><span class="st">${row(x, i)}</span><button type="button" class="sx" data-i="${i}" title="Leave this one out">✕</button></li>`).join("")}</ul>` : ""}<div class="sents-foot"><button type="button" class="icon" data-act="close" title="Clear and close" aria-label="Clear and close">✕</button><button type="button" class="icon" data-act="all" title="Make cards from this page" aria-label="Make cards from this page">↻</button><span class="gap"></span><button type="button" class="btn" data-act="send"${sents.length ? "" : " disabled"}>Add ${sents.length === 1 ? "1 card" : (sents.length || "") + " cards"}</button></div>`;
     wrap.appendChild(sentsEl);
   }
   function pageItems() {
