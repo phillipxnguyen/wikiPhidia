@@ -4180,6 +4180,7 @@ function openWatch() {
     scene: names[Math.floor(Math.random() * names.length)]
   };
   watch.openedCabin = !!watch.prefs.cabin;
+  document.querySelectorAll(".screen-cut").forEach(l => l.style.zIndex || (l.style.zIndex = "960"));
   const box = document.getElementById("watchPop");
   box.hidden = false;
   box.style.setProperty("--scene", theaterScene(watch.scene));
@@ -4240,7 +4241,7 @@ function openWatch() {
     }
   });
   watch.timer = setInterval(watchTick, 200);
-  if (watch.shared) watchStart();
+  if (watch.shared || watch.prefs.cabin && !watchVi()) watchStart(); else watch.waitSince = performance.now();
 }
 
 function watchStart() {
@@ -5524,8 +5525,9 @@ function stopAllSound() {
   stopVocabSound();
   haltAllPlayback();
   speechSynthesis.cancel();
+  const said = watch && watch.sayToken;
   setTimeout(() => {
-    if (!ttsPlaying && !vocabTtsOn) speechSynthesis.cancel();
+    if (!ttsPlaying && !vocabTtsOn && !(watch && watch.sayToken !== said)) speechSynthesis.cancel();
   }, 0);
 }
 
@@ -15294,23 +15296,8 @@ function cutLayer(parts) {
   layer.className = "screen-cut";
   layer.inert = true;
   layer.style.background = cs.backgroundImage !== "none" ? cs.backgroundImage : cs.backgroundColor;
-  shown.forEach(el => {
-    const r = el.getBoundingClientRect(), c = el.cloneNode(true);
-    if (el.matches(".vocab-card")) {
-      c.removeAttribute("id");
-      c.querySelectorAll("[id]").forEach(n => n.removeAttribute("id"));
-    }
-    Object.assign(c.style, {
-      position: "absolute",
-      left: Math.round(r.left) + "px",
-      top: Math.round(r.top) + "px",
-      width: Math.round(r.width) + "px",
-      height: Math.round(r.height) + "px",
-      margin: "0"
-    });
-    layer.appendChild(c);
-  });
-  host.appendChild(layer);
+  shown.forEach(el => layer.appendChild(liveCopy(el, true)));
+  document.body.appendChild(layer);
   return layer;
 }
 
@@ -20273,7 +20260,7 @@ const BLADES = {
 };
 
 
-function liveCopy(el) {
+function liveCopy(el, bare) {
   const r = el.getBoundingClientRect(), stage = document.createElement("div");
   stage.className = "slice-stage";
   stage.inert = true;
@@ -20301,6 +20288,7 @@ function liveCopy(el) {
   });
   const c = el.cloneNode(true);
   c.style.visibility = "visible";
+  if (bare) [ c, ...c.querySelectorAll("[id]") ].forEach(n => n.removeAttribute("id"));
   const clear = v => !v || v === "transparent" || /rgba\([^)]*,\s*0\)$/.test(v);
   if (clear(getComputedStyle(el).backgroundColor)) {
     let a = el.parentElement, bg = "";
