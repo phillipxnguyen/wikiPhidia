@@ -1000,7 +1000,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-124 | `32e767c` | Translating…: ba chấm luôn có sẵn nhưng mờ, sáng lần lượt từng chấm (app + extension 1.6.80) |
 | LOOKUP-125 | `1539444` | Translating…: ba chấm mờ đầy dần (1, 2, 3 chấm đậm) rồi lặp lại (app + extension 1.6.81) |
 | LOOKUP-126 | `03aea46` | Extension 1.6.82: bong bóng nghĩa khi đang dịch cũng dùng ba chấm mờ đầy dần |
-| LOOKUP-127 | `4ca9ba7` | Mọi ô dịch trống (Translation…, Translating…) đều có ba chấm mờ đầy dần, cả khi đang gõ; extension 1.6.83: thẻ tìm được trên trang chỉ hiện nút 字 N cards ở góc, bấm mới mở hộp, ⌄ để gập lại |
+| LOOKUP-127 | `4ca9ba7` | Mọi ô dịch trống (Translation…, Translating…) đều có ba chấm mờ đầy dần, cả khi đang gõ; extension 1.6.84: thẻ tìm được trên trang chỉ hiện nút 字 N cards ở góc, bấm mới mở hộp, ⌄ để gập lại |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
