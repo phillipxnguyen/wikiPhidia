@@ -3654,7 +3654,20 @@ function liftNoteTranslation(r) {
   return true;
 }
 
+function trFits(src, tr) {
+  const size = t => {
+    const s = String(t || "");
+    return (s.match(/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/g) || []).length * .8 + (s.replace(/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/g, " ").match(/[\p{L}\p{N}]+/gu) || []).length;
+  }, a = size(src), b = size(tr);
+  return !!b && (a < 4 || b >= a * .35 && b <= a * 3.5);
+}
+
 function watchTranslation(r) {
+  const t = watchNoteTr(r);
+  return t && trFits(r.q, t) ? t : "";
+}
+
+function watchNoteTr(r) {
   const q = detectLang(r.q || "").split("-")[0];
   return plainTextOf(r.notesHtml || escapeHtml(r.notes || "").replace(/\n/g, "<br>"), "\n").split("\n").map(x => x.trim()).filter(x => x && /^[\p{L}\p{N}"'“‘(]/u.test(x) && !/[:：]/.test(x) && detectLang(x).split("-")[0] !== q).join(" ").split(/(?<=[.!?。！？…])\s+/).filter((x, i, all) => x !== all[i - 1]).join(" ");
 }
@@ -23874,7 +23887,7 @@ function sentenceTrFor(item, text, el) {
   const card = item.card, same = t => oneLine(t || "").normalize("NFC") === oneLine(text).normalize("NFC");
   if (trOff(text)) return "";
   if (same(card.q)) {
-    const own = oneLine(card.a || "").trim() || watchTranslation(card);
+    const own = [ oneLine(card.a || "").trim(), watchTranslation(card) ].find(t => t && trFits(text, t));
     if (own) return own;
   }
   return machineTr(text) || machineTr(oneLine(text));

@@ -1191,7 +1191,7 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
       const colon = text.match(/^([^:：]{1,60})[:：]\s*(.+)$/);
       if (colon && isWordLike(colon[1]) && VI.test(colon[2])) return pushWord(colon[1], colon[2]);
       const next = blocks[i + 1] && blocks[i + 1].tagName !== "TR" ? bare(textOf(blocks[i + 1])) : "";
-      const parts = sentenceParts(text), tr = parts.length === 1 && next && VI.test(next) && next.length <= 400 ? next : "";
+      const words = t => (t.match(/[\p{L}\p{N}]+/gu) || []).length + (t.match(/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/g) || []).length * .8, parts = sentenceParts(text), fits = parts.length === 1 && next && words(next) >= words(text) * .35 && words(next) <= words(text) * 3.5, tr = fits && VI.test(next) && next.length <= 400 ? next : "";
       parts.forEach(t => {
         if (!/[.!?。！？]["'”’)\]]*$/.test(t)) return;
         const k = wordsIn(t)[0];
