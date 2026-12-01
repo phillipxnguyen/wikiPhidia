@@ -22207,9 +22207,22 @@ function readerState() {
   };
 }
 
+const PINYIN_TONE = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/i;
+
+function unglueReading(t) {
+  const text = String(t || "");
+  if (!/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(text)) return text;
+  return text.replace(/^[\p{Script=Latin}\u0300-\u036f'’\s]+(?=[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af])/u, m => PINYIN_TONE.test(m) ? "" : m).replace(/(?<=[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af。！？])[\p{Script=Latin}\u0300-\u036f'’\s]+$/u, m => PINYIN_TONE.test(m) ? "" : m).trim();
+}
+
+function readerSentenceLines(text) {
+  const lines = cleanText(String(text || "")).split(/\n+/).map(l => l.trim()).filter(Boolean), cjk = l => /[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(l), any = lines.some(cjk);
+  return lines.filter(l => !(any && !cjk(l) && PINYIN_TONE.test(l) && !/[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(l))).map(unglueReading).filter(Boolean);
+}
+
 function readerNotesHtml(w) {
   const lines = [];
-  if (w.sentence) lines.push("<div>" + escapeHtml(cleanText(w.sentence).replace(/\n/g, " ")) + "</div>");
+  if (w.sentence) readerSentenceLines(w.sentence).forEach(l => lines.push("<div>" + escapeHtml(l) + "</div>"));
   if ((w.title || w.url) && cleanText(w.title || "").trim().toLowerCase() !== cleanText(w.lessonName || "").trim().toLowerCase()) lines.push("<div><i>" + escapeHtml(cleanText(w.title || w.url).replace(/\n/g, " ")) + "</i></div>");
   return lines.join("");
 }
@@ -23546,7 +23559,7 @@ function noteSentence(item) {
   box.innerHTML = html;
   const line = [ ...box.children ].find(el => findWordForm(el.textContent.trim().normalize("NFC"), item.term));
   if (!line) return null;
-  const sentence = line.textContent.trim(), lineHtml = line.outerHTML;
+  const sentence = unglueReading(line.textContent.trim()), lineHtml = line.outerHTML;
   line.remove();
   return {
     sentence: sentence,
