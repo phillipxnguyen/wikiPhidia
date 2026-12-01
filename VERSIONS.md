@@ -1014,6 +1014,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | LIVES-1 | `f5ef567` | Sân chơi luyện nói (bật trong ⚙️ Settings, chip 🎭): 76 cảnh đời trong 13 chặng, mỗi ngày một cảnh; 📖 Learn đọc hội thoại song ngữ, 🎭 Role-play máy đọc lời người kia, bạn nói lời mình rồi Show để đối chiếu, chấm Good/Again |
 | LIVES-2 | `b02a0bc` | Sân khấu ảo: phông trời trôi, cảnh vật, hai nhân vật hoạt hình (chớp mắt, nhấp nhô, mấp máy miệng khi nói), bong bóng thoại tô từ đang đọc; nhập vai bằng micro: hiện lời bạn nói, chấm % khớp, tô xanh/đỏ từng từ, Try again |
 | LIVES-3 | `5e8de05` | Chỉ một ngôn ngữ trong cảnh, bỏ hết tiếng Việt; chọn ngôn ngữ bằng cờ (🇬🇧, 🇨🇳); 76 cảnh tiếng Trung viết theo văn hoá Trung Quốc; giọng đọc và micro theo ngôn ngữ; lượt của bạn không gợi ý, Show mới hiện câu; bỏ chấm % và Good/Again, cuối cảnh chỉ còn Diễn lại / Xong |
+| LIVES-4 | `2ecd697` | Thêm 🇯🇵 tiếng Nhật và 🇰🇷 tiếng Hàn, mỗi thứ tiếng đủ 76 cảnh viết theo văn hoá (kính ngữ, 존댓말/반말, お盆, 추석, 敷金・礼金, 보증금·월세…); giọng đọc và micro ja-JP / ko-KR; nút trong cảnh bằng tiếng đó; trên điện thoại chỉ hiện cờ |
 
 ## Cách dùng
 
