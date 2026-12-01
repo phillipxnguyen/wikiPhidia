@@ -869,6 +869,7 @@ Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 | RING-17 | `80acc97` | Nút 🔊/YouTube trên cùng luôn có vòng khi đang phát (cả hai mặt, Lessons và Vocabulary); Show khi mặt trước chưa đọc xong: đọc nốt rồi phát mặt sau |
 | RING-18 | `eb18bd5` | Vòng nút trên cùng vẽ lại ngay khi nút vừa bật, không chờ nhịp sau |
 | RING-19 | `dcbca15` | Nhãn giờ của câu trên mặt sau chờ cùng nút trên cùng khi clip đang tải (sau Show), rồi chạy vòng khi phát |
+| RING-20 | `354c04c` | Điện giật trên nút âm thanh giữ tới khi tiếng thật sự phát (bỏ hẹn giờ 6–8 giây); giọng đọc bị trình duyệt nuốt thì thử lại mỗi 3 giây, xen kẽ giọng khác, tới khi phát được; video theater chưa chạy thì nhắc phát lại mỗi 0,6 giây |
 
 Hàm chính: `paintRing`, `dropRing`, `setDash`.
 
@@ -1004,6 +1005,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-127 | `4ca9ba7` | Mọi ô dịch trống (Translation…, Translating…) đều có ba chấm mờ đầy dần, cả khi đang gõ; extension 1.6.84: thẻ tìm được trên trang chỉ hiện nút 字 N cards ở góc, bấm mới mở hộp, ⌄ để gập lại |
 | LOOKUP-128 | `1da5c55` | Extension 1.6.85: bấm vào khoảng trống ở chân hộp thẻ là gập lại thành nút, bỏ mũi tên ⌄ |
 | LOOKUP-129 | `d336cf7` | Dán (hoặc kéo thả) vào mọi ô chỉ lấy chữ thường: không in đậm, màu, font hay hình (popup sửa từ, ô câu hỏi/trả lời, mọi ô khác), dán xong thấy sao thì mở lại y vậy |
+| LOOKUP-130 | `354c04c` | Sửa lại LOOKUP-129: ô câu hỏi/trả lời dán vẫn giữ định dạng như trước; các ô còn lại chữ dán vào mang đúng kiểu sẵn có của ô, không mang định dạng hay hình từ ngoài |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
