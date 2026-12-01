@@ -798,6 +798,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-8 | `abc1ae4` | Thanh trên cân hai bên: cờ cách mép trái bằng ✕ cách mép phải |
 | FOCUS-9 | `2799b23` | Thông báo streak tắt ngay khi chạm, bấm hay gõ phím; ✕ thoát focus kèm tắt luôn thông báo |
 | FOCUS-10 | `6b345f3` | Vuốt: nền đổi sẵn sang màu của thẻ sau (chọn trước, khớp khi thẻ ra); huỷ vuốt thì về màu cũ |
+| FOCUS-11 | `f4f3f59` | Mặt trước kiểu nghe (cảnh vẽ, biển Definition): cảnh luôn nằm giữa thẻ, chữ ẩn dài (định nghĩa) không còn đẩy cảnh lên trên |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
