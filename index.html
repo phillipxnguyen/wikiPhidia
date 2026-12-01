@@ -10234,11 +10234,6 @@ function plainTextOf(html, lineBreak = "\n") {
   return tidySpaces(box.textContent.replace(/[^\S\n]*\n\s*/g, lineBreak)).trim();
 }
 
-function pastedHtml(e) {
-  const html = e.clipboardData.getData("text/html");
-  return html ? sanitizeHtml(html, "space") : textHtml(e.clipboardData.getData("text/plain"));
-}
-
 let studyLang = "auto";
 
 function effectiveScriptMode() {
@@ -14194,6 +14189,29 @@ document.addEventListener("paste", e => {
 }, true);
 
 document.addEventListener("paste", e => {
+  const ed = !e.defaultPrevented && e.target.closest && e.target.closest('[contenteditable]:not([contenteditable="false"])');
+  if (!ed) return;
+  e.preventDefault();
+  const text = (e.clipboardData.getData("text/plain") || "").replace(/\r/g, "");
+  if (text) document.execCommand("insertText", false, text);
+});
+
+document.addEventListener("drop", e => {
+  const ed = e.target.closest && e.target.closest('[contenteditable]:not([contenteditable="false"])');
+  if (!ed || !e.dataTransfer) return;
+  const text = e.dataTransfer.getData("text/plain");
+  e.preventDefault();
+  if (!text) return;
+  const at = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+  if (at) {
+    const sel = getSelection();
+    sel.removeAllRanges();
+    sel.addRange(at);
+  }
+  document.execCommand("insertText", false, text);
+}, true);
+
+document.addEventListener("paste", e => {
   const ta = document.getElementById("importText");
   if (!ta || !ta.offsetParent || e.target.closest && e.target.closest("input, textarea, select, [contenteditable]:not([contenteditable=false])")) return;
   const text = e.clipboardData.getData("text/plain");
@@ -14720,7 +14738,7 @@ function wireEditBox(host, row) {
     el.addEventListener("paste", e => {
       if (el !== editNotes) {
         e.preventDefault();
-        document.execCommand("insertHTML", false, pastedHtml(e));
+        document.execCommand("insertText", false, (e.clipboardData.getData("text/plain") || "").replace(/\r/g, ""));
       }
       setTimeout(() => autoResizeDiv(el), 0);
     });
