@@ -1008,6 +1008,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-129 | `d336cf7` | Dán (hoặc kéo thả) vào mọi ô chỉ lấy chữ thường: không in đậm, màu, font hay hình (popup sửa từ, ô câu hỏi/trả lời, mọi ô khác), dán xong thấy sao thì mở lại y vậy |
 | LOOKUP-130 | `354c04c` | Sửa lại LOOKUP-129: ô câu hỏi/trả lời dán vẫn giữ định dạng như trước; các ô còn lại chữ dán vào mang đúng kiểu sẵn có của ô, không mang định dạng hay hình từ ngoài |
 | LOOKUP-131 | `d6a4295` | Từ gửi từ sách In the Chair: dòng pinyin dính vào câu (dì yī cì zī xún第一次咨询) được bỏ đi khi nhận và khi hiển thị các từ đã nhận; câu và bản dịch tách thành dòng riêng |
+| LOOKUP-132 | `3edb09d` | Dòng trong notes (hoặc lấy từ trang web) chỉ được coi là bản dịch câu khi dài tương xứng với câu; nghĩa của một từ ("linh hoạt") không còn hiện dưới câu dài như bản dịch, dùng bản dịch máy thay; extension 1.6.87 ghép bản dịch trên trang cũng theo luật này |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
