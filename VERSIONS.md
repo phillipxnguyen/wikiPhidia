@@ -1008,6 +1008,11 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 
 ---
 
+### LIVES: Người trong muôn nghề · Many Lives
+| Mã | Commit | Là gì |
+|---|---|---|
+| LIVES-1 | `f5ef567` | Sân chơi luyện nói (bật trong ⚙️ Settings, chip 🎭): 76 cảnh đời trong 13 chặng, mỗi ngày một cảnh; 📖 Learn đọc hội thoại song ngữ, 🎭 Role-play máy đọc lời người kia, bạn nói lời mình rồi Show để đối chiếu, chấm Good/Again |
+
 ## Cách dùng
 
 - **Lấy lại nguyên một phần:** "lấy lại FLASH-1". Tôi lấy đúng các hàm, CSS và HTML của phần đó từ commit tương ứng, ghép vào bản hiện tại, giữ nguyên các phần khác.
