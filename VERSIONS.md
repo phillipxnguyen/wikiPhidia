@@ -1012,6 +1012,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | Mã | Commit | Là gì |
 |---|---|---|
 | LIVES-1 | `f5ef567` | Sân chơi luyện nói (bật trong ⚙️ Settings, chip 🎭): 76 cảnh đời trong 13 chặng, mỗi ngày một cảnh; 📖 Learn đọc hội thoại song ngữ, 🎭 Role-play máy đọc lời người kia, bạn nói lời mình rồi Show để đối chiếu, chấm Good/Again |
+| LIVES-2 | `b02a0bc` | Sân khấu ảo: phông trời trôi, cảnh vật, hai nhân vật hoạt hình (chớp mắt, nhấp nhô, mấp máy miệng khi nói), bong bóng thoại tô từ đang đọc; nhập vai bằng micro: hiện lời bạn nói, chấm % khớp, tô xanh/đỏ từng từ, Try again |
 
 ## Cách dùng
 
