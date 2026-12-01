@@ -307,6 +307,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-224 | `960f0ae` | Theater: bản dịch tự gõ nhiều dòng hiện đúng từng dòng (trên video, trong danh sách), không còn bị dồn thành một dòng dính chữ |
 | THEATER-225 | `bb890e5` | Theater: YouTube sẵn sàng muộn vẫn phát đúng thứ đang cần (câu ở mặt sau đã Show, hoặc câu không có bản dịch ở mặt trước); bấm nghe lại câu không có bản dịch thì phát video ngay, không chờ dịch lại; extension 1.6.86: hộp thẻ hết thẻ thì không còn nút 0 cards |
 | THEATER-226 | `d2c4b14` | Interpreter/YouTube: ô dịch của câu chỉ là nghĩa một từ ("linh hoạt" lọt từ notes vào) thì bỏ qua, hiện và đọc bản dịch máy; notes chỉ được nhặt làm bản dịch khi dài tương xứng với câu |
+| THEATER-227 | `bb52ff3` | Sửa lỗi Interpreter đang đọc câu thì nhảy lùi sang câu trước: chỉ nhắc YouTube phát khi thật sự cần phát (không phải lúc mặt trước đang đọc hay bạn vừa dừng); mặt trước không bao giờ theo video lùi về câu trước, video lạc đoạn thì dừng lại |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
