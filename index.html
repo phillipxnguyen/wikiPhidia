@@ -4447,7 +4447,7 @@ function paintWatchSound(state) {
   if (p != null || state === 1) document.documentElement.classList.add("zap-spent");
   if (watch.waitSince && (hidden ? p != null : state === 1)) watch.waitSince = 0;
   const wait = !!watch.waitSince || !hidden && state === 3;
-  if (watch.waitSince && !hidden && state !== 1 && state !== 3 && performance.now() - watch.waitSince > 600 && performance.now() - (watch.kickAt || 0) > 600) {
+  if (watch.wantPlay && watch.waitSince && !hidden && state !== 1 && state !== 3 && performance.now() - watch.waitSince > 600 && performance.now() - (watch.kickAt || 0) > 600) {
     watch.kickAt = performance.now();
     try {
       watch.player.playVideo();
@@ -4476,6 +4476,7 @@ function watchSoundBtn() {
         on = watch.player.getPlayerState() === YT.PlayerState.PLAYING;
       } catch (e) {}
       if (on) {
+        watch.wantPlay = false;
         try {
           watch.player.pauseVideo();
         } catch (e) {}
@@ -4523,6 +4524,13 @@ function watchTick() {
     return;
   }
   if (i > watch.at && watch.pausedAt === watch.at && state !== 1) return;
+  if (i < watch.at && watch.prefs.cabin && !watchShownFront()) {
+    watch.wantPlay = false;
+    try {
+      if (state === 1) watch.player.pauseVideo();
+    } catch (e) {}
+    return;
+  }
   if (i !== watch.at) {
     watch.at = i;
     paintWatchLine(true);
@@ -4605,6 +4613,7 @@ function watchSeek(i, play) {
   videoActionSeq++;
   watch.at = i;
   watch.frontClip = false;
+  watch.wantPlay = !cabin;
   watch.pausedAt = cabin ? i : -1;
   watch.waitSince = performance.now();
   paintWatchLine(true);
@@ -4625,6 +4634,7 @@ function cabinClip(r) {
   const cap = document.querySelector("#watchPop .w-capline");
   if (!watch || !r || cap && cap.classList.contains("reveal")) return;
   watch.frontClip = true;
+  watch.wantPlay = true;
   watch.pausedAt = -1;
   watch.waitSince = performance.now();
   watchArm(watch.lines.indexOf(r));
@@ -4748,10 +4758,14 @@ function watchToggle() {
   if (!watch.player) return;
   try {
     const playing = watch.player.getPlayerState() === YT.PlayerState.PLAYING;
-    if (playing) watch.player.pauseVideo(); else {
+    if (playing) {
+      watch.wantPlay = false;
+      watch.player.pauseVideo();
+    } else {
       if (watch.pausedAt === watch.at && watch.lines[watch.at]) return watchSeek(watch.at, true);
       videoActionSeq++;
       watch.waitSince = performance.now();
+      watch.wantPlay = true;
       watch.player.playVideo();
     }
   } catch (e) {}
