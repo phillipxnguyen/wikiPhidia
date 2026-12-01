@@ -1003,6 +1003,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-126 | `03aea46` | Extension 1.6.82: bong bóng nghĩa khi đang dịch cũng dùng ba chấm mờ đầy dần |
 | LOOKUP-127 | `4ca9ba7` | Mọi ô dịch trống (Translation…, Translating…) đều có ba chấm mờ đầy dần, cả khi đang gõ; extension 1.6.84: thẻ tìm được trên trang chỉ hiện nút 字 N cards ở góc, bấm mới mở hộp, ⌄ để gập lại |
 | LOOKUP-128 | `1da5c55` | Extension 1.6.85: bấm vào khoảng trống ở chân hộp thẻ là gập lại thành nút, bỏ mũi tên ⌄ |
+| LOOKUP-129 | `d336cf7` | Dán (hoặc kéo thả) vào mọi ô chỉ lấy chữ thường: không in đậm, màu, font hay hình (popup sửa từ, ô câu hỏi/trả lời, mọi ô khác), dán xong thấy sao thì mở lại y vậy |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
