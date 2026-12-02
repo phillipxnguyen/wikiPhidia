@@ -332,6 +332,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-229 | `fc268fb` | Mỗi câu phát trọn từ đầu đến cuối (lặp, Interpreter mặt sau, hay chạy tiếp) +1 lần nghe; thanh 🎧 |
 | THEATER-230 | `60dd15a` | Thanh 🎧 hiện trong theater (bên cạnh 🆕⏳✅ ở thanh trên) và đếm thật (trước đó không đếm vì theater chạy ngoài nhóm học); Interpreter chỉ đếm sau khi hiện câu |
 | THEATER-231 | `65abc33` | Thanh 🎧 ra góc trên bên trái video (nền tối mờ), không nằm chung hàng 🆕⏳✅; Interpreter không thấy video thì nằm dưới hàng đếm |
+| THEATER-232 | `cd595e5` | Trái tim ở góc video đầy dần từ dưới lên có mặt nước gợn sóng, màu xanh → vàng → cam → đỏ khi đầy, có vệt bóng; hồi máu mỗi lần nghe |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -749,6 +750,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-42 | `18e1b3f` | Bỏ tự tải file backup trước khi dọn dẹp (Clean up) và trước hai lần sửa tự động lúc mở app (pinyin, notes); Undo vẫn dùng được |
 | DATA-43 | `a438216` | Bộ đếm nghe thành trái tim đầy dần từ dưới lên (đỏ → vàng → xanh) + số 37/100; mỗi lần nghe hồi máu: tim đập, vòng xanh toả ra, +1 bay lên, tia sáng xanh; mọi mode |
 | DATA-44 | `5f15ed9` | Trái tim đếm nghe ra góc trên bên trái, dưới lá cờ, ở mọi mode (Speaking, flashcard, Interpreter; YouTube vẫn ở góc video), không nằm cạnh/dưới 🆕⏳✅; điện thoại dời bảng Notes xuống cho khỏi đè |
+| DATA-45 | `cd595e5` | Speaking và flashcard quay lại thanh 🎧 ngang dưới 🆕⏳✅ (DATA-43/44 chỉ dành cho theater) |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
