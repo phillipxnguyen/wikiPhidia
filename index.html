@@ -3185,14 +3185,13 @@ window.onYouTubeIframeAPIReady = function(){
   .sp-card{width:100%;}
   .sp-role{position:fixed;z-index:1;top:var(--sp-t, 72px);bottom:var(--sp-b, 96px);left:0;right:0;display:flex;flex-direction:column;}
   .sp-cast{position:fixed;inset:0;z-index:1;overflow:hidden;pointer-events:none;}
-  .sp-actor{position:absolute;bottom:var(--sp-cb, -100px);width:var(--sp-cw, 360px);height:var(--sp-ch, 510px);transition:filter .3s, transform .3s;}
+  .sp-actor{position:absolute;bottom:var(--sp-cb, -100px);width:var(--sp-cw, 360px);height:var(--sp-ch, 510px);transition:filter .3s;}
   .sp-actor.them{left:var(--sp-cx, -20px);}
   .sp-actor.you{right:var(--sp-cx, -20px);}
   .sp-actor .sp-body{width:100%;height:100%;animation:lvBob 3s ease-in-out infinite;}
   .sp-actor.you .sp-body{animation-delay:-1.5s;}
   .sp-actor .lv-av{display:block;width:100%;height:100%;}
   .sp-actor .lv-eyes{transform-origin:60px 66px;animation:lvBlink 4s infinite;}
-  .sp-cast[data-turn="T"] .sp-actor.them, .sp-cast[data-turn="Y"] .sp-actor.you{transform:translateY(-8px);}
   .sp-actor.talking .lv-mouth{animation:lvTalk .18s ease-in-out infinite alternate;}
   .sp-cast[data-turn="T"] .sp-actor.you, .sp-cast[data-turn="Y"] .sp-actor.them{filter:saturate(.8) brightness(.94);}
   .sp-role.enter .sp-actor.them{animation:spInL .7s ease-out;}
@@ -3209,13 +3208,12 @@ window.onYouTubeIframeAPIReady = function(){
   .sp-seg{display:block;box-sizing:border-box;width:fit-content;max-width:80%;padding:12px 16px;border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,.12);font-size:20px;line-height:28px;overflow-wrap:break-word;transition:box-shadow .2s;}
   .sp-say.them .sp-seg{border-bottom-left-radius:4px;}
   .sp-say.you .sp-seg{background:linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);border-bottom-right-radius:4px;}
-  .sp-seg.now{box-shadow:0 0 0 2px var(--accent), 0 4px 12px rgba(0,0,0,.12);}
   .sp-w{border-radius:4px;transition:background-color .1s;}
   .sp-w.on{background:var(--word-mark);}
   .sp-say.old .sp-seg{font-size:16px;line-height:24px;padding:8px 12px;opacity:.72;}
-  .sp-wait .sp-seg{display:flex;align-items:center;height:52px;color:var(--text-2);}
+  .sp-wait .sp-seg{display:flex;align-items:center;justify-content:center;min-width:80px;height:52px;color:var(--text-2);}
   .sp-wait .lv-dots{align-items:center;}
-  .sp-note{align-self:center;box-sizing:border-box;max-width:100%;padding:8px 16px;border-radius:16px;background:color-mix(in srgb, var(--surface) 90%, transparent);box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:16px;line-height:24px;color:var(--text);}
+  .sp-note{position:relative;z-index:2;flex:none;align-self:center;box-sizing:border-box;max-width:min(720px, calc(100% - 32px));margin:0 auto 4px;padding:8px 16px;border-radius:16px;background:color-mix(in srgb, var(--surface) 90%, transparent);box-shadow:0 2px 8px rgba(0,0,0,.08);font-size:16px;line-height:24px;color:var(--text);}
   .sp-note ol{margin:0;padding:0;list-style:none;}
   .sp-note .pn{display:inline-block;min-width:24px;color:var(--text-2);}
   .sp-role .pend{display:none !important;}
@@ -9154,7 +9152,7 @@ function updateSequenceBtnUI() {
     show(true);
     speedSel.value = String(ttsSpeed);
     btn.innerHTML = playFace(speakBusy ? "⏸" : "🔊");
-    setSequenceBtnState(btn, speakBusy, true);
+    setSequenceBtnState(btn, speakBusy && speakSounding, true, speakBusy && !speakSounding);
     return;
   }
   if (groupState) {
@@ -10201,7 +10199,7 @@ function speakHeardSeg(el) {
   heardRow(row);
 }
 
-let speakSceneCache = null, speakTok = 0, speakBusy = false;
+let speakSceneCache = null, speakTok = 0, speakBusy = false, speakSounding = false;
 
 const SPEAK_SCENES = [
   { re: /\b(?:dentist|orthodont|brace|bracket|doctor|hospital|clinic|nurse|sick|ill\b|health|medicine|tooth|teeth)|医|病|牙|歯|병원|의사|치과|아프/i, props: [ "🏥", "🩺", "💊" ], coat: true },
@@ -10271,7 +10269,7 @@ function speakGrow(el, from) {
   if (!to.height) return 0;
   let prev = el.previousElementSibling;
   while (prev && getComputedStyle(prev).display === "none") prev = prev.previousElementSibling;
-  const gap = from ? 0 : el.classList.contains("sp-note") ? 12 : prev ? 8 : 0, dur = 360, easing = "cubic-bezier(.2, .8, .2, 1)";
+  const gap = from || el.classList.contains("sp-note") ? 0 : prev ? 8 : 0, dur = 360, easing = "cubic-bezier(.2, .8, .2, 1)";
   const h0 = from ? Math.round(from.height) : 0, pad = from ? cs.paddingTop : "0px", padB = from ? cs.paddingBottom : "0px";
   el.style.overflow = "hidden";
   const grow = el.animate([ {
@@ -10334,6 +10332,7 @@ function speakStop() {
   speakFlush();
   speakTalk(null);
   speakBusy = false;
+  speakSounding = false;
   speakUi();
 }
 
@@ -10368,7 +10367,15 @@ function speakLine(seg, who, tok, next, stop) {
   u.lang = lang;
   if (voice) u.voice = voice;
   u.rate = rate;
-  u.onstart = () => tok === speakTok && !over && guess();
+  trackSpeech(u);
+  u.onstart = () => {
+    if (tok !== speakTok || over) return;
+    if (!speakSounding) {
+      speakSounding = true;
+      updateSequenceBtnUI();
+    }
+    guess();
+  };
   u.onboundary = e => {
     if (tok !== speakTok || over) return;
     heard = true;
@@ -10393,6 +10400,7 @@ function speakRun(keys) {
     speakFlush();
     speakTalk(null);
     speakBusy = false;
+    speakSounding = false;
     speakUi();
     const row = ok === true && getCurrentSingleCardRow();
     if (row && !row.aHidden && !watch) setTimeout(() => {
@@ -10448,6 +10456,7 @@ function speakRun(keys) {
     }, finish);
   };
   speakBusy = keys.length > 0;
+  speakSounding = false;
   speakUi();
   setTimeout(step, 160);
 }
@@ -10579,7 +10588,7 @@ function speakRoleHtml(row, enter) {
   const own = row.aHidden || words.length ? "" : cardNotesHtml(row);
   const list = words.length ? `<ol style="--pnd:${String(words.length).length}">` + words.map((i, n) => `<li><span class="pn">${n + 1}.</span><b>${escapeHtml(i.term)}</b>${i.meaning ? " — " + meaningHtml(i.meaning) : ""}</li>`).join("") + "</ol>" : own;
   const note = list && list.trim() ? `<div class="sp-note" data-k="${row.id}:n">${list}</div>` : "";
-  const chat = `<div class="sp-chat"><div class="sp-chat-in">${ask}${reply}${note}</div></div>`, attrs = `data-view="${view}" data-lesson="${escapeAttr(String(currentLessonId))}"`;
+  const chat = `${note}<div class="sp-chat"><div class="sp-chat-in">${ask}${reply}</div></div>`, attrs = `data-view="${view}" data-lesson="${escapeAttr(String(currentLessonId))}"`;
   if (view === "subs") return `<article class="sp-role subs" ${attrs}>${chat}</article>`;
   const sc = speakScene(), seed = String(currentLessonId), them = livesLook("Them · " + seed, false), you = livesLook("You · " + seed, true);
   them.kid = you.kid = false;
@@ -10624,21 +10633,22 @@ function renderSingleCard(visibleRows) {
     const keys = el => [ ...el.querySelectorAll("[data-k]") ].map(x => x.dataset.k), had = new Set(keys(prev)), pend = new Set([ ...prev.querySelectorAll(".pend") ].map(x => x.dataset.k));
     const t = document.createElement("div");
     t.innerHTML = html;
-    const chat = t.firstElementChild.querySelector(".sp-chat"), old = prev.querySelector(".sp-chat"), keep = old.scrollTop;
-    chat.querySelectorAll("[data-k]").forEach(x => (pend.has(x.dataset.k) || !had.has(x.dataset.k)) && x.classList.add("pend"));
+    const role = t.firstElementChild, chat = role.querySelector(".sp-chat"), note = role.querySelector(":scope > .sp-note"), old = prev.querySelector(".sp-chat"), oldNote = prev.querySelector(":scope > .sp-note"), keep = old.scrollTop;
+    [ chat, note ].filter(Boolean).forEach(box => [ box, ...box.querySelectorAll("[data-k]") ].forEach(x => x.dataset.k && (pend.has(x.dataset.k) || !had.has(x.dataset.k)) && x.classList.add("pend")));
     const ow = old.querySelector(".sp-wait"), you = chat.querySelector(".sp-say.you .sp-seg.pend");
     if (ow && !chat.querySelector(".sp-wait") && you) {
       ow.classList.add("leaving");
       you.closest(".sp-say").before(ow);
     }
     old.replaceWith(chat);
+    if (oldNote && note) oldNote.replaceWith(note); else if (oldNote) oldNote.remove(); else if (note) chat.before(note);
     chat.scrollTop = keep;
     prev.classList.remove("enter");
-    said = keys(chat).filter(k => !had.has(k));
+    said = keys(chat).concat(note ? [ note.dataset.k ] : []).filter(k => !had.has(k));
   } else {
     bodyEl.innerHTML = html;
-    const chat = bodyEl.querySelector(".sp-chat");
-    if (firstShow) chat.querySelectorAll(".sp-chat-in > :not(.old) [data-k], .sp-chat-in > .sp-note").forEach(x => {
+    const chat = bodyEl.querySelector(".sp-chat"), note = bodyEl.querySelector(".sp-role > .sp-note");
+    if (firstShow) [ ...chat.querySelectorAll(".sp-chat-in > :not(.old) [data-k]") ].concat(note ? [ note ] : []).forEach(x => {
       x.classList.add("pend");
       said.push(x.dataset.k);
     });
