@@ -10218,31 +10218,29 @@ function speakFlush() {
 const SPEAK_DOTS = '<span class="sp-seg"><i class="lv-dots"><b></b><b></b><b></b></i></span>';
 
 function speakMorph(seg, from) {
-  const to = seg.getBoundingClientRect(), txt = seg.querySelector(":scope > .sp-txt");
-  if (!to.width || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  seg.style.overflow = "hidden";
-  const grow = seg.animate([ {
-    width: Math.round(from.width) + "px",
-    height: Math.round(from.height) + "px"
+  const to = seg.getBoundingClientRect(), txt = seg.querySelector(":scope > .sp-txt"), you = !!seg.closest(".sp-say.you");
+  if (!to.width || matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+  const dx = Math.max(0, Math.round(to.width - from.width)), dy = Math.max(0, Math.round(to.height - from.height));
+  seg.animate([ {
+    clipPath: `inset(${dy}px ${you ? 0 : dx}px 0 ${you ? dx : 0}px round 20px)`
   }, {
-    width: Math.round(to.width) + "px",
-    height: Math.round(to.height) + "px"
+    clipPath: "inset(0 0 0 0 round 20px)"
   } ], {
-    duration: 380,
+    duration: 320,
     easing: "cubic-bezier(.2, .8, .2, 1)"
   });
-  grow.onfinish = grow.oncancel = () => seg.style.overflow = "";
   if (txt) txt.animate([ {
     opacity: 0
   }, {
     opacity: 0,
-    offset: .4
+    offset: .35
   }, {
     opacity: 1
   } ], {
-    duration: 460,
+    duration: 380,
     easing: "ease-out"
   });
+  return 320;
 }
 
 function speakStop() {
@@ -10336,16 +10334,22 @@ function speakRun(keys) {
         const r = typing.firstElementChild.getBoundingClientRect();
         typing.remove();
         go(el, fresh, chat, r);
-      }, 700);
+      }, 500);
     }
     go(el, fresh, chat, null);
   };
   const go = (el, fresh, chat, from) => {
     el.classList.remove("pend");
+    let hold = 0;
+    if (from && chat) chat.scrollTop = chat.scrollHeight;
     if (fresh) {
-      if (from) speakMorph(el, from); else el.classList.add("in");
+      if (from) hold = speakMorph(el, from); else el.classList.add("in");
     }
-    if (chat) chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
+    if (chat && !from) chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
+    if (hold) return setTimeout(() => tok === speakTok && say(el, fresh), hold);
+    say(el, fresh);
+  };
+  const say = (el, fresh) => {
     const text = el.classList.contains("sp-seg") && !el.closest(".sp-wait") ? el.textContent.trim() : "";
     if (!text) {
       speakTalk(null);
