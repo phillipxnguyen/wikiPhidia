@@ -74,6 +74,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-47 | `2306104` | Búa Speaking theo nhịp mới: hiện và đập cùng lúc |
 | SPEAK-48 | `fc268fb` | Nghe là chính: hiện câu trả lời xong thì cả lượt hỏi–đáp tự lặp mãi tới khi chấm, mỗi vòng nghe trọn +1; thanh 🎧 kiểu thanh máu dưới 🆕⏳✅ |
 | SPEAK-49 | `eae1f9f` | Notes thành bảng nhỏ trên bầu trời (dưới 🆕⏳✅ và thanh 🎧), không nằm trong chat; bỏ viền khi đang đọc; nhân vật không nhô lên khi tới lượt; ··· cao một dòng, rộng ≥80px; nút 🔊 có điện giật khi chờ và vòng chạy khi đọc như mọi nơi |
+| SPEAK-50 | `e152c26` | Bong bóng có đuôi ngay từ lúc mở; viền sáng khi đọc vẽ vào trong (không đổi cỡ); hết nhảy: bỏ chiều cao tối thiểu 20px thừa, khoảng cách giữa lượt và lề Notes tăng dần cùng bong bóng, nhịp mở êm hơn; số trên thanh 🎧 cố định bề rộng |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
