@@ -59,6 +59,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-32 | `7b27273` | Từ nằm trong câu hỏi giữ màu xanh lá/xanh dương như mọi nơi (không còn mực đen) |
 | SPEAK-33 | `84b20a0` | Câu hỏi (Q) in đậm, màu chữ thường thay cho màu cam; pinyin vẫn giữ màu cam riêng |
 | SPEAK-34 | `56126f7` | Speaking thành nhập vai kiểu Many Lives: không phụ đề (2 nhân vật đi vào, bong bóng trên đầu, không khung, cả màn focus là sân khấu) / phụ đề (chỉ chat 2 bên); câu dài tự cắt nhiều bong bóng |
+| SPEAK-35 | `818a820` | Mỗi thẻ một cảnh phủ cả màn: địa điểm theo nội dung (nha sĩ, quán ăn, trường, sân bay…), giờ trong ngày (sáng/trưa/hoàng hôn/đêm), nhân vật đổi theo thẻ |
 
 Hàm chính: `speakRoleHtml`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
@@ -737,6 +738,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-9 | `e9eb02a` | 🆕 ⏳ ✅ chỉ đếm thẻ/từ đến lượt học ngay lúc đó (trong giới hạn ngày), mọi mode, theater, Vocabulary; Again mặc định 30 phút |
 | BAR-10 | `c2f970e` | Điện thoại: thanh Copy/Delete luôn thẳng giữa thanh đáy, cả khi xoay dọc/ngang |
 | BAR-11 | `56126f7` | Nút phụ đề ở đầu thanh đáy; thanh đáy hiện cả trên máy tính khi học Speaking |
+| BAR-12 | `818a820` | Bề rộng nút thanh đáy tính lại sau khi ẩn/hiện Show/Again/Good (hết tràn trên điện thoại); Again/Good nền đặc trong focus |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
@@ -1025,6 +1027,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | LIVES-2 | `b02a0bc` | Sân khấu ảo: phông trời trôi, cảnh vật, hai nhân vật hoạt hình (chớp mắt, nhấp nhô, mấp máy miệng khi nói), bong bóng thoại tô từ đang đọc; nhập vai bằng micro: hiện lời bạn nói, chấm % khớp, tô xanh/đỏ từng từ, Try again |
 | LIVES-3 | `5e8de05` | Chỉ một ngôn ngữ trong cảnh, bỏ hết tiếng Việt; chọn ngôn ngữ bằng cờ (🇬🇧, 🇨🇳); 76 cảnh tiếng Trung viết theo văn hoá Trung Quốc; giọng đọc và micro theo ngôn ngữ; lượt của bạn không gợi ý, Show mới hiện câu; bỏ chấm % và Good/Again, cuối cảnh chỉ còn Diễn lại / Xong |
 | LIVES-4 | `2ecd697` | Thêm 🇯🇵 tiếng Nhật và 🇰🇷 tiếng Hàn, mỗi thứ tiếng đủ 76 cảnh viết theo văn hoá (kính ngữ, 존댓말/반말, お盆, 추석, 敷金・礼金, 보증금·월세…); giọng đọc và micro ja-JP / ko-KR; nút trong cảnh bằng tiếng đó; trên điện thoại chỉ hiện cờ |
+| LIVES-5 | `818a820` | Nhân vật đa dạng hơn: kính, mũ, râu, khuyên tai, nơ, áo cổ; bác sĩ mặc áo blouse |
 
 ## Cách dùng
 
