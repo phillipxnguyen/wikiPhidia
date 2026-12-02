@@ -72,6 +72,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-45 | `46e605b` | Click vào bong bóng là đọc lại bong bóng đó (trước đó click vào chữ mở bảng tra từ nên không có tiếng); từ xanh lá/xanh dương vẫn mở bảng của nó; click đúp hoặc E để sửa thẻ |
 | SPEAK-46 | `ad3ec0d` | Hết nhảy khi ··· thành câu: chiều cao bong bóng (và khoảng cách) tăng dần nên câu phía trên trượt lên êm; mọi bong bóng mới và ô ghi chú mở cùng kiểu; bỏ khoảng trống thừa của lượt chưa hiện |
 | SPEAK-47 | `2306104` | Búa Speaking theo nhịp mới: hiện và đập cùng lúc |
+| SPEAK-48 | `fc268fb` | Nghe là chính: hiện câu trả lời xong thì cả lượt hỏi–đáp tự lặp mãi tới khi chấm, mỗi vòng nghe trọn +1; thanh 🎧 kiểu thanh máu dưới 🆕⏳✅ |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
@@ -323,6 +324,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-226 | `d2c4b14` | Interpreter/YouTube: ô dịch của câu chỉ là nghĩa một từ ("linh hoạt" lọt từ notes vào) thì bỏ qua, hiện và đọc bản dịch máy; notes chỉ được nhặt làm bản dịch khi dài tương xứng với câu |
 | THEATER-227 | `bb52ff3` | Sửa lỗi Interpreter đang đọc câu thì nhảy lùi sang câu trước: chỉ nhắc YouTube phát khi thật sự cần phát (không phải lúc mặt trước đang đọc hay bạn vừa dừng); mặt trước không bao giờ theo video lùi về câu trước, video lạc đoạn thì dừng lại |
 | THEATER-228 | `2306104` | Búa hiện và đập cùng lúc: không còn hiện sẵn rồi lấy đà, vung xuống ngay và chạm sau 0,12 giây, loé + tia lửa đúng lúc chạm; cả cú 0,7 giây (theater và Speaking) |
+| THEATER-229 | `fc268fb` | Mỗi câu phát trọn từ đầu đến cuối (lặp, Interpreter mặt sau, hay chạy tiếp) +1 lần nghe; thanh 🎧 |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -562,6 +564,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-227 | `73d4c86` | Thứ tự học: mọi thẻ ôn (đến hạn, Done, vừa Again) xáo ngẫu nhiên tuyệt đối, cả phiên học theo ngôn ngữ; chỉ thẻ mới theo thứ tự (Lessons cũng vậy) |
 | FLASH-228 | `f82ce36` | Đổi ngôn ngữ khi học: lá cờ có cán hé vào từ mép trái, nghiêng xuống, vẫy rồi rút về |
 | FLASH-229 | `b01bffa` | Chỉ giữ font dễ đọc: 12 font web (Inter, Be Vietnam Pro, Manrope, Lexend, Work Sans, Montserrat, Source Serif 4, Literata, Lora, Merriweather, Bitter, Roboto Slab), 4 font máy, Noto cho Trung/Hàn/Nhật |
+| FLASH-230 | `fc268fb` | Mỗi lần đọc/phát trọn từ (mặt trước, mỗi vòng mặt sau, clip) +1 lần nghe; thanh 🎧 |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -734,6 +737,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-38 | `4fb5933` | Sửa màu từ sau khi đổi mức: đoạn gộp dùng danh sách từ cũ (trước khi đổi) nên từ của chính nó hiện xanh dương như từ chỗ khác; giờ làm mới ngay khi đổi mức và khi thêm từ |
 | DATA-39 | `877404b` | Kiểm tra: phần dọn câu trùng/bị nuốt chỉ chạy trong một bài, không đụng sang bài khác khi học All lessons hay task |
 | DATA-40 | `2d641e9` | Điểm chấm ở Easy/Medium/Hard không mất khi đồng bộ giữa máy/tab đang ở mức khác: gộp lấy lần chấm mới nhất của từng câu và từng đoạn gộp; căn lại hàng 🔍 (nhãn thẳng hàng đầu, ô gõ xuống dòng khi chật) |
+| DATA-41 | `fc268fb` | Luật ✅ mới: nghe đủ 100 lần (chỉnh 25–200 trong ⚙️, thay "Done after N Good") + lần chấm cuối Good; chưa đủ thì Good = mai ôn tiếp; thẻ ✅ theo luật cũ giữ nguyên ✅; số lần nghe lưu trong lịch ôn của thẻ |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
