@@ -5113,9 +5113,14 @@ const HAMMER_SVG = grip => `<svg viewBox="0 0 280 120" aria-hidden="true"><defs>
 function watchHammer(id, isAgain) {
   const vid = document.querySelector("#watchPop .w-video"), vr = vid && vid.getBoundingClientRect();
   if (!vr || !vr.width) return pillLand(id, isAgain);
+  hammerHit(vr, isAgain, () => watch && pillLand(id, isAgain));
+}
+
+function hammerHit(vr, isAgain, onHit) {
   const left = isAgain, dir = left ? 1 : -1, col = isAgain ? "#d64545" : "#1f9d55", grip = isAgain ? [ "#f07070", "#c43c3c", "#7e1f1f" ] : [ "#5fd38d", "#1f9d55", "#0f5c31" ];
   const f = .1 + .62 * Math.pow(Math.random(), 1.6), lo = Math.max(vr.left + 24, 371), hi = Math.min(vr.right - 24, innerWidth - 371);
   const cx = Math.round(Math.max(lo, Math.min(hi, vr.left + vr.width * (left ? f : 1 - f)))), cy = Math.round(Math.max(vr.top + vr.height * (.3 + Math.random() * .5), 194)), px = left ? cx - 363 : cx - 85, py = cy - 186;
+  if (innerWidth < 760) return hammerFlash(Math.round(vr.left + vr.width / 2), Math.round(vr.top + vr.height / 2), Math.round(Math.min(vr.width, vr.height) * .6), col, onHit);
   const hm = document.createElement("div");
   hm.className = "w-hammer " + (left ? "from-left" : "from-right");
   hm.innerHTML = HAMMER_SVG(grip);
@@ -5171,11 +5176,13 @@ function watchHammer(id, isAgain) {
     duration: 1000,
     fill: "forwards"
   }).finished.catch(() => {}).finally(() => hm.remove());
-  setTimeout(() => {
-    if (!watch) return;
+  setTimeout(() => hammerFlash(cx, cy, Math.round(vr.height * .6), col, onHit), 360);
+}
+
+function hammerFlash(cx, cy, fr, col, onHit) {
+  {
     const flash = document.createElement("div");
     flash.className = "w-flash";
-    const fr = Math.round(vr.height * .6);
     Object.assign(flash.style, {
       left: cx - fr + "px",
       top: cy - fr + "px",
@@ -5221,8 +5228,8 @@ function watchHammer(id, isAgain) {
       easing: "ease-out",
       fill: "forwards"
     }).finished.catch(() => {}).finally(() => flash.remove());
-    pillLand(id, isAgain);
-  }, 360);
+    if (onHit) onHit();
+  }
 }
 
 document.getElementById("watchPop").addEventListener("mouseover", e => {
@@ -15800,6 +15807,17 @@ function gradeCard(row, isAgain) {
   scheduleAutoSave();
   flushAutoSave();
   if (hoveredRowId === row.id) hoveredRowId = null;
+  const chat = !watch && !isAllLessons() && document.querySelector(".sp-role .sp-chat-in");
+  if (chat) {
+    speakStop();
+    if (dragGhost) {
+      dragGhost.remove();
+      dragGhost = null;
+    }
+    if (reducedMotion()) return render();
+    const r = chat.getBoundingClientRect();
+    return hammerHit(r.height ? r : document.querySelector(".sp-chat").getBoundingClientRect(), isAgain, () => setTimeout(render, 240));
+  }
   swipe(parts, isAgain ? -1 : 1, () => {
     if (isAllLessons()) {
       return mixNext();
