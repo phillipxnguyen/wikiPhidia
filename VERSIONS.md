@@ -748,6 +748,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-41 | `fc268fb` | Luật ✅ mới: nghe đủ 100 lần (chỉnh 25–200 trong ⚙️, thay "Done after N Good") + lần chấm cuối Good; chưa đủ thì Good = mai ôn tiếp; thẻ ✅ theo luật cũ giữ nguyên ✅; số lần nghe lưu trong lịch ôn của thẻ |
 | DATA-42 | `18e1b3f` | Bỏ tự tải file backup trước khi dọn dẹp (Clean up) và trước hai lần sửa tự động lúc mở app (pinyin, notes); Undo vẫn dùng được |
 | DATA-43 | `a438216` | Bộ đếm nghe thành trái tim đầy dần từ dưới lên (đỏ → vàng → xanh) + số 37/100; mỗi lần nghe hồi máu: tim đập, vòng xanh toả ra, +1 bay lên, tia sáng xanh; mọi mode |
+| DATA-44 | `5f15ed9` | Trái tim đếm nghe ra góc trên bên trái, dưới lá cờ, ở mọi mode (Speaking, flashcard, Interpreter; YouTube vẫn ở góc video), không nằm cạnh/dưới 🆕⏳✅; điện thoại dời bảng Notes xuống cho khỏi đè |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
