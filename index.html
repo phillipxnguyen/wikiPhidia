@@ -4602,7 +4602,7 @@ function watchTick() {
   for (let k = 0; k < L.length; k++) if (L[k].time <= t + .15) i = k; else break;
   if (i > watch.at && watch.from === watch.at && L[watch.at]) {
     watch.from = -1;
-    heardRow(L[watch.at]);
+    if (!watch.prefs.cabin || watchShownFront()) heardRow(L[watch.at]);
   }
   if (i > watch.at && (watch.prefs.loop && !watch.prefs.cabin || watchShownFront()) && L[watch.at] && !(watch.graded && watch.graded.has(L[watch.at].id))) {
     watchArm(watch.at);
@@ -10189,7 +10189,7 @@ let speakHeardSet = {
 
 function speakHeardSeg(el) {
   const row = getCurrentSingleCardRow();
-  if (!row || !el || !el.dataset.k || !el.dataset.k.startsWith(row.id + ":")) return;
+  if (!row || row.aHidden || !el || !el.dataset.k || !el.dataset.k.startsWith(row.id + ":")) return;
   if (speakHeardSet.id !== row.id) speakHeardSet = {
     id: row.id,
     keys: new Set
@@ -10498,7 +10498,7 @@ function heardCtx() {
       item: item
     } : null;
   }
-  if (currentView !== "study" || !groupState || isAllLessons()) return null;
+  if (currentView !== "study" || !watch && (!groupState || isAllLessons())) return null;
   const row = watch ? watch.lines[watch.at] : getCurrentSingleCardRow();
   return row ? {
     st: srsOf(row),
@@ -10516,7 +10516,7 @@ function heardBump(ctx) {
 }
 
 function heardRow(row) {
-  if (row && currentView === "study" && groupState) heardBump({
+  if (row && currentView === "study" && (groupState || watch)) heardBump({
     st: srsOf(row),
     row: row
   });
@@ -10525,7 +10525,7 @@ function heardRow(row) {
 function heardPass(row) {
   if (currentView !== "vocab" || !row) return;
   const item = vocabStudying && currentVocabItem();
-  if (item && item.card === row) heardBump({
+  if (item && item.card === row && vocabSession && (vocabSession.flipped || vocabViewOnly(item))) heardBump({
     st: vocabStateOf(item),
     item: item
   });
@@ -10554,8 +10554,9 @@ function heardPaint(pulse) {
   el.classList.toggle("full", n >= t);
   el.title = n >= t ? "Heard enough: a Good now makes it Done" : `Heard ${n} of ${t} times`;
   const r = host.getBoundingClientRect(), w = el.offsetWidth;
-  el.style.left = Math.round(r.left + r.width / 2 - w / 2) + "px";
-  el.style.top = Math.round(r.bottom + 12) + "px";
+  const beside = !!watch && currentView === "study";
+  el.style.left = Math.round(beside ? r.right + 16 : r.left + r.width / 2 - w / 2) + "px";
+  el.style.top = Math.round(beside ? r.top + r.height / 2 - el.offsetHeight / 2 : r.bottom + 12) + "px";
   if (!pulse || reducedMotion()) return;
   el.classList.remove("hit");
   void el.offsetWidth;
@@ -26272,7 +26273,6 @@ function sayVocabWord(item) {
   });
   utter.onerror = done;
   utter.onend = () => {
-    if (token === vocabTtsToken) heardPass(item.card);
     done();
     btn && btn.classList.remove("sound-wait");
     const bar = card.querySelector(".vc-time i");
