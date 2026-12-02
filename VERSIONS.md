@@ -62,8 +62,9 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-35 | `818a820` | Mỗi thẻ một cảnh phủ cả màn: địa điểm theo nội dung (nha sĩ, quán ăn, trường, sân bay…), giờ trong ngày (sáng/trưa/hoàng hôn/đêm), nhân vật đổi theo thẻ |
 | SPEAK-36 | `43ed1a9` | Hint/Show không vẽ lại màn (hết nháy): bong bóng trả lời hiện lần lượt như chat, rồi Notes; sân khấu nằm gọn giữa thanh trên và thanh dưới, bong bóng/Notes dài cuộn trong chỗ của nó; nhận cảnh theo đầu từ (Great ≠ eat), thêm niềng răng |
 | SPEAK-37 | `705f2b6` | Bỏ hẳn Speaking cũ (tờ giấy, Hint, không tiếng): hội thoại 2 người như chat AI, có giọng đọc riêng mỗi người, bong bóng hiện theo giọng đọc, chat ở giữa nối tiếp qua các thẻ (6 thẻ gần nhất), 2 nhân vật to ở 2 góc dưới tràn màn, cảnh và nhân vật theo bài; Notes thành ghi chú nhỏ trong chat; ··· căn giữa |
+| SPEAK-38 | `acdc5a0` | Chữ chạy theo giọng đọc (karaoke như Many Lives, tự chạy theo nhịp khi giọng không báo vị trí); dùng nút 🔊 và tốc độ có sẵn ở thanh trên; chat rộng tới ~1040px; Show xám sau khi hiện |
 
-Hàm chính: `speakRoleHtml`, `speakRun`, `speakLine`, `speakToggle`, `speakFit`, `speakScene`, `speakHistoryHtml`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
+Hàm chính: `speakRoleHtml`, `speakRun`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakHistoryHtml`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
 ### FULL: ☰ Full / ☰ List (danh sách thẻ)
 | Mã | Commit | Là gì |
