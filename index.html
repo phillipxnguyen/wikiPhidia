@@ -10112,7 +10112,7 @@ function speakSegs(html) {
 }
 
 function speakSay(field, row, html, who, extra) {
-  return `<div class="cell ${field === "a" && row.aHidden ? "hidden" : "shown"} sp-say ${who}${extra ? " " + extra : ""}" data-field="${field}">${speakSegs(html).map((h, i) => `<span class="sp-seg" data-k="${row.id}:${field}:${i}">${h}</span>`).join("")}</div>`;
+  return `<div class="cell ${field === "a" && row.aHidden ? "hidden" : "shown"} sp-say ${who}${extra ? " " + extra : ""}" data-field="${field}">${speakSegs(html).map((h, i) => `<span class="sp-seg" data-k="${row.id}:${field}:${i}"><span class="sp-txt">${h}</span></span>`).join("")}</div>`;
 }
 
 function speakWrap(seg) {
@@ -10213,6 +10213,37 @@ function speakTalk(who, seg) {
 
 function speakFlush() {
   document.querySelectorAll(".sp-role .pend").forEach(el => el.classList.remove("pend"));
+  document.querySelectorAll(".sp-typing, .sp-wait.leaving").forEach(el => el.remove());
+}
+
+const SPEAK_DOTS = '<span class="sp-seg"><i class="lv-dots"><b></b><b></b><b></b></i></span>';
+
+function speakMorph(seg, from) {
+  const to = seg.getBoundingClientRect(), txt = seg.querySelector(":scope > .sp-txt");
+  if (!to.width || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  seg.style.overflow = "hidden";
+  const grow = seg.animate([ {
+    width: Math.round(from.width) + "px",
+    height: Math.round(from.height) + "px"
+  }, {
+    width: Math.round(to.width) + "px",
+    height: Math.round(to.height) + "px"
+  } ], {
+    duration: 380,
+    easing: "cubic-bezier(.2, .8, .2, 1)"
+  });
+  grow.onfinish = grow.oncancel = () => seg.style.overflow = "";
+  if (txt) txt.animate([ {
+    opacity: 0
+  }, {
+    opacity: 0,
+    offset: .4
+  }, {
+    opacity: 1
+  } ], {
+    duration: 460,
+    easing: "ease-out"
+  });
 }
 
 function speakStop() {
@@ -10287,10 +10318,34 @@ function speakRun(keys) {
     if (i >= keys.length) return finish();
     const el = find(keys[i++]);
     if (!el) return step();
-    const fresh = el.classList.contains("pend");
+    const fresh = el.classList.contains("pend"), chat = el.closest(".sp-chat"), say = el.closest(".sp-say");
+    const first = fresh && el.classList.contains("sp-seg") && say && !say.classList.contains("sp-wait") && !say.querySelector(".sp-seg:not(.pend)");
+    const wait = first && say.classList.contains("you") && chat && chat.querySelector(".sp-wait");
+    if (wait) {
+      const r = wait.querySelector(".sp-seg").getBoundingClientRect();
+      wait.remove();
+      return go(el, fresh, chat, r);
+    }
+    if (first && say.classList.contains("them")) {
+      const typing = document.createElement("div");
+      typing.className = "sp-say them sp-wait sp-typing in";
+      typing.innerHTML = SPEAK_DOTS;
+      say.before(typing);
+      if (chat) chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
+      return setTimeout(() => {
+        if (tok !== speakTok) return typing.remove();
+        const r = typing.firstElementChild.getBoundingClientRect();
+        typing.remove();
+        go(el, fresh, chat, r);
+      }, 700);
+    }
+    go(el, fresh, chat, null);
+  };
+  const go = (el, fresh, chat, from) => {
     el.classList.remove("pend");
-    if (fresh) el.classList.add("in");
-    const chat = el.closest(".sp-chat");
+    if (fresh) {
+      if (from) speakMorph(el, from); else el.classList.add("in");
+    }
     if (chat) chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
     const text = el.classList.contains("sp-seg") && !el.closest(".sp-wait") ? el.textContent.trim() : "";
     if (!text) {
@@ -10401,6 +10456,11 @@ function renderSingleCard(visibleRows) {
     t.innerHTML = html;
     const chat = t.firstElementChild.querySelector(".sp-chat"), old = prev.querySelector(".sp-chat"), keep = old.scrollTop;
     chat.querySelectorAll("[data-k]").forEach(x => (pend.has(x.dataset.k) || !had.has(x.dataset.k)) && x.classList.add("pend"));
+    const ow = old.querySelector(".sp-wait"), you = chat.querySelector(".sp-say.you .sp-seg.pend");
+    if (ow && !chat.querySelector(".sp-wait") && you) {
+      ow.classList.add("leaving");
+      you.closest(".sp-say").before(ow);
+    }
     old.replaceWith(chat);
     chat.scrollTop = keep;
     prev.classList.remove("enter");
