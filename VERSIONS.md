@@ -77,6 +77,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-50 | `e152c26` | Bong bóng có đuôi ngay từ lúc mở; viền sáng khi đọc vẽ vào trong (không đổi cỡ); hết nhảy: bỏ chiều cao tối thiểu 20px thừa, khoảng cách giữa lượt và lề Notes tăng dần cùng bong bóng, nhịp mở êm hơn; số trên thanh 🎧 cố định bề rộng |
 | SPEAK-51 | `18e1b3f` | Nút Show sau khi hiện thành ▶/⏸ như các mode khác; thanh 🎧 cách hàng 🆕⏳✅ 12px, bảng Notes cách thanh 12px; chat dài tràn lên khỏi màn hình, nằm dưới thanh trên và mờ dần ở đó |
 | SPEAK-52 | `cc01820` | Viền khi đọc thành ánh sáng mềm (viền mờ bên trong + quầng nhẹ), hiện và tắt dần trong 0,5 giây, không còn bật giật |
+| SPEAK-53 | `60dd15a` | Chỉ đếm lần nghe sau khi Show, câu hỏi đọc ở mặt trước không tính |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
@@ -329,6 +330,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-227 | `bb52ff3` | Sửa lỗi Interpreter đang đọc câu thì nhảy lùi sang câu trước: chỉ nhắc YouTube phát khi thật sự cần phát (không phải lúc mặt trước đang đọc hay bạn vừa dừng); mặt trước không bao giờ theo video lùi về câu trước, video lạc đoạn thì dừng lại |
 | THEATER-228 | `2306104` | Búa hiện và đập cùng lúc: không còn hiện sẵn rồi lấy đà, vung xuống ngay và chạm sau 0,12 giây, loé + tia lửa đúng lúc chạm; cả cú 0,7 giây (theater và Speaking) |
 | THEATER-229 | `fc268fb` | Mỗi câu phát trọn từ đầu đến cuối (lặp, Interpreter mặt sau, hay chạy tiếp) +1 lần nghe; thanh 🎧 |
+| THEATER-230 | `60dd15a` | Thanh 🎧 hiện trong theater (bên cạnh 🆕⏳✅ ở thanh trên) và đếm thật (trước đó không đếm vì theater chạy ngoài nhóm học); Interpreter chỉ đếm sau khi hiện câu |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -569,6 +571,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-228 | `f82ce36` | Đổi ngôn ngữ khi học: lá cờ có cán hé vào từ mép trái, nghiêng xuống, vẫy rồi rút về |
 | FLASH-229 | `b01bffa` | Chỉ giữ font dễ đọc: 12 font web (Inter, Be Vietnam Pro, Manrope, Lexend, Work Sans, Montserrat, Source Serif 4, Literata, Lora, Merriweather, Bitter, Roboto Slab), 4 font máy, Noto cho Trung/Hàn/Nhật |
 | FLASH-230 | `fc268fb` | Mỗi lần đọc/phát trọn từ (mặt trước, mỗi vòng mặt sau, clip) +1 lần nghe; thanh 🎧 |
+| FLASH-231 | `60dd15a` | Chỉ đếm lần nghe ở mặt sau; mặt trước không tính |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
