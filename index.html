@@ -3173,6 +3173,7 @@ window.onYouTubeIframeAPIReady = function(){
   .heard-hp{position:fixed;z-index:990;display:flex;align-items:center;gap:6px;height:22px;padding:0 10px 0 8px;border-radius:11px;background:color-mix(in srgb, var(--surface) 88%, transparent);box-shadow:0 2px 8px rgba(0,0,0,.12);color:var(--text);font-size:12px;line-height:16px;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none;}
   .heard-hp[hidden]{display:none;}
   .heard-hp .hp-ico{font-size:12px;}
+  .heard-hp .hp-n{min-width:56px;text-align:right;}
   .heard-hp .hp-bar{position:relative;width:96px;height:8px;border-radius:4px;background:color-mix(in srgb, var(--text) 14%, transparent);overflow:hidden;}
   .heard-hp .hp-bar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:4px;transition:width .4s cubic-bezier(.2, .8, .2, 1), background-color .4s;}
   .heard-hp.full .hp-n{color:var(--done-color);}
@@ -3202,7 +3203,7 @@ window.onYouTubeIframeAPIReady = function(){
   .sp-chat::-webkit-scrollbar{display:none;}
   .sp-chat-in{display:flex;flex-direction:column;gap:12px;margin-top:auto;}
   .sp-say{display:flex;flex-direction:column;gap:8px;min-width:0;}
-  .sp-say.cell{padding:0;margin:0;overflow:visible;background:none;border:0;}
+  .sp-say.cell{min-height:0;padding:0;margin:0;overflow:visible;background:none;border:0;}
   .sp-say.them{align-items:flex-start;}
   .sp-say.you{align-items:flex-end;}
   .sp-seg{display:block;box-sizing:border-box;width:fit-content;max-width:80%;padding:12px 16px;border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,.12);font-size:20px;line-height:28px;overflow-wrap:break-word;transition:box-shadow .2s;}
@@ -3210,6 +3211,7 @@ window.onYouTubeIframeAPIReady = function(){
   .sp-say.you .sp-seg{background:linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);border-bottom-right-radius:4px;}
   .sp-w{border-radius:4px;transition:background-color .1s;}
   .sp-w.on{background:var(--word-mark);}
+  .sp-seg.now{box-shadow:inset 0 0 0 2px var(--accent), 0 4px 12px rgba(0,0,0,.12);}
   .sp-say.old .sp-seg{font-size:16px;line-height:24px;padding:8px 12px;opacity:.72;}
   .sp-wait .sp-seg{display:flex;align-items:center;justify-content:center;min-width:80px;height:52px;color:var(--text-2);}
   .sp-wait .lv-dots{align-items:center;}
@@ -10267,32 +10269,45 @@ function speakGrow(el, from) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
   const to = el.getBoundingClientRect(), cs = getComputedStyle(el), txt = el.querySelector(":scope > .sp-txt"), you = !!el.closest(".sp-say.you");
   if (!to.height) return 0;
-  let prev = el.previousElementSibling;
-  while (prev && getComputedStyle(prev).display === "none") prev = prev.previousElementSibling;
-  const gap = from || el.classList.contains("sp-note") ? 0 : prev ? 8 : 0, dur = 360, easing = "cubic-bezier(.2, .8, .2, 1)";
-  const h0 = from ? Math.round(from.height) : 0, pad = from ? cs.paddingTop : "0px", padB = from ? cs.paddingBottom : "0px";
+  const shown = n => {
+    while (n && getComputedStyle(n).display === "none") n = n.previousElementSibling;
+    return n;
+  };
+  const prev = shown(el.previousElementSibling), say = el.parentElement && el.parentElement.classList.contains("sp-say") ? el.parentElement : null;
+  const outer = !from && !prev && !!say && !!shown(say.previousElementSibling), gap = from || el.classList.contains("sp-note") || !prev ? 0 : 8, dur = 400, easing = "cubic-bezier(.4, 0, .2, 1)";
+  const h0 = from ? Math.round(from.height) : 0, pad = from ? cs.paddingTop : "0px", padB = from ? cs.paddingBottom : "0px", mb = from ? cs.marginBottom : "0px";
   el.style.overflow = "hidden";
   const grow = el.animate([ {
     height: h0 + "px",
     paddingTop: pad,
     paddingBottom: padB,
-    marginTop: -gap + "px"
+    marginTop: -gap + "px",
+    marginBottom: mb
   }, {
     height: Math.round(to.height) + "px",
     paddingTop: cs.paddingTop,
     paddingBottom: cs.paddingBottom,
-    marginTop: "0px"
+    marginTop: "0px",
+    marginBottom: cs.marginBottom
   } ], {
     duration: dur,
     easing: easing
   });
   grow.onfinish = grow.oncancel = () => el.style.overflow = "";
+  if (outer) say.animate([ {
+    marginTop: "-12px"
+  }, {
+    marginTop: "0px"
+  } ], {
+    duration: dur,
+    easing: easing
+  });
   if (from) {
-    const dx = Math.max(0, Math.round(to.width - from.width));
+    const dx = Math.max(0, Math.round(to.width - from.width)), corners = [ cs.borderTopLeftRadius, cs.borderTopRightRadius, cs.borderBottomRightRadius, cs.borderBottomLeftRadius ].join(" ");
     el.animate([ {
-      clipPath: `inset(0 ${you ? 0 : dx}px 0 ${you ? dx : 0}px round 20px)`
+      clipPath: `inset(0 ${you ? 0 : dx}px 0 ${you ? dx : 0}px round ${corners})`
     }, {
-      clipPath: "inset(0 0 0 0 round 20px)"
+      clipPath: `inset(0 0 0 0 round ${corners})`
     } ], {
       duration: dur,
       easing: easing
