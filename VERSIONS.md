@@ -70,8 +70,9 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-43 | `0965956` | Chấm Good/Again bằng búa của theater (xanh từ phải, đỏ từ trái) đập vào đoạn chat, loé màu + tia lửa, thẻ sau hiện ngay sau cú đập; điện thoại chỉ loé + tia lửa |
 | SPEAK-44 | `093c29b` | Búa không ngẫu nhiên: luôn đập đúng giữa khung chat, cùng một góc vung |
 | SPEAK-45 | `46e605b` | Click vào bong bóng là đọc lại bong bóng đó (trước đó click vào chữ mở bảng tra từ nên không có tiếng); từ xanh lá/xanh dương vẫn mở bảng của nó; click đúp hoặc E để sửa thẻ |
+| SPEAK-46 | `ad3ec0d` | Hết nhảy khi ··· thành câu: chiều cao bong bóng (và khoảng cách) tăng dần nên câu phía trên trượt lên êm; mọi bong bóng mới và ô ghi chú mở cùng kiểu; bỏ khoảng trống thừa của lượt chưa hiện |
 
-Hàm chính: `speakRoleHtml`, `speakRun`, `speakMorph`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
+Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
 ### FULL: ☰ Full / ☰ List (danh sách thẻ)
 | Mã | Commit | Là gì |
