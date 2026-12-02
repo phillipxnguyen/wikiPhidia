@@ -65,6 +65,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-38 | `acdc5a0` | Chữ chạy theo giọng đọc (karaoke như Many Lives, tự chạy theo nhịp khi giọng không báo vị trí); dùng nút 🔊 và tốc độ có sẵn ở thanh trên; chat rộng tới ~1040px; Show xám sau khi hiện |
 | SPEAK-39 | `3ac7955` | Miệng chỉ cử động khi giọng đang thật sự đọc, theo từng từ (đứng yên lúc giọng chưa bắt đầu hay ngắt); bỏ các thẻ đã qua khỏi chat |
 | SPEAK-40 | `e4cd0b5` | ··· và câu chữ là một bong bóng: người kia "gõ" ··· rồi bong bóng giãn mượt ra thành câu đầu, chữ hiện dần; Show giãn ··· bên bạn thành câu trả lời |
+| SPEAK-41 | `fb8bba6` | Karaoke chỉ tô từ đang đọc như Many Lives, bỏ làm mờ các từ chưa đọc |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakMorph`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
