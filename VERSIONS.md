@@ -58,8 +58,9 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-31 | `d065cfb` | Câu hỏi to hơn 6px chỉ trên tờ Speaking (26/20, điện thoại 24/18); list và ô sửa trả về như cũ |
 | SPEAK-32 | `7b27273` | Từ nằm trong câu hỏi giữ màu xanh lá/xanh dương như mọi nơi (không còn mực đen) |
 | SPEAK-33 | `84b20a0` | Câu hỏi (Q) in đậm, màu chữ thường thay cho màu cam; pinyin vẫn giữ màu cam riêng |
+| SPEAK-34 | `56126f7` | Speaking thành nhập vai kiểu Many Lives: không phụ đề (2 nhân vật đi vào, bong bóng trên đầu, không khung, cả màn focus là sân khấu) / phụ đề (chỉ chat 2 bên); câu dài tự cắt nhiều bong bóng |
 
-Hàm chính: `ieltsPaperHtml`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
+Hàm chính: `speakRoleHtml`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
 ### FULL: ☰ Full / ☰ List (danh sách thẻ)
 | Mã | Commit | Là gì |
@@ -735,6 +736,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-8 | `f266b4e` | Hiệu ứng bộ đếm khi đổi giới hạn: một nhịp phồng nhẹ + vòng mờ, bỏ nảy đàn hồi và xoay; số lăn trong 1 giây |
 | BAR-9 | `e9eb02a` | 🆕 ⏳ ✅ chỉ đếm thẻ/từ đến lượt học ngay lúc đó (trong giới hạn ngày), mọi mode, theater, Vocabulary; Again mặc định 30 phút |
 | BAR-10 | `c2f970e` | Điện thoại: thanh Copy/Delete luôn thẳng giữa thanh đáy, cả khi xoay dọc/ngang |
+| BAR-11 | `56126f7` | Nút phụ đề ở đầu thanh đáy; thanh đáy hiện cả trên máy tính khi học Speaking |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
