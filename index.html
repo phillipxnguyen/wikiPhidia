@@ -3180,9 +3180,8 @@ window.onYouTubeIframeAPIReady = function(){
   .sp-actor.you .sp-body{animation-delay:-1.5s;}
   .sp-actor .lv-av{display:block;width:100%;height:100%;}
   .sp-actor .lv-eyes{transform-origin:60px 66px;animation:lvBlink 4s infinite;}
-  .sp-actor.talking{transform:translateY(-8px);}
+  .sp-cast[data-turn="T"] .sp-actor.them, .sp-cast[data-turn="Y"] .sp-actor.you{transform:translateY(-8px);}
   .sp-actor.talking .lv-mouth{animation:lvTalk .18s ease-in-out infinite alternate;}
-  .sp-actor.talking .sp-body{animation:lvNod .6s ease-in-out infinite alternate;}
   .sp-cast[data-turn="T"] .sp-actor.you, .sp-cast[data-turn="Y"] .sp-actor.them{filter:saturate(.8) brightness(.94);}
   .sp-role.enter .sp-actor.them{animation:spInL .7s ease-out;}
   .sp-role.enter .sp-actor.you{animation:spInR .7s ease-out;}
@@ -10155,7 +10154,7 @@ function speakMark(seg, at) {
   });
 }
 
-let speakSceneCache = null, speakTok = 0, speakBusy = false, speakLog = [], speakLogKey = "";
+let speakSceneCache = null, speakTok = 0, speakBusy = false;
 
 const SPEAK_SCENES = [
   { re: /\b(?:dentist|orthodont|brace|bracket|doctor|hospital|clinic|nurse|sick|ill\b|health|medicine|tooth|teeth)|医|病|牙|歯|병원|의사|치과|아프/i, props: [ "🏥", "🩺", "💊" ], coat: true },
@@ -10197,20 +10196,6 @@ function speakSceneHtml(sc) {
   return `<div class="sp-scene t-${sc.time}" aria-hidden="true">${sky}<i class="sp-cloud c1"></i><i class="sp-cloud c2"></i><span class="sp-prop p1">${sc.props[0]}</span><span class="sp-prop p2">${sc.props[1]}</span><span class="sp-prop p3">${sc.props[2]}</span><i class="sp-land"></i></div>`;
 }
 
-function speakRemember(id) {
-  if (speakLogKey !== String(currentLessonId)) {
-    speakLog = [];
-    speakLogKey = String(currentLessonId);
-  }
-  speakLog = speakLog.filter(x => x !== id).concat(id).slice(-6);
-}
-
-function speakHistoryHtml(row) {
-  if (speakLogKey !== String(currentLessonId)) return "";
-  const segs = (r, f, html) => speakSegs(html).map((h, i) => `<span class="sp-seg" data-k="${r.id}:${f}:${i}">${h}</span>`).join("");
-  return speakLog.filter(id => id !== String(row.id)).map(id => rows.find(r => String(r.id) === id)).filter(Boolean).map(r => hasAnswer(r) ? `<div class="sp-say them old">${segs(r, "q", qCellContent(r))}</div><div class="sp-say you old">${segs(r, "a", aCellContent(r))}</div>` : `<div class="sp-say you old">${segs(r, "q", qCellContent(r))}</div>`).join("");
-}
-
 function speakVoice(lang, who) {
   const list = sameLangVoices(lang), main = pickVoice(lang);
   if (who !== "Y" || list.length < 2) return main;
@@ -10223,8 +10208,6 @@ function speakTalk(who, seg) {
   const cast = document.querySelector(".sp-cast");
   if (cast) cast.dataset.turn = who || "";
   if (!who) return;
-  const a = document.querySelector(`.sp-actor[data-who="${who}"]`);
-  if (a) a.classList.add("talking");
   if (seg) seg.classList.add("now");
 }
 
@@ -10244,12 +10227,15 @@ function speakStop() {
 function speakLine(seg, who, tok, next, stop) {
   const text = speakWrap(seg), rate = ttsSpeed || 1, cjk = /[぀-ヿ㐀-鿿가-힯]/.test(text), per = Math.round((cjk ? 220 : 66) / rate);
   seg.classList.add("reading");
-  let over = false, heard = false, timer = 0, began = 0;
+  const actor = document.querySelector(`.sp-actor[data-who="${who}"]`), mouth = on => actor && actor.classList.toggle("talking", on);
+  let over = false, heard = false, timer = 0, began = 0, shut = 0;
   const end = ok => {
     if (over) return;
     over = true;
     clearTimeout(safety);
     clearInterval(timer);
+    clearTimeout(shut);
+    mouth(false);
     seg.classList.remove("reading");
     seg.querySelectorAll(".sp-w").forEach(w => w.classList.remove("on"));
     if (tok !== speakTok) return;
@@ -10257,6 +10243,7 @@ function speakLine(seg, who, tok, next, stop) {
   };
   const guess = () => {
     began = performance.now();
+    mouth(true);
     timer = setInterval(() => heard || over || speakMark(seg, Math.floor((performance.now() - began) / per)), 60);
   };
   const safety = setTimeout(() => end(true), 6000 + text.length * per * 2);
@@ -10273,6 +10260,10 @@ function speakLine(seg, who, tok, next, stop) {
     if (tok !== speakTok || over) return;
     heard = true;
     speakMark(seg, e.charIndex);
+    const word = (text.slice(e.charIndex).match(/^\S+/) || [ "" ])[0], cjk1 = /[぀-ヿ㐀-鿿]/.test(word);
+    mouth(true);
+    clearTimeout(shut);
+    shut = setTimeout(() => mouth(false), (cjk1 ? 1 : Math.max(1, word.length)) * per + 120);
   };
   u.onend = () => end(true);
   u.onerror = e => end(e.error !== "interrupted" && e.error !== "canceled");
@@ -10363,7 +10354,7 @@ function speakRoleHtml(row, enter) {
   const own = row.aHidden || words.length ? "" : cardNotesHtml(row);
   const list = words.length ? `<ol style="--pnd:${String(words.length).length}">` + words.map((i, n) => `<li><span class="pn">${n + 1}.</span><b>${escapeHtml(i.term)}</b>${i.meaning ? " — " + meaningHtml(i.meaning) : ""}</li>`).join("") + "</ol>" : own;
   const note = list && list.trim() ? `<div class="sp-note" data-k="${row.id}:n">${list}</div>` : "";
-  const chat = `<div class="sp-chat"><div class="sp-chat-in">${speakHistoryHtml(row)}${ask}${reply}${note}</div></div>`, attrs = `data-view="${view}" data-lesson="${escapeAttr(String(currentLessonId))}"`;
+  const chat = `<div class="sp-chat"><div class="sp-chat-in">${ask}${reply}${note}</div></div>`, attrs = `data-view="${view}" data-lesson="${escapeAttr(String(currentLessonId))}"`;
   if (view === "subs") return `<article class="sp-role subs" ${attrs}>${chat}</article>`;
   const sc = speakScene(), seed = String(currentLessonId), them = livesLook("Them · " + seed, false), you = livesLook("You · " + seed, true);
   them.kid = you.kid = false;
@@ -10390,8 +10381,7 @@ function renderSingleCard(visibleRows) {
   if (!bodyEl) return;
   const row = visibleRows[0];
   if (progressEl) progressEl.innerHTML = progressBadgesHtml(modeKey(), [ row.id ]);
-  const firstShow = lastShownCardId !== row.id, was = bodyEl.querySelector(":scope > .sp-role") && bodyEl.dataset.id;
-  if (firstShow && was && was !== String(row.id) && rows.some(r => String(r.id) === was)) speakRemember(was);
+  const firstShow = lastShownCardId !== row.id;
   if (firstShow) {
     lastShownCardId = row.id;
     row.qHidden = entryHidden(row).q;
