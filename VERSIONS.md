@@ -69,6 +69,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-42 | `4d0cf8e` | Chuyển ··· → chữ mượt hơn: câu dàn sẵn đủ cỡ rồi mở dần (không dàn chữ lại từng khung hình, hết giật), giọng đọc bắt đầu khi bong bóng đã mở; ··· gõ 0,5 giây |
 | SPEAK-43 | `0965956` | Chấm Good/Again bằng búa của theater (xanh từ phải, đỏ từ trái) đập vào đoạn chat, loé màu + tia lửa, thẻ sau hiện ngay sau cú đập; điện thoại chỉ loé + tia lửa |
 | SPEAK-44 | `093c29b` | Búa không ngẫu nhiên: luôn đập đúng giữa khung chat, cùng một góc vung |
+| SPEAK-45 | `46e605b` | Click vào bong bóng là đọc lại bong bóng đó (trước đó click vào chữ mở bảng tra từ nên không có tiếng); từ xanh lá/xanh dương vẫn mở bảng của nó; click đúp hoặc E để sửa thẻ |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakMorph`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
