@@ -3207,6 +3207,7 @@ window.onYouTubeIframeAPIReady = function(){
   .sp-note ol{margin:0;padding:0;list-style:none;}
   .sp-note .pn{display:inline-block;min-width:24px;color:var(--text-2);}
   .sp-role .pend{display:none !important;}
+  .sp-chat-in > .sp-say:not(:has(> :not(.pend))){display:none;}
   .sp-role .in{animation:spMsg .35s ease-out;}
   @keyframes spMsg{from{opacity:0;transform:translateY(12px) scale(.96);}}
   .sp-scene{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg, #8cc8f2, #d8eefc 70%);}
@@ -10224,17 +10225,47 @@ function speakFlush() {
 
 const SPEAK_DOTS = '<span class="sp-seg"><i class="lv-dots"><b></b><b></b><b></b></i></span>';
 
-function speakMorph(seg, from) {
-  const to = seg.getBoundingClientRect(), txt = seg.querySelector(":scope > .sp-txt"), you = !!seg.closest(".sp-say.you");
-  if (!to.width || matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
-  const dx = Math.max(0, Math.round(to.width - from.width)), dy = Math.max(0, Math.round(to.height - from.height));
-  seg.animate([ {
-    clipPath: `inset(${dy}px ${you ? 0 : dx}px 0 ${you ? dx : 0}px round 20px)`
+function speakGrow(el, from) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+  const to = el.getBoundingClientRect(), cs = getComputedStyle(el), txt = el.querySelector(":scope > .sp-txt"), you = !!el.closest(".sp-say.you");
+  if (!to.height) return 0;
+  let prev = el.previousElementSibling;
+  while (prev && getComputedStyle(prev).display === "none") prev = prev.previousElementSibling;
+  const gap = from ? 0 : el.classList.contains("sp-note") ? 12 : prev ? 8 : 0, dur = 360, easing = "cubic-bezier(.2, .8, .2, 1)";
+  const h0 = from ? Math.round(from.height) : 0, pad = from ? cs.paddingTop : "0px", padB = from ? cs.paddingBottom : "0px";
+  el.style.overflow = "hidden";
+  const grow = el.animate([ {
+    height: h0 + "px",
+    paddingTop: pad,
+    paddingBottom: padB,
+    marginTop: -gap + "px"
   }, {
-    clipPath: "inset(0 0 0 0 round 20px)"
+    height: Math.round(to.height) + "px",
+    paddingTop: cs.paddingTop,
+    paddingBottom: cs.paddingBottom,
+    marginTop: "0px"
   } ], {
-    duration: 320,
-    easing: "cubic-bezier(.2, .8, .2, 1)"
+    duration: dur,
+    easing: easing
+  });
+  grow.onfinish = grow.oncancel = () => el.style.overflow = "";
+  if (from) {
+    const dx = Math.max(0, Math.round(to.width - from.width));
+    el.animate([ {
+      clipPath: `inset(0 ${you ? 0 : dx}px 0 ${you ? dx : 0}px round 20px)`
+    }, {
+      clipPath: "inset(0 0 0 0 round 20px)"
+    } ], {
+      duration: dur,
+      easing: easing
+    });
+  } else el.animate([ {
+    opacity: 0
+  }, {
+    opacity: 1
+  } ], {
+    duration: dur,
+    easing: "ease-out"
   });
   if (txt) txt.animate([ {
     opacity: 0
@@ -10244,10 +10275,17 @@ function speakMorph(seg, from) {
   }, {
     opacity: 1
   } ], {
-    duration: 380,
+    duration: dur + 60,
     easing: "ease-out"
   });
-  return 320;
+  const chat = el.closest(".sp-chat"), end = performance.now() + dur + 20;
+  const pin = () => {
+    if (!chat || !chat.isConnected) return;
+    chat.scrollTop = chat.scrollHeight;
+    if (performance.now() < end) requestAnimationFrame(pin);
+  };
+  pin();
+  return dur;
 }
 
 function speakStop() {
@@ -10347,12 +10385,8 @@ function speakRun(keys) {
   };
   const go = (el, fresh, chat, from) => {
     el.classList.remove("pend");
-    let hold = 0;
-    if (from && chat) chat.scrollTop = chat.scrollHeight;
-    if (fresh) {
-      if (from) hold = speakMorph(el, from); else el.classList.add("in");
-    }
-    if (chat && !from) chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
+    const hold = fresh ? speakGrow(el, from) : 0;
+    if (!hold && chat) chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
     if (hold) return setTimeout(() => tok === speakTok && say(el, fresh), hold);
     say(el, fresh);
   };
