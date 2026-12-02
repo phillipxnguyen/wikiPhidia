@@ -60,8 +60,9 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-33 | `84b20a0` | Câu hỏi (Q) in đậm, màu chữ thường thay cho màu cam; pinyin vẫn giữ màu cam riêng |
 | SPEAK-34 | `56126f7` | Speaking thành nhập vai kiểu Many Lives: không phụ đề (2 nhân vật đi vào, bong bóng trên đầu, không khung, cả màn focus là sân khấu) / phụ đề (chỉ chat 2 bên); câu dài tự cắt nhiều bong bóng |
 | SPEAK-35 | `818a820` | Mỗi thẻ một cảnh phủ cả màn: địa điểm theo nội dung (nha sĩ, quán ăn, trường, sân bay…), giờ trong ngày (sáng/trưa/hoàng hôn/đêm), nhân vật đổi theo thẻ |
+| SPEAK-36 | `43ed1a9` | Hint/Show không vẽ lại màn (hết nháy): bong bóng trả lời hiện lần lượt như chat, rồi Notes; sân khấu nằm gọn giữa thanh trên và thanh dưới, bong bóng/Notes dài cuộn trong chỗ của nó; nhận cảnh theo đầu từ (Great ≠ eat), thêm niềng răng |
 
-Hàm chính: `speakRoleHtml`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
+Hàm chính: `speakRoleHtml`, `speakFlow`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
 ### FULL: ☰ Full / ☰ List (danh sách thẻ)
 | Mã | Commit | Là gì |
