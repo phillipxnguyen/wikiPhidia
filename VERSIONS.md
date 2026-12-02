@@ -71,6 +71,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-44 | `093c29b` | Búa không ngẫu nhiên: luôn đập đúng giữa khung chat, cùng một góc vung |
 | SPEAK-45 | `46e605b` | Click vào bong bóng là đọc lại bong bóng đó (trước đó click vào chữ mở bảng tra từ nên không có tiếng); từ xanh lá/xanh dương vẫn mở bảng của nó; click đúp hoặc E để sửa thẻ |
 | SPEAK-46 | `ad3ec0d` | Hết nhảy khi ··· thành câu: chiều cao bong bóng (và khoảng cách) tăng dần nên câu phía trên trượt lên êm; mọi bong bóng mới và ô ghi chú mở cùng kiểu; bỏ khoảng trống thừa của lượt chưa hiện |
+| SPEAK-47 | `2306104` | Búa Speaking theo nhịp mới: hiện và đập cùng lúc |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
@@ -321,6 +322,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-225 | `bb890e5` | Theater: YouTube sẵn sàng muộn vẫn phát đúng thứ đang cần (câu ở mặt sau đã Show, hoặc câu không có bản dịch ở mặt trước); bấm nghe lại câu không có bản dịch thì phát video ngay, không chờ dịch lại; extension 1.6.86: hộp thẻ hết thẻ thì không còn nút 0 cards |
 | THEATER-226 | `d2c4b14` | Interpreter/YouTube: ô dịch của câu chỉ là nghĩa một từ ("linh hoạt" lọt từ notes vào) thì bỏ qua, hiện và đọc bản dịch máy; notes chỉ được nhặt làm bản dịch khi dài tương xứng với câu |
 | THEATER-227 | `bb52ff3` | Sửa lỗi Interpreter đang đọc câu thì nhảy lùi sang câu trước: chỉ nhắc YouTube phát khi thật sự cần phát (không phải lúc mặt trước đang đọc hay bạn vừa dừng); mặt trước không bao giờ theo video lùi về câu trước, video lạc đoạn thì dừng lại |
+| THEATER-228 | `2306104` | Búa hiện và đập cùng lúc: không còn hiện sẵn rồi lấy đà, vung xuống ngay và chạm sau 0,12 giây, loé + tia lửa đúng lúc chạm; cả cú 0,7 giây (theater và Speaking) |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
