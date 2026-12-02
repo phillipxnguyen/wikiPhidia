@@ -75,6 +75,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-48 | `fc268fb` | Nghe là chính: hiện câu trả lời xong thì cả lượt hỏi–đáp tự lặp mãi tới khi chấm, mỗi vòng nghe trọn +1; thanh 🎧 kiểu thanh máu dưới 🆕⏳✅ |
 | SPEAK-49 | `eae1f9f` | Notes thành bảng nhỏ trên bầu trời (dưới 🆕⏳✅ và thanh 🎧), không nằm trong chat; bỏ viền khi đang đọc; nhân vật không nhô lên khi tới lượt; ··· cao một dòng, rộng ≥80px; nút 🔊 có điện giật khi chờ và vòng chạy khi đọc như mọi nơi |
 | SPEAK-50 | `e152c26` | Bong bóng có đuôi ngay từ lúc mở; viền sáng khi đọc vẽ vào trong (không đổi cỡ); hết nhảy: bỏ chiều cao tối thiểu 20px thừa, khoảng cách giữa lượt và lề Notes tăng dần cùng bong bóng, nhịp mở êm hơn; số trên thanh 🎧 cố định bề rộng |
+| SPEAK-51 | `18e1b3f` | Nút Show sau khi hiện thành ▶/⏸ như các mode khác; thanh 🎧 cách hàng 🆕⏳✅ 12px, bảng Notes cách thanh 12px; chat dài tràn lên khỏi màn hình, nằm dưới thanh trên và mờ dần ở đó |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
@@ -740,6 +741,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-39 | `877404b` | Kiểm tra: phần dọn câu trùng/bị nuốt chỉ chạy trong một bài, không đụng sang bài khác khi học All lessons hay task |
 | DATA-40 | `2d641e9` | Điểm chấm ở Easy/Medium/Hard không mất khi đồng bộ giữa máy/tab đang ở mức khác: gộp lấy lần chấm mới nhất của từng câu và từng đoạn gộp; căn lại hàng 🔍 (nhãn thẳng hàng đầu, ô gõ xuống dòng khi chật) |
 | DATA-41 | `fc268fb` | Luật ✅ mới: nghe đủ 100 lần (chỉnh 25–200 trong ⚙️, thay "Done after N Good") + lần chấm cuối Good; chưa đủ thì Good = mai ôn tiếp; thẻ ✅ theo luật cũ giữ nguyên ✅; số lần nghe lưu trong lịch ôn của thẻ |
+| DATA-42 | `18e1b3f` | Bỏ tự tải file backup trước khi dọn dẹp (Clean up) và trước hai lần sửa tự động lúc mở app (pinyin, notes); Undo vẫn dùng được |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
@@ -759,6 +761,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-11 | `56126f7` | Nút phụ đề ở đầu thanh đáy; thanh đáy hiện cả trên máy tính khi học Speaking |
 | BAR-12 | `818a820` | Bề rộng nút thanh đáy tính lại sau khi ẩn/hiện Show/Again/Good (hết tràn trên điện thoại); Again/Good nền đặc trong focus |
 | BAR-13 | `705f2b6` | Speaking: nút Show thành ▶/⏸ sau khi hiện câu trả lời (phát lại cả lượt hỏi–đáp) |
+| BAR-14 | `18e1b3f` | Speaking: Show lại thành ▶/⏸ sau khi hiện câu trả lời (bỏ xám) |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
