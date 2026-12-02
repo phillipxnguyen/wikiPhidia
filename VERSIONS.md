@@ -331,6 +331,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-228 | `2306104` | Búa hiện và đập cùng lúc: không còn hiện sẵn rồi lấy đà, vung xuống ngay và chạm sau 0,12 giây, loé + tia lửa đúng lúc chạm; cả cú 0,7 giây (theater và Speaking) |
 | THEATER-229 | `fc268fb` | Mỗi câu phát trọn từ đầu đến cuối (lặp, Interpreter mặt sau, hay chạy tiếp) +1 lần nghe; thanh 🎧 |
 | THEATER-230 | `60dd15a` | Thanh 🎧 hiện trong theater (bên cạnh 🆕⏳✅ ở thanh trên) và đếm thật (trước đó không đếm vì theater chạy ngoài nhóm học); Interpreter chỉ đếm sau khi hiện câu |
+| THEATER-231 | `65abc33` | Thanh 🎧 ra góc trên bên trái video (nền tối mờ), không nằm chung hàng 🆕⏳✅; Interpreter không thấy video thì nằm dưới hàng đếm |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
