@@ -11863,6 +11863,17 @@ function handleCardAreaClick(e) {
     if (item) editOwnWord(row, item, own.getBoundingClientRect());
     return;
   }
+  const seg = isSingleCard && !watch && e.target.closest(".sp-role .sp-say:not(.sp-wait) .sp-seg[data-k]");
+  if (seg && getSelection().isCollapsed) {
+    e.stopPropagation();
+    hideTooltip();
+    if (isTouch() && isDoubleTap("r" + id)) {
+      clearRowSelection();
+      speakStop();
+      return openSingleCardEdit(row);
+    }
+    return speakRun([ seg.dataset.k ]);
+  }
   if (isTouch() && !(activeEdit && activeEdit.tr === container)) {
     const hidden = (isSingleCard ? cardBody : document.getElementById("tbody")).querySelector(".cell.hidden");
     if ((groupState || !isVirtualLesson()) && (!hidden || !!groupState) && isDoubleTap("r" + id)) {
@@ -12175,6 +12186,14 @@ document.querySelector(".sidebar").addEventListener("click", e => {
     hoveredRowId = null;
   });
   el.addEventListener("click", handleCardAreaClick);
+});
+
+document.getElementById("singleCardBody").addEventListener("dblclick", e => {
+  const seg = !watch && !isTouch() && e.target.closest(".sp-role .sp-say:not(.sp-wait) .sp-seg[data-k]"), row = seg && getCurrentSingleCardRow();
+  if (!row) return;
+  getSelection().removeAllRanges();
+  speakStop();
+  openSingleCardEdit(row);
 });
 
 let activeEdit = null;
@@ -13815,6 +13834,7 @@ document.addEventListener("click", e => {
 
 document.addEventListener("click", e => {
   if (!getSelection().isCollapsed || e.button || e.shiftKey) return;
+  if (e.target.closest && e.target.closest(".sp-role .sp-seg[data-k]")) return;
   const hit = sentenceWordAt(e.clientX, e.clientY);
   if (!hit) return;
   if (isTouch()) {
