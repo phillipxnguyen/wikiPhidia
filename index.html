@@ -3188,17 +3188,20 @@ window.onYouTubeIframeAPIReady = function(){
   .sp-role.enter .sp-actor.you{animation:spInR .7s ease-out;}
   @keyframes spInL{from{transform:translateX(-240px);opacity:0;}}
   @keyframes spInR{from{transform:translateX(240px);opacity:0;}}
-  .sp-chat{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%;max-width:720px;margin:0 auto;padding:16px 16px 8px;box-sizing:border-box;overflow-y:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent, #000 32px);mask-image:linear-gradient(transparent, #000 32px);}
+  .sp-chat{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;width:100%;max-width:1040px;margin:0 auto;padding:16px 24px 8px;box-sizing:border-box;overflow-y:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent, #000 32px);mask-image:linear-gradient(transparent, #000 32px);}
   .sp-chat::-webkit-scrollbar{display:none;}
   .sp-chat-in{display:flex;flex-direction:column;gap:12px;margin-top:auto;}
   .sp-say{display:flex;flex-direction:column;gap:8px;min-width:0;}
   .sp-say.cell{padding:0;margin:0;overflow:visible;background:none;border:0;}
   .sp-say.them{align-items:flex-start;}
   .sp-say.you{align-items:flex-end;}
-  .sp-seg{display:block;box-sizing:border-box;width:fit-content;max-width:86%;padding:12px 16px;border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,.12);font-size:20px;line-height:28px;overflow-wrap:break-word;transition:box-shadow .2s;}
+  .sp-seg{display:block;box-sizing:border-box;width:fit-content;max-width:80%;padding:12px 16px;border-radius:20px;background:var(--surface);color:var(--text);box-shadow:0 4px 12px rgba(0,0,0,.12);font-size:20px;line-height:28px;overflow-wrap:break-word;transition:box-shadow .2s;}
   .sp-say.them .sp-seg{border-bottom-left-radius:4px;}
   .sp-say.you .sp-seg{background:linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);border-bottom-right-radius:4px;}
   .sp-seg.now{box-shadow:0 0 0 2px var(--accent), 0 4px 12px rgba(0,0,0,.12);}
+  .sp-seg.reading .sp-w{opacity:.45;transition:opacity .15s;}
+  .sp-seg.reading .sp-w.said{opacity:1;}
+  .sp-w.on{border-radius:4px;background:var(--word-mark);}
   .sp-say.old .sp-seg{font-size:16px;line-height:24px;padding:8px 12px;opacity:.72;}
   .sp-wait .sp-seg{display:flex;align-items:center;height:52px;color:var(--text-2);}
   .sp-wait .lv-dots{align-items:center;}
@@ -3240,7 +3243,7 @@ window.onYouTubeIframeAPIReady = function(){
 .sp-prop.p3{font-size:40px;bottom:60%;}
 .sp-sun, .sp-moon{width:64px;height:64px;}
 .sp-chat{padding:12px 12px 8px;}
-.sp-seg{font-size:18px;line-height:26px;max-width:90%;}
+.sp-seg{font-size:18px;line-height:26px;max-width:88%;}
 .sp-wait .sp-seg{height:50px;}
 }
   @media (prefers-reduced-motion:reduce){.sp-scene, .sp-scene *, .sp-actor, .sp-actor *, .sp-role .in{animation:none !important;}}
@@ -8997,6 +9000,7 @@ function sequenceReadsAloud() {
 }
 
 function toggleSequenceLoop() {
+  if (groupState && !watch && !isAllLessons()) return speakToggle();
   if (lessonSoundOn()) {
     const heard = soundHeard;
     stopLessonSound();
@@ -9119,6 +9123,13 @@ function updateSequenceBtnUI() {
     btn.parentElement.classList.toggle("idle", !on);
   };
   const waiting = isAllLessons() || ytHasVideo || !!pendingVideoId;
+  if (groupState && !watch && !isAllLessons()) {
+    show(true);
+    speedSel.value = String(ttsSpeed);
+    btn.innerHTML = playFace(speakBusy ? "⏸" : "🔊");
+    setSequenceBtnState(btn, speakBusy, true);
+    return;
+  }
   if (groupState) {
     show(isAllLessons());
     btn.innerHTML = playFace(YT_ICON);
@@ -10105,6 +10116,45 @@ function speakSay(field, row, html, who, extra) {
   return `<div class="cell ${field === "a" && row.aHidden ? "hidden" : "shown"} sp-say ${who}${extra ? " " + extra : ""}" data-field="${field}">${speakSegs(html).map((h, i) => `<span class="sp-seg" data-k="${row.id}:${field}:${i}">${h}</span>`).join("")}</div>`;
 }
 
+function speakWrap(seg) {
+  if (seg.spText != null && seg.querySelector(".sp-w")) return seg.spText;
+  let text = "";
+  const walk = node => [ ...node.childNodes ].forEach(c => {
+    if (c.nodeType === 1) {
+      if (c.tagName === "BR") text += " "; else walk(c);
+      return;
+    }
+    if (c.nodeType !== 3) return;
+    const parts = /[぀-ヿ㐀-鿿]/.test(c.data) ? c.data.split(/([぀-ヿ㐀-鿿]|\s+)/) : c.data.split(/(\s+)/), frag = document.createDocumentFragment();
+    parts.forEach(part => {
+      if (!part) return;
+      if (!/\S/.test(part)) {
+        text += part;
+        return frag.append(part);
+      }
+      const w = document.createElement("span");
+      w.className = "sp-w";
+      w.dataset.at = text.length;
+      text += part;
+      w.dataset.end = text.length;
+      w.textContent = part;
+      frag.append(w);
+    });
+    c.replaceWith(frag);
+  });
+  walk(seg);
+  seg.spText = text;
+  return text;
+}
+
+function speakMark(seg, at) {
+  seg.querySelectorAll(".sp-w").forEach(w => {
+    const a = Number(w.dataset.at), b = Number(w.dataset.end);
+    w.classList.toggle("said", a <= at);
+    w.classList.toggle("on", a <= at && at < b + 1);
+  });
+}
+
 let speakSceneCache = null, speakTok = 0, speakBusy = false, speakLog = [], speakLogKey = "";
 
 const SPEAK_SCENES = [
@@ -10188,24 +10238,42 @@ function speakStop() {
   speakFlush();
   speakTalk(null);
   speakBusy = false;
-  updateTouchBar();
+  speakUi();
 }
 
-function speakLine(text, who, tok, next, stop) {
-  if (!window.speechSynthesis) return setTimeout(() => tok === speakTok && next(), Math.min(2400, 400 + text.length * 30));
-  const u = new SpeechSynthesisUtterance(cleanForSpeech(text)), lang = resolveSpeechLang(text), voice = speakVoice(lang, who);
-  u.lang = lang;
-  if (voice) u.voice = voice;
-  u.rate = .95;
-  let over = false;
+function speakLine(seg, who, tok, next, stop) {
+  const text = speakWrap(seg), rate = ttsSpeed || 1, cjk = /[぀-ヿ㐀-鿿가-힯]/.test(text), per = Math.round((cjk ? 220 : 66) / rate);
+  seg.classList.add("reading");
+  let over = false, heard = false, timer = 0, began = 0;
   const end = ok => {
     if (over) return;
     over = true;
     clearTimeout(safety);
+    clearInterval(timer);
+    seg.classList.remove("reading");
+    seg.querySelectorAll(".sp-w").forEach(w => w.classList.remove("on"));
     if (tok !== speakTok) return;
     if (ok) next(); else stop();
   };
-  const safety = setTimeout(() => end(true), 5000 + text.length * 160);
+  const guess = () => {
+    began = performance.now();
+    timer = setInterval(() => heard || over || speakMark(seg, Math.floor((performance.now() - began) / per)), 60);
+  };
+  const safety = setTimeout(() => end(true), 6000 + text.length * per * 2);
+  if (!window.speechSynthesis) {
+    guess();
+    return setTimeout(() => end(true), text.length * per + 400);
+  }
+  const u = new SpeechSynthesisUtterance(text.replace(/\.{2,}|…/g, m => ",".padEnd(m.length, " "))), lang = resolveSpeechLang(text), voice = speakVoice(lang, who);
+  u.lang = lang;
+  if (voice) u.voice = voice;
+  u.rate = rate;
+  u.onstart = () => tok === speakTok && !over && guess();
+  u.onboundary = e => {
+    if (tok !== speakTok || over) return;
+    heard = true;
+    speakMark(seg, e.charIndex);
+  };
   u.onend = () => end(true);
   u.onerror = e => end(e.error !== "interrupted" && e.error !== "canceled");
   speakSpeech(u);
@@ -10221,7 +10289,7 @@ function speakRun(keys) {
     speakFlush();
     speakTalk(null);
     speakBusy = false;
-    updateTouchBar();
+    speakUi();
   };
   const step = () => {
     if (tok !== speakTok) return;
@@ -10233,18 +10301,23 @@ function speakRun(keys) {
     if (fresh) el.classList.add("in");
     const chat = el.closest(".sp-chat");
     if (chat) chat.scrollTo({ top: chat.scrollHeight, behavior: "smooth" });
-    const text = el.classList.contains("sp-seg") && !el.closest(".sp-wait") ? plainTextOf(el.innerHTML, " ").trim() : "";
+    const text = el.classList.contains("sp-seg") && !el.closest(".sp-wait") ? el.textContent.trim() : "";
     if (!text) {
       speakTalk(null);
       return setTimeout(step, fresh ? 400 : 0);
     }
     const who = el.closest(".sp-say.you") ? "Y" : "T";
     speakTalk(who, el);
-    speakLine(text, who, tok, () => setTimeout(step, 300), finish);
+    speakLine(el, who, tok, () => setTimeout(step, 300), finish);
   };
   speakBusy = keys.length > 0;
-  updateTouchBar();
+  speakUi();
   setTimeout(step, 160);
+}
+
+function speakUi() {
+  updateTouchBar();
+  updateSequenceBtnUI();
 }
 
 function speakCurrentKeys() {
@@ -11983,11 +12056,7 @@ function updateTouchBar() {
   let showLabel = "Show";
   if (groupState) {
     const current = getCurrentSingleCardRow();
-    if (current && !current.aHidden) {
-      setTbContent(showBtn, "", speakBusy ? "⏸" : "▶");
-      showBtn.setAttribute("aria-label", speakBusy ? "Pause" : "Play");
-      return;
-    }
+    showBtn.disabled = !!current && !current.aHidden;
   }
   setTbContent(showBtn, "", showLabel);
 }
