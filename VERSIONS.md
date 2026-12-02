@@ -333,6 +333,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-230 | `60dd15a` | Thanh 🎧 hiện trong theater (bên cạnh 🆕⏳✅ ở thanh trên) và đếm thật (trước đó không đếm vì theater chạy ngoài nhóm học); Interpreter chỉ đếm sau khi hiện câu |
 | THEATER-231 | `65abc33` | Thanh 🎧 ra góc trên bên trái video (nền tối mờ), không nằm chung hàng 🆕⏳✅; Interpreter không thấy video thì nằm dưới hàng đếm |
 | THEATER-232 | `cd595e5` | Trái tim ở góc video đầy dần từ dưới lên có mặt nước gợn sóng, màu xanh → vàng → cam → đỏ khi đầy, có vệt bóng; hồi máu mỗi lần nghe |
+| THEATER-233 | `e52c38f` | Trái tim kiểu pixel 8-bit (viền sáng, ô vuông), đầy dần từng hàng từ dưới lên, xanh → đỏ, ô bóng trắng khi gần đầy; số "100 ✓" xanh sáng trên nền tối |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
