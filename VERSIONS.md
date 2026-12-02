@@ -61,8 +61,9 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-34 | `56126f7` | Speaking thành nhập vai kiểu Many Lives: không phụ đề (2 nhân vật đi vào, bong bóng trên đầu, không khung, cả màn focus là sân khấu) / phụ đề (chỉ chat 2 bên); câu dài tự cắt nhiều bong bóng |
 | SPEAK-35 | `818a820` | Mỗi thẻ một cảnh phủ cả màn: địa điểm theo nội dung (nha sĩ, quán ăn, trường, sân bay…), giờ trong ngày (sáng/trưa/hoàng hôn/đêm), nhân vật đổi theo thẻ |
 | SPEAK-36 | `43ed1a9` | Hint/Show không vẽ lại màn (hết nháy): bong bóng trả lời hiện lần lượt như chat, rồi Notes; sân khấu nằm gọn giữa thanh trên và thanh dưới, bong bóng/Notes dài cuộn trong chỗ của nó; nhận cảnh theo đầu từ (Great ≠ eat), thêm niềng răng |
+| SPEAK-37 | `705f2b6` | Bỏ hẳn Speaking cũ (tờ giấy, Hint, không tiếng): hội thoại 2 người như chat AI, có giọng đọc riêng mỗi người, bong bóng hiện theo giọng đọc, chat ở giữa nối tiếp qua các thẻ (6 thẻ gần nhất), 2 nhân vật to ở 2 góc dưới tràn màn, cảnh và nhân vật theo bài; Notes thành ghi chú nhỏ trong chat; ··· căn giữa |
 
-Hàm chính: `speakRoleHtml`, `speakFlow`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
+Hàm chính: `speakRoleHtml`, `speakRun`, `speakLine`, `speakToggle`, `speakFit`, `speakScene`, `speakHistoryHtml`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
 ### FULL: ☰ Full / ☰ List (danh sách thẻ)
 | Mã | Commit | Là gì |
@@ -740,6 +741,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-10 | `c2f970e` | Điện thoại: thanh Copy/Delete luôn thẳng giữa thanh đáy, cả khi xoay dọc/ngang |
 | BAR-11 | `56126f7` | Nút phụ đề ở đầu thanh đáy; thanh đáy hiện cả trên máy tính khi học Speaking |
 | BAR-12 | `818a820` | Bề rộng nút thanh đáy tính lại sau khi ẩn/hiện Show/Again/Good (hết tràn trên điện thoại); Again/Good nền đặc trong focus |
+| BAR-13 | `705f2b6` | Speaking: nút Show thành ▶/⏸ sau khi hiện câu trả lời (phát lại cả lượt hỏi–đáp) |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
