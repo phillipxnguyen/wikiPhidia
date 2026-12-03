@@ -829,7 +829,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-15 | `f62a41f` | Bỏ nút giả "Open ›" ở ô Vocabulary trên sidebar (cả ô vốn bấm được) |
 | LAYOUT-16 | `785d552` | Căn lại ô Vocabulary trên sidebar: lề 12px, các phần cách 12px, thẻ ngôn ngữ và ô số cách 8px |
 | LAYOUT-17 | `487ad4a` | Bỏ viền tím quanh ô Vocabulary trên sidebar khi đang ở Vocabulary |
-| LAYOUT-18 | `pending` | 🆕 ⏳ ✅ in the exact middle of the toolbar (same middle as the video and list), halfway between the buttons only when too narrow |
+| LAYOUT-18 | `150bc56` | 🆕 ⏳ ✅ in the exact middle of the toolbar (same middle as the video and list), halfway between the buttons only when too narrow |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
