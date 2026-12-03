@@ -783,6 +783,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-16 | `7d8b036` | Heart and bar replaced by one water tank in every mode: rising water with a wave, floating language flag that rocks and flutters, rolling count, splash on +1 |
 | BAR-17 | `7c079f7` | Listen tank sits in the top bar in place of the language flag (that flag floats in it), in line with the buttons |
 | BAR-18 | `7a854df` | Tank 120x40 in the top bar: flag at its usual 32x24 size on the float, count inside the tank |
+| BAR-19 | `pending` | Count centred in the tank on the water, flag floating at the left (tank 128x40) |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
