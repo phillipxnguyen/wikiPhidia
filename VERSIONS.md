@@ -1087,6 +1087,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-136 | `caefc59` | Word popup and Vocabulary's word editor share one layout: pinyin under the word, the clicked sentence (small pinyin above, translation under), stroke order last |
 | LOOKUP-137 | `a5dfe70` | Vocab popup: same dictionary groups (fetched on open), reading 16px under the word, sentence pinyin line spacing, translation 16/24 |
 | LOOKUP-138 | `5e80bd4` | Vocab card notes (lines under the word in the sentence's Notes) editable/clearable on the card, saved to the Lessons notes |
+| LOOKUP-139 | `pending` | Vocabulary có lại Notes: popup từ và editor từ có ô Notes giống Lessons (thanh trái 4px), lưu vào Notes của câu dưới từ đó |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
