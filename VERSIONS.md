@@ -780,6 +780,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-13 | `705f2b6` | Speaking: nút Show thành ▶/⏸ sau khi hiện câu trả lời (phát lại cả lượt hỏi–đáp) |
 | BAR-14 | `18e1b3f` | Speaking: Show lại thành ▶/⏸ sau khi hiện câu trả lời (bỏ xám) |
 | BAR-15 | `1b8b150` | Giới hạn mỗi ngày: để trống = không giới hạn, 0 = 0 thẻ (không còn coi như nhau) |
+| BAR-16 | `pending` | Heart and bar replaced by one water tank in every mode: rising water with a wave, floating language flag that rocks and flutters, rolling count, splash on +1 |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
