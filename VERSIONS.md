@@ -338,7 +338,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-235 | `2efd0be` | List YouTube: notes của câu hiện dưới câu (màu chữ thường, cỡ bằng bản dịch) |
 | THEATER-236 | `0c4b277` | Câu cuối video: lặp lại như câu khác hoặc dừng ngay trước khi hết, không hiện màn End/mũi tên của YouTube |
 | THEATER-237 | `1421dcc` | List toolbar's join icon drawn like the theater's (text ink, round joins) and its 🌐 flag centred as in the theater |
-| THEATER-238 | `pending` | Playing row in the list keeps the normal translation colour |
+| THEATER-238 | `82a9cc0` | Playing row in the list keeps the normal translation colour |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -762,7 +762,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-47 | `1ab1ff9` | One translation per video line everywhere (yours, notes, then machine in the chosen language); editor fills while open and stays in its popup when the list redraws |
 | DATA-48 | `9ce3c8d` | Done review: 10 listens (amber 0/10) before a Good rests it 7 days, otherwise next day; extra/revFrom/revWait survive reload |
 | DATA-49 | `6a194a5` | Good -10 / Again +10 listens to Done (goal at least 10); task no longer waits for Again cards the same day; no 30 min text |
-| DATA-50 | `pending` | Delete key ignored when repeating, composing, synthetic, within 0.5 s of another key, or followed by typed text |
+| DATA-50 | `82a9cc0` | Delete key ignored when repeating, composing, synthetic, within 0.5 s of another key, or followed by typed text |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
@@ -847,7 +847,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-20 | `7c079f7` | Fix: icon selects measured after their own padding made Easy grow across the row; they now keep their width |
 | LAYOUT-21 | `6b9b024` | Easy/Medium, size and speed pickers are only as wide as the word they show |
 | LAYOUT-22 | `4957543` | List Easy/Medium/Hard picker same size as the theater's: 14px, 70px for Easy; icon only on a phone |
-| LAYOUT-23 | `pending` | Time pill centred exactly on the first line (line-height based) |
+| LAYOUT-23 | `82a9cc0` | Time pill centred exactly on the first line (line-height based) |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
