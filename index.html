@@ -2693,6 +2693,16 @@ window.onYouTubeIframeAPIReady = function(){
   .cut-tint.lift{background:rgba(37,99,201,.32);}
   .screen-cut:has(> .cut-tint){box-shadow:0 24px 64px rgba(0,0,0,.35);}
   .slice-layer{position:fixed;inset:0;z-index:1500;pointer-events:none;}
+  .bolt-flash{position:fixed;inset:0;z-index:1509;pointer-events:none;opacity:0;}
+  .bolt-white{z-index:1511;background:#f4f8ff;mix-blend-mode:screen;}
+  .bolt{position:fixed;inset:0;z-index:1510;width:100%;height:100%;pointer-events:none;overflow:visible;}
+  .bolt path{fill:none;stroke-linecap:round;stroke-linejoin:round;}
+  .bolt .bolt-glow{stroke:#9ec4ff;stroke-width:14;opacity:.55;filter:blur(6px);}
+  .bolt .bolt-core{stroke:#ffffff;stroke-width:4;filter:drop-shadow(0 0 4px #cfe0ff) drop-shadow(0 0 12px #7fb0ff);}
+  .bolt .thin.bolt-glow{stroke-width:8;}
+  .bolt .thin.bolt-core{stroke-width:2;}
+  .bolt .crack.bolt-glow{stroke:#ffd27a;stroke-width:10;}
+  .bolt .crack.bolt-core{stroke:#fff6dc;stroke-width:2;}
   .slice-sword{position:fixed;z-index:1502;pointer-events:none;filter:drop-shadow(0 4px 6px rgba(0,0,0,.25));}
   .slice-sword > svg{display:block;width:100%;height:100%;}
   .slice-stage{position:absolute;inset:0;}
@@ -16406,6 +16416,103 @@ function cutLayer(parts) {
   return layer;
 }
 
+function lightningStrike() {
+  const W = window.innerWidth, H = window.innerHeight, ns = "http://www.w3.org/2000/svg", rnd = (a, b) => a + Math.random() * (b - a);
+  const hx = Math.round(rnd(.38, .62) * W), hy = Math.round(H * .66 - H * .32 * hx / W);
+  const jag = (x0, y0, x1, y1, n, amp) => {
+    const pts = [ [ x0, y0 ] ];
+    for (let i = 1; i < n; i++) {
+      const t = i / n, dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1;
+      const off = rnd(-amp, amp) * (1 - Math.abs(t - .5));
+      pts.push([ Math.round(x0 + dx * t - dy / len * off), Math.round(y0 + dy * t + dx / len * off) ]);
+    }
+    pts.push([ x1, y1 ]);
+    return pts;
+  };
+  const d = pts => "M" + pts.map(p => p.join(" ")).join("L");
+  const main = jag(Math.round(hx + rnd(-.18, .18) * W), -20, hx, hy, 14, Math.min(90, W * .07));
+  const branches = [ 4, 7, 10 ].map(i => {
+    const [ bx, by ] = main[i], side = Math.random() < .5 ? -1 : 1;
+    return jag(bx, by, Math.round(bx + side * rnd(60, 160)), Math.round(by + rnd(80, 200)), 6, 24);
+  });
+  const crackL = jag(0, Math.round(H * .66), hx, hy, 10, 14), crackR = jag(hx, hy, W, Math.round(H * .34), 10, 14);
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("class", "bolt");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.setAttribute("aria-hidden", "true");
+  const path = (dd, cls) => {
+    const el = document.createElementNS(ns, "path");
+    el.setAttribute("d", dd);
+    el.setAttribute("class", cls);
+    svg.appendChild(el);
+  };
+  [ d(main) ].concat(branches.map(d)).forEach((dd, i) => {
+    path(dd, i ? "bolt-glow thin" : "bolt-glow");
+    path(dd, i ? "bolt-core thin" : "bolt-core");
+  });
+  [ crackL, crackR ].forEach(c => {
+    path(d(c), "bolt-glow crack");
+    path(d(c), "bolt-core crack");
+  });
+  const flash = document.createElement("div");
+  flash.className = "bolt-flash";
+  flash.style.background = `radial-gradient(circle at ${hx}px ${hy}px, rgba(190,215,255,.55), rgba(20,28,60,.72) 35%, rgba(6,10,26,.82) 75%)`;
+  const white = document.createElement("div");
+  white.className = "bolt-flash bolt-white";
+  document.body.append(flash, svg, white);
+  flash.animate([ {
+    opacity: 0
+  }, {
+    opacity: 1,
+    offset: .04
+  }, {
+    opacity: 1,
+    offset: .45
+  }, {
+    opacity: 0
+  } ], {
+    duration: 640,
+    easing: "ease-out",
+    fill: "forwards"
+  }).finished.then(() => flash.remove(), () => flash.remove());
+  white.animate([ {
+    opacity: 0
+  }, {
+    opacity: .85,
+    offset: .1
+  }, {
+    opacity: 0,
+    offset: .35
+  }, {
+    opacity: .5,
+    offset: .5
+  }, {
+    opacity: 0
+  } ], {
+    duration: 300,
+    easing: "linear",
+    fill: "forwards"
+  }).finished.then(() => white.remove(), () => white.remove());
+  svg.animate([ {
+    opacity: 1
+  }, {
+    opacity: .15,
+    offset: .18
+  }, {
+    opacity: 1,
+    offset: .3
+  }, {
+    opacity: .6,
+    offset: .5
+  }, {
+    opacity: 0
+  } ], {
+    duration: 600,
+    easing: "linear",
+    fill: "forwards"
+  }).finished.then(() => svg.remove(), () => svg.remove());
+}
+
 function playCut(layer, kind, mark) {
   if (!layer) return;
   const done = el => el.remove();
@@ -16419,6 +16526,7 @@ function playCut(layer, kind, mark) {
     layer.appendChild(st);
   };
   if (kind === "cut") {
+    lightningStrike();
     const top = layer, bottom = layer.cloneNode(true);
     bottom.inert = true;
     layer.after(bottom);
@@ -16443,6 +16551,29 @@ function playCut(layer, kind, mark) {
       easing: "cubic-bezier(.5,0,.9,.4)",
       fill: "forwards"
     }).finished.then(() => done(el), () => done(el));
+    [ top, bottom ].forEach(el => el.animate([ {
+      translate: "0 0"
+    }, {
+      translate: "-8px 4px",
+      offset: .1
+    }, {
+      translate: "7px -5px",
+      offset: .25
+    }, {
+      translate: "-5px 3px",
+      offset: .4
+    }, {
+      translate: "3px -2px",
+      offset: .55
+    }, {
+      translate: "0 0",
+      offset: .7
+    }, {
+      translate: "0 0"
+    } ], {
+      duration: 260,
+      easing: "linear"
+    }));
     fall(top, "translate(-6px, -3px)", "translate(-10vw, -30vh) rotate(-9deg)");
     fall(bottom, "translate(6px, 3px)", "translate(10vw, 45vh) rotate(12deg)");
     return;
