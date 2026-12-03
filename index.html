@@ -1445,6 +1445,10 @@ window.onYouTubeIframeAPIReady = function(){
   .toolbar-right.idle > *{display:none;}
   .progress-badge i{font-style:normal;}
   .progress-badge b{font-weight:inherit;}
+  @property --cn{syntax:"<integer>";inherits:false;initial-value:0;}
+  .progress-badge b.cn{position:relative;-webkit-text-fill-color:transparent;counter-reset:cn var(--cn);transition:--cn var(--cn-ms, 600ms) cubic-bezier(.2, .7, .3, 1);}
+  .progress-badge b.cn::after{content:counter(cn);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;white-space:nowrap;-webkit-text-fill-color:currentColor;}
+  .progress-badge b.cn.cn-now{transition:none;}
   @media (max-width:600px){
     .toolbar{--tb-gap:6px;}
     .toolbar-counts .progress-badge{min-width:var(--tb-h);justify-content:center;padding:0 6px;background:color-mix(in srgb, currentColor 12%, transparent);}
@@ -18967,6 +18971,50 @@ function holdCounts(before, after) {
 }
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const COUNT_ROLL_KEY = "flashcards.countRoll";
+
+let countRoll = readLocal(COUNT_ROLL_KEY) || {}, countRollFrame = 0, countRollSave = 0;
+
+function rollCounts() {
+  countRollFrame = 0;
+  let changed = false;
+  document.querySelectorAll(".progress-badge > b").forEach(b => {
+    const text = b.textContent.trim(), n = /^\d+$/.test(text) ? Number(text) : null;
+    if (n == null) {
+      b.classList.remove("cn");
+      return;
+    }
+    if (b.dataset.cn === text) return;
+    const kind = COUNT_KINDS.find(k => b.parentElement.classList.contains(k)) || "", key = [ kind, currentLessonId || "", appMode, taskRun ? taskRun.key : "" ].join("|");
+    const from = b.dataset.cn != null ? Number(b.dataset.cn) : countRoll[key] != null ? countRoll[key] : n;
+    b.dataset.cn = text;
+    if (countRoll[key] !== n) changed = true;
+    countRoll[key] = n;
+    b.classList.add("cn", "cn-now");
+    b.style.setProperty("--cn", from);
+    if (from === n || reducedMotion()) return;
+    b.style.setProperty("--cn-ms", Math.round(Math.min(900, 300 + 20 * Math.abs(n - from))) + "ms");
+    void b.offsetWidth;
+    b.classList.remove("cn-now");
+    b.style.setProperty("--cn", n);
+  });
+  if (!changed || countRollSave) return;
+  countRollSave = setTimeout(() => {
+    countRollSave = 0;
+    try {
+      localStorage.setItem(COUNT_ROLL_KEY, JSON.stringify(countRoll));
+    } catch (e) {}
+  }, 1e3);
+}
+
+new MutationObserver(() => {
+  if (!countRollFrame) countRollFrame = requestAnimationFrame(rollCounts);
+}).observe(document.body, {
+  childList: true,
+  subtree: true,
+  characterData: true
+});
 
 function glowTouch(el) {
   if (!el) return;

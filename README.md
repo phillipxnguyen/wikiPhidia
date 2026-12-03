@@ -111,6 +111,7 @@ The shared rules of the whole app, one line each. They hold in every mode (☰ F
 2. Moves are soft and short; with reduced motion turned on (in the system's settings), every move and fade in the app is skipped and things simply happen.
 3. The fairy marks only rare moments (theme, Reset, saving, signing in, switching sides), never everyday grading.
 4. When the language of what you study changes (a task or a session going from English to Chinese, say), its flag on a wooden pole slides in from the left edge, tilted down, waves for a moment and slides back out, so the change never goes unnoticed.
+5. Counts never jump: every 🆕 ⏳ ✅ number (the lesson's list, the study modes, the theater, Vocabulary) rolls up or down to its new value, one step at a time, and starts from the number you saw last time for that lesson and mode (remembered after closing the app), never from 0.
 
 ### 10. Phone
 1. Swipe right for Good and left for Again, only once the card is shown (in the theater on a phone, one swipe at any time). While you swipe, a ✓ or ✕ shows at once, and letting go past 30 px grades.
