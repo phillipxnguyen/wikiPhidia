@@ -1055,7 +1055,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-132 | `3edb09d` | Dòng trong notes (hoặc lấy từ trang web) chỉ được coi là bản dịch câu khi dài tương xứng với câu; nghĩa của một từ ("linh hoạt") không còn hiện dưới câu dài như bản dịch, dùng bản dịch máy thay; extension 1.6.87 ghép bản dịch trên trang cũng theo luật này |
 | LOOKUP-133 | `4e60b36` | Gõ nghĩa mới trong ô 🔍 rồi Enter là thêm và lưu luôn (thêm từ hoặc lưu nghĩa), không còn thành pill rồi phải bấm Add/Save; cả popup tra từ và ô sửa từ Vocabulary |
 | LOOKUP-134 | `d42e5e4` | Statistics: nhãn 字 (từ của Vocabulary) không còn hiện pinyin khi trỏ vào |
-| LOOKUP-135 | `pending` | Bỏ nút Save khi sửa thẻ/từ đã có (editor, popup từ); chỉ còn ở tạo mới; vẫn lưu khi bấm ra ngoài hoặc Return |
+| LOOKUP-135 | `6e12b9b` | Bỏ nút Save khi sửa thẻ/từ đã có (editor, popup từ); chỉ còn ở tạo mới; vẫn lưu khi bấm ra ngoài hoặc Return |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
