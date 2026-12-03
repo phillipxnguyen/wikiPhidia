@@ -1064,7 +1064,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-133 | `4e60b36` | Gõ nghĩa mới trong ô 🔍 rồi Enter là thêm và lưu luôn (thêm từ hoặc lưu nghĩa), không còn thành pill rồi phải bấm Add/Save; cả popup tra từ và ô sửa từ Vocabulary |
 | LOOKUP-134 | `d42e5e4` | Statistics: nhãn 字 (từ của Vocabulary) không còn hiện pinyin khi trỏ vào |
 | LOOKUP-135 | `6e12b9b` | Bỏ nút Save khi sửa thẻ/từ đã có (editor, popup từ); chỉ còn ở tạo mới; vẫn lưu khi bấm ra ngoài hoặc Return |
-| LOOKUP-136 | `pending` | Word popup and Vocabulary's word editor share one layout: pinyin under the word, the clicked sentence (small pinyin above, translation under), stroke order last |
+| LOOKUP-136 | `caefc59` | Word popup and Vocabulary's word editor share one layout: pinyin under the word, the clicked sentence (small pinyin above, translation under), stroke order last |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
