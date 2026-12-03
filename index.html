@@ -3208,6 +3208,9 @@ window.onYouTubeIframeAPIReady = function(){
   .heard-hp .tk-buoy::after{content:"";position:absolute;left:0;bottom:0;width:10px;height:6px;border-radius:4px;background:#e0703a;}
   .heard-hp .tk-flag{position:absolute;left:6px;top:0;width:32px;height:24px;border-radius:1px;background:var(--flag) center / cover no-repeat;transform-origin:0 50%;animation:tkFlutter 1.3s ease-in-out infinite;}
   .heard-hp .hp-n{position:absolute;right:-8px;top:-6px;z-index:1;min-width:18px;height:18px;box-sizing:border-box;padding:0 5px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:#2f78c8;color:#fff;font-size:11px;line-height:18px;white-space:nowrap;box-shadow:0 1px 3px rgba(0, 0, 0, .3);transition:background .6s;}
+  .heard-hp.rev:not(.full) .tk-water{background:linear-gradient(#f5c451, #d9961a);}
+  .heard-hp.rev:not(.full) .tk-water::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 6'%3E%3Cpath d='M0 4Q5.5 0 11 4T22 4V6H0Z' fill='%23f5c451'/%3E%3C/svg%3E");}
+  .heard-hp.rev:not(.full) .hp-n{background:#d9961a;}
   .heard-hp.full .hp-n{background:#2f9c63;color:#fff;}
   .heard-hp.hit .tk-water{animation:tkSplash .7s ease-out;}
   .heard-hp.hit{animation:hpHit .6s ease-out;}
@@ -6326,6 +6329,16 @@ function heardOf(st) {
   return st && typeof st.heard === "number" ? st.heard : 0;
 }
 
+const REVIEW_HEARD = 10;
+
+function inDoneReview(st) {
+  return isDoneState(st) && typeof st.revFrom === "number" && st.revFrom >= 0;
+}
+
+function reviewHeard(st) {
+  return Math.max(0, heardOf(st) - (typeof st.revFrom === "number" && st.revFrom >= 0 ? st.revFrom : heardGoal(st)));
+}
+
 function heardLegacy(src, st) {
   if (typeof src.heard !== "number" && st.reps && st.lastGrade !== GRADE_AGAIN && (st.streak || 0) >= (studyRules.doneAfter || 5)) st.heard = heardTarget();
 }
@@ -6347,7 +6360,10 @@ function newSrsState() {
     last: 0,
     lastGrade: 0,
     resetAt: 0,
-    heard: 0
+    heard: 0,
+    extra: 0,
+    revFrom: -1,
+    revWait: 0
   };
 }
 
@@ -6394,7 +6410,7 @@ function goodDelayMs(streak) {
 }
 
 function doneSpacing(st) {
-  if (st && isDoneState(st) && st.last) st.due = Math.max(st.due || 0, st.last + doneEveryMs());
+  if (st && isDoneState(st) && !st.revWait && st.last) st.due = Math.max(st.due || 0, st.last + doneEveryMs());
   return st;
 }
 
@@ -6403,6 +6419,7 @@ function isDoneState(st) {
 }
 
 function scheduleReview(st, g, now) {
+  const wasDone = inDoneReview(st);
   st.reps++;
   st.last = now;
   st.lastGrade = g;
@@ -6410,10 +6427,15 @@ function scheduleReview(st, g, now) {
     st.streak = 0;
     st.lapses++;
     st.extra = (st.extra || 0) + AGAIN_EXTRA;
+    st.revWait = 0;
+    st.revFrom = -1;
     st.due = now + DAY_MS;
   } else {
     st.streak++;
-    st.due = now + (isDoneState(st) ? doneEveryMs() : DAY_MS);
+    const rested = isDoneState(st) && (!wasDone || reviewHeard(st) >= REVIEW_HEARD);
+    if (rested) st.revFrom = heardOf(st);
+    st.revWait = isDoneState(st) && !rested ? 1 : 0;
+    st.due = now + (rested ? doneEveryMs() : DAY_MS);
   }
 }
 
@@ -10677,7 +10699,7 @@ function heardPaint(pulse) {
   }
   el.hidden = false;
   const bar = flags[0] || null, cloth = bar && bar.querySelector(".flag-cloth"), own = cloth && cloth.style.getPropertyValue("--flag");
-  const n = heardOf(ctx.st), t = heardGoal(ctx.st), f = Math.min(1, n / t), flag = own || heardFlag(ctx);
+  const rev = inDoneReview(ctx.st), n = rev ? reviewHeard(ctx.st) : heardOf(ctx.st), t = rev ? REVIEW_HEARD : heardGoal(ctx.st), f = Math.min(1, n / t), flag = own || heardFlag(ctx);
   document.querySelectorAll(".flag-set.tank-hide").forEach(x => x !== bar && x.classList.remove("tank-hide"));
   if (bar) {
     if (el.nextElementSibling !== bar) bar.before(el);
@@ -10696,7 +10718,8 @@ function heardPaint(pulse) {
   }
   heardNumber(el, n, t);
   el.classList.toggle("full", n >= t);
-  el.title = n >= t ? "Heard enough: a Good now makes it Done" : `Heard ${n} of ${t} times`;
+  el.classList.toggle("rev", rev);
+  el.title = rev ? n >= t ? "Reviewed enough: a Good now sends it away for its next rest" : `Review: heard ${n} of ${t} times` : n >= t ? "Heard enough: a Good now makes it Done" : `Heard ${n} of ${t} times`;
   if (!bar) {
   const r = host.getBoundingClientRect(), w = el.offsetWidth;
   const vid = watch && currentView === "study" && document.querySelector("#watchPop .w-video"), vr = vid && vid.getBoundingClientRect(), onVid = !!vr && vr.width > 200 && vr.height > 100;
@@ -20571,7 +20594,7 @@ function paintStudyRules() {
 
 function respaceDone() {
   const fix = st => {
-    if (st && st.reps && isDoneState(st) && st.last) st.due = st.last + doneEveryMs();
+    if (st && st.reps && isDoneState(st) && !st.revWait && st.last) st.due = st.last + doneEveryMs();
   };
   const fixCard = c => {
     if (c.srs) MODES.forEach(m => fix(c.srs[m]));
