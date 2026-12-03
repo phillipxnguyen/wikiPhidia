@@ -851,6 +851,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-21 | `6b9b024` | Easy/Medium, size and speed pickers are only as wide as the word they show |
 | LAYOUT-22 | `4957543` | List Easy/Medium/Hard picker same size as the theater's: 14px, 70px for Easy; icon only on a phone |
 | LAYOUT-23 | `82a9cc0` | Time pill centred exactly on the first line (line-height based) |
+| LAYOUT-24 | `pending` | Thẻ Vocabulary: mỗi phần một màu khác hẳn, không còn cặp gần màu (câu đen, dịch xanh dương, pinyin/notes hồng tím hoặc xám, từ xanh lá, nghĩa cam); bỏ bảng màu navy/teal/tím |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
