@@ -3191,6 +3191,10 @@ window.onYouTubeIframeAPIReady = function(){
   @media (max-width:820px){.lv-bub-text{font-size:17px;line-height:24px;}}
   .heard-hp{position:fixed;z-index:990;display:flex;align-items:center;gap:8px;height:40px;padding:0 12px 0 8px;border-radius:12px;background:color-mix(in srgb, var(--surface) 88%, transparent);box-shadow:0 2px 8px rgba(0,0,0,.12);color:var(--text);font-size:13px;line-height:16px;font-weight:700;font-variant-numeric:tabular-nums;pointer-events:none;--tk-ink:color-mix(in srgb, var(--text) 45%, transparent);}
   .heard-hp[hidden]{display:none;}
+  .flag-set.tank-hide{display:none !important;}
+  .heard-hp.in-bar{position:relative;z-index:auto;flex:none;height:36px;padding:0 4px;background:none;box-shadow:none;}
+  html.theater-on .heard-hp.in-bar{background:none;}
+  .heard-hp.in-bar .tk{margin-top:2px;}
   .heard-hp .tk{position:relative;flex:none;width:44px;height:28px;margin-top:6px;}
   .heard-hp .tk-glass{position:absolute;inset:0;border:2px solid var(--tk-ink);border-top:0;border-radius:0 0 8px 8px;overflow:hidden;background:color-mix(in srgb, var(--text) 6%, transparent);}
   .heard-hp .tk-glass::after{content:"";position:absolute;left:4px;top:4px;width:2px;height:12px;border-radius:1px;background:rgba(255,255,255,.35);}
@@ -3198,10 +3202,10 @@ window.onYouTubeIframeAPIReady = function(){
   .heard-hp .tk-water::before{content:"";position:absolute;left:-44px;top:-4px;width:132px;height:6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 6'%3E%3Cpath d='M0 4Q5.5 0 11 4T22 4V6H0Z' fill='%2363b0f2'/%3E%3C/svg%3E") 0 0 / 22px 6px repeat-x;animation:tkWave 1.6s linear infinite;}
   .heard-hp.full .tk-water{background:linear-gradient(#6fd39a, #2f9c63);}
   .heard-hp.full .tk-water::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 6'%3E%3Cpath d='M0 4Q5.5 0 11 4T22 4V6H0Z' fill='%236fd39a'/%3E%3C/svg%3E");}
-  .heard-hp .tk-buoy{position:absolute;left:14px;bottom:max(2px, calc(var(--lv, 0px) - 2px));width:16px;height:18px;transform-origin:50% 100%;transition:bottom .9s cubic-bezier(.3, .8, .3, 1);animation:tkBob 2.6s ease-in-out infinite;}
-  .heard-hp .tk-buoy::before{content:"";position:absolute;left:3px;bottom:2px;width:2px;height:16px;border-radius:1px;background:var(--tk-ink);}
+  .heard-hp .tk-buoy{position:absolute;left:12px;bottom:max(2px, calc(var(--lv, 0px) - 2px));width:20px;height:20px;transform-origin:50% 100%;transition:bottom .9s cubic-bezier(.3, .8, .3, 1);animation:tkBob 2.6s ease-in-out infinite;}
+  .heard-hp .tk-buoy::before{content:"";position:absolute;left:3px;bottom:2px;width:2px;height:18px;border-radius:1px;background:var(--tk-ink);}
   .heard-hp .tk-buoy::after{content:"";position:absolute;left:0;bottom:0;width:8px;height:4px;border-radius:4px;background:#e0703a;}
-  .heard-hp .tk-flag{position:absolute;left:5px;top:0;width:12px;height:8px;border-radius:1px;background:var(--flag) center / cover no-repeat;transform-origin:0 50%;animation:tkFlutter 1.3s ease-in-out infinite;}
+  .heard-hp .tk-flag{position:absolute;left:5px;top:0;width:16px;height:12px;border-radius:1px;background:var(--flag) center / cover no-repeat;transform-origin:0 50%;animation:tkFlutter 1.3s ease-in-out infinite;}
   .heard-hp .hp-n{min-width:56px;text-align:left;}
   .heard-hp.full .hp-n{color:var(--done-color);}
   .heard-hp.hit .tk-water{animation:tkSplash .7s ease-out;}
@@ -10657,8 +10661,10 @@ function heardNumber(el, n, t) {
 function heardPaint(pulse) {
   let el = document.getElementById("heardHp");
   const ctx = heardCtx(), host = ctx && [ ...document.querySelectorAll(".progress-badges") ].find(b => b.getClientRects().length && b.getBoundingClientRect().width > 0);
-  if (!ctx || !host) {
+  const flags = [ ...document.querySelectorAll(".flag-set.toolbar-flag") ].filter(f => !f.hidden && (f.classList.contains("tank-hide") ? !!f.parentElement && !!f.parentElement.offsetParent : !!f.offsetParent));
+  if (!ctx || !host && !flags.length) {
     if (el) el.hidden = true;
+    document.querySelectorAll(".flag-set.tank-hide").forEach(f => f.classList.remove("tank-hide"));
     return;
   }
   if (!el) {
@@ -10670,7 +10676,19 @@ function heardPaint(pulse) {
     document.body.appendChild(el);
   }
   el.hidden = false;
-  const n = heardOf(ctx.st), t = heardGoal(ctx.st), f = Math.min(1, n / t), flag = heardFlag(ctx);
+  const bar = flags[0] || null, cloth = bar && bar.querySelector(".flag-cloth"), own = cloth && cloth.style.getPropertyValue("--flag");
+  const n = heardOf(ctx.st), t = heardGoal(ctx.st), f = Math.min(1, n / t), flag = own || heardFlag(ctx);
+  document.querySelectorAll(".flag-set.tank-hide").forEach(x => x !== bar && x.classList.remove("tank-hide"));
+  if (bar) {
+    if (el.nextElementSibling !== bar) bar.before(el);
+    bar.classList.add("tank-hide");
+    el.classList.add("in-bar");
+    el.classList.remove("on-video");
+    el.style.left = el.style.top = "";
+  } else {
+    if (el.parentElement !== document.body) document.body.appendChild(el);
+    el.classList.remove("in-bar");
+  }
   el.style.setProperty("--lv", Math.round(f * 22) + "px");
   if (el.dataset.flag !== flag) {
     el.dataset.flag = flag;
@@ -10679,12 +10697,14 @@ function heardPaint(pulse) {
   heardNumber(el, n, t);
   el.classList.toggle("full", n >= t);
   el.title = n >= t ? "Heard enough: a Good now makes it Done" : `Heard ${n} of ${t} times`;
+  if (!bar) {
   const r = host.getBoundingClientRect(), w = el.offsetWidth;
   const vid = watch && currentView === "study" && document.querySelector("#watchPop .w-video"), vr = vid && vid.getBoundingClientRect(), onVid = !!vr && vr.width > 200 && vr.height > 100;
   el.classList.toggle("on-video", onVid);
   el.style.left = Math.round(onVid ? vr.left + 12 : r.left + r.width / 2 - w / 2) + "px";
   const bar = onVid && document.querySelector("#watchPop .w-topbar"), barB = bar && bar.getClientRects().length ? bar.getBoundingClientRect().bottom + 12 : 0;
   el.style.top = Math.round(onVid ? Math.max(vr.top + 12, barB) : r.bottom + 12) + "px";
+  }
   if (!pulse || reducedMotion()) return;
   el.classList.remove("hit");
   void el.offsetWidth;
@@ -19030,23 +19050,25 @@ let selMeasure = null;
 function centerIconSelects() {
   document.querySelectorAll(ICON_SELECTS).forEach(sel => {
     if (!sel.offsetParent || sel.selectedIndex < 0) return;
-    const text = sel.options[sel.selectedIndex].textContent, w = sel.clientWidth, key = text + "|" + w + "|" + document.documentElement.className;
-    if (sel.dataset.cs === key) return;
+    const text = sel.options[sel.selectedIndex].textContent, theme = document.documentElement.className;
+    if (sel.dataset.cs === text + "|" + sel.offsetWidth + "|" + theme) return;
+    sel.style.backgroundPositionX = sel.style.paddingLeft = sel.style.paddingRight = sel.style.width = "";
+    const cs = getComputedStyle(sel), w = sel.offsetWidth, key = text + "|" + w + "|" + theme;
     sel.dataset.cs = key;
-    sel.style.backgroundPositionX = sel.style.paddingLeft = sel.style.paddingRight = "";
-    if (getComputedStyle(sel).backgroundImage === "none") return;
+    if (cs.backgroundImage === "none") return;
     if (!sel.dataset.ico) {
-      const cs = getComputedStyle(sel), ic = parseFloat(cs.backgroundSize) || 18, bx = parseFloat(cs.backgroundPositionX) || 0;
+      const ic = parseFloat(cs.backgroundSize) || 18, bx = parseFloat(cs.backgroundPositionX) || 0;
       sel.dataset.ico = ic + "," + Math.max(0, Math.round((parseFloat(cs.paddingLeft) || 0) - bx - ic));
     }
-    const [ ic, gap ] = sel.dataset.ico.split(",").map(Number), cs = getComputedStyle(sel);
+    const [ ic, gap ] = sel.dataset.ico.split(",").map(Number), bl = parseFloat(cs.borderLeftWidth) || 0, br = parseFloat(cs.borderRightWidth) || 0, inner = w - bl - br;
     selMeasure = selMeasure || document.createElement("canvas").getContext("2d");
     selMeasure.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
-    const tw = Math.ceil(selMeasure.measureText(text).width), left = Math.max(0, Math.round((w - ic - gap - tw) / 2)), pl = left + ic + gap;
-    if (pl + tw > w) return;
+    const tw = Math.ceil(selMeasure.measureText(text).width), left = Math.max(0, Math.round((inner - ic - gap - tw) / 2)), pl = left + ic + gap;
+    if (pl + tw > inner) return;
+    sel.style.width = w + "px";
     sel.style.backgroundPositionX = left + "px";
     sel.style.paddingLeft = pl + "px";
-    sel.style.paddingRight = Math.max(0, w - pl - tw) + "px";
+    sel.style.paddingRight = Math.max(0, inner - pl - tw) + "px";
   });
 }
 
