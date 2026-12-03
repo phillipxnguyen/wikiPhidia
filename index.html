@@ -4642,14 +4642,27 @@ function watchTick() {
   }
   let i = 0;
   for (let k = 0; k < L.length; k++) if (L[k].time <= t + .15) i = k; else break;
-  if (i > watch.at && watch.from === watch.at && L[watch.at]) {
+  let dur = 0;
+  try {
+    dur = watch.player.getDuration() || 0;
+  } catch (e) {}
+  const ended = watch.at === L.length - 1 && !!L[watch.at] && (state === 0 || dur > 0 && t >= dur - .35), past = i > watch.at || ended;
+  if (past && watch.from === watch.at && L[watch.at]) {
     watch.from = -1;
     if (!watch.prefs.cabin || watchShownFront()) heardRow(L[watch.at]);
   }
-  if (i > watch.at && (watch.prefs.loop && !watch.prefs.cabin || watchShownFront()) && L[watch.at] && !(watch.graded && watch.graded.has(L[watch.at].id))) {
+  if (past && (watch.prefs.loop && !watch.prefs.cabin || watchShownFront()) && L[watch.at] && !(watch.graded && watch.graded.has(L[watch.at].id))) {
     watchArm(watch.at);
     try {
       watch.player.seekTo(L[watch.at].time, true);
+    } catch (e) {}
+    return;
+  }
+  if (ended && watch.pausedAt !== watch.at) {
+    watch.pausedAt = watch.at;
+    try {
+      if (state === 0) watch.player.seekTo(Math.max(L[watch.at].time, dur - .6), true);
+      watch.player.pauseVideo();
     } catch (e) {}
     return;
   }
