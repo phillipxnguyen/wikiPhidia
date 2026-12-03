@@ -339,6 +339,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-236 | `0c4b277` | Câu cuối video: lặp lại như câu khác hoặc dừng ngay trước khi hết, không hiện màn End/mũi tên của YouTube |
 | THEATER-237 | `1421dcc` | List toolbar's join icon drawn like the theater's (text ink, round joins) and its 🌐 flag centred as in the theater |
 | THEATER-238 | `82a9cc0` | Playing row in the list keeps the normal translation colour |
+| THEATER-239 | `pending` | List YouTube: Notes có chấm đầu dòng + chữ đậm như bên trong; pinyin/câu/dịch/notes cùng giãn dòng 1.5 (14/22, 17/26, 20/30), cách nhau 4px |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 

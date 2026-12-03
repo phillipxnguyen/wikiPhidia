@@ -2532,14 +2532,23 @@ window.onYouTubeIframeAPIReady = function(){
   .w-list{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;border-radius:12px;}
   .w-row{position:relative;display:block;padding:16px;border-bottom:1px solid var(--tw-line);color:var(--tw-dim);cursor:pointer;}
   .w-row .w-text{font-size:16px;line-height:24px;font-weight:400;color:inherit;}
-  .w-row .w-py{font-size:14px;line-height:20px;font-weight:400;color:#b8a066;}
-  .w-row .w-tr{font-size:14px;line-height:20px;color:#8fb2ee;}
-  .w-row .w-nt{font-size:14px;line-height:20px;color:inherit;}
+  .w-row .w-py{font-size:14px;line-height:22px;font-weight:400;color:#b8a066;}
+  .w-row .w-tr{font-size:14px;line-height:22px;color:#8fb2ee;}
+  .w-row .w-nt{font-size:14px;line-height:22px;color:inherit;overflow-wrap:anywhere;}
+  .w-row .w-nt :is(ul, ol){margin:0;padding-left:16px;list-style:none;}
+  .w-row .w-nt li{position:relative;margin:0;}
+  .w-row .w-nt ul > li::before{content:"";position:absolute;left:-16px;top:calc(.5lh - 3px);width:6px;height:6px;border-radius:3px;background:currentColor;}
+  .w-row .w-nt ul ul > li::before{background:none;box-shadow:inset 0 0 0 1px currentColor;}
+  .w-row .w-nt :is(b, strong){font-weight:700;}
   .watch-pop[data-size="125"] .w-row .w-text{font-size:20px;line-height:30px;}
-  .watch-pop[data-size="125"] .w-row :is(.w-py, .w-tr, .w-nt){font-size:17px;line-height:24px;}
+  .watch-pop[data-size="125"] .w-row :is(.w-py, .w-tr, .w-nt){font-size:17px;line-height:26px;}
   .watch-pop[data-size="125"] .w-row .w-ruby .w-p{min-height:20px;font-size:15px;line-height:20px;}
   .watch-pop[data-size="150"] .w-row .w-text{font-size:24px;line-height:36px;}
-  .watch-pop[data-size="150"] .w-row :is(.w-py, .w-tr, .w-nt){font-size:20px;line-height:28px;}
+  .watch-pop[data-size="150"] .w-row :is(.w-py, .w-tr, .w-nt){font-size:20px;line-height:30px;}
+  .watch-pop[data-size="125"] .w-row .w-nt :is(ul, ol){padding-left:18px;}
+  .watch-pop[data-size="125"] .w-row .w-nt ul > li::before{left:-18px;}
+  .watch-pop[data-size="150"] .w-row .w-nt :is(ul, ol){padding-left:20px;}
+  .watch-pop[data-size="150"] .w-row .w-nt ul > li::before{left:-20px;top:calc(.5lh - 4px);width:8px;height:8px;border-radius:4px;}
   .watch-pop[data-size="150"] .w-row .w-ruby .w-p{min-height:24px;font-size:18px;line-height:24px;}
   .w-row > :is(.w-py, .w-text, .w-tr) + :is(.w-text, .w-tr, .w-nt){margin-top:4px;}
   .w-row.on{background:#262626;color:#ffffff;box-shadow:inset 3px 0 #e8c46a;}
@@ -3834,8 +3843,27 @@ function watchNoteTr(r) {
 
 function watchNotesHtml(r) {
   const q = detectLang(r.q || "").split("-")[0], note = watchTranslation(r), usedTr = !!note && lineTr(r) === note;
-  const lines = plainTextOf(r.notesHtml || escapeHtml(r.notes || "").replace(/\n/g, "<br>"), "\n").split("\n").map(x => x.trim()).filter(x => x && !(usedTr && /^[\p{L}\p{N}"'“‘(]/u.test(x) && !/[:：]/.test(x) && detectLang(x).split("-")[0] !== q));
-  return lines.length ? `<div class="w-nt">${lines.map(l => `<div>${escapeHtml(l)}</div>`).join("")}</div>` : "";
+  const isTr = x => usedTr && /^[\p{L}\p{N}"'“‘(]/u.test(x) && !/[:：]/.test(x) && detectLang(x).split("-")[0] !== q;
+  const box = document.createElement("div");
+  box.innerHTML = sanitizeHtml(r.notesHtml || escapeHtml(r.notes || "").replace(/\n/g, "<br>"));
+  const out = [];
+  let loose = "";
+  const flush = () => {
+    plainTextOf(loose, "\n").split("\n").map(x => x.trim()).filter(x => x && !isTr(x)).forEach(x => out.push(`<div>${escapeHtml(x)}</div>`));
+    loose = "";
+  };
+  [ ...box.childNodes ].forEach(n => {
+    if (n.nodeType === 1 && /^(UL|OL)$/.test(n.nodeName)) {
+      flush();
+      if (n.textContent.trim()) out.push(n.outerHTML);
+    } else if (n.nodeType === 1 && /^(DIV|P)$/.test(n.nodeName) && !n.querySelector("div, p, ul, ol, br")) {
+      flush();
+      const t = n.textContent.replace(/\s+/g, " ").trim();
+      if (t && !isTr(t)) out.push(`<div>${n.innerHTML}</div>`);
+    } else loose += n.nodeType === 1 ? n.outerHTML : escapeHtml(n.nodeValue || "");
+  });
+  flush();
+  return out.length ? `<div class="w-nt">${out.join("")}</div>` : "";
 }
 
 function watchChinese() {
