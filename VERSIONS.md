@@ -784,7 +784,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-17 | `7c079f7` | Listen tank sits in the top bar in place of the language flag (that flag floats in it), in line with the buttons |
 | BAR-18 | `7a854df` | Tank 120x40 in the top bar: flag at its usual 32x24 size on the float, count inside the tank |
 | BAR-19 | `b74d1ba` | Count centred in the tank on the water, flag floating at the left (tank 128x40) |
-| BAR-20 | `pending` | Tank 84x40: count small in the bottom right corner, beside the floating flag |
+| BAR-20 | `a07fcbc` | Tank 84x40: count small in the bottom right corner, beside the floating flag |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
