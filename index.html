@@ -2693,6 +2693,9 @@ window.onYouTubeIframeAPIReady = function(){
   .cut-tint.lift{background:rgba(37,99,201,.32);}
   .screen-cut:has(> .cut-tint){box-shadow:0 24px 64px rgba(0,0,0,.35);}
   .slice-layer{position:fixed;inset:0;z-index:1500;pointer-events:none;}
+  .cut-half{position:fixed;inset:0;pointer-events:none;}
+  .cut-half > .screen-cut{position:absolute;}
+  .cut-rim{position:absolute;inset:0;background:#f6f3ea;}
   .bolt-flash{position:fixed;inset:0;z-index:1509;pointer-events:none;opacity:0;}
   .bolt-white{z-index:1511;background:#f4f8ff;mix-blend-mode:screen;}
   .bolt{position:fixed;inset:0;z-index:1510;width:100%;height:100%;pointer-events:none;overflow:visible;}
@@ -16438,7 +16441,7 @@ function cutLayer(parts) {
   return layer;
 }
 
-function lightningStrike() {
+function lightningStrike(z) {
   const W = window.innerWidth, H = window.innerHeight, ns = "http://www.w3.org/2000/svg", rnd = (a, b) => a + Math.random() * (b - a);
   const hx = Math.round(rnd(.38, .62) * W), hy = Math.round(H * .66 - H * .32 * hx / W);
   const jag = (x0, y0, x1, y1, n, amp) => {
@@ -16478,6 +16481,7 @@ function lightningStrike() {
   });
   const flash = document.createElement("div");
   flash.className = "bolt-flash";
+  if (z) flash.style.zIndex = String(z - 1);
   flash.style.background = `radial-gradient(circle at ${hx}px ${hy}px, rgba(190,215,255,.55), rgba(20,28,60,.72) 35%, rgba(6,10,26,.82) 75%)`;
   const white = document.createElement("div");
   white.className = "bolt-flash bolt-white";
@@ -16486,14 +16490,14 @@ function lightningStrike() {
     opacity: 0
   }, {
     opacity: 1,
-    offset: .04
+    offset: .03
   }, {
     opacity: 1,
-    offset: .45
+    offset: .7
   }, {
     opacity: 0
   } ], {
-    duration: 640,
+    duration: z ? 1250 : 640,
     easing: "ease-out",
     fill: "forwards"
   }).finished.then(() => flash.remove(), () => flash.remove());
@@ -16533,6 +16537,20 @@ function lightningStrike() {
     easing: "linear",
     fill: "forwards"
   }).finished.then(() => svg.remove(), () => svg.remove());
+  return crackL.concat(crackR.slice(1));
+}
+
+function tornEdge(crack, out, seed) {
+  const pts = [];
+  crack.forEach((p, i) => {
+    if (!i) return pts.push([ p[0], p[1] + out ]);
+    const [ x0, y0 ] = crack[i - 1], n = Math.max(1, Math.round(Math.hypot(p[0] - x0, p[1] - y0) / 7));
+    for (let k = 1; k <= n; k++) {
+      const t = k / n, j = k === n && i === crack.length - 1 ? 0 : Math.round((Math.sin((i * 31 + k) * seed) + Math.random() - .5) * 2);
+      pts.push([ Math.round(x0 + (p[0] - x0) * t), Math.round(y0 + (p[1] - y0) * t) + out + j ]);
+    }
+  });
+  return pts;
 }
 
 function playCut(layer, kind, mark) {
@@ -16548,56 +16566,81 @@ function playCut(layer, kind, mark) {
     layer.appendChild(st);
   };
   if (kind === "cut") {
-    lightningStrike();
-    const top = layer, bottom = layer.cloneNode(true);
-    bottom.inert = true;
-    layer.after(bottom);
-    top.style.clipPath = "polygon(0 0, 100% 0, 100% 34%, 0 66%)";
-    bottom.style.clipPath = "polygon(0 66%, 100% 34%, 100% 100%, 0 100%)";
+    const z = Number(getComputedStyle(layer).zIndex) || 940, crack = lightningStrike(z), W = window.innerWidth, H = window.innerHeight;
+    const poly = (edge, top) => "polygon(" + (top ? [ [ 0, 0 ], [ W, 0 ] ].concat(edge.slice().reverse()) : edge.concat([ [ W, H ], [ 0, H ] ])).map(([ x, y ]) => x + "px " + y + "px").join(", ") + ")";
+    const half = (content, top) => {
+      const wrap = document.createElement("div"), rim = document.createElement("div");
+      wrap.className = "cut-half";
+      wrap.style.zIndex = String(z);
+      rim.className = "cut-rim";
+      rim.style.clipPath = poly(tornEdge(crack, top ? 2 : -2, top ? 1.7 : 2.3), top);
+      content.style.clipPath = poly(tornEdge(crack, 0, 1.1), top);
+      content.style.zIndex = "auto";
+      wrap.append(rim, content);
+      document.body.appendChild(wrap);
+      return wrap;
+    };
+    const bottomCopy = layer.cloneNode(true);
+    bottomCopy.inert = true;
+    const top = half(layer, true), bottom = half(bottomCopy, false);
+    [ top, bottom ].forEach(el => {
+      el.animate([ {
+        filter: "brightness(1.15) drop-shadow(0 1px 1px rgba(0,0,0,.5)) drop-shadow(0 8px 16px rgba(0,0,0,.45))"
+      }, {
+        filter: "brightness(1) drop-shadow(0 2px 2px rgba(0,0,0,.45)) drop-shadow(0 16px 28px rgba(0,0,0,.4))"
+      } ], {
+        duration: 820,
+        easing: "ease-out",
+        fill: "forwards"
+      });
+      el.animate([ {
+        translate: "0 0"
+      }, {
+        translate: "-8px 4px",
+        offset: .1
+      }, {
+        translate: "7px -5px",
+        offset: .25
+      }, {
+        translate: "-5px 3px",
+        offset: .4
+      }, {
+        translate: "3px -2px",
+        offset: .55
+      }, {
+        translate: "0 0",
+        offset: .7
+      }, {
+        translate: "0 0"
+      } ], {
+        duration: 260,
+        easing: "linear"
+      });
+    });
     const fall = (el, slip, to) => el.animate([ {
       transform: "none",
-      filter: "drop-shadow(0 0 0 rgba(0,0,0,0))",
-      opacity: 1
+      opacity: 1,
+      easing: "cubic-bezier(.2,.8,.3,1)"
     }, {
       transform: slip,
-      filter: "drop-shadow(0 3px 5px rgba(0,0,0,.2))",
       opacity: 1,
-      offset: .15
+      offset: .14
+    }, {
+      transform: slip,
+      opacity: 1,
+      offset: .32,
+      easing: "cubic-bezier(.5,0,.8,.5)"
     }, {
       transform: to,
-      filter: "drop-shadow(0 6px 10px rgba(0,0,0,.16))",
       opacity: 0
     } ], {
-      duration: 680,
-      delay: 40,
-      easing: "cubic-bezier(.5,0,.9,.4)",
+      duration: 1000,
+      delay: 60,
+      easing: "linear",
       fill: "forwards"
     }).finished.then(() => done(el), () => done(el));
-    [ top, bottom ].forEach(el => el.animate([ {
-      translate: "0 0"
-    }, {
-      translate: "-8px 4px",
-      offset: .1
-    }, {
-      translate: "7px -5px",
-      offset: .25
-    }, {
-      translate: "-5px 3px",
-      offset: .4
-    }, {
-      translate: "3px -2px",
-      offset: .55
-    }, {
-      translate: "0 0",
-      offset: .7
-    }, {
-      translate: "0 0"
-    } ], {
-      duration: 260,
-      easing: "linear"
-    }));
-    fall(top, "translate(-6px, -3px)", "translate(-10vw, -30vh) rotate(-9deg)");
-    fall(bottom, "translate(6px, 3px)", "translate(10vw, 45vh) rotate(12deg)");
+    fall(top, "translate(-10px, -12px) rotate(-1deg)", "translate(-12vw, -50vh) rotate(-10deg)");
+    fall(bottom, "translate(10px, 12px) rotate(1deg)", "translate(12vw, 65vh) rotate(12deg)");
     return;
   }
   stamp(mark);

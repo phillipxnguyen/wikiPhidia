@@ -916,6 +916,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-33 | `c2898b1` | 🆕 ⏳ ✅ numbers roll step by step to their new value, starting from the last value seen per lesson and mode |
 | MOVE-34 | `bb9fb0f` | Lightning on focus delete: darkened sky, jagged bolt with branches, glowing crack, white flash, shake, then the split |
 | MOVE-35 | `8de8602` | Delete/E/⌘C chỉ nhắm dòng dưới chuột khi chuột thật sự di chuyển tới; dòng trượt tới dưới chuột đứng yên (list theater tự cuộn, dòng dồn lên sau khi xoá) không bị xoá nhầm |
+| MOVE-36 | `pending` | Xoá (focus/theater): giấy rách thật — mép rách răng cưa có xơ giấy sáng, mỗi nửa có bóng, hai nửa tách ra trên nền tối rồi mới rơi; bỏ lớp tối phủ lên giấy |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
