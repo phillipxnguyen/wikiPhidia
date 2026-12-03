@@ -757,6 +757,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-44 | `5f15ed9` | Trái tim đếm nghe ra góc trên bên trái, dưới lá cờ, ở mọi mode (Speaking, flashcard, Interpreter; YouTube vẫn ở góc video), không nằm cạnh/dưới 🆕⏳✅; điện thoại dời bảng Notes xuống cho khỏi đè |
 | DATA-45 | `cd595e5` | Speaking và flashcard quay lại thanh 🎧 ngang dưới 🆕⏳✅ (DATA-43/44 chỉ dành cho theater) |
 | DATA-46 | `d8defa5` | Luật chấm mới: Good và Again đều quay lại sau 1 ngày; mỗi lần Again cộng thêm 10 lần nghe cho mốc Done (không trần 100); bỏ setting Again returns |
+| DATA-47 | `pending` | One translation per video line everywhere (yours, notes, then machine in the chosen language); editor fills while open and stays in its popup when the list redraws |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
