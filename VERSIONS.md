@@ -884,6 +884,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-29 | `6f9aa6a` | Xoá: thêm vũ khí, dài có katana, kiếm thẳng, đao cong; ngắn có dao bếp, dao găm, dao chặt; chọn ngẫu nhiên, không lặp lại liền |
 | MOVE-30 | `a17e873` | Xoá: món bị cuộn khuất trong khung thì không chém tràn ra ngoài; lát cắt bị giới hạn trong khung cuộn; bỏ bóng ma xoá không còn dùng |
 | MOVE-31 | `7fa83fa` | Task ghép nhiều mode: hiệu ứng chấm/xoá cả màn hình vẫn chạy khi task chuyển mode (thẻ → theater, thẻ → Vocabulary) thay vì biến mất; theater mở trong task đọc câu đầu ngay (không còn bị lệnh tắt tiếng của view cũ cắt), video chưa sẵn thì nút âm thanh hiện trạng thái chờ |
+| MOVE-32 | `pending` | Phím: Delete/Backspace đến ngay sau phím khác (bộ gõ tiếng Việt khi bấm 2 lần) không còn xoá thẻ, mọi mode |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
