@@ -852,6 +852,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-22 | `4957543` | List Easy/Medium/Hard picker same size as the theater's: 14px, 70px for Easy; icon only on a phone |
 | LAYOUT-23 | `82a9cc0` | Time pill centred exactly on the first line (line-height based) |
 | LAYOUT-24 | `fe84f1d` | Thẻ Vocabulary: mỗi phần một màu khác hẳn, không còn cặp gần màu (câu đen, dịch xanh dương, pinyin/notes hồng tím hoặc xám, từ xanh lá, nghĩa cam); bỏ bảng màu navy/teal/tím |
+| LAYOUT-25 | `pending` | Dọn rác: bỏ 38 rule CSS của màn giấy IELTS cũ (ielts-paper, paper-*, side-cv, with-notes) và các selector/nhánh JS chết theo nó |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
@@ -1091,6 +1092,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-137 | `a5dfe70` | Vocab popup: same dictionary groups (fetched on open), reading 16px under the word, sentence pinyin line spacing, translation 16/24 |
 | LOOKUP-138 | `5e80bd4` | Vocab card notes (lines under the word in the sentence's Notes) editable/clearable on the card, saved to the Lessons notes |
 | LOOKUP-139 | `2bdfdb0` | Vocabulary có lại Notes: popup từ và editor từ có ô Notes giống Lessons (thanh trái 4px), lưu vào Notes của câu dưới từ đó |
+| LOOKUP-140 | `pending` | Thẻ Vocabulary không còn đem số giờ (0:00) và dòng pinyin đi tra như từ (trước đó tra nhầm "00Line", "xué") |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
