@@ -335,6 +335,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-232 | `cd595e5` | Trái tim ở góc video đầy dần từ dưới lên có mặt nước gợn sóng, màu xanh → vàng → cam → đỏ khi đầy, có vệt bóng; hồi máu mỗi lần nghe |
 | THEATER-233 | `e52c38f` | Trái tim kiểu pixel 8-bit (viền sáng, ô vuông), đầy dần từng hàng từ dưới lên, xanh → đỏ, ô bóng trắng khi gần đầy; số "100 ✓" xanh sáng trên nền tối |
 | THEATER-234 | `3ae7da8` | Bản dịch đổi xanh lá → xanh dương (editor, ☰ Full, list theater) |
+| THEATER-235 | `pending` | List YouTube: notes của câu hiện dưới câu (màu chữ thường, cỡ bằng bản dịch) |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
