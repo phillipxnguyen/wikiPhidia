@@ -65,10 +65,11 @@ The shared rules of the whole app, one line each. They hold in every mode (☰ F
 1. The same keys work in every mode: Space or S shows, then plays; → or Return is Good; ← or Shift + Return is Again; E edits; Delete deletes; M switches list and study (in a video lesson ☰ Full → the theater, in the mode you used last → its other mode (Interpreter or YouTube) → ☰ Full, in a text lesson ☰ Full and Speaking, in Vocabulary the list and the flashcards); ⌘Z and ⇧⌘Z undo and redo.
 2. In any popup or editor: Return saves, Shift + Return starts a new line, Esc closes; while one is open Delete and Backspace only edit its text, never delete the card, and the Vocabulary popup opens with the caret already at the end of its meaning; Delete, when you are not typing in a box, deletes its card or word.
 3. Delete or Backspace within half a second of another key (as a Vietnamese keyboard sends one by itself when a letter is pressed twice, dd → đ), one sent while the keyboard is still composing a letter, one held down (repeating), or one followed at once by typed text is never taken as a delete: only a Delete pressed on its own deletes, in every mode, Lessons and Vocabulary.
-4. A click outside a popup or editor saves and closes it, and does nothing else.
-5. A click on a card that is not shown shows it; a click on a shown card edits it, except a Vocabulary flashcard, where only a click (a tap on a phone) on the turned card's word or its meaning opens its editor, E too; anywhere else on the card it does nothing.
-6. Undo and Redo go back to exactly where you were, for the last 20 steps of the open lesson.
-7. Every screen you can enter has a visible way back (✕, ‹ Back, the sidebar).
+4. A row counts as pointed at (so E, Delete or ⌘C act on it) only when the mouse moved onto it; a row that slides under a still mouse (the theater's list following the video, the rows closing up after a delete) is not pointed at, so Delete then deletes the line being played, never the one that happened to slide under the mouse.
+5. A click outside a popup or editor saves and closes it, and does nothing else.
+6. A click on a card that is not shown shows it; a click on a shown card edits it, except a Vocabulary flashcard, where only a click (a tap on a phone) on the turned card's word or its meaning opens its editor, E too; anywhere else on the card it does nothing.
+7. Undo and Redo go back to exactly where you were, for the last 20 steps of the open lesson.
+8. Every screen you can enter has a visible way back (✕, ‹ Back, the sidebar).
 
 ### 5. Popups and editors
 1. Every editor and popup opens where you click (centred near the top on a phone) and scrolls to its top. On a phone no popup reaches the top or bottom of the screen: each keeps at least 64 px free above and below it (so there is always room to tap outside to close it), and what does not fit scrolls inside it. An editor beside a dictionary always has its full size on a computer (900 px wide, 640 px tall, less on a smaller screen), so the dictionary has room; the text and Save start at the top of their side, 16 px in, and scroll when they are taller.

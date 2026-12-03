@@ -914,6 +914,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-32 | `af82a42` | Phím: Delete/Backspace đến ngay sau phím khác (bộ gõ tiếng Việt khi bấm 2 lần) không còn xoá thẻ, mọi mode |
 | MOVE-33 | `c2898b1` | 🆕 ⏳ ✅ numbers roll step by step to their new value, starting from the last value seen per lesson and mode |
 | MOVE-34 | `bb9fb0f` | Lightning on focus delete: darkened sky, jagged bolt with branches, glowing crack, white flash, shake, then the split |
+| MOVE-35 | `pending` | Delete/E/⌘C chỉ nhắm dòng dưới chuột khi chuột thật sự di chuyển tới; dòng trượt tới dưới chuột đứng yên (list theater tự cuộn, dòng dồn lên sau khi xoá) không bị xoá nhầm |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 

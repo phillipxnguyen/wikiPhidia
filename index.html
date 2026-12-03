@@ -5352,7 +5352,7 @@ function hammerFlash(cx, cy, fr, col, onHit) {
 document.getElementById("watchPop").addEventListener("mouseover", e => {
   if (!watch || isTouch()) return;
   const row = e.target.closest && e.target.closest(".w-row[data-id], .w-capline[data-id]");
-  hoveredRowId = row ? Number(row.dataset.id) : null;
+  hoveredRowId = row && handPointed(e, true) ? Number(row.dataset.id) : null;
   if (row && row.matches(".w-capline") && watch.prefs.cabin && !row.classList.contains("reveal")) return;
   const mk = row && e.target.closest("mark.vocab-hit, mark.vocab-own");
   if (mk && mk !== watch.hoverMark) {
@@ -5369,6 +5369,12 @@ document.getElementById("watchPop").addEventListener("mouseover", e => {
     const lang = detectLang(w).split("-")[0];
     ownDictFetch(lang, w).then(en => watch && watch.hoverMark === ww && en && en.m && showMeaningTip(ww, en.m, w));
   }
+});
+
+document.getElementById("watchPop").addEventListener("mousemove", e => {
+  if (!watch || isTouch() || !handPointed(e, true)) return;
+  const row = e.target.closest && e.target.closest(".w-row[data-id], .w-capline[data-id]");
+  hoveredRowId = row ? Number(row.dataset.id) : null;
 });
 
 document.getElementById("watchPop").addEventListener("mouseout", e => {
@@ -11955,13 +11961,29 @@ let hoveredRowId = null;
 
 const lastMouse = {
   x: -1,
-  y: -1
+  y: -1,
+  moved: 0
 };
 
 document.addEventListener("mousemove", e => {
+  if (e.isTrusted && (e.screenX !== lastMouse.sx || e.screenY !== lastMouse.sy)) lastMouse.moved = performance.now();
+  lastMouse.sx = e.screenX;
+  lastMouse.sy = e.screenY;
   lastMouse.x = e.clientX;
   lastMouse.y = e.clientY;
 }, true);
+
+document.addEventListener("wheel", () => {
+  lastMouse.moved = performance.now();
+}, {
+  capture: true,
+  passive: true
+});
+
+function handPointed(e, own) {
+  if (!e.isTrusted) return !own;
+  return e.screenX !== lastMouse.sx || e.screenY !== lastMouse.sy || performance.now() - lastMouse.moved < 500;
+}
 
 function rehover() {
   if (isTouch() || lastMouse.x < 0) return;
@@ -11986,7 +12008,7 @@ window.addEventListener("keyup", e => {
 
 function handleCardAreaMouseover(e) {
   const container = e.target.closest("[data-id]");
-  hoveredRowId = container && container.dataset.id ? Number(container.dataset.id) : null;
+  hoveredRowId = container && container.dataset.id && handPointed(e) ? Number(container.dataset.id) : null;
   if (isTouch()) return;
   handleCardAreaMousemove(e);
 }
