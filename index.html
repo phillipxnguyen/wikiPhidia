@@ -14273,7 +14273,7 @@ window.addEventListener("click", e => {
 }, true);
 
 window.addEventListener("click", e => {
-  if (e.button || e.shiftKey || !e.target.closest || !getSelection().isCollapsed || currentView !== "vocab" || vocabView !== "card") return;
+  if (e.button || e.shiftKey || !e.target.closest || !getSelection().isCollapsed || currentView !== "vocab" || vocabView !== "card" || e.target.closest(".vc-notes[contenteditable=true]")) return;
   const cur = currentVocabItem(), mk = e.target.closest("#vocabCard.flipped mark");
   const same = mk && cur && (normalizeVocabText(mk.textContent) === cur.tkey || wordStems(normalizeVocabText(mk.textContent)).includes(cur.tkey) || !!findWordForm(mk.textContent.normalize("NFC"), cur.term));
   const own = e.target.closest("#vocabCard.flipped :is(.cloze-head, .cloze-gap, .vc-sub-tr, .vc-def-g, .cloze-notes, mark:not(.vocab-hit):not(.vocab-own))") || (same ? mk : null), r = document.createRange();
@@ -25118,7 +25118,69 @@ function markedTrHtml(tr, item) {
   return escapeHtml(t.slice(0, i)) + `<mark class="cloze-trm">${escapeHtml(t.slice(i, i + n))}</mark>` + escapeHtml(t.slice(i + n));
 }
 
+function saveWordNotes(item, lines) {
+  const row = item && item.card;
+  if (!row) return false;
+  const noted = noteSentence(item), keep = noted ? [ noted.lineHtml.replace(/^<(div|li|p)[^>]*>|<\/(div|li|p)>$/g, "") ] : [], all = keep.concat(lines);
+  const box = document.createElement("div");
+  box.innerHTML = notesEditorHtml(row);
+  const li = wordLiIn(box, item.key, item.tkey), subs = li ? [ ...li.children ].filter(x => x.tagName === "UL" || x.tagName === "OL") : [];
+  pushUndo("Edited notes — " + item.term);
+  if (subs.length) {
+    subs.forEach(x => x.remove());
+    if (all.length) {
+      const ul = document.createElement("ul");
+      ul.innerHTML = all.map(h => "<li>" + h + "</li>").join("");
+      li.appendChild(ul);
+    }
+    row.notesHtml = box.innerHTML;
+    row.notes = plainTextOf(box.innerHTML, "\n");
+  } else {
+    if (!row.vocab) row.vocab = {};
+    const st = row.vocab[item.key] || (row.vocab[item.key] = vocabStateOf(item));
+    if (all.length) {
+      st.notes = sanitizeHtml(all.map(h => "<div>" + h + "</div>").join(""));
+      st.notesAt = Date.now();
+    } else delete st.notes;
+  }
+  scheduleAutoSave();
+  return true;
+}
+
+function wireCardNotes(el, item) {
+  const box = el.querySelector(".vc-notes");
+  if (!box) return;
+  box.contentEditable = "true";
+  box.spellcheck = false;
+  box.setAttribute("role", "textbox");
+  box.setAttribute("aria-label", "Notes for this word");
+  box.title = "Notes: edit or clear them here";
+  box.querySelectorAll(".py-line").forEach(x => x.contentEditable = "false");
+  [ "click", "pointerdown", "mousedown", "touchstart", "keydown", "dblclick" ].forEach(t => box.addEventListener(t, e => e.stopPropagation()));
+  box.addEventListener("keydown", e => {
+    if (e.key === "Escape") box.blur();
+  });
+  const read = () => {
+    const c = box.cloneNode(true);
+    c.querySelectorAll(".py-line").forEach(x => x.remove());
+    const blocks = [ ...c.querySelectorAll("div, li, p") ].filter(x => !x.querySelector("div, li, p"));
+    const parts = blocks.length ? blocks.map(x => x.innerHTML) : c.innerHTML.split(/<br\s*\/?>/i);
+    return parts.map(h => sanitizeHtml(h).replace(/^(\s|&nbsp;|<br\s*\/?>)+|(\s|&nbsp;|<br\s*\/?>)+$/g, "")).filter(h => plainTextOf(h, " ").trim());
+  };
+  const was = read().join("\n");
+  box.addEventListener("blur", () => {
+    const now = read();
+    if (now.join("\n") === was) return;
+    if (saveWordNotes(item, now)) {
+      const card = el.isConnected ? el : null;
+      if (card) fillVocabCard(card, item);
+    }
+  });
+}
+
 function fillVocabCard(el, item) {
+  const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest(".vc-notes");
+  if (typing && el.contains(typing)) return;
   const viewOnly = vocabViewOnly(item);
   const sentence = vocabContext(item).sentence || "", gap = !viewOnly && sentence && !wholeSentenceCard(item, sentence) ? findWordForm(sentence, item.term) : null;
   const whole = !viewOnly && wholeSentenceCard(item, sentence);
@@ -25171,7 +25233,7 @@ function fillVocabCard(el, item) {
     const backTr = subTrHtml(item) ? "" : el.dataset.listen ? sentTrHtml(item, text, el) : tr ? `<span class="cloze-more cloze-notes vc-sub-tr">${escapeHtml(tr)}</span>` : "";
     const sent = trf + `<span class="cloze-src${el.dataset.listen ? " vc-sent" : ""}">${spy ? `<span class="cloze-more cloze-spy py-line">${linePillHtml(item, text, !otherGap)}${escapeHtml(spy)}</span>` : linePillHtml(item, text, !otherGap, "cloze-pill")}${gappedHtml(text, spans, item)}</span>`;
     const xm = item.meaning || "";
-    el.querySelector(".vocab-term").innerHTML = `<span class="cloze-body">${el.dataset.listen ? `<span class="vc-stack"><span class="vc-art" aria-hidden="true">${sceneArt(el.dataset.scene)}<span class="vc-time"><i></i></span></span>${sent}</span>` : sent}${backTr}${subTrHtml(item)}${notes ? `<span class="cloze-more cloze-notes">${notesWithPinyin(brLines(notes), item.card)}</span>` : ""}</span>`;
+    el.querySelector(".vocab-term").innerHTML = `<span class="cloze-body">${el.dataset.listen ? `<span class="vc-stack"><span class="vc-art" aria-hidden="true">${sceneArt(el.dataset.scene)}<span class="vc-time"><i></i></span></span>${sent}</span>` : sent}${backTr}${subTrHtml(item)}${notes ? `<span class="cloze-more cloze-notes vc-notes">${notesWithPinyin(brLines(notes), item.card)}</span>` : ""}</span>`;
     el.querySelector(".vocab-term").insertAdjacentHTML("afterbegin", `<span class="cloze-more cloze-head"><span class="cloze-main">${rubyWord(item.term, item.card)}</span>${xm ? `<span class="cloze-mean">${meaningHtml(xm)}</span>` : ""}</span>`);
     el.classList.add("fill");
     el.classList.toggle("listen", !!el.dataset.listen);
@@ -25194,14 +25256,14 @@ function fillVocabCard(el, item) {
     const hm = meaningLines(item.meaning || "").filter(l => l !== d).join("\n");
     const lead = el.dataset.listen ? `<span class="vc-stack"><span class="vc-art" aria-hidden="true">${asked ? sceneArt(el.dataset.scene) : `<span class="vc-sign-row">${askSignHtml()}${sceneArt(el.dataset.scene)}</span>`}<span class="vc-time"><i></i></span></span>${first}</span>` : first;
     const firstTr = asked ? sentTrHtml(item, asked, el) : subTrHtml(item);
-    el.querySelector(".vocab-term").innerHTML = `<span class="cloze-body">${lead}${firstTr}${second}${notes ? `<span class="cloze-more cloze-notes">${notesWithPinyin(brLines(notes), item.card)}</span>` : ""}</span>`;
+    el.querySelector(".vocab-term").innerHTML = `<span class="cloze-body">${lead}${firstTr}${second}${notes ? `<span class="cloze-more cloze-notes vc-notes">${notesWithPinyin(brLines(notes), item.card)}</span>` : ""}</span>`;
     el.querySelector(".vocab-term").insertAdjacentHTML("afterbegin", `<span class="cloze-more cloze-head"><span class="cloze-main">${rubyWord(item.term, item.card)}</span>${hm ? `<span class="cloze-mean">${meaningHtml(hm)}</span>` : ""}</span>`);
     el.classList.add("fill");
     el.classList.toggle("listen", !!el.dataset.listen);
   } else if (ex === "word" && el.dataset.listen && !viewOnly) {
     const noted = noteSentence(item), notes = noted ? noted.rest.replace(/^(\s|<br\s*\/?>|<div>\s*<\/div>)+/i, "") : wordNotesOf(item);
     const sent = (sentence ? `<span class="vc-sent">${withPill(linePillHtml(item, sentence, true, "cloze-pill"), lookupOthers(vocabSentenceHtml(sentence, item.term, item.card), item))}</span>` : '<span class="vc-sent"></span>');
-    el.querySelector(".vocab-term").innerHTML = `<span class="cloze-body"><span class="vc-stack"><span class="vc-art" aria-hidden="true">${sceneArt(el.dataset.scene)}<span class="vc-time"><i></i></span></span>${sent}</span>${sentTrHtml(item, sentence, el)}${notes ? `<span class="cloze-more cloze-notes">${notesWithPinyin(brLines(notes), item.card)}</span>` : ""}</span>`;
+    el.querySelector(".vocab-term").innerHTML = `<span class="cloze-body"><span class="vc-stack"><span class="vc-art" aria-hidden="true">${sceneArt(el.dataset.scene)}<span class="vc-time"><i></i></span></span>${sent}</span>${sentTrHtml(item, sentence, el)}${notes ? `<span class="cloze-more cloze-notes vc-notes">${notesWithPinyin(brLines(notes), item.card)}</span>` : ""}</span>`;
     el.querySelector(".vocab-term").insertAdjacentHTML("afterbegin", `<span class="cloze-more cloze-head"><span class="cloze-main">${rubyWord(item.term, item.card)}</span>${headMeaning(item) ? `<span class="cloze-mean">${meaningHtml(headMeaning(item))}</span>` : ""}</span>`);
     el.classList.add("fill", "listen");
   } else if (ex === "sent" && whole && !el.dataset.listen) {
@@ -25222,6 +25284,7 @@ function fillVocabCard(el, item) {
     el.querySelector(".vocab-term").innerHTML = `<span>${escapeHtml(item.term)}</span>`;
     el.classList.remove("fill");
   }
+  wireCardNotes(el, item);
   el.querySelector(".vocab-term").classList.toggle("word", !viewOnly && !wholeSentenceCard(item, vocabContext(item).sentence));
   const main = el.querySelector(".vocab-back-main");
   const html = vocabBackInner(item) + (otherGap ? `<div class="vocab-ctx small">${withPill(linePillHtml(item, el.dataset.other, false), lookupOthers(vocabSentenceHtml(el.dataset.other, item.term, item.card), item))}</div>` : "");
