@@ -3305,7 +3305,6 @@ window.onYouTubeIframeAPIReady = function(){
     <label class="limit-tile"><span class="lt-ico" aria-hidden="true">⏳</span><span class="lt-name">Reviews a day</span><span class="limit-field"><input id="limitReview" type="text" maxlength="4" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="No limit"><b id="limitReviewMore" class="limit-more"></b></span></label>
   </div>
   <div class="rule-order" role="group" aria-label="Order"><button type="button" data-order="new">New first</button><button type="button" data-order="mixed">Mixed</button><button type="button" data-order="reviews">Reviews first</button></div>
-  <label class="rule-row"><span class="rule-ico" aria-hidden="true">↩️</span><span class="rule-text"><b>Again returns</b><span data-rule-say="ruleAgain"></span></span><svg class="set-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg><select id="ruleAgain" aria-label="Again comes back after"><option value="1" data-short="1 min">after 1 min</option><option value="5" data-short="5 min">after 5 min</option><option value="10" data-short="10 min">after 10 min</option><option value="30" data-short="30 min">after 30 min</option></select></label>
   <label class="rule-row"><span class="rule-ico" aria-hidden="true">✅</span><span class="rule-text"><b>Done after</b><span data-rule-say="ruleDoneAfter"></span></span><svg class="set-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg><select id="ruleDoneAfter" aria-label="Done after"><option value="25" data-short="25 listens">Heard 25 times</option><option value="50" data-short="50 listens">Heard 50 times</option><option value="100" data-short="100 listens">Heard 100 times</option><option value="150" data-short="150 listens">Heard 150 times</option><option value="200" data-short="200 listens">Heard 200 times</option></select></label>
   <label class="rule-row"><span class="rule-ico" aria-hidden="true">🔁</span><span class="rule-text"><b>Done returns</b><span data-rule-say="ruleDoneEvery"></span></span><svg class="set-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg><select id="ruleDoneEvery" aria-label="Done cards come back"><option value="7" data-short="7 days">every 7 days</option><option value="14" data-short="14 days">every 14 days</option><option value="30" data-short="30 days">every 30 days</option><option value="0" data-short="Never">never</option></select></label>
 </div>
@@ -6244,7 +6243,7 @@ if (!studyRules.again30) {
 }
 
 function againDelayMs() {
-  return studyRules.again * 60 * 1e3;
+  return DAY_MS;
 }
 
 function doneStreak() {
@@ -6253,6 +6252,12 @@ function doneStreak() {
 
 function heardTarget() {
   return studyRules.doneHeard || 100;
+}
+
+const AGAIN_EXTRA = 10;
+
+function heardGoal(st) {
+  return heardTarget() + (st && st.extra || 0);
 }
 
 function heardOf(st) {
@@ -6332,7 +6337,7 @@ function doneSpacing(st) {
 }
 
 function isDoneState(st) {
-  return !!st && st.lastGrade === GRADE_GOOD && heardOf(st) >= heardTarget();
+  return !!st && st.lastGrade === GRADE_GOOD && heardOf(st) >= heardGoal(st);
 }
 
 function scheduleReview(st, g, now) {
@@ -6342,7 +6347,8 @@ function scheduleReview(st, g, now) {
   if (g === GRADE_AGAIN) {
     st.streak = 0;
     st.lapses++;
-    st.due = now + againDelayMs();
+    st.extra = (st.extra || 0) + AGAIN_EXTRA;
+    st.due = now + DAY_MS;
   } else {
     st.streak++;
     st.due = now + (isDoneState(st) ? doneEveryMs() : DAY_MS);
@@ -10599,7 +10605,7 @@ function heardPaint(pulse) {
     el.innerHTML = kind === "heart" ? HP_HEART : HP_BAR;
   }
   el.hidden = false;
-  const n = heardOf(ctx.st), t = heardTarget(), f = Math.min(1, n / t);
+  const n = heardOf(ctx.st), t = heardGoal(ctx.st), f = Math.min(1, n / t);
   if (kind === "heart") {
     const rows = Math.round(f * 8), top = 9 - rows;
     el.querySelectorAll(".hp-cell").forEach(c => c.classList.toggle("on", Number(c.dataset.row) >= top && rows > 0));
@@ -20386,7 +20392,6 @@ function paintStudyRules() {
     b.classList.toggle("active", b.dataset.order === studyRules.order);
     b.setAttribute("aria-pressed", String(b.dataset.order === studyRules.order));
   });
-  document.getElementById("ruleAgain").value = String(studyRules.again);
   document.getElementById("ruleDoneAfter").value = String(heardTarget());
   document.getElementById("ruleDoneEvery").value = String(studyRules.doneEvery);
   document.querySelectorAll("#limitsPop [data-rule-say]").forEach(el => {
@@ -20432,7 +20437,7 @@ document.getElementById("limitsPop").addEventListener("click", e => {
   if (b) setStudyRule("order", b.dataset.order);
 });
 
-[ [ "ruleAgain", "again" ], [ "ruleDoneAfter", "doneHeard" ], [ "ruleDoneEvery", "doneEvery" ] ].forEach(([id, key]) => {
+[ [ "ruleDoneAfter", "doneHeard" ], [ "ruleDoneEvery", "doneEvery" ] ].forEach(([id, key]) => {
   const el = document.getElementById(id);
   el.addEventListener("change", () => setStudyRule(key, Number(el.value)));
   el.addEventListener("keydown", e => e.stopPropagation());
