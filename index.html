@@ -545,7 +545,7 @@ window.onYouTubeIframeAPIReady = function(){
   .ed-card :is(.ed-ctx, .ed-ctx-n){margin-top:4px;font-size:18px;line-height:26px;text-box-trim:trim-both;text-box-edge:cap alphabetic;}
   .ed-card .ed-ctx{display:flex;flex-direction:column;gap:16px;margin-top:8px;padding:12px;border-radius:12px;background:rgba(90,120,170,.14);}
   .ed-card .ed-ctx > :is(.ed-ctx-s, .ed-ctx-tr){text-box:trim-both cap alphabetic;}
-  .ed-card .ed-ctx-tr{color:var(--tr-ink);outline:none;}
+  .ed-card .ed-ctx-tr{margin-top:8px;color:var(--tr-ink);font-size:16px;line-height:24px;outline:none;}
   .ed-card .ed-ctx-s{outline:none;}
   .ed-card .ed-ctx-s mark:not(.vocab-hit):not(.vocab-own){border-radius:4px;background:var(--word-mark);color:inherit;}
   .ed-card .ed-ctx-s :not(.py-line){display:inline;line-height:inherit;vertical-align:baseline;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;font-size:inherit;}
@@ -1811,8 +1811,9 @@ window.onYouTubeIframeAPIReady = function(){
   .od-add:active{transform:none;}
   .od-done{flex:none;font-size:13px;line-height:20px;font-weight:700;color:var(--a-label);}
   .od-py, .ed-card #vocabEditMain .vem-py{font-size:18px;line-height:26px;font-weight:600;letter-spacing:.02em;color:var(--py-ink);}
-  .ed-card #vocabEditMain .vem-py{margin-top:8px;user-select:none;}
-  .od-ex .od-ex-tr{display:block;margin-top:8px;color:var(--tr-ink);font-size:16px;line-height:22px;}
+  .ed-card #vocabEditMain .vem-py{margin-top:16px;user-select:none;}
+  :is(.od-ex, .ed-ctx-s) .py-line{line-height:1.7;line-height:round(1.7em, 1px);}
+  .od-ex .od-ex-tr{display:block;margin-top:8px;color:var(--tr-ink);font-size:16px;line-height:24px;}
   .od-body{display:flex;flex-direction:column;gap:8px;}
   .od-main{align-self:flex-start;padding:0;border:0;background:none;color:var(--od-mean);font:inherit;font-size:18px;line-height:26px;font-weight:700;text-align:left;cursor:pointer;}
   .od-group{display:flex;align-items:flex-start;gap:8px;}
@@ -25531,15 +25532,25 @@ function saveEditExtras(item) {
   if (m !== meaningLines(wm.dataset.was || "").join("\n")) updateVocabEntry(parent, parent.term, m);
 }
 
+function edGroupsHtml(item) {
+  if (odLong(item.term)) return "";
+  const own = ownDictEntry(ownDictLang(item.term, item.card), item.term);
+  const mine = own ? (own.groups || (own.alts && own.alts.length ? [ {
+    pos: "",
+    terms: own.alts
+  } ] : [])).concat(own.en || []).filter(g => g.terms && g.terms.length) : [];
+  const groups = mine.length ? mine : wordViGroups(item.tkey, item.term).filter(g => g.terms && g.terms.length);
+  return groups.map(g => `<div class="od-group">${g.pos ? `<span class="od-pos">${escapeHtml(g.pos)}</span>` : ""}<div class="od-terms">${g.terms.map(t => `<span role="button" tabindex="0" class="od-term" data-m="${escapeAttr(t)}">${escapeHtml(t)}</span>`).join("")}</div></div>`).join("");
+}
+
 function vocabEditorHtml(item) {
   if (item.sub) return subEditorHtml(item);
   const area = `<textarea id="vocabEditTerm" class="autofit" rows="1" autocomplete="off" aria-label="Word" placeholder="Word, then its meaning on the next line" hidden>${escapeHtml(item.meaning ? item.term + "\n" + item.meaning : item.term)}</textarea>`;
   const vpy = odLong(item.term) ? "" : ownDictReadingHtml(ownDictLang(item.term, item.card), item.term);
   const main = `<div id="vocabEditMain" class="rich-editor" contenteditable="true" aria-label="The word, then its meanings, one per line"><div class="vem-t${odLong(item.term) ? " long" : ""}" data-placeholder="Word">${escapeHtml(item.term)}</div>${vpy ? `<div class="vem-py" contenteditable="false">${vpy}</div>` : ""}<div class="vem-a vem-lens${odLong(item.term) ? "" : " vem-src"}">${(odLong(item.term) ? [ item.meaning ] : meaningLines(item.meaning)).filter(Boolean).map(l => `<div>${escapeHtml(l)}</div>`).join("")}</div></div>`;
   const say = `<button type="button" class="od-say ed-say" data-say="${escapeAttr(item.term)}" aria-label="Listen" title="Listen">${OD_SPEAK}</button>`;
-  const groups = odLong(item.term) ? [] : wordViGroups(item.tkey, item.term).filter(g => g.terms && g.terms.length);
-  const lens = odLong(item.term) ? "" : lensRowHtml();
-  const pills = groups.length || lens ? `<div class="ed-means">${lens}${groups.map(g => `<div class="od-group">${g.pos ? `<span class="od-pos">${escapeHtml(g.pos)}</span>` : ""}<div class="od-terms">${g.terms.map(t => `<span role="button" tabindex="0" class="od-term" data-m="${escapeAttr(t)}">${escapeHtml(t)}</span>`).join("")}</div></div>`).join("")}</div>` : "";
+  const lens = odLong(item.term) ? "" : lensRowHtml(), groups = edGroupsHtml(item);
+  const pills = groups || lens ? `<div class="ed-means">${lens}${groups}</div>` : "";
   return '<div class="vocab-editor">' + `<div class="od-card ed-card">${levelHtml(ownDictLang(item.term, item.card), item.term, "ed-lv")}${say}${area}${main}${onceChips(pills)}${editCtxHtml(item)}</div>` + '<div class="vocab-editor-actions"><button id="vocabEditSave" class="primary">Save</button></div>' + "</div>";
 }
 
@@ -25896,7 +25907,7 @@ function wireVocabEditor(items) {
     syncVocabEditMain(item);
     markMeans();
   });
-  document.querySelectorAll("#editPopup .ed-means .od-term:not(.od-lp)").forEach(b => b.addEventListener("click", ev => {
+  const wireTerms = root => root.querySelectorAll(".od-term:not(.od-lp)").forEach(b => b.addEventListener("click", ev => {
     const a = main && main.querySelector(".vem-a");
     if (!a) return;
     if (b.isContentEditable) return;
@@ -25907,7 +25918,19 @@ function wireVocabEditor(items) {
       bubbles: true
     }));
   }));
+  const means = document.querySelector("#editPopup .ed-means");
+  if (means) wireTerms(means);
   markMeans();
+  if (item && means && !item.sub && !odLong(item.term) && !means.querySelector(".od-group:not(.od-lensrow)")) ownDictFetch(ownDictLang(item.term, item.card), item.term, true).catch(() => null).then(() => {
+    if (!means.isConnected || means.querySelector(".od-group:not(.od-lensrow)")) return;
+    const box = document.createElement("div");
+    box.innerHTML = onceChips('<div class="ed-means">' + edGroupsHtml(item) + "</div>");
+    const add = box.firstElementChild;
+    if (!add || !add.children.length) return;
+    wireTerms(add);
+    means.append(...add.children);
+    markMeans();
+  });
   const fitLevel = () => {
     const card = term.closest(".vocab-editor").querySelector(".ed-card"), lv = card && card.querySelector(":scope > .ed-lv");
     if (main) main.style.setProperty("--lv-w", lv ? Math.round(lv.offsetWidth + 8) + "px" : "0px");
