@@ -576,6 +576,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-229 | `b01bffa` | Chỉ giữ font dễ đọc: 12 font web (Inter, Be Vietnam Pro, Manrope, Lexend, Work Sans, Montserrat, Source Serif 4, Literata, Lora, Merriweather, Bitter, Roboto Slab), 4 font máy, Noto cho Trung/Hàn/Nhật |
 | FLASH-230 | `fc268fb` | Mỗi lần đọc/phát trọn từ (mặt trước, mỗi vòng mặt sau, clip) +1 lần nghe; thanh 🎧 |
 | FLASH-231 | `60dd15a` | Chỉ đếm lần nghe ở mặt sau; mặt trước không tính |
+| FLASH-232 | `pending` | Mặt trước: nghĩa không có trong bản dịch thì chỉ hiện (và đọc) nghĩa, không kèm bản dịch câu |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 

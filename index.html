@@ -24758,15 +24758,24 @@ function trFrontHtml(item, el, html) {
   return `<span class="cloze-trf">${html}</span>`;
 }
 
-function markedTrHtml(tr, item) {
+function trFrontSay(tr, item) {
+  if (!tr || trMeaningHit(tr, item)) return tr;
+  return meaningLines(item.meaning || (item.sub ? headMeaning(item) : "")).join(" / ") || tr;
+}
+
+function trMeaningHit(tr, item) {
   const fold = t => t.normalize("NFC").toLowerCase(), low = fold(tr);
-  const hit = meaningLines(item.meaning || (item.sub ? headMeaning(item) : "")).flatMap(m => m.split(/\s*[,;\/]\s*/)).map(m => m.trim()).flatMap(m => {
+  return meaningLines(item.meaning || (item.sub ? headMeaning(item) : "")).flatMap(m => m.split(/\s*[,;\/]\s*/)).map(m => m.trim()).flatMap(m => {
     const w = m.split(/\s+/);
     return w.length > 2 ? [ m, w.slice(1).join(" ") ] : [ m ];
   }).filter(m => m.length > 1).sort((a, b) => b.length - a.length).map(m => [ low.indexOf(fold(m)), m.length ]).find(([ i ]) => i >= 0);
+}
+
+function markedTrHtml(tr, item) {
+  const hit = trMeaningHit(tr, item);
   if (!hit) {
     const m = meaningLines(item.meaning || (item.sub ? headMeaning(item) : "")).join(" / ");
-    return (m ? `<span class="cloze-cue">${escapeHtml(m)}</span>` : "") + escapeHtml(tr);
+    return m ? `<span class="cloze-cue">${escapeHtml(m)}</span>` : escapeHtml(tr);
   }
   const [ i, n ] = hit, t = tr.normalize("NFC");
   return escapeHtml(t.slice(0, i)) + `<mark class="cloze-trm">${escapeHtml(t.slice(i, i + n))}</mark>` + escapeHtml(t.slice(i + n));
@@ -24819,7 +24828,7 @@ function fillVocabCard(el, item) {
       }
     });
     const waiting = !tr && !el.dataset.listen && mtJobs.has(text);
-    el.dataset.trfront = tr;
+    el.dataset.trfront = trFrontSay(tr, item);
     el.classList.toggle("tr-front", !el.dataset.listen);
     const trf = el.dataset.listen ? "" : waiting ? '<span class="cloze-trf">' + trSearchHtml(text) + '</span>' : trFrontHtml(item, el, markedTrHtml(tr, item));
     const backTr = subTrHtml(item) ? "" : el.dataset.listen ? sentTrHtml(item, text, el) : tr ? `<span class="cloze-more cloze-notes vc-sub-tr">${escapeHtml(tr)}</span>` : "";
@@ -24839,7 +24848,7 @@ function fillVocabCard(el, item) {
     if (asked && !askTr && navigator.onLine) mtFetch([ asked ]).then(done => done !== null && el.isConnected && el.dataset.lookKey === item.key && fillVocabCard(el, item));
     const askWait = asked && !askTr && mtJobs.has(asked);
     if (asked) {
-      el.dataset.trfront = askTr;
+      el.dataset.trfront = trFrontSay(askTr, item);
       el.classList.add("tr-front");
     }
     const first = asked ? (askWait ? '<span class="cloze-trf">' + trSearchHtml(asked) + '</span>' : trFrontHtml(item, el, markedTrHtml(askTr, item))) + `<span class="vc-sent cloze-src">${linePillHtml(item, asked, false, "cloze-pill")}${lookupOthers(vocabSentenceHtml(asked, item.term, item.card), item)}</span>` : `<span class="vc-sent vc-def">${defHead}${defText}</span>`;
