@@ -838,6 +838,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-19 | `964f592` | Text buttons centred on cap height, icon+word selects (Easy, size, speed) centred as one group, count numbers trimmed |
 | LAYOUT-20 | `7c079f7` | Fix: icon selects measured after their own padding made Easy grow across the row; they now keep their width |
 | LAYOUT-21 | `6b9b024` | Easy/Medium, size and speed pickers are only as wide as the word they show |
+| LAYOUT-22 | `pending` | List Easy/Medium/Hard picker same size as the theater's: 14px, 70px for Easy; icon only on a phone |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
