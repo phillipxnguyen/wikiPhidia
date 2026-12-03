@@ -793,7 +793,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-22 | `e561c83` | Small 52x40 tank, full-size flag on the float, count on a round label at the top right corner; keeps BAR-21's placement fixes |
 | BAR-23 | `0afacfb` | Count moved from the corner label to small white letters at the bottom of the tank |
 | BAR-24 | `9b9c001` | Tank number drawn at 16px scaled down (no min-font blow-up, no tabular gaps), clear glass, ring on the glass, new card jumps to its own count, Done review red |
-| BAR-25 | `pending` | Cờ trong bể nghe căn giữa bể (trước lệch trái) |
+| BAR-25 | `2f70c99` | Cờ trong bể nghe căn giữa bể (trước lệch trái) |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
