@@ -830,7 +830,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-16 | `785d552` | Căn lại ô Vocabulary trên sidebar: lề 12px, các phần cách 12px, thẻ ngôn ngữ và ô số cách 8px |
 | LAYOUT-17 | `487ad4a` | Bỏ viền tím quanh ô Vocabulary trên sidebar khi đang ở Vocabulary |
 | LAYOUT-18 | `150bc56` | 🆕 ⏳ ✅ in the exact middle of the toolbar (same middle as the video and list), halfway between the buttons only when too narrow |
-| LAYOUT-19 | `pending` | Text buttons centred on cap height, icon+word selects (Easy, size, speed) centred as one group, count numbers trimmed |
+| LAYOUT-19 | `964f592` | Text buttons centred on cap height, icon+word selects (Easy, size, speed) centred as one group, count numbers trimmed |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
