@@ -760,7 +760,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-46 | `d8defa5` | Luật chấm mới: Good và Again đều quay lại sau 1 ngày; mỗi lần Again cộng thêm 10 lần nghe cho mốc Done (không trần 100); bỏ setting Again returns |
 | DATA-47 | `1ab1ff9` | One translation per video line everywhere (yours, notes, then machine in the chosen language); editor fills while open and stays in its popup when the list redraws |
 | DATA-48 | `9ce3c8d` | Done review: 10 listens (amber 0/10) before a Good rests it 7 days, otherwise next day; extra/revFrom/revWait survive reload |
-| DATA-49 | `pending` | Good -10 / Again +10 listens to Done (goal at least 10); task no longer waits for Again cards the same day; no 30 min text |
+| DATA-49 | `6a194a5` | Good -10 / Again +10 listens to Done (goal at least 10); task no longer waits for Again cards the same day; no 30 min text |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
