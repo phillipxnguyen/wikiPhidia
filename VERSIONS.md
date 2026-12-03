@@ -781,7 +781,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-14 | `18e1b3f` | Speaking: Show lại thành ▶/⏸ sau khi hiện câu trả lời (bỏ xám) |
 | BAR-15 | `1b8b150` | Giới hạn mỗi ngày: để trống = không giới hạn, 0 = 0 thẻ (không còn coi như nhau) |
 | BAR-16 | `7d8b036` | Heart and bar replaced by one water tank in every mode: rising water with a wave, floating language flag that rocks and flutters, rolling count, splash on +1 |
-| BAR-17 | `pending` | Listen tank sits in the top bar in place of the language flag (that flag floats in it), in line with the buttons |
+| BAR-17 | `7c079f7` | Listen tank sits in the top bar in place of the language flag (that flag floats in it), in line with the buttons |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
@@ -833,7 +833,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-17 | `487ad4a` | Bỏ viền tím quanh ô Vocabulary trên sidebar khi đang ở Vocabulary |
 | LAYOUT-18 | `150bc56` | 🆕 ⏳ ✅ in the exact middle of the toolbar (same middle as the video and list), halfway between the buttons only when too narrow |
 | LAYOUT-19 | `964f592` | Text buttons centred on cap height, icon+word selects (Easy, size, speed) centred as one group, count numbers trimmed |
-| LAYOUT-20 | `pending` | Fix: icon selects measured after their own padding made Easy grow across the row; they now keep their width |
+| LAYOUT-20 | `7c079f7` | Fix: icon selects measured after their own padding made Easy grow across the row; they now keep their width |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
