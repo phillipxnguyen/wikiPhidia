@@ -773,6 +773,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-12 | `818a820` | Bề rộng nút thanh đáy tính lại sau khi ẩn/hiện Show/Again/Good (hết tràn trên điện thoại); Again/Good nền đặc trong focus |
 | BAR-13 | `705f2b6` | Speaking: nút Show thành ▶/⏸ sau khi hiện câu trả lời (phát lại cả lượt hỏi–đáp) |
 | BAR-14 | `18e1b3f` | Speaking: Show lại thành ▶/⏸ sau khi hiện câu trả lời (bỏ xám) |
+| BAR-15 | `pending` | Giới hạn mỗi ngày: để trống = không giới hạn, 0 = 0 thẻ (không còn coi như nhau) |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
