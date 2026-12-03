@@ -538,7 +538,7 @@ window.onYouTubeIframeAPIReady = function(){
   .od-float .od-card:not(.od-long) .od-right .od-say{margin-block:-6px;}
   .od-float .od-card:not(.od-long) .od-right .od-lv{margin-block:-2px;}
   .od-right{display:flex;align-items:center;gap:8px;margin-left:auto;}
-  .ed-card #vocabEditMain .vem-t, .ed-card #vocabEditMain .vem-a > div, .ed-card #vocabEditMain .vem-a:not(:has(> div)), .od-float :is(.od-py, .od-mean-in > div, .od-mean-in:not(:has(> div)), .od-ex p){text-box:trim-both cap alphabetic;}
+  .ed-card #vocabEditMain .vem-t, .ed-card #vocabEditMain .vem-py, .ed-card #vocabEditMain .vem-a > div, .ed-card #vocabEditMain .vem-a:not(:has(> div)), .od-float :is(.od-py, .od-mean-in > div, .od-mean-in:not(:has(> div)), .od-ex p){text-box:trim-both cap alphabetic;}
   [data-placeholder]:empty{white-space:nowrap;overflow:clip;overflow-clip-margin:8px;text-overflow:ellipsis;}
   [data-placeholder]:empty::before, [data-placeholder]:empty::after{line-height:inherit;white-space:nowrap;}
   .ed-card #vocabEditSubText{font-size:18px;line-height:26px;}
@@ -548,7 +548,7 @@ window.onYouTubeIframeAPIReady = function(){
   .ed-card .ed-ctx-tr{color:var(--tr-ink);outline:none;}
   .ed-card .ed-ctx-s{outline:none;}
   .ed-card .ed-ctx-s mark:not(.vocab-hit):not(.vocab-own){border-radius:4px;background:var(--word-mark);color:inherit;}
-  .ed-card .ed-ctx-s *{display:inline;line-height:inherit;vertical-align:baseline;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;font-size:inherit;}
+  .ed-card .ed-ctx-s :not(.py-line){display:inline;line-height:inherit;vertical-align:baseline;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;font-size:inherit;}
   .ed-card .ed-ctx-tr:empty::before{content:attr(data-placeholder);font-family:"Doto", system-ui, sans-serif;font-weight:800;color:var(--placeholder);}
   .ed-card .ed-ctx-n{color:var(--text);}
   .ed-card .ed-ctx-d{margin-top:4px;font-size:18px;line-height:26px;}
@@ -1809,7 +1809,9 @@ window.onYouTubeIframeAPIReady = function(){
   @media (hover:hover){.od-add:hover{transform:translateY(-1px);box-shadow:0 6px 16px color-mix(in srgb, var(--accent) 40%, transparent);}}
   .od-add:active{transform:none;}
   .od-done{flex:none;font-size:13px;line-height:20px;font-weight:700;color:var(--a-label);}
-  .od-py{font-size:18px;line-height:26px;font-weight:600;letter-spacing:.02em;color:var(--py-ink);}
+  .od-py, .ed-card #vocabEditMain .vem-py{font-size:18px;line-height:26px;font-weight:600;letter-spacing:.02em;color:var(--py-ink);}
+  .ed-card #vocabEditMain .vem-py{margin-top:8px;user-select:none;}
+  .od-ex .od-ex-tr{display:block;margin-top:8px;color:var(--tr-ink);font-size:16px;line-height:22px;}
   .od-body{display:flex;flex-direction:column;gap:8px;}
   .od-main{align-self:flex-start;padding:0;border:0;background:none;color:var(--od-mean);font:inherit;font-size:18px;line-height:26px;font-weight:700;text-align:left;cursor:pointer;}
   .od-group{display:flex;align-items:flex-start;gap:8px;}
@@ -13499,14 +13501,11 @@ function ownDictCardHtml(lang, w, ctx) {
   const act = '<span class="od-acts"></span>', chips = onceChips(body);
   const pool = appSentencesFor(w, ctx && ctx.row, 30), zt = ctx && ctx.zoneText || "", spot = t => zt.indexOf(oneLine(t));
   const seen = zt ? pool.filter(t => spot(t) >= 0).sort((a, b) => spot(a) - spot(b)) : [];
-  const mine = seen.concat(pool.filter(t => !seen.includes(t))).slice(0, 2), world = dictSrcSentences(lang, w).filter(t => !mine.includes(t)).slice(0, 3 - mine.length);
-  const examples = mine.concat(world).map(t => ({
-    t: t
-  }));
-  const exHtml = examples.length ? `<div class="od-ex">${examples.map(x => {
-    const sp = findTermIn(x.t, w);
-    return `<p>${sp ? escapeHtml(x.t.slice(0, sp[0])) + "<mark>" + escapeHtml(x.t.slice(sp[0], sp[1])) + "</mark>" + escapeHtml(x.t.slice(sp[1])) : escapeHtml(x.t)}</p>`;
-  }).join("")}</div>` : "";
+  const row = ctx && ctx.row, own = row && !odLong(w) ? splitIntoSentences(row.q || "").map(x => (x.text || "").trim()).find(t => t && findTermIn(t, w)) : "";
+  const one = own || seen[0] || pool[0] || dictSrcSentences(lang, w)[0] || "";
+  const oneTr = !one ? "" : own && row.time != null && oneLine(row.q || "") === oneLine(own) ? lineTr(row) : machineTr(one) || machineTr(oneLine(one));
+  if (one && !oneTr && navigator.onLine) mtFetch([ one ]).then(got => got && ownDictFloat && ownDictFloat.dataset.w === w && paintOwnDictFloat());
+  const exHtml = one ? `<div class="od-ex"><p>${vocabSentenceHtml(one, w, row)}${oneTr ? `<span class="od-ex-tr">${escapeHtml(oneTr)}</span>` : ""}</p></div>` : "";
   const say = `<button type="button" class="od-say" data-say="${escapeAttr(w)}" aria-label="Listen" title="Listen">${OD_SPEAK}</button>`;
   const top = odLong(w) ? `${act}<div class="od-word">${say}<b>${escapeHtml(w)}</b></div>` : `<div class="od-word"><b>${escapeHtml(w)}</b></div><div class="od-right">${levelHtml(lang, w)}${say}${act}</div>`;
   return `<article class="od-card${odLong(w) ? " od-long" : ""}" data-w="${escapeAttr(w)}"><header class="od-top">${top}</header>${py ? `<div class="od-py">${py}</div>` : ""}<div class="od-body">${chips}</div>${exHtml}</article>`;
@@ -13753,6 +13752,12 @@ function paintOwnDictFloat() {
       input.focus();
       input.setSelectionRange(input.value.length, input.value.length);
     } else caretToEnd(t);
+  }
+  if (!odLong(w) && /[\p{Script=Han}]/u.test(w)) {
+    const stroke = document.createElement("div");
+    stroke.className = "edit-stroke od-stroke";
+    card.appendChild(stroke);
+    drawStrokeOrder(stroke, w, shown.lang === "ja");
   }
   const r = pop.anchor.getBoundingClientRect(), box = pop.getBoundingClientRect(), edge = isTouch() ? 64 : 8;
   let top = r.bottom + 8;
@@ -25476,7 +25481,8 @@ function saveEditExtras(item) {
 function vocabEditorHtml(item) {
   if (item.sub) return subEditorHtml(item);
   const area = `<textarea id="vocabEditTerm" class="autofit" rows="1" autocomplete="off" aria-label="Word" placeholder="Word, then its meaning on the next line" hidden>${escapeHtml(item.meaning ? item.term + "\n" + item.meaning : item.term)}</textarea>`;
-  const main = `<div id="vocabEditMain" class="rich-editor" contenteditable="true" aria-label="The word, then its meanings, one per line"><div class="vem-t${odLong(item.term) ? " long" : ""}" data-placeholder="Word">${escapeHtml(item.term)}</div><div class="vem-a vem-lens${odLong(item.term) ? "" : " vem-src"}">${(odLong(item.term) ? [ item.meaning ] : meaningLines(item.meaning)).filter(Boolean).map(l => `<div>${escapeHtml(l)}</div>`).join("")}</div></div>`;
+  const vpy = odLong(item.term) ? "" : ownDictReadingHtml(ownDictLang(item.term, item.card), item.term);
+  const main = `<div id="vocabEditMain" class="rich-editor" contenteditable="true" aria-label="The word, then its meanings, one per line"><div class="vem-t${odLong(item.term) ? " long" : ""}" data-placeholder="Word">${escapeHtml(item.term)}</div>${vpy ? `<div class="vem-py" contenteditable="false">${vpy}</div>` : ""}<div class="vem-a vem-lens${odLong(item.term) ? "" : " vem-src"}">${(odLong(item.term) ? [ item.meaning ] : meaningLines(item.meaning)).filter(Boolean).map(l => `<div>${escapeHtml(l)}</div>`).join("")}</div></div>`;
   const say = `<button type="button" class="od-say ed-say" data-say="${escapeAttr(item.term)}" aria-label="Listen" title="Listen">${OD_SPEAK}</button>`;
   const groups = odLong(item.term) ? [] : wordViGroups(item.tkey, item.term).filter(g => g.terms && g.terms.length);
   const lens = odLong(item.term) ? "" : lensRowHtml();
