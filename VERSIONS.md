@@ -789,6 +789,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-21 | `6fc34ae` | Flag + thin water bar + count replaces the tank; takes the flag's place in focus/flashcard (grid, order, tap to leave focus) on computer and phone |
 | BAR-22 | `e561c83` | Small 52x40 tank, full-size flag on the float, count on a round label at the top right corner; keeps BAR-21's placement fixes |
 | BAR-23 | `0afacfb` | Count moved from the corner label to small white letters at the bottom of the tank |
+| BAR-24 | `pending` | Tank number drawn at 16px scaled down (no min-font blow-up, no tabular gaps), clear glass, ring on the glass, new card jumps to its own count, Done review red |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
