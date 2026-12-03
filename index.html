@@ -6320,15 +6320,16 @@ function heardTarget() {
 
 const AGAIN_EXTRA = 10;
 
+const REVIEW_HEARD = 10;
+
 function heardGoal(st) {
-  return heardTarget() + (st && st.extra || 0);
+  return Math.max(REVIEW_HEARD, heardTarget() + (st && st.extra || 0));
 }
 
 function heardOf(st) {
   return st && typeof st.heard === "number" ? st.heard : 0;
 }
 
-const REVIEW_HEARD = 10;
 
 function inDoneReview(st) {
   return isDoneState(st) && typeof st.revFrom === "number" && st.revFrom >= 0;
@@ -6431,6 +6432,7 @@ function scheduleReview(st, g, now) {
     st.due = now + DAY_MS;
   } else {
     st.streak++;
+    if (!wasDone) st.extra = (st.extra || 0) - AGAIN_EXTRA;
     const rested = isDoneState(st) && (!wasDone || reviewHeard(st) >= REVIEW_HEARD);
     if (rested) st.revFrom = heardOf(st);
     st.revWait = isDoneState(st) && !rested ? 1 : 0;
@@ -27980,7 +27982,7 @@ function markTaskDone(run) {
 function taskComesBack(run) {
   const l = library.find(x => x.id === run.lessonId), now = Date.now(), soon = [];
   if (!l) return 0;
-  const add = st => st.lastGrade === GRADE_AGAIN && st.due > now && soon.push(st.due);
+  const add = st => st.lastGrade === GRADE_AGAIN && st.due > now && new Date(st.due).toDateString() === new Date(now).toDateString() && soon.push(st.due);
   if (run.onC !== false) l.cards.forEach(c => add(srsOf(c)));
   if (run.onV !== false) lessonVocabItems(lessonCardsWithExtras(l)).forEach(i => add(vocabStateOf(i)));
   return soon.length ? Math.min(...soon) : 0;
@@ -28014,7 +28016,7 @@ async function finishTask(run) {
     if (await nextDayTask()) return showToast("Next: " + taskRun.title);
     if (dayRun === null) {
       await openToday();
-      return waiting ? showToast("Done for now ✓ Cards marked Again come back in 30 min: press Start again then") : celebrateDayDone();
+      return waiting ? showToast("Done for now ✓ Cards marked Again come back soon: press Start again then") : celebrateDayDone();
     }
   }
   if (run.day) dayRun = null;
