@@ -341,6 +341,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-238 | `82a9cc0` | Playing row in the list keeps the normal translation colour |
 | THEATER-239 | `a67a29d` | List YouTube: Notes có chấm đầu dòng + chữ đậm như bên trong; pinyin/câu/dịch/notes cùng giãn dòng 1.5 (14/22, 17/26, 20/30), cách nhau 4px |
 | THEATER-240 | `a857ebd` | Phụ đề trên video (Interpreter/YouTube): câu, dịch, pinyin cùng giãn dòng ~1.4 ở mọi cỡ, câu–dịch cách 8px |
+| THEATER-241 | `pending` | List YouTube: khoảng cách câu–dịch–notes đều nhau (~12px), lề trên dưới khớp, lệch tối đa 2px ở cả 100/125/150% |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -766,6 +767,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-49 | `6a194a5` | Good -10 / Again +10 listens to Done (goal at least 10); task no longer waits for Again cards the same day; no 30 min text |
 | DATA-50 | `82a9cc0` | Delete key ignored when repeating, composing, synthetic, within 0.5 s of another key, or followed by typed text |
 | DATA-51 | `425b33c` | Done mới: sau khi Done cần tổng 30 lần nghe qua các lượt ôn, mỗi Good −5 và đi 7 ngày; Good khi đã nghe đủ thì tự xoá thẻ (Vocabulary chỉ thẻ đó, có Undo); Again về học lại |
+| DATA-52 | `pending` | Âm thanh thẻ dừng đúng câu: xoá dòng thì ghi điểm kết thúc lên dòng trước; đoạn phát không dài quá độ dài câu |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
@@ -1096,6 +1098,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-139 | `2bdfdb0` | Vocabulary có lại Notes: popup từ và editor từ có ô Notes giống Lessons (thanh trái 4px), lưu vào Notes của câu dưới từ đó |
 | LOOKUP-140 | `6b4168a` | Thẻ Vocabulary không còn đem số giờ (0:00) và dòng pinyin đi tra như từ (trước đó tra nhầm "00Line", "xué") |
 | LOOKUP-141 | `425b33c` | Ô Translation trống (lúc bản dịch tới khi đang gõ, hay vừa xoá chữ) hiện bản dịch máy nhạt trong ô, không còn chỉ Translation…; cả câu trong editor Vocabulary |
+| LOOKUP-142 | `pending` | Câu + bản dịch trong popup/editor là một khối: cùng giãn dòng 26px, không khoảng thừa giữa câu và bản dịch |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 

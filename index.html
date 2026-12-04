@@ -545,7 +545,10 @@ window.onYouTubeIframeAPIReady = function(){
   .ed-card :is(.ed-ctx, .ed-ctx-n){margin-top:4px;font-size:18px;line-height:26px;text-box-trim:trim-both;text-box-edge:cap alphabetic;}
   .ed-card .ed-ctx{display:flex;flex-direction:column;gap:16px;margin-top:8px;padding:12px;border-radius:12px;background:rgba(90,120,170,.14);}
   .ed-card .ed-ctx > :is(.ed-ctx-s, .ed-ctx-tr){text-box:trim-both cap alphabetic;}
-  .ed-card .ed-ctx-tr{margin-top:8px;color:var(--tr-ink);font-size:16px;line-height:24px;outline:none;}
+  .ed-card .ed-ctx:has(> .ed-ctx-tr){gap:0;}
+  .ed-card .ed-ctx > .ed-ctx-s:has(+ .ed-ctx-tr){text-box:trim-start cap alphabetic;}
+  .ed-card .ed-ctx > .ed-ctx-tr{text-box:trim-end cap alphabetic;}
+  .ed-card .ed-ctx-tr{margin-top:0;color:var(--tr-ink);font-size:16px;line-height:26px;outline:none;}
   .ed-card .ed-ctx-s{outline:none;}
   .ed-card .ed-ctx-s mark:not(.vocab-hit):not(.vocab-own){border-radius:4px;background:var(--word-mark);color:inherit;}
   .ed-card .ed-ctx-s :not(.py-line){display:inline;line-height:inherit;vertical-align:baseline;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;font-size:inherit;}
@@ -1853,7 +1856,7 @@ window.onYouTubeIframeAPIReady = function(){
   .od-py, .ed-card #vocabEditMain .vem-py{font-size:18px;line-height:26px;font-weight:600;letter-spacing:.02em;color:var(--py-ink);}
   .ed-card #vocabEditMain .vem-py{margin-top:16px;user-select:none;}
   :is(.od-ex, .ed-ctx-s) .py-line{line-height:1.7;line-height:round(1.7em, 1px);}
-  .od-ex .od-ex-tr{display:block;margin-top:8px;color:var(--tr-ink);font-size:16px;line-height:24px;}
+  .od-ex .od-ex-tr{display:block;margin-top:0;color:var(--tr-ink);font-size:16px;line-height:26px;}
   .od-body{display:flex;flex-direction:column;gap:8px;}
   .od-main{align-self:flex-start;padding:0;border:0;background:none;color:var(--od-mean);font:inherit;font-size:18px;line-height:26px;font-weight:700;text-align:left;cursor:pointer;}
   .od-group{display:flex;align-items:flex-start;gap:8px;}
@@ -2585,6 +2588,10 @@ window.onYouTubeIframeAPIReady = function(){
   .watch-pop[data-size="150"] .w-row .w-nt ul > li::before{left:-20px;top:calc(.5lh - 4px);width:8px;height:8px;border-radius:4px;}
   .watch-pop[data-size="150"] .w-row .w-ruby .w-p{min-height:24px;font-size:18px;line-height:24px;}
   .w-row > :is(.w-py, .w-text, .w-tr) + :is(.w-text, .w-tr, .w-nt){margin-top:4px;}
+  .w-row{padding-top:var(--wr-pt, 14px);padding-bottom:var(--wr-pb, 12px);}
+  .w-row > .w-text + .w-tr{margin-top:var(--wr-tm, 7px);}
+  .watch-pop[data-size="125"] .w-row{--wr-pt:11px;--wr-pb:12px;--wr-tm:5px;}
+  .watch-pop[data-size="150"] .w-row{--wr-pt:8px;--wr-pb:12px;--wr-tm:5px;}
   .w-row.on{background:#262626;color:#ffffff;box-shadow:inset 3px 0 #e8c46a;}
   .w-row.on .w-py{color:#e8c46a;}
   .w-row.extra.on{background:#1c1c1c;color:#bdbdbd;box-shadow:inset 3px 0 #6b6b6b;}
@@ -5019,7 +5026,7 @@ function watchArm(i) {
   const L = watch.lines, next = L[i + 1];
   watch.arm = {
     start: L[i].time,
-    end: next ? next.time : L[i].time + 8,
+    end: Math.min(next ? next.time : L[i].time + 8, L[i].end > L[i].time ? L[i].end : Infinity, L[i].time + speechSec(L[i].q)),
     until: performance.now() + 3000
   };
   const ring = document.querySelector("#watchPop .w-row.on .w-ring path");
@@ -8073,10 +8080,24 @@ function segmentEnd(row, fallbackSec) {
   const src = row.srcLessonId && library.find(l => l.id === row.srcLessonId);
   const pool = src ? src.cards.filter(c => c.time != null).sort((x, y) => x.time - y.time) : timeSortedRows();
   const next = pool.find(r => r.time > row.time);
-  if (next) return next.time;
+  if (next) return Math.min(next.time, row.end > row.time ? row.end : Infinity, row.time + speechSec(row.q));
   const end = row.time + fallbackSec;
   const dur = ytPlayer && typeof ytPlayer.getDuration === "function" ? ytPlayer.getDuration() : 0;
   return dur > 0 ? Math.max(row.time + .5, Math.min(end, dur - .3)) : end;
+}
+
+function speechSec(text) {
+  const t = String(text || ""), cjk = (t.match(/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/g) || []).length;
+  return Math.max(4, (t.length - cjk) / 8 + cjk / 2 + 2);
+}
+
+function markLineEnds(ids) {
+  const all = timeSortedRows(), drop = new Set(ids);
+  all.forEach((r, i) => {
+    if (!drop.has(r.id)) return;
+    const prev = all.slice(0, i).reverse().find(x => !drop.has(x.id));
+    if (prev && !(prev.end > prev.time && prev.end <= r.time)) prev.end = r.time;
+  });
 }
 
 function timeSortedRows() {
@@ -8668,6 +8689,7 @@ function deleteRows(ids, parts, next) {
   });
   const label = "Deleted — " + (gone.length === 1 ? cardSummary(gone[0]) : gone.length + " cards");
   pushDeleteUndo(label);
+  markLineEnds(ids);
   rows = rows.filter(r => !ids.includes(r.id));
   if (ids.includes(hoveredRowId)) hoveredRowId = null;
   ids.forEach(id => {
@@ -8851,6 +8873,7 @@ function retireRow(id) {
   stopPlaybackForRemovedRow(id);
   adjustSequenceIndexForRemoval(id);
   pushDeleteUndo("Deleted — " + cardSummary(r));
+  markLineEnds([ id ]);
   rows = rows.filter(x => x !== r);
   pruneIdFromGroupState(groupState, id);
   pruneIdFromGroupState(savedGroupState, id);
@@ -18317,6 +18340,9 @@ function normalizeCard(c) {
     notes: notesHtml ? plainTextOf(notesHtml, "\n") : cleanText(c.notes),
     notesHtml: notesHtml,
     time: time,
+    ...(time != null && c.end != null && Number(c.end) > time ? {
+      end: Number(c.end)
+    } : {}),
     srs: mergeModeSrs(c.srs ? normalizeSrs(c.srs) : migrateLegacySrs(c)),
     vocab: normalizeVocabSrs(c.vocab),
     merged: !!c.merged,
@@ -18738,6 +18764,9 @@ function serializeCard(r) {
     notes: r.notes || "",
     notesHtml: r.notesHtml || "",
     time: r.time,
+    ...(r.end != null ? {
+      end: r.end
+    } : {}),
     srs: r.srs,
     vocab: vocabForSave(r),
     merged: !!r.merged,
