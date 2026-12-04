@@ -1593,6 +1593,10 @@ window.onYouTubeIframeAPIReady = function(){
   .run-auto.on{background:#f2c94c;}
   .run-go{margin-left:auto;height:44px;padding:0 20px;border:2px solid #2b2622;border-radius:4px;background:#2f6fb5;color:#fffdf6;font:inherit;font-size:16px;line-height:20px;font-weight:700;cursor:pointer;box-shadow:2px 2px 0 rgba(43,38,34,.35);}
   .run-go:disabled{opacity:.45;cursor:default;}
+  .run-two{display:flex;gap:8px;margin-bottom:12px;}
+  .run-two .run-go{flex:1;margin:0;}
+  .run-go.run-self{background:#f2c94c;color:#2b2622;}
+  .run-card.bulk{min-height:0;}
   .run-go.wide{display:block;width:100%;margin:0 0 12px;}
   @media (max-width:520px){.run-line{font-size:18px;line-height:28px;}.run-ctl{flex-wrap:wrap;}.run-go{flex:1 1 100%;}}
   .run-end{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 0;text-align:center;}
@@ -25581,6 +25585,7 @@ function readHas(tk, text) {
 let readFromEl = null;
 
 function readFeedback(hit) {
+  if (readQuiet) return;
   const w = hit[0], n = Math.min(READ_GOAL, readCount(w.tk));
   if (n >= READ_GOAL) {
     if (nestState.tab === "run" && w.tk === nestState.tk) setTimeout(() => nestState.tab === "run" && nestState.tk === w.tk && collectNext(), 1500);
@@ -27635,13 +27640,16 @@ function streamItem() {
   return s && s.queue[s.i] || null;
 }
 
-async function streamFill(s) {
+async function streamFill(s, alive) {
   if (s.busy || s.done) return;
   s.busy = true;
-  const w = nestWord(s.tk), alive = () => nestState.stream === s && document.getElementById("nestPop");
+  const w = nestWord(s.tk);
+  alive = alive || (() => nestState.stream === s && document.getElementById("nestPop"));
   const push = list => {
+    const keep = nestState.found;
     nestState.found = s.queue;
     s.queue = s.queue.concat(huntFresh(w, list, s.src || "wiki"));
+    if (s.bulk) nestState.found = keep;
   };
   try {
     if (!w) return void (s.done = true);
@@ -27662,7 +27670,7 @@ async function streamFill(s) {
       s.src = "dict";
       push(dt.concat(dictSrcSentences(lang, w.term)));
     }
-    while (s.queue.length - s.i < 6 && s.site < STREAM_SITES.length) {
+    while (s.queue.length - s.i < (s.want || 6) && s.site < STREAM_SITES.length) {
       const [src, host] = STREAM_SITES[s.site];
       const j = await fetch("https://" + lang + "." + host + ".org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent('"' + w.term + '"') + "&srlimit=50&sroffset=" + s.off + "&srprop=snippet&format=json&origin=*").then(r => r.json()).catch(() => null);
       if (!alive()) return;
@@ -27731,6 +27739,85 @@ function streamCount(s, item) {
   }
 }
 
+let readQuiet = false;
+
+async function bulkCollect(tks) {
+  if (nestState.bulk) return;
+  const job = nestState.bulk = {
+    total: tks.length,
+    done: 0,
+    hatched: 0,
+    tk: "",
+    stop: false,
+    painted: 0
+  }, alive = () => !job.stop && nestState.bulk === job;
+  clearTimeout(streamTimer);
+  nestState.auto = false;
+  nestState.stream = null;
+  const paint = force => {
+    if (!document.getElementById("nestPop") || nestState.bulk !== job) return;
+    if (force || performance.now() - job.painted > 400) {
+      job.painted = performance.now();
+      nestPaint();
+    }
+  };
+  paint(true);
+  const queue = tks.slice(), worker = async () => {
+    while (queue.length && alive()) {
+      const tk = queue.shift(), w = nestWord(tk);
+      job.tk = tk;
+      if (w && readCount(tk) < READ_GOAL) {
+        const s = {
+          tk: tk,
+          queue: [],
+          i: -1,
+          site: 0,
+          page: 0,
+          off: 0,
+          local: false,
+          done: false,
+          busy: false,
+          bulk: true
+        };
+        while (readCount(tk) < READ_GOAL && !s.done && alive()) {
+          s.want = READ_GOAL - readCount(tk) + 4;
+          const before = s.queue.length;
+          await streamFill(s, alive);
+          for (const item of s.queue.slice(s.i + 1)) {
+            if (readCount(tk) >= READ_GOAL) break;
+            readQuiet = true;
+            collectReads(item.t, item.s, tk);
+            readQuiet = false;
+          }
+          s.i = s.queue.length - 1;
+          if (s.queue.length === before && s.local && s.site >= STREAM_SITES.length) s.done = true;
+          paint();
+        }
+        if (readCount(tk) >= READ_GOAL) job.hatched++;
+      }
+      job.done++;
+      paint();
+    }
+  };
+  await Promise.all([ worker(), worker(), worker() ]);
+  const stopped = job.stop;
+  if (nestState.bulk === job) nestState.bulk = null;
+  huntStale = true;
+  huntAt = 0;
+  refreshReadCounts();
+  showToast(job.hatched ? countOf(job.hatched, "word") + " hatched — " + (job.hatched === 1 ? "it's" : "they're") + " in New now" : stopped ? "Stopped" : "No new sentences found for these eggs right now");
+  if (!document.getElementById("nestPop")) return;
+  if (nestState.tab === "run") {
+    if (nestState.run) nestState.run.dry = [];
+    collectNext();
+  } else nestPaint();
+}
+
+function bulkHtml() {
+  const job = nestState.bulk, w = job.tk && nestWord(job.tk), n = job.tk ? Math.min(READ_GOAL, readCount(job.tk)) : 0;
+  return `<div class="run-card bulk"><span class="run-src">⚡ Collecting by itself · ${job.done}/${job.total} eggs · ${job.hatched} hatched</span><div class="hunt-bar"><i style="width:${Math.round(job.done / Math.max(1, job.total) * 100)}%"></i></div>${w ? `<p class="run-line wait">${escapeHtml(w.term)} · ${n}/${READ_GOAL}</p>` : ""}</div><div class="run-ctl"><button type="button" class="run-go" data-n="bulkstop">Stop</button></div><p class="nest-hint">The app fetches sentences for each egg from your library, dictionaries and Wikimedia sites and keeps them with the word; an egg with ${READ_GOAL} hatches into New. You can close this window: it stops, and what was collected stays.</p>`;
+}
+
 function streamAuto(on) {
   nestState.auto = on;
   nestPaint();
@@ -27742,15 +27829,17 @@ function collectHtml() {
   const run = nestState.run, all = run.tks.length, sum = run.tks.reduce((a, k) => a + Math.min(READ_GOAL, readCount(k)), 0), left = run.tks.filter(k => readCount(k) < READ_GOAL).length;
   const strip = run.tks.slice(0, 120).map(k => `<span class="run-egg${k === nestState.tk ? " on" : ""}${readCount(k) >= READ_GOAL ? " done" : ""}">${eggSvg(k, readCount(k))}</span>`).join("");
   const head = `<div class="run-head"><b>${escapeHtml(run.title)}</b><span>${all - left}/${all} hatched · ${sum}/${all * READ_GOAL} sentences</span><div class="hunt-bar"><i style="width:${Math.round(sum / Math.max(1, all * READ_GOAL) * 100)}%"></i></div>${all > 1 ? `<div class="run-strip">${strip}</div>` : ""}</div>`;
+  if (nestState.bulk) return head + bulkHtml();
   if (run.finished) return head + `<div class="run-end"><b>${left ? "Nothing more to read" : "All hatched ✓"}</b><span>${left ? "The sources have no new sentences for the eggs left right now. Try again another day, or read on the web." : `Every word of this road has its ${READ_GOAL} sentences.`}</span>${run.study && !left ? '<button type="button" class="hunt-more" data-n="runstudy">▶ Study now</button>' : ""}</div>`;
   const w = nestWord(nestState.tk), s = nestState.stream, item = streamItem(), n = w ? Math.min(READ_GOAL, readCount(w.tk)) : 0;
   if (!w || !s) return head;
   const src = item ? READ_SRC[item.s] || READ_SRC.web : null;
   const line = item ? `<p class="run-line${item.counted ? " got" : ""}">${markWordHtml(item.t, w.term)}</p>` : `<p class="run-line wait">${s.empty ? "No new sentences anywhere for this word right now." : "Looking for sentences…"}</p>`;
-  return head + `<div class="run-word">${eggSvg(w.tk, n)}<div><b>${escapeHtml(w.term)}</b><span>${escapeHtml(w.meaning || "")}</span><div class="hunt-bar"><i style="width:${Math.round(n / READ_GOAL * 100)}%"></i></div><small>${n}/${READ_GOAL} sentences · ${Math.max(0, READ_GOAL - n)} to hatch</small></div></div><div class="run-card">${src ? `<span class="run-src"><i style="background:${src[1]}"></i>${src[0]}</span>` : ""}${line}</div><div class="run-ctl"><button type="button" class="run-auto${nestState.auto ? " on" : ""}" data-n="runauto" aria-pressed="${!!nestState.auto}">${nestState.auto ? "Auto ✓" : "Auto"}</button><button type="button" class="hunt-more" data-n="runnext">Next egg ›</button><button type="button" class="run-go" data-n="runstep"${s.empty ? " disabled" : ""}>Next ▶</button></div><p class="nest-hint">Space, Enter or → for the next sentence. Each one you stay on for a moment is collected; Auto turns the pages by itself. Sentences come from your library, dictionaries, then Wikipedia, Wiktionary, Wikiquote, Wikinews, Wikisource, Wikivoyage and Wikibooks.</p><div class="hunt-web"><span>Out on the web (the wikiPhidia extension collects what you read):</span>${huntLinks(w).map(([name, url]) => '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(name) + "</a>").join("")}</div>`;
+  return head + `<div class="run-word">${eggSvg(w.tk, n)}<div><b>${escapeHtml(w.term)}</b><span>${escapeHtml(w.meaning || "")}</span><div class="hunt-bar"><i style="width:${Math.round(n / READ_GOAL * 100)}%"></i></div><small>${n}/${READ_GOAL} sentences · ${Math.max(0, READ_GOAL - n)} to hatch</small></div></div><div class="run-card">${src ? `<span class="run-src"><i style="background:${src[1]}"></i>${src[0]}</span>` : ""}${line}</div><div class="run-ctl"><button type="button" class="hunt-more" data-n="runbulk" title="Collect every egg of this road by itself, without showing the sentences">⚡ All by itself</button><button type="button" class="run-auto${nestState.auto ? " on" : ""}" data-n="runauto" aria-pressed="${!!nestState.auto}">${nestState.auto ? "Auto ✓" : "Auto"}</button><button type="button" class="hunt-more" data-n="runnext">Next egg ›</button><button type="button" class="run-go" data-n="runstep"${s.empty ? " disabled" : ""}>Next ▶</button></div><p class="nest-hint">Space, Enter or → for the next sentence. Each one you stay on for a moment is collected; Auto turns the pages by itself. Sentences come from your library, dictionaries, then Wikipedia, Wiktionary, Wikiquote, Wikinews, Wikisource, Wikivoyage and Wikibooks.</p><div class="hunt-web"><span>Out on the web (the wikiPhidia extension collects what you read):</span>${huntLinks(w).map(([name, url]) => '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener">' + escapeHtml(name) + "</a>").join("")}</div>`;
 }
 
 function closeNest() {
+  if (nestState.bulk) nestState.bulk.stop = true;
   clearTimeout(streamTimer);
   nestState.stream = null;
   nestState.auto = false;
@@ -27771,7 +27860,7 @@ function nestPaint() {
   pop.querySelector(".nest-tabs").hidden = nestState.tab === "hunt" || nestState.tab === "run";
   pop.querySelectorAll(".nest-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.n === nestState.tab));
   const keep = body.scrollTop;
-  if (nestState.tab === "eggs") body.innerHTML = eggs.length ? '<button type="button" class="run-go wide" data-n="readall">▶ Read for all eggs, one sentence at a time</button><p class="nest-hint">Each new word is an egg. It hatches after you read it in ' + READ_GOAL + " different sentences — anywhere in the app, on Wikipedia or on the web. Then it joins New and you start studying it.</p><div class=\"nest-grid\">" + eggs.slice().sort((a, b) => readCount(b.tk) - readCount(a.tk)).slice(0, 300).map(w => '<button type="button" class="nest-egg" data-n="hunt" data-tk="' + escapeHtml(w.tk) + '">' + eggSvg(w.tk, readCount(w.tk)) + "<b>" + escapeHtml(w.term) + "</b><span>" + readCount(w.tk) + "/" + READ_GOAL + "</span></button>").join("") + "</div>" : '<p class="nest-empty">No eggs — every new word has read its ' + READ_GOAL + " sentences.</p>";
+  if (nestState.tab === "eggs") body.innerHTML = eggs.length ? '<div class="run-two"><button type="button" class="run-go" data-n="readall">▶ Read, one sentence at a time</button><button type="button" class="run-go run-self" data-n="bulkall">⚡ Hatch all by itself</button></div><p class="nest-hint">Each new word is an egg. It hatches after you read it in ' + READ_GOAL + " different sentences — anywhere in the app, on Wikipedia or on the web. Then it joins New and you start studying it.</p><div class=\"nest-grid\">" + eggs.slice().sort((a, b) => readCount(b.tk) - readCount(a.tk)).slice(0, 300).map(w => '<button type="button" class="nest-egg" data-n="hunt" data-tk="' + escapeHtml(w.tk) + '">' + eggSvg(w.tk, readCount(w.tk)) + "<b>" + escapeHtml(w.term) + "</b><span>" + readCount(w.tk) + "/" + READ_GOAL + "</span></button>").join("") + "</div>" : '<p class="nest-empty">No eggs — every new word has read its ' + READ_GOAL + " sentences.</p>";
   if (nestState.tab === "hatched") body.innerHTML = hatched.length ? '<div class="nest-grid">' + hatched.slice(0, 300).map(w => '<div class="nest-egg pet">' + creatureSvg(w.tk) + "<b>" + escapeHtml(w.term) + "</b><span>" + CREATURE_NAMES[readHash(w.tk) % CREATURE_NAMES.length] + "</span></div>").join("") + "</div>" : '<p class="nest-empty">Nothing has hatched yet.</p>';
   if (nestState.tab === "hunt") body.innerHTML = huntHtml(nestState.tk);
   if (nestState.tab === "run") body.innerHTML = collectHtml();
@@ -27884,6 +27973,12 @@ function nestClick(e) {
   if (n === "runnext") return collectNext();
   if (n === "runstep") return streamStep();
   if (n === "runauto") return streamAuto(!nestState.auto);
+  if (n === "runbulk" && nestState.run) return bulkCollect(nestState.run.tks.filter(k => readCount(k) < READ_GOAL));
+  if (n === "bulkall") {
+    openCollectRun("All eggs", huntEggs().slice().sort((a, b) => readCount(b.tk) - readCount(a.tk)).map(x => x.tk));
+    return bulkCollect(nestState.run.tks.slice());
+  }
+  if (n === "bulkstop" && nestState.bulk) return void (nestState.bulk.stop = true);
   if (n === "readall") return openCollectRun("All eggs", huntEggs().slice().sort((a, b) => readCount(b.tk) - readCount(a.tk)).map(x => x.tk));
   if (n === "readone" && w) return openCollectRun(w.term, [ w.tk ]);
   if (n === "runstudy") {
