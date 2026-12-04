@@ -347,7 +347,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-240 | `a857ebd` | Phụ đề trên video (Interpreter/YouTube): câu, dịch, pinyin cùng giãn dòng ~1.4 ở mọi cỡ, câu–dịch cách 8px |
 | THEATER-241 | `cf23bbd` | List YouTube: khoảng cách câu–dịch–notes đều nhau (~12px), lề trên dưới khớp, lệch tối đa 2px ở cả 100/125/150% |
 | THEATER-242 | `0657872` | List YouTube: lề trên, khoảng câu–dịch–notes và lề dưới bằng nhau (12/13/14px theo cỡ); dòng một dòng có lề dưới riêng tính theo pill |
-| THEATER-243 | `pending` | Danh sách theater: câu đang phát tự cuộn mượt lên sát mép trên danh sách (trước đây ở giữa) |
+| THEATER-243 | `90cf46f` | Danh sách theater: câu đang phát tự cuộn mượt lên sát mép trên danh sách (trước đây ở giữa) |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
