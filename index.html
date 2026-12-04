@@ -550,6 +550,8 @@ window.onYouTubeIframeAPIReady = function(){
   .ed-card .ed-ctx-s mark:not(.vocab-hit):not(.vocab-own){border-radius:4px;background:var(--word-mark);color:inherit;}
   .ed-card .ed-ctx-s :not(.py-line){display:inline;line-height:inherit;vertical-align:baseline;padding-top:0;padding-bottom:0;margin-top:0;margin-bottom:0;font-size:inherit;}
   .ed-card .ed-ctx-tr:empty::before{content:attr(data-placeholder);font-family:"Doto", system-ui, sans-serif;font-weight:800;color:var(--placeholder);}
+  html body #editPopup :is(#editA.ed-tr, .ed-ctx-tr)[data-mt]:not([data-mt=""]):empty{white-space:normal;overflow:visible;}
+  html body #editPopup :is(#editA.ed-tr, .ed-ctx-tr)[data-mt]:not([data-mt=""]):empty:not(:focus)::before, html body #editPopup :is(#editA.ed-tr, .ed-ctx-tr)[data-mt]:not([data-mt=""]):empty:focus::after{content:attr(data-mt);font-family:inherit;font-weight:inherit;white-space:normal;color:inherit;-webkit-text-fill-color:currentColor;opacity:.6;animation:none;}
   .ed-card .ed-ctx-n{color:var(--text);}
   .ed-card .ed-ctx-d{margin-top:4px;font-size:18px;line-height:26px;}
   .ed-card .ed-ctx-d > div{text-box:trim-both cap alphabetic;}
@@ -3973,7 +3975,11 @@ function listTr(r) {
 function lineTr(r) {
   if (!r || r.time == null) return "";
   const own = hasAnswer(r) ? oneLine(plainTextOf(r.aHtml || escapeHtml(r.a || ""), "\n")).trim() : "";
-  if (own) return own;
+  return own || lineMt(r);
+}
+
+function lineMt(r) {
+  if (!r || r.time == null) return "";
   const tl = viTrLang(), src = oneLine(r.q || ""), note = watchTranslation(r);
   if (!tl) return note || rowMt(r);
   if (viSame(tl, src)) return "";
@@ -3992,8 +3998,10 @@ function lineTrFetch(list) {
 }
 
 function refreshEditTr() {
-  const box = activeEdit && activeEdit.row.time != null && !hasAnswer(activeEdit.row) && document.querySelector("#editPopup #editA.ed-tr"), mt = box && lineTr(activeEdit.row);
-  if (box && !lineTrWait(activeEdit.row)) box.dataset.placeholder = "Translation";
+  const box = activeEdit && activeEdit.row.time != null && document.querySelector("#editPopup #editA.ed-tr"), mt = box && lineMt(activeEdit.row);
+  if (box && mt) box.dataset.mt = mt;
+  if (!box || hasAnswer(activeEdit.row)) return;
+  if (!lineTrWait(activeEdit.row)) box.dataset.placeholder = "Translation";
   if (box && mt && document.activeElement !== box && !box.textContent.trim()) {
     box.textContent = mt;
     box.dataset.mt = mt;
@@ -5261,6 +5269,7 @@ function watchGrade(isAgain, now1) {
   (watch.graded || (watch.graded = new Set)).add(r.id);
   scheduleReview(st, grade, now);
   logReview(r, "Listen", grade, now, fresh);
+  if (st.retire) setTimeout(() => retireRow(r.id), 1400);
   scheduleAutoSave();
   flushAutoSave();
   renderLessonList();
@@ -6400,7 +6409,11 @@ function heardTarget() {
 
 const AGAIN_EXTRA = 10;
 
-const REVIEW_HEARD = 10;
+const REVIEW_HEARD = 10, DONE_HEARD = 30, DONE_GOOD_OFF = 5;
+
+function doneGoal(st) {
+  return Math.max(0, DONE_HEARD - DONE_GOOD_OFF * (st && st.doneGood || 0));
+}
 
 function heardGoal(st) {
   return Math.max(REVIEW_HEARD, heardTarget() + (st && st.extra || 0));
@@ -6443,7 +6456,9 @@ function newSrsState() {
     heard: 0,
     extra: 0,
     revFrom: -1,
-    revWait: 0
+    revWait: 0,
+    doneGood: 0,
+    retire: 0
   };
 }
 
@@ -6509,14 +6524,20 @@ function scheduleReview(st, g, now) {
     st.extra = (st.extra || 0) + AGAIN_EXTRA;
     st.revWait = 0;
     st.revFrom = -1;
+    st.doneGood = 0;
     st.due = now + DAY_MS;
   } else {
     st.streak++;
     if (!wasDone) st.extra = (st.extra || 0) - AGAIN_EXTRA;
-    const rested = isDoneState(st) && (!wasDone || reviewHeard(st) >= REVIEW_HEARD);
-    if (rested) st.revFrom = heardOf(st);
-    st.revWait = isDoneState(st) && !rested ? 1 : 0;
-    st.due = now + (rested ? doneEveryMs() : DAY_MS);
+    if (wasDone) {
+      st.doneGood = (st.doneGood || 0) + 1;
+      if (reviewHeard(st) >= doneGoal(st)) st.retire = 1;
+    } else if (isDoneState(st)) {
+      st.revFrom = heardOf(st);
+      st.doneGood = 0;
+    }
+    st.revWait = 0;
+    st.due = now + (isDoneState(st) ? doneEveryMs() : DAY_MS);
   }
 }
 
@@ -8821,6 +8842,35 @@ function cardLineEl(id) {
   return w || document.querySelector(`#tbody tr[data-id="${id}"]`) || document.querySelector(`#watchPop .w-row[data-id="${id}"]`);
 }
 
+function retireRow(id) {
+  const r = rows.find(x => x.id === id);
+  if (!r || !srsOf(r).retire) return;
+  showToast("Heard enough — card removed");
+  if (watch) return watchDelete(r);
+  if (activeEdit && activeEdit.row === r) discardActiveEdit();
+  stopPlaybackForRemovedRow(id);
+  adjustSequenceIndexForRemoval(id);
+  pushDeleteUndo("Deleted — " + cardSummary(r));
+  rows = rows.filter(x => x !== r);
+  pruneIdFromGroupState(groupState, id);
+  pruneIdFromGroupState(savedGroupState, id);
+  if (!rows.length) {
+    groupState = null;
+    savedGroupState = null;
+    updateGroupUI();
+  } else skipEmptyGroups();
+  scheduleAutoSave();
+  render();
+  renderLessonList();
+}
+
+function retireVocab(item, st) {
+  if (!st.retire) return;
+  st.retire = 0;
+  st.due = SUB_GONE;
+  showToast("Heard enough — " + item.term + " removed");
+}
+
 function deleteRow(id) {
   const full = !!groupState && currentCardRows().length <= 1;
   if (groupState && !full) holdPage();
@@ -10780,7 +10830,7 @@ function heardPaint(pulse) {
   }
   el.hidden = false;
   const bar = flags[0] || null, cloth = bar && bar.querySelector(".flag-cloth"), own = cloth && cloth.style.getPropertyValue("--flag");
-  const rev = inDoneReview(ctx.st), n = rev ? reviewHeard(ctx.st) : heardOf(ctx.st), t = rev ? REVIEW_HEARD : heardGoal(ctx.st), f = Math.min(1, n / t), flag = own || heardFlag(ctx);
+  const rev = inDoneReview(ctx.st), n = rev ? reviewHeard(ctx.st) : heardOf(ctx.st), t = rev ? doneGoal(ctx.st) : heardGoal(ctx.st), f = t ? Math.min(1, n / t) : 1, flag = own || heardFlag(ctx);
   document.querySelectorAll(".flag-set.tank-hide").forEach(x => x !== bar && x.classList.remove("tank-hide"));
   if (bar) {
     if (el.nextElementSibling !== bar) bar.before(el);
@@ -15375,10 +15425,11 @@ window.addEventListener("blur", () => {
 
 function editTrHtml(row) {
   if (row.time == null) return "";
-  const mt = hasAnswer(row) ? "" : lineTr(row);
-  if (!mt && (row.q || "").trim() && !hasAnswer(row)) lineTrFetch([ row ]);
+  const mt = lineMt(row);
+  if (!mt && (row.q || "").trim()) lineTrFetch([ row ]);
   const wait = !hasAnswer(row) && lineTrWait(row);
   const body = hasAnswer(row) ? getEditInitialHtml(row.a, row.aHtml, row.id) : escapeHtml(mt);
+
   return `<div id="editA" class="rich-editor ed-tr" contenteditable="true" data-placeholder="${wait ? "Translating…" : "Translation"}" data-mt="${escapeAttr(mt)}" aria-label="Translation">${body}</div>`;
 }
 
@@ -16276,6 +16327,7 @@ function applyGrade(r, isAgain, mode, now) {
   const fresh = !st.reps;
   scheduleReview(st, grade, now);
   logReview(r, mode, grade, now, fresh);
+  if (st.retire) setTimeout(() => retireRow(r.id), 900);
   if (isAgain && mode === "Table") {
     if (!groupState.pendingAgain) groupState.pendingAgain = [];
     groupState.pendingAgain.push({
@@ -26335,7 +26387,7 @@ function editCtxHtml(item, ownNotes) {
   }) : "";
   const noted = noteSentence(item), notes = noted ? noted.rest.replace(/^(\s|<br\s*\/?>|<div>\s*<\/div>)+/i, "") : wordNotesOf(item);
   const od = !item.sub && on && vc.dataset.owndef;
-  return (od ? `<div class="ed-sub-row ed-ctx-d" contenteditable="false"><div>${lookupOthers(escapeHtml(od), item)}</div></div>` : "") + (text && text !== od ? `<div class="ed-ctx" contenteditable="false"><div class="ed-ctx-s" contenteditable="true">${lookupOthers(vocabSentenceHtml(text, item.term, item.card), item).replace(/<span class="py-line"/g, '<span class="py-line" contenteditable="false"')}</div><div class="ed-ctx-tr" contenteditable="true" data-placeholder="Translation" data-was="${escapeAttr(tr)}">${escapeHtml(tr)}</div></div>` : "") + (notes && !ownNotes ? `<div class="ed-ctx-n" contenteditable="false">${notesWithPinyin(brLines(notes), item.card)}</div>` : "");
+  return (od ? `<div class="ed-sub-row ed-ctx-d" contenteditable="false"><div>${lookupOthers(escapeHtml(od), item)}</div></div>` : "") + (text && text !== od ? `<div class="ed-ctx" contenteditable="false"><div class="ed-ctx-s" contenteditable="true">${lookupOthers(vocabSentenceHtml(text, item.term, item.card), item).replace(/<span class="py-line"/g, '<span class="py-line" contenteditable="false"')}</div><div class="ed-ctx-tr" contenteditable="true" data-placeholder="Translation" data-was="${escapeAttr(tr)}" data-mt="${escapeAttr(machineTr(text) || "")}">${escapeHtml(tr)}</div></div>` : "") + (notes && !ownNotes ? `<div class="ed-ctx-n" contenteditable="false">${notesWithPinyin(brLines(notes), item.card)}</div>` : "");
 }
 
 function updateCtxSource(item, from, to) {
@@ -27620,6 +27672,7 @@ function gradeVocabItems(items, isAgain, label) {
     scheduleReview(st, grade, now);
     item.card.vocab[item.key] = st;
     logReview(item.card, "Vocab", grade, now, fresh, item.key);
+    retireVocab(item, st);
     dropVocabSessionKey(item.key);
     if (isAgain) s.pending.push({
       key: item.key,
@@ -27735,6 +27788,7 @@ function gradeListItems(key, isAgain) {
     if (!item.card.vocab) item.card.vocab = {};
     item.card.vocab[item.key] = st;
     logReview(item.card, "Vocab", grade, now, fresh, item.key);
+    retireVocab(item, st);
     dropVocabSessionKey(item.key);
   });
   const el = picked.head ? document.querySelector(`#vocabList .vocab-list-row[data-key="${CSS.escape(picked.head.key)}"]`) : document.querySelector(`#vocabList .vl-sub[data-sub="${CSS.escape(key)}"]`);
