@@ -1110,6 +1110,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-140 | `6b4168a` | Thẻ Vocabulary không còn đem số giờ (0:00) và dòng pinyin đi tra như từ (trước đó tra nhầm "00Line", "xué") |
 | LOOKUP-141 | `425b33c` | Ô Translation trống (lúc bản dịch tới khi đang gõ, hay vừa xoá chữ) hiện bản dịch máy nhạt trong ô, không còn chỉ Translation…; cả câu trong editor Vocabulary |
 | LOOKUP-142 | `cf23bbd` | Câu + bản dịch trong popup/editor là một khối: cùng giãn dòng 26px, không khoảng thừa giữa câu và bản dịch |
+| LOOKUP-143 | `pending` | Popup: từ của sách có ✓ đỏ, chỉ vào thấy tên sách · bài; bấm xoá thì từ vào thùng rác của phần sách đó (Restore được); sửa lỗi xoá từ trong bài chỉ-từ-vựng từ popup không được lưu |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
@@ -1136,6 +1137,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 |---|---|---|
 | BOOKS-0 | `e4cf1f3` | Library trước khi có sách từ vựng (종합 한국어, HSK 标准教程) |
 | BOOKS-1 | `bb67e8c` | Sách từ vựng English Vocabulary B1, B2, C1, C2 (~6.400 từ CEFR) trong Library: chặng theo chủ đề, ~40 từ/bài chia theo loại từ; nghĩa chưa có thì app tự tra khi mở bài; sách tải khi mở ngôn ngữ |
+| BOOKS-2 | `pending` | Mọi từ của sách từ vựng tự vào kho từ (chạy ngầm từng bài khi có nghĩa, tra nghĩa theo lô bằng bộ dịch của app) để popup tra, tô trong câu, thu câu cho trứng |
 
 ## Cách dùng
 

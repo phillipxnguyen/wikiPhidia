@@ -1863,6 +1863,7 @@ window.onYouTubeIframeAPIReady = function(){
   .od-float .od-body > .od-group:not(.od-lensrow):not(:has(.od-term:not(.od-cur))) + .od-group{margin-top:0;}
   .od-done{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:16px;background:color-mix(in srgb, var(--a-label) 14%, transparent);font-size:0 !important;}
   .od-done::before{content:"✓";font-size:16px;line-height:20px;font-weight:800;}
+  .od-done.book{background:color-mix(in srgb, #dc2626 16%, transparent);color:#dc2626;}
   .od-float .od-long .od-mean-in{font-size:18px;line-height:26px;font-weight:600;}
   .od-float .od-word b{outline:none;cursor:text;}
   .od-say{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:16px;background:color-mix(in srgb, var(--text) 6%, transparent);color:var(--od-soft);cursor:pointer;}
@@ -14083,7 +14084,8 @@ function paintOwnDictFloat() {
   const entry = ownDictEntry(shown.lang, w);
   pop.innerHTML = ownDictCardHtml(shown.lang, w, shown);
   const card = pop.querySelector(".od-card"), acts = card.querySelector(".od-acts");
-  acts.innerHTML = have ? '<span class="od-done" role="button" title="In your words: click to delete it again">✓ In your words</span><button type="button" class="od-add od-save" hidden>Save</button>' : '<button type="button" class="od-add" title="Add" aria-label="Add"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg><span>Add</span></button>';
+  const inBook = have && ownDictBookOf(found);
+  acts.innerHTML = have ? inBook ? `<span class="od-done book" role="button" title="${escapeAttr(inBook + ": click to move it to the book's archive")}">✓ ${escapeHtml(inBook)}</span>` + '<button type="button" class="od-add od-save" hidden>Save</button>' : '<span class="od-done" role="button" title="In your words: click to delete it again">✓ In your words</span><button type="button" class="od-add od-save" hidden>Save</button>' : '<button type="button" class="od-add" title="Add" aria-label="Add"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg><span>Add</span></button>';
   const raw = have ? found ? found.meaning : "" : entry ? entry.m : "";
   const value = typed != null ? typed : odLong(w) ? raw.replace(/\s+/g, " ").trim() : meaningLines(raw).join("\n");
   const field = `<div class="od-mean-in" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Meaning" title="One meaning per line; change it if it is not right" data-placeholder="${pop.loading && !value ? "Translating" : "Type the meaning"}">${meanLinesHtml(value)}</div>`, main = card.querySelector(".od-main");
@@ -14631,6 +14633,16 @@ function keepStudying(studying) {
   if (now) vocabSession.queue = [ now.key ].concat(vocabSession.queue.filter(k => k !== now.key && k !== studying.key));
 }
 
+function ownDictBookLesson(f) {
+  const l = f && (f.lesson || f.item && f.item.card && f.item.card.srcLessonId && library.find(x => x.id === f.item.card.srcLessonId) || !f.li && library.find(x => x.id === currentLessonId));
+  return l && l.book ? l : null;
+}
+
+function ownDictBookOf(f) {
+  const l = ownDictBookLesson(f), b = l && BOOKS.find(x => x.id === l.book.id);
+  return b ? `${b.title} ${b.short} · ${bt(b, "unit", {n: l.book.unit})}` : "";
+}
+
 function ownDictFloatDelete() {
   const pop = ownDictFloat, w = pop && pop.dataset.mode === "have" ? pop.dataset.w : null, f = w && ownDictFindWord(w), it = f && f.item;
   if (f && f.li) {
@@ -14659,13 +14671,18 @@ function ownDictFloatDelete() {
   row.notesHtml = next.notesHtml;
   if (row.vocab) delete row.vocab[it.key];
   if (f.lesson) {
+    if (row.uid === EXTRA_UID) f.lesson.extraWords = normalizeExtras(Object.assign({}, f.lesson.extraWords, {
+      notes: next.notes,
+      notesHtml: next.notesHtml,
+      vocab: row.vocab || {}
+    }));
     f.lesson.updatedAt = Date.now();
     dbPut("lessons", f.lesson).catch(() => {});
   } else {
     if (vocabSession) dropVocabSessionKey(it.key);
     scheduleAutoSave();
   }
-  showToast(`Deleted “${it.term}”`);
+  showToast(ownDictBookLesson(f) ? `“${it.term}” moved to the book's archive` : `Deleted “${it.term}”`);
   keepStudying(studying);
   render();
   if (currentView === "vocab") renderVocab();
@@ -33936,27 +33953,65 @@ function bookDictLang(book) {
 function bookTerm(book, text) {
   const w = bookWord(text);
   if (w || book.kind !== "words") return w;
-  const t = (text || "").trim(), e = t && !t.includes(":") && ownDictEntry(bookDictLang(book), t);
-  return t && !t.includes(":") ? [ t, e && e.m || "" ] : null;
+  const t = (text || "").trim(), e = t && !t.includes(":") && !bookMeanOf(book, t) && ownDictEntry(bookDictLang(book), t);
+  return t && !t.includes(":") ? [ t, bookMeanOf(book, t) || e && e.m || "" ] : null;
 }
 
-const bookFilling = new Map;
+const BOOK_MEAN_KEY = "flashcards.bookMeans";
 
-function bookFillMeanings(book, n) {
+let bookMeans = (x => x && typeof x === "object" && !Array.isArray(x) ? x : {})(readLocal(BOOK_MEAN_KEY)), bookFilling = null;
+
+function bookMeanOf(book, w) {
+  return bookMeans[bookDictLang(book) + "|" + w] || "";
+}
+
+function bookMissing(book, n) {
   const unit = book.kind === "words" && bookParsed(book)[n - 1];
-  if (!unit) return Promise.resolve();
-  const key = book.id + "-" + n;
-  if (bookFilling.has(key)) return bookFilling.get(key);
-  const words = [ ...new Set(Object.values(unit.pages).flat().flatMap(x => x.t === "word" ? [ x.w ] : x.words || []).filter(w => !w[1]).map(w => w[0])) ];
-  if (!words.length || !navigator.onLine) return Promise.resolve();
-  let at = 0;
-  const next = () => at < words.length ? ownDictFetch(bookDictLang(book), words[at++]).catch(() => null).then(next) : null;
-  const job = Promise.all([ next(), next(), next(), next() ]).then(() => {
+  return unit ? [ ...new Set(Object.values(unit.pages).flat().flatMap(x => x.t === "word" ? [ x.w ] : x.words || []).filter(w => !w[1]).map(w => w[0])) ] : [];
+}
+
+async function bookTranslate(book, words) {
+  const src = book.lang === "zh-CN" ? "zh-CN" : bookDictLang(book);
+  try {
+    const res = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=" + src + "&tl=vi&dt=t&q=" + encodeURIComponent(words.join("\n")));
+    if (!res.ok) return false;
+    const data = await res.json(), out = (data[0] || []).map(seg => seg[0] || "").join("").split("\n");
+    if (out.length !== words.length) return false;
+    words.forEach((w, i) => {
+      const m = (out[i] || "").replace(/\s+/g, " ").trim().replace(/\.$/, "");
+      if (m && m.toLowerCase() !== w.toLowerCase()) bookMeans[bookDictLang(book) + "|" + w] = m;
+    });
+    try {
+      localStorage.setItem(BOOK_MEAN_KEY, JSON.stringify(bookMeans));
+    } catch (err) {}
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function bookFillMeanings(book, n) {
+  const words = bookMissing(book, n);
+  if (!words.length || !navigator.onLine) return;
+  while (bookFilling) await bookFilling;
+  bookFilling = (async () => {
+    for (let i = 0; i < words.length; i += 50) {
+      const part = words.slice(i, i + 50);
+      if (!await bookTranslate(book, part)) for (const w of part) {
+        const e = await ownDictFetch(bookDictLang(book), w).catch(() => null);
+        if (e && e.m) bookMeans[bookDictLang(book) + "|" + w] = e.m;
+      }
+    }
+    try {
+      localStorage.setItem(BOOK_MEAN_KEY, JSON.stringify(bookMeans));
+    } catch (err) {}
     bookParsedCache.delete(book.id);
-  });
-  bookFilling.set(key, job);
-  job.finally(() => setTimeout(() => bookFilling.delete(key), 6e4));
-  return job;
+  })();
+  try {
+    await bookFilling;
+  } finally {
+    bookFilling = null;
+  }
 }
 
 function bookParsed(book) {
@@ -34578,7 +34633,44 @@ async function openBookPart(n, part) {
   await startTaskSide();
 }
 
+let bookSyncJob = null, bookSyncAgain = false, bookSyncAdded = false;
+
+function bookSyncSoon() {
+  if (readLocal(LIBRARY_ON_KEY) !== true) return;
+  if (bookSyncJob) return void (bookSyncAgain = true);
+  bookSyncJob = new Promise(r => setTimeout(r, 4e3)).then(async () => {
+    for (const book of BOOKS.filter(b => b.kind === "words")) {
+      bookLoad(book);
+      if (bookLoading.has(book.id)) await bookLoading.get(book.id);
+      for (let n = 1; n <= book.units.length; n++) {
+        if (readLocal(LIBRARY_ON_KEY) !== true || !navigator.onLine) return;
+        const have = library.find(l => l.id === bookLessonId(book, n, "vocab"));
+        if (have && have.book && have.book.v === book.version) continue;
+        if (tabPaused) await new Promise(r => setTimeout(r, 3e4));
+        await bookFillMeanings(book, n);
+        if (bookMissing(book, n).length) continue;
+        await installBookUnit(book, n);
+        bookSyncAdded = true;
+        await new Promise(r => setTimeout(r, 1500));
+      }
+    }
+  }).catch(() => {}).finally(() => {
+    bookSyncJob = null;
+    if (bookSyncAdded) {
+      bookSyncAdded = false;
+      huntStale = true;
+      refreshWordMarks();
+    }
+    if (currentView === "books") renderBooks();
+    if (bookSyncAgain) {
+      bookSyncAgain = false;
+      bookSyncSoon();
+    }
+  });
+}
+
 function syncBooksNav() {
+  bookSyncSoon();
   const chip = document.getElementById("booksNav");
   if (!chip) return;
   chip.hidden = readLocal(LIBRARY_ON_KEY) !== true;
