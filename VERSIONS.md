@@ -1131,6 +1131,12 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-2 | `2f1137b` | Nút 🥚 thành bong bóng nổi kiểu chat-head Android (kéo được, dính mép, nhớ chỗ); câu thu được bắn trứng pixel bay vào bong bóng +1; màn nở: trứng lắc, nứt, tách đôi, con vật nhảy ra với tia pixel, không nền tối |
 | HATCH-3 | `b0a1d67` | Bong bóng 🥚 kéo đi đâu cũng được, thả đâu nằm đó (không dính mép); extension 1.6.89 có bong bóng 🥚 riêng trên trang, trứng pixel bay từ từ vào bong bóng +1 |
 
+### BOOKS: Library · sách từ vựng
+| Mã | Commit | Là gì |
+|---|---|---|
+| BOOKS-0 | `e4cf1f3` | Library trước khi có sách từ vựng (종합 한국어, HSK 标准教程) |
+| BOOKS-1 | `pending` | Sách từ vựng English Vocabulary B1, B2, C1, C2 (~6.400 từ CEFR) trong Library: chặng theo chủ đề, ~40 từ/bài chia theo loại từ; nghĩa chưa có thì app tự tra khi mở bài; sách tải khi mở ngôn ngữ |
+
 ## Cách dùng
 
 - **Lấy lại nguyên một phần:** "lấy lại FLASH-1". Tôi lấy đúng các hàm, CSS và HTML của phần đó từ commit tương ứng, ghép vào bản hiện tại, giữ nguyên các phần khác.
