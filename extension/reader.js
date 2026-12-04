@@ -224,9 +224,41 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
   const hlStyle = document.createElement("style");
   hlStyle.textContent = "wkp-hl{all:unset;display:inline;cursor:url(\"data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cg%20fill%3D%22none%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%226%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%225%22%2F%3E%3Cpath%20d%3D%22M14.5%2014.5L21%2021%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%226%22%2F%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%226%22%20stroke%3D%22%231f2633%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M14.5%2014.5L21%2021%22%20stroke%3D%22%231f2633%22%20stroke-width%3D%223%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E\") 10 10, zoom-in;color:#1e9466 !important;}";
 
+  hlStyle.textContent += "wkp-hl[data-state=hatch]{color:#a86b00 !important;background:linear-gradient(transparent 70%, rgba(242,201,76,.45) 70%) !important;}";
+
+  let readsSeen = new Set(), readsSent = new Set();
+  const readParts = text => (text.replace(/\s+/g, " ").match(/[^.!?。！？]+(?:[.!?。！？]+["'”’)\]」』]*|$)/g) || []).map(t => t.trim()).filter(t => t.length >= 4 && t.length <= 400 && /\p{L}/u.test(t));
+  function readsSample() {
+    if (document.hidden || !marking()) return;
+    const now = new Set(), found = [];
+    let n = 0;
+    for (const el of document.querySelectorAll("wkp-hl[data-state=hatch]")) {
+      if (++n > 400) break;
+      const b = el.getBoundingClientRect();
+      if (!b.width || b.bottom < 0 || b.top > innerHeight) continue;
+      let box = el.parentElement;
+      while (box && box !== document.body && (box.textContent || "").trim().length < 40 && getComputedStyle(box).display.startsWith("inline")) box = box.parentElement;
+      if (!box) continue;
+      const word = norm(el.textContent), part = readParts(box.textContent || "").find(t => norm(t).includes(word));
+      const k = known.get(word);
+      if (!part || !k) continue;
+      const key = norm(k.term) + "\u0001" + norm(part);
+      now.add(key);
+      if (readsSeen.has(key) && !readsSent.has(key)) {
+        readsSent.add(key);
+        found.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), term: k.term, sentence: part.slice(0, 300), url: location.href, title: document.title, at: Date.now() });
+      }
+    }
+    readsSeen = now;
+    if (found.length) chrome.storage.local.get("reads").then(({ reads }) => chrome.storage.local.set({ reads: (reads || []).concat(found).slice(-300) })).catch(() => {});
+  }
+  setInterval(() => {
+    if (!gone()) readsSample();
+  }, 1500);
+
   function rebuildKnown() {
     known = new Map();
-    app.words.forEach(w => known.set(norm(w.term), { term: w.term, meaning: w.meaning, sentence: w.sentence || "", notes: w.notes || "", lesson: w.lesson, state: "app" }));
+    app.words.forEach(w => known.set(norm(w.term), { term: w.term, meaning: w.meaning, sentence: w.sentence || "", notes: w.notes || "", lesson: w.lesson, state: w.hatch ? "hatch" : "app" }));
     pending.forEach(w => {
       if (w.kind !== "sentence" && !known.has(norm(w.term))) known.set(norm(w.term), { term: w.term, meaning: w.meaning, sentence: w.sentence || "", lesson: w.lessonName || "", state: "pending" });
     });

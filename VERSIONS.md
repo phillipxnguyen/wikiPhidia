@@ -1108,6 +1108,11 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | LIVES-4 | `2ecd697` | Thêm 🇯🇵 tiếng Nhật và 🇰🇷 tiếng Hàn, mỗi thứ tiếng đủ 76 cảnh viết theo văn hoá (kính ngữ, 존댓말/반말, お盆, 추석, 敷金・礼金, 보증금·월세…); giọng đọc và micro ja-JP / ko-KR; nút trong cảnh bằng tiếng đó; trên điện thoại chỉ hiện cờ |
 | LIVES-5 | `818a820` | Nhân vật đa dạng hơn: kính, mũ, râu, khuyên tai, nơ, áo cổ; bác sĩ mặc áo blouse |
 
+### HATCH: Ấp trứng · đọc đủ 50 câu rồi mới học
+| Mã | Commit | Là gì |
+|---|---|---|
+| HATCH-1 | `pending` | Từ New phải đọc đủ 50 câu khác nhau (tự thu khi câu nằm trên màn hình, mọi mode, Lessons/Vocabulary, máy tính/điện thoại) mới nở và vào New; 🥚 Nest pixel: trứng nứt dần, con vật nở, hũ ngọc theo nguồn, đi săn ở thư viện/Wikipedia/từ điển/web; extension 1.6.88 tô vàng từ đang ấp và thu câu trên mọi trang |
+
 ## Cách dùng
 
 - **Lấy lại nguyên một phần:** "lấy lại FLASH-1". Tôi lấy đúng các hàm, CSS và HTML của phần đó từ commit tương ứng, ghép vào bản hiện tại, giữ nguyên các phần khác.

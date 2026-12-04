@@ -44,6 +44,25 @@
     }, 8e3);
   }
 
+  let readsBusy = 0;
+  async function sendReads() {
+    if (!ready || Date.now() - readsBusy < 8e3) return;
+    const { reads } = await chrome.storage.local.get("reads");
+    const list = (reads || []).slice(0, 200);
+    if (!list.length) return;
+    readsBusy = Date.now();
+    post({ type: "reads", list: list.map(r => ({ id: r.id, term: r.term, sentence: r.sentence, url: r.url, title: r.title })) });
+  }
+
+  async function readsDone(ids) {
+    const done = new Set(ids || []);
+    const { reads } = await chrome.storage.local.get("reads");
+    const left = (reads || []).filter(r => !done.has(r.id));
+    await chrome.storage.local.set({ reads: left });
+    readsBusy = 0;
+    if (left.length) sendReads();
+  }
+
   async function sendYouTube() {
     if (!ready) return;
     const { ytPending } = await chrome.storage.local.get("ytPending");
@@ -90,10 +109,12 @@
         }
       }).then(() => {
         send();
+        sendReads();
         sendYouTube();
       });
     }
     if (e.data.type === "added") settle(e.data);
+    if (e.data.type === "readsDone") readsDone(e.data.ids);
     if (e.data.type === "ytDone") chrome.storage.local.set({ ytDone: { id: e.data.id, ok: !!e.data.ok, text: String(e.data.text || ""), at: Date.now() } });
     if (e.data.type === "ytTaken") chrome.storage.local.get("ytPending").then(({ ytPending }) => {
       if (ytPending && ytPending.id === e.data.id) chrome.storage.local.remove("ytPending");
@@ -102,6 +123,7 @@
 
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "local" && changes.pending) send();
+    if (area === "local" && changes.reads && (changes.reads.newValue || []).length) sendReads();
     if (area === "local" && changes.ytPending && changes.ytPending.newValue) sendYouTube();
   });
 
