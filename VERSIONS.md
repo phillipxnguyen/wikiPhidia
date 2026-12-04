@@ -78,6 +78,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-51 | `18e1b3f` | Nút Show sau khi hiện thành ▶/⏸ như các mode khác; thanh 🎧 cách hàng 🆕⏳✅ 12px, bảng Notes cách thanh 12px; chat dài tràn lên khỏi màn hình, nằm dưới thanh trên và mờ dần ở đó |
 | SPEAK-52 | `cc01820` | Viền khi đọc thành ánh sáng mềm (viền mờ bên trong + quầng nhẹ), hiện và tắt dần trong 0,5 giây, không còn bật giật |
 | SPEAK-53 | `60dd15a` | Chỉ đếm lần nghe sau khi Show, câu hỏi đọc ở mặt trước không tính |
+| SPEAK-54 | `pending` | Chat Speaking cuộn được (bánh xe/vuốt), không bị kéo về cuối khi đang cuộn; bảng từ bỏ khỏi đỉnh màn, thành popup bên đầu nhân vật trái khi rê/chạm (📝 báo có từ), phụ đề thì vẫn ở đỉnh nhưng cuộn được |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
