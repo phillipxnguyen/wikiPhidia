@@ -1131,7 +1131,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-1 | `723e71d` | Từ New phải đọc đủ 50 câu khác nhau (tự thu khi câu nằm trên màn hình, mọi mode, Lessons/Vocabulary, máy tính/điện thoại) mới nở và vào New; 🥚 Nest pixel: trứng nứt dần, con vật nở, hũ ngọc theo nguồn, đi săn ở thư viện/Wikipedia/từ điển/web; extension 1.6.88 tô vàng từ đang ấp và thu câu trên mọi trang |
 | HATCH-2 | `2f1137b` | Nút 🥚 thành bong bóng nổi kiểu chat-head Android (kéo được, dính mép, nhớ chỗ); câu thu được bắn trứng pixel bay vào bong bóng +1; màn nở: trứng lắc, nứt, tách đôi, con vật nhảy ra với tia pixel, không nền tối |
 | HATCH-3 | `b0a1d67` | Bong bóng 🥚 kéo đi đâu cũng được, thả đâu nằm đó (không dính mép); extension 1.6.89 có bong bóng 🥚 riêng trên trang, trứng pixel bay từ từ vào bong bóng +1 |
-| HATCH-4 | `pending` | Collect: con đường thu thập chủ động cho một nhóm trứng (bài sách): tự tìm câu ở thư viện, từ điển, Wikipedia nhiều trang, cuộn đọc là thu, nở thì tự sang trứng kế, xong thì ▶ Study now |
+| HATCH-4 | `f9ec1a4` | Collect: con đường thu thập chủ động cho một nhóm trứng (bài sách): tự tìm câu ở thư viện, từ điển, Wikipedia nhiều trang, cuộn đọc là thu, nở thì tự sang trứng kế, xong thì ▶ Study now |
 
 ### BOOKS: Library · sách từ vựng
 | Mã | Commit | Là gì |
@@ -1139,7 +1139,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-0 | `e4cf1f3` | Library trước khi có sách từ vựng (종합 한국어, HSK 标准教程) |
 | BOOKS-1 | `bb67e8c` | Sách từ vựng English Vocabulary B1, B2, C1, C2 (~6.400 từ CEFR) trong Library: chặng theo chủ đề, ~40 từ/bài chia theo loại từ; nghĩa chưa có thì app tự tra khi mở bài; sách tải khi mở ngôn ngữ |
 | BOOKS-2 | `72a1a3b` | Mọi từ của sách từ vựng tự vào kho từ (chạy ngầm từng bài khi có nghĩa, tra nghĩa theo lô bằng bộ dịch của app) để popup tra, tô trong câu, thu câu cho trứng |
-| BOOKS-3 | `pending` | Bài sách đếm cả trứng (🥚 n, thanh màu hổ phách), nút 🥚 Collect sentences; bấm học bài toàn trứng mở Collect thay vì Nothing to study; bấm từ trên trang Vocabulary mở popup (✓ đỏ) |
+| BOOKS-3 | `f9ec1a4` | Bài sách đếm cả trứng (🥚 n, thanh màu hổ phách), nút 🥚 Collect sentences; bấm học bài toàn trứng mở Collect thay vì Nothing to study; bấm từ trên trang Vocabulary mở popup (✓ đỏ) |
 
 ## Cách dùng
 
