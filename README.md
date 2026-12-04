@@ -113,7 +113,7 @@ The shared rules of the whole app, one line each. They hold in every mode (☰ F
 8. A card's words beside its sentence (the notes on the notebook page and the words note in Speaking's chat) are listed in the order they have in the card's notes, as in the editor, never reordered; a long one wraps under its own text, its number standing alone on the left.
 
 ### 9. Movement
-1. Good tints the page green and sends it right; Again tints it red and sends it left; Delete brings a random disaster (lightning, a meteor, a rocket, a meteor shower, a laser or an earthquake) that breaks the item, or in focus the whole screen, along random cracks (split, shattered or torn), the pieces flying off; every move has its own shape and corners.
+1. Good tints the page green and sends it right; Again tints it red and sends it left; Delete brings a random disaster (lightning, a meteor, a rocket, a meteor shower, a laser or an earthquake) that breaks the item (staying on the item's own area, with no glow), or in focus the whole screen, along random cracks (split, shattered or torn), the pieces flying off; every move has its own shape and corners.
 2. Moves are soft and short; with reduced motion turned on (in the system's settings), every move and fade in the app is skipped and things simply happen.
 3. The fairy marks only rare moments (theme, Reset, saving, signing in, switching sides), never everyday grading.
 4. When the language of what you study changes (a task or a session going from English to Chinese, say), its flag on a wooden pole slides in from the left edge, tilted down, waves for a moment and slides back out, so the change never goes unnoticed.
