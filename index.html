@@ -35717,6 +35717,22 @@ A 연락을 드리려던 참이었는데, 연락을 주셨네요. / B 그러셨�
   lang: "en",
   src: "books/en-" + lv.toLowerCase() + ".txt",
   units: []
+})), ...[ [ "zh", "3", "zh-CN", "HSK 词汇", "HSK 3.0", "HSK", "HSK 3", "3", "中级", [ "#0f766e", "#34d399" ] ], [ "zh", "4", "zh-CN", "HSK 词汇", "HSK 3.0", "HSK", "HSK 4", "4", "中级", [ "#1d4ed8", "#38bdf8" ] ], [ "zh", "5", "zh-CN", "HSK 词汇", "HSK 3.0", "HSK", "HSK 5", "5", "中级", [ "#c2410c", "#fbbf24" ] ], [ "zh", "6", "zh-CN", "HSK 词汇", "HSK 3.0", "HSK", "HSK 6", "6", "高级", [ "#be123c", "#fb7185" ] ], [ "zh", "7", "zh-CN", "HSK 词汇", "HSK 3.0", "HSK", "HSK 7–9", "7–9", "高级", [ "#1f2937", "#f59e0b" ] ], [ "ja", "n3", "ja", "JLPT 単語", "JLPT", "JLPT", "N3", "N3", "中級", [ "#0f766e", "#34d399" ] ], [ "ja", "n2", "ja", "JLPT 単語", "JLPT", "JLPT", "N2", "N2", "上級", [ "#1d4ed8", "#38bdf8" ] ], [ "ja", "n1", "ja", "JLPT 単語", "JLPT", "JLPT", "N1", "N1", "上級", [ "#be123c", "#fb7185" ] ], [ "ko", "topik2", "ko", "TOPIK 어휘", "TOPIK", "TOPIK", "TOPIK II", "II", "중·고급", [ "#0e7490", "#38bdf8" ] ] ].map(([pre, lv, lang, series, sub, tag, level, mark, name, colors], i) => ({
+  id: pre + "w" + lv.replace(/\W/g, ""),
+  version: "1",
+  kind: "words",
+  series: series,
+  title: series,
+  level: level,
+  tag: tag,
+  ko: sub + " · " + name,
+  short: level,
+  mark: mark,
+  order: i + 1,
+  colors: colors,
+  lang: lang,
+  src: "books/" + pre + "-" + (pre === "zh" ? "hsk" : "") + lv + ".txt",
+  units: []
 })) ];
 
 const BOOK_LANG_KEY = "flashcards.bookLang";
@@ -36480,11 +36496,21 @@ async function openBookPart(n, part) {
 
 let bookSyncJob = null, bookSyncAgain = false, bookSyncAdded = false;
 
+function bookOwnLangs() {
+  const cache = new Map, out = new Set;
+  library.filter(l => !isVirtualId(l.id) && !l.book).forEach(l => {
+    const lang = todayLangOf(l.id, cache);
+    if (lang) out.add(lang.split("-")[0]);
+  });
+  return out;
+}
+
 function bookSyncSoon() {
   if (readLocal(LIBRARY_ON_KEY) !== true) return;
   if (bookSyncJob) return void (bookSyncAgain = true);
   bookSyncJob = new Promise(r => setTimeout(r, 4e3)).then(async () => {
-    for (const book of BOOKS.filter(b => b.kind === "words")) {
+    const own = bookOwnLangs();
+    for (const book of BOOKS.filter(b => b.kind === "words" && own.has(bookDictLang(b)))) {
       bookLoad(book);
       if (bookLoading.has(book.id)) await bookLoading.get(book.id);
       for (let n = 1; n <= book.units.length; n++) {

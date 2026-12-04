@@ -1143,6 +1143,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-1 | `bb67e8c` | Sách từ vựng English Vocabulary B1, B2, C1, C2 (~6.400 từ CEFR) trong Library: chặng theo chủ đề, ~40 từ/bài chia theo loại từ; nghĩa chưa có thì app tự tra khi mở bài; sách tải khi mở ngôn ngữ |
 | BOOKS-2 | `72a1a3b` | Mọi từ của sách từ vựng tự vào kho từ (chạy ngầm từng bài khi có nghĩa, tra nghĩa theo lô bằng bộ dịch của app) để popup tra, tô trong câu, thu câu cho trứng |
 | BOOKS-3 | `f9ec1a4` | Bài sách đếm cả trứng (🥚 n, thanh màu hổ phách), nút 🥚 Collect sentences; bấm học bài toàn trứng mở Collect thay vì Nothing to study; bấm từ trên trang Vocabulary mở popup (✓ đỏ) |
+| BOOKS-4 | `pending` | HSK 3–9, JLPT N3–N1 and TOPIK II word books; background join limited to languages you study |
 
 ## Cách dùng
 
