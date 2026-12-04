@@ -80,7 +80,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-53 | `60dd15a` | Chỉ đếm lần nghe sau khi Show, câu hỏi đọc ở mặt trước không tính |
 | SPEAK-54 | `5d702e7` | Chat Speaking cuộn được (bánh xe/vuốt), không bị kéo về cuối khi đang cuộn; bảng từ bỏ khỏi đỉnh màn, thành popup bên đầu nhân vật trái khi rê/chạm (📝 báo có từ), phụ đề thì vẫn ở đỉnh nhưng cuộn được |
 | SPEAK-55 | `b06b410` | Speaking trong task Today (gộp bài): có bể đếm nghe (và đếm được), nút 🔊/tốc độ bật thay vì nút YouTube khoá, nút ▶/⏸ sau Show, búa Good/Again như trong bài |
-| SPEAK-56 | `pending` | Bể nghe Speaking: +1 cho mỗi lượt Q rồi A đọc liền, cộng khi câu A cuối đọc xong (trước đây cộng sau Q của lượt sau) |
+| SPEAK-56 | `100e110` | Bể nghe Speaking: +1 cho mỗi lượt Q rồi A đọc liền, cộng khi câu A cuối đọc xong (trước đây cộng sau Q của lượt sau) |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
