@@ -6043,18 +6043,58 @@ function playBusy() {
     const el = document.getElementById(id);
     return !!el && !el.hidden;
   };
-  return shown("editPopup") || shown("quickAdd") || dialogOpen() || !!ownDictFloat || !!wordAudio || speechSynthesis.speaking && !speechSynthesis.paused;
+  return shown("editPopup") || shown("quickAdd") || dialogOpen() || !!ownDictFloat || !!wordAudio || !!activeEdit || vocabEditingKey !== null || speechSynthesis.speaking && !speechSynthesis.paused;
+}
+
+function holdSpeech() {
+  let resume = null;
+  if (!watch && speakBusy && currentView === "study" && document.querySelector(".sp-role")) {
+    const row = getCurrentSingleCardRow(), keys = speakCurrentKeys(), now = document.querySelector(".sp-role .sp-seg.reading") || document.querySelector(".sp-role .sp-seg.now"), at = Math.max(0, now ? keys.indexOf(now.dataset.k) : 0);
+    speakStop();
+    resume = () => {
+      if (watch || speakBusy || currentView !== "study" || getCurrentSingleCardRow() !== row || !document.querySelector(".sp-role")) return;
+      const fresh = speakCurrentKeys();
+      speakRun(fresh.slice(Math.min(at, Math.max(0, fresh.length - 1))));
+    };
+  } else if (ttsPlaying && !watch) {
+    const field = ttsField, only = ttsOnlyId, at = Math.max(0, ttsIndex - 1), view = currentView, lesson = currentLessonId;
+    cancelSpeechOnly();
+    resume = () => {
+      if (ttsPlaying || currentView !== view || currentLessonId !== lesson) return;
+      startTts(field, only);
+      if (ttsPlaying && at < ttsQueue.length) ttsIndex = at;
+    };
+  } else if (currentView === "vocab" && vocabTtsOn) {
+    const item = currentVocabItem(), key = item && item.key;
+    stopVocabSound();
+    resume = () => {
+      const it = currentView === "vocab" && currentVocabItem();
+      if (it && it.key === key && !vocabSoundOn()) toggleVocabSound(it);
+    };
+  }
+  if (!resume) return false;
+  const hold = {
+    since: performance.now()
+  };
+  hold.timer = setInterval(() => {
+    if (playHold !== hold) return clearInterval(hold.timer);
+    if (playBusy()) return;
+    dropPlayHold();
+    resume();
+  }, 250);
+  playHold = hold;
+  return true;
 }
 
 function holdPlayback() {
   const p = watch && watch.player ? watch.player : ytPlayer;
   if (playHold) return true;
-  if (!p || typeof p.getPlayerState !== "function" || typeof YT === "undefined") return false;
+  if (!p || typeof p.getPlayerState !== "function" || typeof YT === "undefined") return holdSpeech();
   let on = false;
   try {
     on = p.getPlayerState() === YT.PlayerState.PLAYING;
   } catch (e) {}
-  if (!on) return false;
+  if (!on) return holdSpeech();
   if (p === ytPlayer) {
     expectingProgrammaticPause = true;
     clearTimeout(expectingProgrammaticPauseTimer);
@@ -27380,7 +27420,7 @@ function keepVocabEdit() {
 function openVocabEditor(key, inList) {
   if (key && key.startsWith("g:")) key = key.slice(2);
   commitVocabEdit();
-  stopVocabSound();
+  if (!holdPlayback()) stopVocabSound();
   vocabEditingKey = key;
   vocabEditingInList = !!inList;
   renderVocab();

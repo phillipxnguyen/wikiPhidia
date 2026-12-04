@@ -90,7 +90,7 @@ The shared rules of the whole app, one line each. They hold in every mode (☰ F
 2. Every sound button has the same ring: full at once, emptying as the sound plays, fading in and out over 0.4 s; the sound button at the top always has it while anything plays, and the badge of the sentence being heard on the card has it at the same time, waiting when the button waits (a clip still loading) and running when it runs, after Show too.
 3. Show while the front is still read finishes that sentence, then plays the back as Show always does.
 4. The speed sits beside the sound button; [ and ] change it.
-5. Anything you open while a video plays (the card editor, the ＋ boxes, the word popup, a word's sound, a dialog) only pauses it for the moment: once everything is closed and quiet it plays on from where it stopped, by itself; a video you had paused stays paused, and playing, seeking or grading meanwhile cancels the wait. In every mode, Lessons and Vocabulary, computer and phone.
+5. Anything you open while sound plays (the card editor, Vocabulary's word editor, the ＋ boxes, the word popup, a word's sound, a dialog) only pauses it for the moment, the theater's rule in every mode: a video, Speaking's talk, a card read aloud and Vocabulary's sound (Podcast too); once everything is closed and quiet it plays on by itself from where it stopped (a voice from the start of the bubble or sentence it was saying, the talk then looping on as before); sound you had stopped stays stopped, and playing, seeking or grading meanwhile cancels the wait. In every mode, Lessons and Vocabulary, computer and phone.
 
 ### 7. Layout and spacing
 1. Every size is a whole number of pixels.
