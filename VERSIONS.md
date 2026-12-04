@@ -765,7 +765,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-48 | `9ce3c8d` | Done review: 10 listens (amber 0/10) before a Good rests it 7 days, otherwise next day; extra/revFrom/revWait survive reload |
 | DATA-49 | `6a194a5` | Good -10 / Again +10 listens to Done (goal at least 10); task no longer waits for Again cards the same day; no 30 min text |
 | DATA-50 | `82a9cc0` | Delete key ignored when repeating, composing, synthetic, within 0.5 s of another key, or followed by typed text |
-| DATA-51 | `pending` | Done mới: sau khi Done cần tổng 30 lần nghe qua các lượt ôn, mỗi Good −5 và đi 7 ngày; Good khi đã nghe đủ thì tự xoá thẻ (Vocabulary chỉ thẻ đó, có Undo); Again về học lại |
+| DATA-51 | `425b33c` | Done mới: sau khi Done cần tổng 30 lần nghe qua các lượt ôn, mỗi Good −5 và đi 7 ngày; Good khi đã nghe đủ thì tự xoá thẻ (Vocabulary chỉ thẻ đó, có Undo); Again về học lại |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
@@ -1095,7 +1095,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-138 | `5e80bd4` | Vocab card notes (lines under the word in the sentence's Notes) editable/clearable on the card, saved to the Lessons notes |
 | LOOKUP-139 | `2bdfdb0` | Vocabulary có lại Notes: popup từ và editor từ có ô Notes giống Lessons (thanh trái 4px), lưu vào Notes của câu dưới từ đó |
 | LOOKUP-140 | `6b4168a` | Thẻ Vocabulary không còn đem số giờ (0:00) và dòng pinyin đi tra như từ (trước đó tra nhầm "00Line", "xué") |
-| LOOKUP-141 | `pending` | Ô Translation trống (lúc bản dịch tới khi đang gõ, hay vừa xoá chữ) hiện bản dịch máy nhạt trong ô, không còn chỉ Translation…; cả câu trong editor Vocabulary |
+| LOOKUP-141 | `425b33c` | Ô Translation trống (lúc bản dịch tới khi đang gõ, hay vừa xoá chữ) hiện bản dịch máy nhạt trong ô, không còn chỉ Translation…; cả câu trong editor Vocabulary |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
