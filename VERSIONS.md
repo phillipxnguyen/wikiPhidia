@@ -937,6 +937,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-35 | `8de8602` | Delete/E/⌘C chỉ nhắm dòng dưới chuột khi chuột thật sự di chuyển tới; dòng trượt tới dưới chuột đứng yên (list theater tự cuộn, dòng dồn lên sau khi xoá) không bị xoá nhầm |
 | MOVE-36 | `154b637` | Xoá (focus/theater): giấy rách thật — mép rách răng cưa có xơ giấy sáng, mỗi nửa có bóng, hai nửa tách ra trên nền tối rồi mới rơi; bỏ lớp tối phủ lên giấy |
 | MOVE-37 | `1ffecc7` | Xoá bằng dao rõ là giấy: tờ giấy sau món bị xoá, mép cắt sáng có viền, vụn giấy rơi, hai nửa cong lật khi rơi |
+| MOVE-38 | `pending` | Xoá bằng dao đậm chất giấy hơn: giấy có vân, mép cắt dày có sợi xơ, mưa vụn giấy, hai nửa bật ra rồi xoay lật khi rơi |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
