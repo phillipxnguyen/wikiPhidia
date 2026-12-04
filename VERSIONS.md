@@ -807,7 +807,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-24 | `9b9c001` | Tank number drawn at 16px scaled down (no min-font blow-up, no tabular gaps), clear glass, ring on the glass, new card jumps to its own count, Done review red |
 | BAR-25 | `2f70c99` | Cờ trong bể nghe căn giữa bể (trước lệch trái) |
 | BAR-26 | `8928906` | Số đếm trong bể nghe lên 12px (trước 10px) |
-| BAR-27 | `pending` | Bộ đếm 🆕⏳✅ và số bể nghe: số vừa hiện (1,5 giây đầu) lấy giá trị ngay, không còn về 0 rồi đếm lên |
+| BAR-27 | `0650b1a` | Bộ đếm 🆕⏳✅ và số bể nghe: số vừa hiện (1,5 giây đầu) lấy giá trị ngay, không còn về 0 rồi đếm lên |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
@@ -835,7 +835,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-19 | `72e4380` | Thông báo streak: bỏ lớp làm mờ nền; lửa vẽ bằng CSS nhiều lưỡi lập loè, có tia lửa (thay emoji 🔥) |
 | TODAY-20 | `3c4c272` | Lửa streak về lại 🔥 hoạt hình, chuyển động sống động hơn (nhảy múa, quầng sáng phập phồng, tia lửa) |
 | TODAY-21 | `b06b410` | Task Today ở Speaking dùng chung bể nghe, nút âm thanh và búa chấm với bài thường |
-| TODAY-22 | `pending` | Bỏ 10/20/30 min/All: app tự giao lượng mỗi ngày (mọi Due tối đa 150, New = 20 trừ 1 cho mỗi 5 Due, 100 Due trở lên thì 0 New), nút ＋10 more khi xong ngày; Up next đếm theo kế hoạch |
+| TODAY-22 | `0650b1a` | Bỏ 10/20/30 min/All: app tự giao lượng mỗi ngày (mọi Due tối đa 150, New = 20 trừ 1 cho mỗi 5 Due, 100 Due trở lên thì 0 New), nút ＋10 more khi xong ngày; Up next đếm theo kế hoạch |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
