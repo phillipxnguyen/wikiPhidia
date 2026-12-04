@@ -2069,6 +2069,7 @@ window.onYouTubeIframeAPIReady = function(){
   .hero-limits{display:flex;flex-wrap:wrap;gap:6px;}
   .hero-limit{height:32px;padding:0 14px;border:0;border-radius:16px;background:rgba(251,243,228,.16);box-shadow:none;color:var(--hero-ink);text-shadow:none;font-size:14px;line-height:20px;font-weight:700;}
   .hero-limit.on{background:var(--hero-card);color:var(--hero-card-ink);}
+  .hero-plan{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:16px;background:rgba(251,243,228,.16);color:var(--hero-ink);font-size:14px;line-height:20px;font-weight:700;}
   @media (hover:hover){.hero-limit:not(.on):hover{background:rgba(251,243,228,.28);}}
   .hero-go{flex:none;display:flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 24px 0 12px;border:0;border-radius:20px;background:var(--hero-card);box-shadow:0 6px 16px rgba(0,0,0,.24);color:var(--hero-card-ink);text-shadow:none;font-size:22px;line-height:28px;font-weight:800;}
   .hero-go i{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:18px;background:var(--warm);color:#fff;font-style:normal;font-size:14px;line-height:16px;}
@@ -10970,9 +10971,11 @@ function heardPaint(pulse) {
     if (el.parentElement !== document.body) document.body.appendChild(el);
     el.classList.remove("in-bar", "toolbar-flag");
   }
-  const same = el._st === ctx.st;
+  const fresh = el._st !== ctx.st;
+  if (fresh) el._stAt = performance.now();
+  const same = !fresh && performance.now() - (el._stAt || 0) > 1500;
   el._st = ctx.st;
-  if (!same) {
+  if (fresh) {
     el.classList.add("hp-jump");
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("hp-jump")));
   }
@@ -19551,7 +19554,13 @@ function rollCounts() {
     }
     if (b.dataset.cn === text) return;
     const kind = COUNT_KINDS.find(k => b.parentElement.classList.contains(k)) || "", key = [ kind, currentLessonId || "", appMode, taskRun ? taskRun.key : "" ].join("|");
-    const from = b.dataset.cn != null ? Number(b.dataset.cn) : countRoll[key] != null ? countRoll[key] : n;
+    const born = b.dataset.cn == null, now = performance.now();
+    if (born) {
+      b.dataset.t0 = Math.round(now);
+      b.dataset.cm = countRoll[key] != null ? countRoll[key] : "";
+    }
+    const young = !born && now - Number(b.dataset.t0 || 0) < 1500, mem = b.dataset.cm === "" ? n : Number(b.dataset.cm);
+    const from = born || young ? mem : Number(b.dataset.cn);
     b.dataset.cn = text;
     if (countRoll[key] !== n) changed = true;
     countRoll[key] = n;
@@ -28517,8 +28526,8 @@ function todayTasks() {
       };
       const rest = (k, side, of) => Math.max(0, Math.min(left[side][of], (p[k] || 0) - ((c[k] || 0) - (p.base[k] || 0))));
       const rem = {
-        dueC: p.onC === false ? 0 : left.cards.due,
-        dueV: p.onV === false ? 0 : left.vocab.due,
+        dueC: p.onC === false ? 0 : p.cutC ? rest("dueC", "cards", "due") : left.cards.due,
+        dueV: p.onV === false ? 0 : p.cutV ? rest("dueV", "vocab", "due") : left.vocab.due,
         freshC: rest("freshC", "cards", "fresh"),
         freshV: rest("freshV", "vocab", "fresh")
       };
@@ -28578,7 +28587,11 @@ const LANG_NAMES = {
   vi: "Vietnamese"
 };
 
-const MIN_NEW = .5, MIN_DUE = .25;
+const MIN_NEW = .5, MIN_DUE = .25, DAY_NEW = 20, DAY_DUE_FULL = 100, DAY_DUE_MAX = 150;
+
+function todayMore() {
+  return todayPlan.moreDay === todayPlan.day ? todayPlan.more || 0 : 0;
+}
 
 function libraryLangs() {
   const cache = new Map, count = new Map;
@@ -28640,15 +28653,14 @@ const NO_LEFT = {
 };
 
 function buildPlan() {
-  const langs = planLangs(), B = todayLimit() || 60, P = activePreset();
-  const sig = B + ":" + langs.join(",") + ":" + JSON.stringify([ P.listen, P.speak, P.vocab, P.lessons ]);
+  const langs = planLangs(), more = todayMore(), P = activePreset();
+  const sig = "d" + more + ":" + langs.join(",") + ":" + JSON.stringify([ P.listen, P.speak, P.vocab, P.lessons ]);
   const old = todayPlan.route;
-  if (old && old.v === 5 && old.sig === sig && old.day === todayPlan.day) return old;
+  if (old && old.v === 6 && old.sig === sig && old.day === todayPlan.day) return old;
   const carry = todayPlan.carry && todayPlan.carry.day === todayPlan.day ? todayPlan.carry : {
     fresh: {},
     acts: []
   };
-  const appRoom = B;
   const counts = todayCounts();
   const lessons = {};
   let reviewN = 0, overdueN = 0, carryN = 0;
@@ -28685,22 +28697,28 @@ function buildPlan() {
     overdueN += lc.overdue + lv.overdue;
     carryN += cf;
   });
-  const wanted = carryN * MIN_NEW;
-  const heavy = !!B && overdueN * MIN_DUE + wanted > B * .5;
-  const scale = wanted > B * .5 ? B * .5 / wanted : 1;
-  if (scale < 1) {
+  const want0 = reviewN >= DAY_DUE_FULL ? 0 : Math.round(DAY_NEW * (1 - reviewN / DAY_DUE_FULL)), wantAll = want0 + more;
+  if (carryN > wantAll) {
+    const scale = wantAll / carryN;
     carryN = 0;
     Object.values(lessons).forEach(x => {
       x.carry = Math.floor(x.carry * scale);
       carryN += x.carry;
     });
   }
-  const debt = Math.round(overdueN * MIN_DUE + carryN * MIN_NEW);
-  const ahead = dueForecast(8).slice(1);
-  const aheadMins = Math.round(ahead.reduce((a, b) => a + b, 0) / ahead.length * MIN_DUE);
-  const pressure = appRoom ? Math.max(0, Math.min(1, 1 - aheadMins / appRoom)) : 0;
-  const room = Math.max(0, appRoom - reviewN * MIN_DUE - carryN * MIN_NEW);
-  const want = heavy ? 0 : Math.floor(room * pressure / MIN_NEW);
+  const want = Math.max(0, wantAll - carryN), heavy = reviewN >= DAY_DUE_FULL;
+  let dueLeft = DAY_DUE_MAX;
+  Object.values(lessons).sort((a, b) => b.overdue - a.overdue || b.due - a.due).forEach(x => {
+    x.cutC = x.dueC > dueLeft;
+    x.dueC = Math.min(x.dueC, dueLeft);
+    dueLeft -= x.dueC;
+    x.cutV = x.dueV > dueLeft;
+    x.dueV = Math.min(x.dueV, dueLeft);
+    dueLeft -= x.dueV;
+    x.due = x.dueC + x.dueV;
+  });
+  reviewN = Math.min(reviewN, DAY_DUE_MAX);
+  const debt = Math.round(overdueN * MIN_DUE + carryN * MIN_NEW), aheadMins = 0, B = 0, appRoom = 0;
   const last = {};
   reviewLog.forEach(e => last[e.lessonId] = Math.max(last[e.lessonId] || 0, e.ts));
   const byId = new Map(library.map(l => [ l.id, l ]));
@@ -28734,7 +28752,7 @@ function buildPlan() {
   });
   const appMins = Math.round(reviewN * MIN_DUE + (carryN + given) * MIN_NEW);
   todayPlan.route = {
-    v: 5,
+    v: 6,
     preset: P.id,
     sig: sig,
     day: todayPlan.day,
@@ -28819,7 +28837,7 @@ function logToday(all) {
   });
   const day = localDayKey(Date.now());
   todayPlan.log[day] = Object.assign({}, todayPlan.log[day], {
-    planMins: planMinutes(plan) || todayLimit() || 60,
+    planMins: planMinutes(plan),
     acts: acts,
     actsList: actsList,
     lessons: lessons,
@@ -28897,11 +28915,6 @@ function todayTaskCounts(t) {
   };
 }
 
-const TODAY_LIMITS = [ 10, 20, 30, 0 ];
-
-function todayLimit() {
-  return TODAY_LIMITS.includes(todayPlan.limit) ? todayPlan.limit : 20;
-}
 
 function lessonAgain(l) {
   const now = Date.now(), out = { now: 0, later: 0 };
@@ -28950,13 +28963,14 @@ function todayLangCount(info, l) {
 }
 
 function todayGoalHtml(tasks) {
-  const x = todayInfo(tasks), lim = todayLimit();
+  const x = todayInfo(tasks), plan = todayPlan.route, spare = plan ? Object.values(plan.lessons).reduce((a, l) => a + Math.max(0, l.avail - l.fresh), 0) : 0;
   const tiles = x.left ? "" : `<div class="hero-sum">${!x.planned.length ? "Light a flag to study" : x.done ? "Today is done 🎉" : x.waiting ? "Done for now ✓ Cards marked Again come back soon" : x.open.length ? "A few cards are back to review" : "Nothing to study today"}</div>`;
   const langRow = `<div class="hero-langs">${[ "en", "zh-CN", "ko", "ja", "vi" ].map(l => {
     const on = x.planned.includes(l), n = todayLangCount(x, l);
     return `<button class="hero-lang${on ? " on" : ""}" data-lang="${l}" title="${LANG_NAMES[l]}" aria-pressed="${on}">${flagChip(l)}${on && n ? `<b>${n}</b>` : ""}</button>`;
   }).join("")}</div>`;
-  const chips = x.open.length ? `<div class="hero-limits" role="group" aria-label="How long">${TODAY_LIMITS.map(m => `<button class="hero-limit${m === lim ? " on" : ""}" data-limit="${m}" aria-pressed="${m === lim}">${m ? m + " min" : "All"}</button>`).join("")}</div>` : "";
+  const plan2 = x.sum.due + x.sum.fresh ? `<span class="hero-plan" title="Today's plan, set by the app: every review due (150 at most) and up to ${DAY_NEW} new cards, fewer the more reviews there are">${[ x.sum.due ? x.sum.due + " to review" : "", x.sum.fresh ? x.sum.fresh + " new" : "" ].filter(Boolean).join(" · ")}</span>` : "";
+  const chips = plan2 || !x.open.length && spare && x.planned.length ? `<div class="hero-limits">${plan2}${!x.open.length && spare && x.planned.length ? `<button class="hero-limit on hero-more" title="Ten more new cards for today only">＋ ${Math.min(10, spare)} more</button>` : ""}</div>` : "";
   const full = x.done;
   const ring = `<div class="hero-ring${full ? " full" : ""}" title="${x.sum.did} of ${x.sum.did + x.left} cards studied today">${todayRingSvg(78, 10, full ? 100 : x.pct, 168)}<div class="hero-ring-in">${x.left ? `<b>${x.left}</b><span>cards</span>` : full ? '<b class="ring-done">✓</b><span>All done</span>' : `<b>${x.sum.did}</b><span>done</span>`}</div></div>`;
   const go = x.open.length ? '<button class="hero-go" aria-label="Start today\'s study"><i aria-hidden="true">▶</i><b>Start</b></button>' : "";
@@ -28964,7 +28978,7 @@ function todayGoalHtml(tasks) {
 }
 
 function todayTaskSides(t) {
-  const c = t && t.left && t.left.cards ? t.left.cards.due + t.left.cards.fresh : 0, v = t && t.left && t.left.vocab ? t.left.vocab.due + t.left.vocab.fresh : 0;
+  const c = t && t.rem ? t.rem.dueC + t.rem.freshC : t && t.left && t.left.cards ? t.left.cards.due + t.left.cards.fresh : 0, v = t && t.rem ? t.rem.dueV + t.rem.freshV : t && t.left && t.left.vocab ? t.left.vocab.due + t.left.vocab.fresh : 0;
   return {
     c: c,
     v: v,
@@ -29115,9 +29129,8 @@ function todayItemHtml() {
 let dayRun = null;
 
 function startDayRun(first) {
-  const lim = todayLimit();
   dayRun = {
-    until: lim ? Date.now() + lim * 6e4 : 0,
+    until: 0,
     skip: new Set,
     first: first || ""
   };
@@ -29642,9 +29655,10 @@ document.getElementById("todayNext").addEventListener("click", e => {
 
 document.getElementById("todayGoal").addEventListener("click", e => {
   if (e.target.closest(".hero-go")) return startDayRun();
-  const lim = e.target.closest(".hero-limit");
-  if (lim) {
-    todayPlan.limit = Number(lim.dataset.limit);
+  if (e.target.closest(".hero-more")) {
+    todayPlan.more = todayMore() + 10;
+    todayPlan.moreDay = todayPlan.day;
+    Object.keys(todayPlan.done || {}).forEach(k => k.startsWith("l:") && delete todayPlan.done[k]);
     saveToday();
     renderToday();
     return renderLessonList();
