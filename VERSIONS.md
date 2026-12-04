@@ -941,7 +941,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-37 | `1ffecc7` | Xoá bằng dao rõ là giấy: tờ giấy sau món bị xoá, mép cắt sáng có viền, vụn giấy rơi, hai nửa cong lật khi rơi |
 | MOVE-38 | `8c78a5a` | Xoá bằng dao đậm chất giấy hơn: giấy có vân, mép cắt dày có sợi xơ, mưa vụn giấy, hai nửa bật ra rồi xoay lật khi rơi |
 | MOVE-39 | `4680e6c` | Xoá dùng chung một kiểu ở mọi nơi như focus: 6 thiên tai ngẫu nhiên (sét, thiên thạch, tên lửa, mưa sao băng, laser, động đất) và 3 kiểu nứt (tách đôi, vỡ 3–5 mảnh, rách giấy có sợi); bỏ dao/kiếm cắt giấy |
-| MOVE-40 | `pending` | Xoá nhẹ nhàng hơn: bỏ chớp trắng và nhấp nháy, nền chỉ tối nhẹ, vòng/tâm nổ/tia lửa nhỏ và nhạt; thiên thạch, tên lửa, mưa sao băng tới nhanh hơn (0,26–0,32 giây); sét, laser, động đất giữ tốc độ |
+| MOVE-40 | `c3f8da1` | Xoá nhẹ nhàng hơn: bỏ chớp trắng và nhấp nháy, nền chỉ tối nhẹ, vòng/tâm nổ/tia lửa nhỏ và nhạt; thiên thạch, tên lửa, mưa sao băng tới nhanh hơn (0,26–0,32 giây); sét, laser, động đất giữ tốc độ |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
