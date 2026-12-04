@@ -870,7 +870,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-23 | `82a9cc0` | Time pill centred exactly on the first line (line-height based) |
 | LAYOUT-24 | `fe84f1d` | Thẻ Vocabulary: mỗi phần một màu khác hẳn, không còn cặp gần màu (câu đen, dịch xanh dương, pinyin/notes hồng tím hoặc xám, từ xanh lá, nghĩa cam); bỏ bảng màu navy/teal/tím |
 | LAYOUT-25 | `6b4168a` | Dọn rác: bỏ 38 rule CSS của màn giấy IELTS cũ (ielts-paper, paper-*, side-cv, with-notes) và các selector/nhánh JS chết theo nó |
-| LAYOUT-26 | `pending` | Tối ưu: cờ lượn chỉ dùng transform (không vẽ lại mỗi khung), bể nghe không ghi lại giao diện khi không đổi, list YouTube không dựng lại khi y hệt, đo dòng một lần; tô từ nhanh gấp ~3; sách nạp ngầm chỉ khi bạn để yên 8 giây và không phát video |
+| LAYOUT-26 | `d8ca316` | Tối ưu: cờ lượn chỉ dùng transform (không vẽ lại mỗi khung), bể nghe không ghi lại giao diện khi không đổi, list YouTube không dựng lại khi y hệt, đo dòng một lần; tô từ nhanh gấp ~3; sách nạp ngầm chỉ khi bạn để yên 8 giây và không phát video |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
