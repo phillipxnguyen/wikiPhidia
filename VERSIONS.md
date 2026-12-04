@@ -1134,7 +1134,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-4 | `f9ec1a4` | Collect: con đường thu thập chủ động cho một nhóm trứng (bài sách): tự tìm câu ở thư viện, từ điển, Wikipedia nhiều trang, cuộn đọc là thu, nở thì tự sang trứng kế, xong thì ▶ Study now |
 | HATCH-5 | `01a3ff2` | Thế giới trứng: bấm bong bóng 🥚 mở bản đồ pixel nhìn từ trên, đi 4 hướng (phím mũi tên/WASD, pad + nút A trên điện thoại, chạm để đi tới); nhặt trứng ở Egg Meadow mang vào Library/Wiki Temple/Dictionary Tower đọc câu từng hộp thoại, đủ 50 thì nở, con vật đi lang thang trên bản đồ; Nest là một toà nhà |
 | HATCH-6 | `2b65b75` | Egg world grows: farm, villagers, fishing, chests, word battles, 7 heroes, levels, minimap, day/night |
-| HATCH-7 | `pending` | No quizzes in the egg world: battles, monsters and hearts removed |
+| HATCH-7 | `9ea395e` | No quizzes in the egg world: battles, monsters and hearts removed |
 
 ### BOOKS: Library · sách từ vựng
 | Mã | Commit | Là gì |
