@@ -1152,7 +1152,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-3 | `f9ec1a4` | Bài sách đếm cả trứng (🥚 n, thanh màu hổ phách), nút 🥚 Collect sentences; bấm học bài toàn trứng mở Collect thay vì Nothing to study; bấm từ trên trang Vocabulary mở popup (✓ đỏ) |
 | BOOKS-4 | `624c681` | Sách từ vựng HSK 3–9, JLPT N3–N1, TOPIK II (tên chủ đề theo ngôn ngữ sách); chỉ tự thêm ngầm sách của ngôn ngữ bạn có bài riêng |
 | BOOKS-5 | `bccce62` | Dọn: bỏ CSS .run-bar thừa; README luật 18 và danh sách kệ khớp máy đọc, tự gom và sách từ mới |
-| BOOKS-6 | `pending` | Sách giáo trình của ngôn ngữ bạn học cũng tự nạp ngầm đủ mọi phần của mọi bài (nạp trước sách từ vựng) và vào Today luôn, vẫn theo giới hạn thẻ mới mỗi ngày; bài của bạn được ưu tiên trước bài sách mới nạp |
+| BOOKS-6 | `8217948` | Sách giáo trình của ngôn ngữ bạn học cũng tự nạp ngầm đủ mọi phần của mọi bài (nạp trước sách từ vựng) và vào Today luôn, vẫn theo giới hạn thẻ mới mỗi ngày; bài của bạn được ưu tiên trước bài sách mới nạp |
 
 ## Cách dùng
 
