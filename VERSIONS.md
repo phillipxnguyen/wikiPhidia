@@ -1135,7 +1135,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | Mã | Commit | Là gì |
 |---|---|---|
 | BOOKS-0 | `e4cf1f3` | Library trước khi có sách từ vựng (종합 한국어, HSK 标准教程) |
-| BOOKS-1 | `pending` | Sách từ vựng English Vocabulary B1, B2, C1, C2 (~6.400 từ CEFR) trong Library: chặng theo chủ đề, ~40 từ/bài chia theo loại từ; nghĩa chưa có thì app tự tra khi mở bài; sách tải khi mở ngôn ngữ |
+| BOOKS-1 | `bb67e8c` | Sách từ vựng English Vocabulary B1, B2, C1, C2 (~6.400 từ CEFR) trong Library: chặng theo chủ đề, ~40 từ/bài chia theo loại từ; nghĩa chưa có thì app tự tra khi mở bài; sách tải khi mở ngôn ngữ |
 
 ## Cách dùng
 
