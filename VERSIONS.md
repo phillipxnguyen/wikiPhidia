@@ -81,7 +81,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-54 | `5d702e7` | Chat Speaking cuộn được (bánh xe/vuốt), không bị kéo về cuối khi đang cuộn; bảng từ bỏ khỏi đỉnh màn, thành popup bên đầu nhân vật trái khi rê/chạm (📝 báo có từ), phụ đề thì vẫn ở đỉnh nhưng cuộn được |
 | SPEAK-55 | `b06b410` | Speaking trong task Today (gộp bài): có bể đếm nghe (và đếm được), nút 🔊/tốc độ bật thay vì nút YouTube khoá, nút ▶/⏸ sau Show, búa Good/Again như trong bài |
 | SPEAK-56 | `100e110` | Bể nghe Speaking: +1 cho mỗi lượt Q rồi A đọc liền, cộng khi câu A cuối đọc xong (trước đây cộng sau Q của lượt sau) |
-| SPEAK-57 | `pending` | Speaking: mở ô sửa/popup từ/tiếng từ chỉ tạm dừng, đóng hết thì đọc tiếp từ bong bóng đang đọc (luật của theater) |
+| SPEAK-57 | `f50790c` | Speaking: mở ô sửa/popup từ/tiếng từ chỉ tạm dừng, đóng hết thì đọc tiếp từ bong bóng đang đọc (luật của theater) |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
@@ -627,7 +627,7 @@ Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWor
 | POD-30 | `955a6c1` | Điện thoại: biển báo nhỏ lại (70%) cắm ở đầu trái thanh thời lượng ngắn hơn, không đè cảnh, không lòi ra khỏi thẻ; tàu thu toa cho vừa |
 | POD-31 | `d155043` | Subway: tàu chạy trái → phải, đầu tàu bên phải có kính lái, gió thổi phía sau (bên trái); điện thoại: tàu dạt phải để gió không đè biển báo |
 | POD-32 | `5aad7d0` | Điện thoại: biển báo không còn đè lên cảnh — biển đứng riêng bên trái, cảnh thu 72% bên cạnh, cách 12px |
-| POD-33 | `pending` | Vocabulary/Podcast và giọng đọc Lessons: mở ô sửa từ/popup chỉ tạm dừng, đóng hết thì tự phát tiếp (luật của theater) |
+| POD-33 | `f50790c` | Vocabulary/Podcast và giọng đọc Lessons: mở ô sửa từ/popup chỉ tạm dừng, đóng hết thì tự phát tiếp (luật của theater) |
 
 Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLines`, `blindNext`, `paintBlind`, `paintBlindLive`, `blindPlay`, `blindPlayOne`, `blindPlayLine`, `blindPlayer`, `blindSpeak`, `blindGrade`, `blindUndo`, `blindEdit`, `blindAct`, `blindFly`, `blindArt`, `blindSceneFor`, `blindCountsHtml`, `withLeadTime`, `blindTime`, `BLIND_SCENES`.
 
