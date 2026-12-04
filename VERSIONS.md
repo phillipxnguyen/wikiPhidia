@@ -1111,7 +1111,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 ### HATCH: Ấp trứng · đọc đủ 50 câu rồi mới học
 | Mã | Commit | Là gì |
 |---|---|---|
-| HATCH-1 | `pending` | Từ New phải đọc đủ 50 câu khác nhau (tự thu khi câu nằm trên màn hình, mọi mode, Lessons/Vocabulary, máy tính/điện thoại) mới nở và vào New; 🥚 Nest pixel: trứng nứt dần, con vật nở, hũ ngọc theo nguồn, đi săn ở thư viện/Wikipedia/từ điển/web; extension 1.6.88 tô vàng từ đang ấp và thu câu trên mọi trang |
+| HATCH-1 | `723e71d` | Từ New phải đọc đủ 50 câu khác nhau (tự thu khi câu nằm trên màn hình, mọi mode, Lessons/Vocabulary, máy tính/điện thoại) mới nở và vào New; 🥚 Nest pixel: trứng nứt dần, con vật nở, hũ ngọc theo nguồn, đi săn ở thư viện/Wikipedia/từ điển/web; extension 1.6.88 tô vàng từ đang ấp và thu câu trên mọi trang |
 
 ## Cách dùng
 
