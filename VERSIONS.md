@@ -79,7 +79,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-52 | `cc01820` | Viền khi đọc thành ánh sáng mềm (viền mờ bên trong + quầng nhẹ), hiện và tắt dần trong 0,5 giây, không còn bật giật |
 | SPEAK-53 | `60dd15a` | Chỉ đếm lần nghe sau khi Show, câu hỏi đọc ở mặt trước không tính |
 | SPEAK-54 | `5d702e7` | Chat Speaking cuộn được (bánh xe/vuốt), không bị kéo về cuối khi đang cuộn; bảng từ bỏ khỏi đỉnh màn, thành popup bên đầu nhân vật trái khi rê/chạm (📝 báo có từ), phụ đề thì vẫn ở đỉnh nhưng cuộn được |
-| SPEAK-55 | `pending` | Speaking trong task Today (gộp bài): có bể đếm nghe (và đếm được), nút 🔊/tốc độ bật thay vì nút YouTube khoá, nút ▶/⏸ sau Show, búa Good/Again như trong bài |
+| SPEAK-55 | `b06b410` | Speaking trong task Today (gộp bài): có bể đếm nghe (và đếm được), nút 🔊/tốc độ bật thay vì nút YouTube khoá, nút ▶/⏸ sau Show, búa Good/Again như trong bài |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
@@ -829,7 +829,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-18 | `cac55d3` | Dọn hàm thừa còn sót từ phần xem trước thẻ sau trong task |
 | TODAY-19 | `72e4380` | Thông báo streak: bỏ lớp làm mờ nền; lửa vẽ bằng CSS nhiều lưỡi lập loè, có tia lửa (thay emoji 🔥) |
 | TODAY-20 | `3c4c272` | Lửa streak về lại 🔥 hoạt hình, chuyển động sống động hơn (nhảy múa, quầng sáng phập phồng, tia lửa) |
-| TODAY-21 | `pending` | Task Today ở Speaking dùng chung bể nghe, nút âm thanh và búa chấm với bài thường |
+| TODAY-21 | `b06b410` | Task Today ở Speaking dùng chung bể nghe, nút âm thanh và búa chấm với bài thường |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
