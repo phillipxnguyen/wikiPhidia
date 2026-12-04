@@ -945,6 +945,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-40 | `c3f8da1` | Xoá nhẹ nhàng hơn: bỏ chớp trắng và nhấp nháy, nền chỉ tối nhẹ, vòng/tâm nổ/tia lửa nhỏ và nhạt; thiên thạch, tên lửa, mưa sao băng tới nhanh hơn (0,26–0,32 giây); sét, laser, động đất giữ tốc độ |
 | MOVE-41 | `357f9f4` | Xoá: bỏ hết vồng sáng (vòng sóng, tâm nổ, quầng quanh sét/thiên thạch/laser/đường nứt), thay bằng vụn giấy nhỏ văng ra; màu dịu, nét mảnh |
 | MOVE-42 | `d556dd1` | Xoá: hiệu ứng gói gọn đúng vùng xoá (xoá nhỏ không phủ cả màn hình), thêm cháy sém, khói, vòng bụi, mảnh cháy, vết nứt lan từ điểm trúng |
+| MOVE-43 | `pending` | Xoá: thiên thạch thành khối đá xoay, mặt trước nóng đỏ, đuôi lửa lởm chởm; khói và bụi thành đám cuộn mép rách thay cho viên tròn |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
