@@ -897,6 +897,7 @@ window.onYouTubeIframeAPIReady = function(){
   .lesson-tile-bar .due{background:var(--due-color);}
   .lesson-tile-bar .later{background:var(--border-strong);}
   .lesson-tile-bar .done{background:var(--done-color);}
+  .lesson-tile-bar .egg{background:#e8a33d;}
   .sidebar-footer{display:flex;justify-content:space-between;align-items:center;gap:2px;padding:6px;border-radius:var(--radius);background:var(--accent-soft);}
   .sidebar-footer button{display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;height:40px;padding:0;border-radius:8px;font-size:20px;line-height:1;}
   .plus-mark{font-size:30px;font-weight:800;line-height:1;color:var(--accent);}
@@ -1515,6 +1516,18 @@ window.onYouTubeIframeAPIReady = function(){
   .nest-egg .pix-pet{width:56px;height:56px;}
   .nest-egg b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;line-height:24px;}
   .nest-egg span{font-size:12px;line-height:16px;color:#5f5650;}
+  .run-head{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+  .run-head > b{font-size:18px;line-height:24px;}
+  .run-head > span{font-size:14px;line-height:20px;}
+  .run-strip{display:flex;flex-wrap:wrap;gap:2px;}
+  .run-egg{display:inline-flex;width:20px;height:24px;opacity:.55;}
+  .run-egg .pix-egg{width:20px;height:24px;}
+  .run-egg.on{opacity:1;outline:2px solid #2b2622;outline-offset:1px;}
+  .run-egg.done{opacity:1;filter:saturate(.4);}
+  .run-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-size:14px;line-height:20px;}
+  .run-bar .hunt-more{flex:none;margin:0;}
+  .run-end{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 0;text-align:center;}
+  .run-end b{font-size:22px;line-height:28px;}
   .hunt-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
   .hunt-top > .pix-egg{width:72px;height:84px;}
   .hunt-word{flex:1;min-width:160px;display:flex;flex-direction:column;gap:4px;}
@@ -2365,6 +2378,9 @@ window.onYouTubeIframeAPIReady = function(){
   .bu-soon{margin:8px 0;font-size:14px;line-height:20px;color:var(--text-2);}
   .bu-sum{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;line-height:20px;color:var(--text-2);}
   .bu-sum b{color:var(--text);}
+  .bu-collect{width:100%;height:44px;margin:0 0 12px;border:2px solid #e8a33d;border-radius:12px;background:color-mix(in srgb, #e8a33d 14%, transparent);color:#8a5a12;font-size:15px;line-height:20px;font-weight:800;cursor:pointer;}
+  .bu-go + .bu-collect{margin-top:-4px;}
+  .bu-eggs{color:#b7791f;font-weight:700;}
   .bu-go{width:100%;height:44px;margin:12px 0;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;line-height:20px;font-weight:800;}
   .bu-parts{display:flex;flex-direction:column;}
   .bu-part{display:grid;grid-template-columns:40px minmax(0, 1fr) auto;align-items:center;gap:4px 12px;width:100%;padding:10px 4px;border:0;border-bottom:1px solid var(--paper-rule);border-radius:0;background:none;text-align:left;color:var(--text);}
@@ -25491,7 +25507,10 @@ let readFromEl = null;
 
 function readFeedback(hit) {
   const w = hit[0], n = Math.min(READ_GOAL, readCount(w.tk));
-  if (n >= READ_GOAL) return hatchParty(w);
+  if (n >= READ_GOAL) {
+    if (nestState.tab === "run" && w.tk === nestState.tk) setTimeout(() => nestState.tab === "run" && nestState.tk === w.tk && collectNext(), 1500);
+    return hatchParty(w);
+  }
   const words = [ ...new Map(hit.map(x => [ x.tk, x ])).values() ].slice(0, 3);
   words.forEach((x, i) => setTimeout(() => eggFly(x, readFromEl, i === words.length - 1), i * 140));
   if (document.getElementById("nestPop")) nestPaint();
@@ -25826,6 +25845,80 @@ function openNest(tk) {
   nestPaint();
 }
 
+function openCollectRun(title, tks, study) {
+  huntList = null;
+  openNest();
+  nestState = {
+    tab: "run",
+    run: {
+      title: title,
+      tks: tks,
+      study: study || null,
+      finished: false
+    },
+    tk: "",
+    found: null,
+    wiki: null,
+    wikiAt: 0
+  };
+  collectNext();
+}
+
+function collectNext() {
+  const run = nestState.tab === "run" && nestState.run;
+  if (!run) return;
+  const tk = run.tks.find(k => k !== nestState.tk && readCount(k) < READ_GOAL && nestWord(k)) || run.tks.find(k => readCount(k) < READ_GOAL && nestWord(k));
+  run.finished = !tk;
+  nestState.tk = tk || "";
+  nestState.found = [];
+  nestState.wiki = tk ? "loading" : null;
+  nestState.more = 0;
+  nestPaint();
+  if (tk) collectFill(tk);
+}
+
+async function collectFill(tk) {
+  const w = nestWord(tk), still = () => nestState.tab === "run" && nestState.tk === tk && document.getElementById("nestPop");
+  if (!w) return collectNext();
+  const lang = (w.lang || "en").split("-")[0], need = READ_GOAL - readCount(tk) + 10, texts = [];
+  library.forEach(l => !isVirtualId(l.id) && (l.id === currentLessonId ? rows : l.cards || []).forEach(c => texts.push(c.q || "")));
+  nestState.found = huntFresh(w, texts, "library").slice(0, need);
+  const d = wordDictIndex().get(w.tk) || wordDictIndex().get(normalizeVocabText(w.term)), dt = [];
+  if (d) {
+    (d.ex || []).forEach(x => dt.push(x.t));
+    (d.defs || []).forEach(x => x.x && dt.push(x.x));
+  }
+  await dictSrcFetch(lang, w.term).catch(() => null);
+  if (!still()) return;
+  nestState.found = nestState.found.concat(huntFresh(w, dt.concat(dictSrcSentences(lang, w.term)), "dict"));
+  nestPaint();
+  for (let page = 0, off = 0; page < 6 && nestState.found.length < need; page++) {
+    const j = await fetch("https://" + lang + ".wikipedia.org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent('"' + w.term + '"') + "&srlimit=50&sroffset=" + off + "&srprop=snippet&format=json&origin=*").then(r => r.json()).catch(() => null);
+    if (!still()) return;
+    if (!j) break;
+    const list = (j.query && j.query.search || []).map(x => {
+      const box = document.createElement("div");
+      box.innerHTML = String(x.snippet || "");
+      return box.textContent.replace(/\s+/g, " ").trim();
+    });
+    nestState.found = nestState.found.concat(huntFresh(w, list, "wiki"));
+    nestPaint();
+    off = j.continue && j.continue.sroffset || 0;
+    if (!off) break;
+  }
+  if (!still()) return;
+  nestState.wiki = nestState.found.length ? null : "none";
+  nestPaint();
+}
+
+function collectHtml() {
+  const run = nestState.run, all = run.tks.length, sum = run.tks.reduce((a, k) => a + Math.min(READ_GOAL, readCount(k)), 0), left = run.tks.filter(k => readCount(k) < READ_GOAL).length;
+  const strip = run.tks.slice(0, 120).map(k => `<span class="run-egg${k === nestState.tk ? " on" : ""}${readCount(k) >= READ_GOAL ? " done" : ""}">${eggSvg(k, readCount(k))}</span>`).join("");
+  const head = `<div class="run-head"><b>${escapeHtml(run.title)}</b><span>${all - left}/${all} hatched · ${sum}/${all * READ_GOAL} sentences</span><div class="hunt-bar"><i style="width:${Math.round(sum / Math.max(1, all * READ_GOAL) * 100)}%"></i></div><div class="run-strip">${strip}</div></div>`;
+  if (run.finished) return head + `<div class="run-end"><b>All hatched ✓</b><span>Every word of this road has its ${READ_GOAL} sentences.</span>${run.study ? '<button type="button" class="hunt-more" data-n="runstudy">▶ Study now</button>' : ""}</div>`;
+  return head + `<div class="run-bar"><span>Scroll through the sentences: each one you stay on is collected.</span><button type="button" class="hunt-more" data-n="runnext">Next egg ›</button></div>` + huntHtml(nestState.tk);
+}
+
 function closeNest() {
   const pop = document.getElementById("nestPop");
   if (pop) pop.remove();
@@ -25841,14 +25934,15 @@ function nestPaint() {
   const eggs = huntEggs(), hatched = hatchedWords(), body = pop.querySelector(".nest-body");
   pop.querySelector(".nest-sum").textContent = countOf(eggs.length, "egg") + " · " + hatched.length + " hatched";
   pop.querySelector(".nest-back").hidden = nestState.tab !== "hunt";
-  pop.querySelector(".nest-tabs").hidden = nestState.tab === "hunt";
+  pop.querySelector(".nest-tabs").hidden = nestState.tab === "hunt" || nestState.tab === "run";
   pop.querySelectorAll(".nest-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.n === nestState.tab));
   const keep = body.scrollTop;
   if (nestState.tab === "eggs") body.innerHTML = eggs.length ? '<p class="nest-hint">Each new word is an egg. It hatches after you read it in ' + READ_GOAL + " different sentences — anywhere in the app, on Wikipedia or on the web. Then it joins New and you start studying it.</p><div class=\"nest-grid\">" + eggs.slice().sort((a, b) => readCount(b.tk) - readCount(a.tk)).slice(0, 300).map(w => '<button type="button" class="nest-egg" data-n="hunt" data-tk="' + escapeHtml(w.tk) + '">' + eggSvg(w.tk, readCount(w.tk)) + "<b>" + escapeHtml(w.term) + "</b><span>" + readCount(w.tk) + "/" + READ_GOAL + "</span></button>").join("") + "</div>" : '<p class="nest-empty">No eggs — every new word has read its ' + READ_GOAL + " sentences.</p>";
   if (nestState.tab === "hatched") body.innerHTML = hatched.length ? '<div class="nest-grid">' + hatched.slice(0, 300).map(w => '<div class="nest-egg pet">' + creatureSvg(w.tk) + "<b>" + escapeHtml(w.term) + "</b><span>" + CREATURE_NAMES[readHash(w.tk) % CREATURE_NAMES.length] + "</span></div>").join("") + "</div>" : '<p class="nest-empty">Nothing has hatched yet.</p>';
   if (nestState.tab === "hunt") body.innerHTML = huntHtml(nestState.tk);
+  if (nestState.tab === "run") body.innerHTML = collectHtml();
   body.scrollTop = keep;
-  pop.querySelector(".nest-title").textContent = nestState.tab === "hunt" ? "Hunt" : "Nest";
+  pop.querySelector(".nest-title").textContent = nestState.tab === "hunt" ? "Hunt" : nestState.tab === "run" ? "Collect" : "Nest";
 }
 
 function huntLinks(w) {
@@ -25953,6 +26047,16 @@ function nestClick(e) {
     return nestPaint();
   }
   if (n === "hunt") return openNest(b.dataset.tk);
+  if (n === "runnext") return collectNext();
+  if (n === "runstudy") {
+    const go = nestState.run && nestState.run.study;
+    closeNest();
+    if (go) {
+      bookShown = go.book;
+      openBookPart(go.n, go.part);
+    }
+    return;
+  }
   if (!w) return;
   if (n === "library") huntLibrary(w);
   if (n === "dict") huntDict(w);
@@ -29291,7 +29395,15 @@ async function startTaskSide() {
       if (await nextDayTask()) return;
     }
     if (!run.book) return openToday();
+    const ref = l.book, book = ref && BOOKS.find(b => b.id === ref.id);
     await openBooks();
+    if (book) {
+      bookShown = book.id;
+      bookUnitShown = ref.unit;
+      bookPage = null;
+      renderBooks();
+      if (bookCollect(book, ref.unit)) return;
+    }
     return showToast("Nothing to study here right now");
   }
   await taskAdvance();
@@ -29702,10 +29814,10 @@ document.getElementById("todayGoal").addEventListener("click", e => {
 const BOOK_PARTS = [ [ "vocab", "📖", "Vocabulary", "어휘", "生词", "語彙" ], [ "examples", "💡", "Examples", "예문", "例句", "例文" ], [ "text", "📜", "Text", "본문", "课文" ], [ "grammar", "📐", "Grammar", "문법", "注释" ], [ "speak", "💬", "Speaking", "말하기", "口语" ], [ "listen", "🎧", "Listening", "듣기", "听力" ], [ "read", "📰", "Reading", "읽기", "阅读" ], [ "write", "✍️", "Writing", "쓰기", "写作" ], [ "practice", "✏️", "Exercises", "연습", "练习" ], [ "hanzi", "🀄", "Characters", "한자", "汉字" ], [ "apply", "🤝", "Activities", "활용", "运用" ], [ "culture", "🏮", "Culture", "문화", "文化" ], [ "saying", "🪭", "Saying", "속담", "俗语" ] ];
 
 const BOOK_UI = {
-  en: {unit: "Unit {n}", stage: "Stage {n}", learned: "{a} of {b} learned", notAdded: "not added yet", unitSoon: "This unit is not added yet.", archive: "🗄 {n} in the archive · <b>Restore</b>", read: "read", unread: "not read yet", items: "{n} items", fresh: "{n} new", due: "{n} due", toReview: "{n} to review", readGo: "📄 Read", cont: "▶ Continue", library: "‹ Library", book: "Book", added: "{a} of {b} units added", shown: "Meanings shown", hidden: "Meanings hidden", memo: "🃏 Memorize with flashcards", next: "Next: {x} ›", back: "‹ Back to Unit {n}", soonBook: "Not added yet: send this book (PDF) and its units will appear here.", books: "{n} books", soon: "Soon", units: "{a}/{b} units · {p}%", loading: "Loading the book…"},
-  zh: {unit: "第{n}课", stage: "第{n}阶段", learned: "已学 {a}/{b}", notAdded: "尚未添加", unitSoon: "本课尚未添加。", archive: "🗄 回收站 {n} 项 · <b>恢复</b>", read: "已读", unread: "未读", items: "{n} 项", fresh: "新 {n}", due: "复习 {n}", toReview: "待复习 {n}", readGo: "📄 阅读", cont: "▶ 继续", library: "‹ 书库", book: "教材", added: "已添加 {a}/{b} 课", shown: "显示释义", hidden: "隐藏释义", memo: "🃏 用卡片记忆", next: "下一部分：{x} ›", back: "‹ 返回第{n}课", soonBook: "尚未添加：发送本书的 PDF 后，各课会出现在这里。", books: "{n} 本", soon: "即将推出", units: "{a}/{b} 课 · {p}%", loading: "正在载入…"},
-  ko: {unit: "제{n}과", stage: "{n}단계", learned: "{b}개 중 {a}개 학습", notAdded: "아직 추가되지 않음", unitSoon: "이 과는 아직 추가되지 않았습니다.", archive: "🗄 보관함 {n}개 · <b>복원</b>", read: "읽음", unread: "안 읽음", items: "{n}개", fresh: "새 {n}", due: "복습 {n}", toReview: "복습할 {n}개", readGo: "📄 읽기", cont: "▶ 계속", library: "‹ 서재", book: "교재", added: "{b}과 중 {a}과 추가", shown: "뜻 보이기", hidden: "뜻 숨기기", memo: "🃏 카드로 외우기", next: "다음: {x} ›", back: "‹ 제{n}과로 돌아가기", soonBook: "아직 추가되지 않음: 이 책의 PDF를 보내면 각 과가 여기에 나타납니다.", books: "{n}권", soon: "준비 중", units: "{a}/{b}과 · {p}%", loading: "불러오는 중…"},
-  ja: {unit: "第{n}課", stage: "ステージ{n}", learned: "{b}語中 {a}語 学習済み", notAdded: "未追加", unitSoon: "この課はまだ追加されていません。", archive: "🗄 アーカイブ {n}件 · <b>元に戻す</b>", read: "読んだ", unread: "未読", items: "{n}件", fresh: "新規 {n}", due: "復習 {n}", toReview: "復習 {n}件", readGo: "📄 読む", cont: "▶ 続ける", library: "‹ 書庫", book: "教材", added: "{b}課中 {a}課 追加済み", shown: "意味を表示", hidden: "意味を隠す", memo: "🃏 カードで覚える", next: "次へ：{x} ›", back: "‹ 第{n}課に戻る", soonBook: "未追加：この本のPDFを送ると、各課がここに表示されます。", books: "{n}冊", soon: "近日公開", units: "{a}/{b}課 · {p}%", loading: "読み込み中…"}
+  en: {unit: "Unit {n}", stage: "Stage {n}", learned: "{a} of {b} learned", notAdded: "not added yet", unitSoon: "This unit is not added yet.", archive: "🗄 {n} in the archive · <b>Restore</b>", read: "read", unread: "not read yet", items: "{n} items", fresh: "{n} new", due: "{n} due", toReview: "{n} to review", readGo: "📄 Read", cont: "▶ Continue", library: "‹ Library", book: "Book", added: "{a} of {b} units added", shown: "Meanings shown", hidden: "Meanings hidden", memo: "🃏 Memorize with flashcards", next: "Next: {x} ›", back: "‹ Back to Unit {n}", soonBook: "Not added yet: send this book (PDF) and its units will appear here.", books: "{n} books", soon: "Soon", units: "{a}/{b} units · {p}%", collect: "🥚 Collect sentences · {n} eggs", loading: "Loading the book…"},
+  zh: {unit: "第{n}课", stage: "第{n}阶段", learned: "已学 {a}/{b}", notAdded: "尚未添加", unitSoon: "本课尚未添加。", archive: "🗄 回收站 {n} 项 · <b>恢复</b>", read: "已读", unread: "未读", items: "{n} 项", fresh: "新 {n}", due: "复习 {n}", toReview: "待复习 {n}", readGo: "📄 阅读", cont: "▶ 继续", library: "‹ 书库", book: "教材", added: "已添加 {a}/{b} 课", shown: "显示释义", hidden: "隐藏释义", memo: "🃏 用卡片记忆", next: "下一部分：{x} ›", back: "‹ 返回第{n}课", soonBook: "尚未添加：发送本书的 PDF 后，各课会出现在这里。", books: "{n} 本", soon: "即将推出", units: "{a}/{b} 课 · {p}%", collect: "🥚 收集例句 · {n} 个蛋", loading: "正在载入…"},
+  ko: {unit: "제{n}과", stage: "{n}단계", learned: "{b}개 중 {a}개 학습", notAdded: "아직 추가되지 않음", unitSoon: "이 과는 아직 추가되지 않았습니다.", archive: "🗄 보관함 {n}개 · <b>복원</b>", read: "읽음", unread: "안 읽음", items: "{n}개", fresh: "새 {n}", due: "복습 {n}", toReview: "복습할 {n}개", readGo: "📄 읽기", cont: "▶ 계속", library: "‹ 서재", book: "교재", added: "{b}과 중 {a}과 추가", shown: "뜻 보이기", hidden: "뜻 숨기기", memo: "🃏 카드로 외우기", next: "다음: {x} ›", back: "‹ 제{n}과로 돌아가기", soonBook: "아직 추가되지 않음: 이 책의 PDF를 보내면 각 과가 여기에 나타납니다.", books: "{n}권", soon: "준비 중", units: "{a}/{b}과 · {p}%", collect: "🥚 문장 모으기 · 알 {n}개", loading: "불러오는 중…"},
+  ja: {unit: "第{n}課", stage: "ステージ{n}", learned: "{b}語中 {a}語 学習済み", notAdded: "未追加", unitSoon: "この課はまだ追加されていません。", archive: "🗄 アーカイブ {n}件 · <b>元に戻す</b>", read: "読んだ", unread: "未読", items: "{n}件", fresh: "新規 {n}", due: "復習 {n}", toReview: "復習 {n}件", readGo: "📄 読む", cont: "▶ 続ける", library: "‹ 書庫", book: "教材", added: "{b}課中 {a}課 追加済み", shown: "意味を表示", hidden: "意味を隠す", memo: "🃏 カードで覚える", next: "次へ：{x} ›", back: "‹ 第{n}課に戻る", soonBook: "未追加：この本のPDFを送ると、各課がここに表示されます。", books: "{n}冊", soon: "近日公開", units: "{a}/{b}課 · {p}%", collect: "🥚 例文を集める · 卵 {n}個", loading: "読み込み中…"}
 };
 
 function bt(book, key, v = {}) {
@@ -34258,15 +34370,17 @@ function bookPartCounts(book, unit, part) {
       total: total,
       fresh: total,
       due: 0,
-      done: 0
+      done: 0,
+      eggs: 0
     };
   }
-  const v = vocabCounts(lessonVocabItems(lessonCardsWithExtras(l))), c = lessonCounts(l);
+  const items = lessonVocabItems(lessonCardsWithExtras(l)), v = vocabCounts(items), c = lessonCounts(l), eggs = items.filter(hatching).length;
   return {
-    total: v.total + c.total,
+    total: v.total + c.total + eggs,
     fresh: v.fresh + c.fresh,
     due: v.due + c.due,
-    done: v.done + c.done
+    done: v.done + c.done,
+    eggs: eggs
   };
 }
 
@@ -34275,13 +34389,31 @@ function bookUnitCounts(book, unit) {
     total: 0,
     fresh: 0,
     due: 0,
-    done: 0
+    done: 0,
+    eggs: 0
   };
   BOOK_PARTS.forEach(([part]) => {
     const c = bookPartCounts(book, unit, part);
     if (c) Object.keys(sum).forEach(k => sum[k] += c[k]);
   });
   return sum;
+}
+
+function bookUnitEggs(book, n) {
+  huntList = null;
+  const ids = BOOK_PARTS.map(([p]) => bookLessonId(book, n, p));
+  return huntEggs().filter(w => w.owners.some(o => o.lesson && ids.includes(o.lesson.id))).map(w => w.tk);
+}
+
+function bookCollect(book, n) {
+  const unit = bookParsed(book)[n - 1], tks = unit ? bookUnitEggs(book, n) : [];
+  if (!tks.length) return false;
+  openCollectRun(`${book.short} · ${bt(book, "unit", {n: n})} · ${unit.ko}`, tks, {
+    book: book.id,
+    n: n,
+    part: bookNextPart(book, unit) || "vocab"
+  });
+  return true;
 }
 
 function bookCurrentUnit(book, units) {
@@ -34422,13 +34554,13 @@ function bookUnitHtml(book, unit) {
   const rows = BOOK_PARTS.filter(([p]) => unit.parts[p]).map(entry => {
     const [p, icon] = entry, name = bookPartLabel(book, p);
     const n = bookPartCounts(book, unit, p);
-    const later = Math.max(0, n.total - n.fresh - n.due - n.done);
+    const later = Math.max(0, n.total - n.fresh - n.due - n.done - n.eggs);
     const bar = (cls, v) => v ? `<span class="${cls}" style="flex-grow:${v}"></span>` : "";
     const gone = bookArchived(book, unit, p), g = gone.cards.length + gone.words.length;
     const read = bookRead.has(bookReadKey(book, unit.n, p));
-    return `${g ? `<button class="bu-archive" data-restore="${p}" >${bt(book, "archive", {n: g})}</button>` : ""}<div class="bu-part${n.total && n.done >= n.total ? " full" : ""}" data-page="${p}" role="button" tabindex="0"><span class="bu-icon">${icon}</span><span class="bu-name"><b>${name}</b><span>${bt(book, read ? "read" : "unread")} · ${bt(book, "items", {n: n.total})}</span></span><span class="bu-counts">${n.fresh ? `<span class="today-new">${bt(book, "fresh", {n: n.fresh})}</span>` : ""}${n.due ? `<span class="today-due">${bt(book, "due", {n: n.due})}</span>` : ""}${!n.fresh && !n.due ? `<span class="bu-ok">${n.done ? "✓ " + n.done : "—"}</span>` : ""}</span><span class="lesson-tile-bar">${bar("new", n.fresh)}${bar("due", n.due)}${bar("later", later)}${bar("done", n.done)}</span><button class="bu-cards" data-part="${p}" aria-label="🃏 ${escapeAttr(name)}">🃏</button></div>`;
+    return `${g ? `<button class="bu-archive" data-restore="${p}" >${bt(book, "archive", {n: g})}</button>` : ""}<div class="bu-part${n.total && n.done >= n.total ? " full" : ""}" data-page="${p}" role="button" tabindex="0"><span class="bu-icon">${icon}</span><span class="bu-name"><b>${name}</b><span>${bt(book, read ? "read" : "unread")} · ${bt(book, "items", {n: n.total})}</span></span><span class="bu-counts">${n.fresh ? `<span class="today-new">${bt(book, "fresh", {n: n.fresh})}</span>` : ""}${n.due ? `<span class="today-due">${bt(book, "due", {n: n.due})}</span>` : ""}${n.eggs ? `<span class="bu-eggs">🥚 ${n.eggs}</span>` : ""}${!n.fresh && !n.due && !n.eggs ? `<span class="bu-ok">${n.done ? "✓ " + n.done : "—"}</span>` : ""}</span><span class="lesson-tile-bar">${bar("egg", n.eggs)}${bar("new", n.fresh)}${bar("due", n.due)}${bar("later", later)}${bar("done", n.done)}</span><button class="bu-cards" data-part="${p}" aria-label="🃏 ${escapeAttr(name)}">🃏</button></div>`;
   }).join("");
-  return head + `<div class="bu-sum"><span>${bt(book, "learned", {a: `<b>${c.done}</b>`, b: c.total})}</span>${c.due ? `<span class="today-due">${bt(book, "toReview", {n: c.due})}</span>` : ""}</div>` + (next ? `<button class="bu-go" ${bookGoAttr(book, unit.n, next)}>${bookGoLabel(book, unit.n, next)}</button>` : "") + `<div class="bu-parts">${rows}</div>`;
+  return head + `<div class="bu-sum"><span>${bt(book, "learned", {a: `<b>${c.done}</b>`, b: c.total})}</span>${c.due ? `<span class="today-due">${bt(book, "toReview", {n: c.due})}</span>` : ""}</div>` + (next && (c.fresh || c.due || !c.eggs) ? `<button class="bu-go" ${bookGoAttr(book, unit.n, next)}>${bookGoLabel(book, unit.n, next)}</button>` : "") + (c.eggs ? `<button class="bu-collect" data-collect="${unit.n}">${bt(book, "collect", {n: c.eggs})}</button>` : "") + `<div class="bu-parts">${rows}</div>`;
 }
 
 function bookSayHtml(text) {
@@ -34712,7 +34844,14 @@ document.getElementById("viewBooks").addEventListener("click", e => {
   }
   const restore = e.target.closest("[data-restore]");
   if (restore) return restoreBookPart(bookUnitShown, restore.dataset.restore);
+  const collect = e.target.closest("[data-collect]");
+  if (collect) return void (bookOpen() && (bookCollect(bookOpen(), Number(collect.dataset.collect)) || showToast("Nothing to study here right now")));
   const say = e.target.closest("[data-say]");
+  const vw = say && say.closest(".bp-word") && bookOpen();
+  if (vw) return openWordFloat(say.getBoundingClientRect(), say.dataset.say, {
+    lang: bookDictLang(vw),
+    row: null
+  });
   if (say) return sayWord(say.dataset.say);
   if (e.target.closest("[data-gloss]")) {
     bookGloss = !bookGloss;
