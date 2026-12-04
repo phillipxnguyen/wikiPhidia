@@ -1136,7 +1136,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-6 | `2b65b75` | Egg world grows: farm, villagers, fishing, chests, word battles, 7 heroes, levels, minimap, day/night |
 | HATCH-7 | `9ea395e` | No quizzes in the egg world: battles, monsters and hearts removed |
 | HATCH-8 | `d7affdf` | Máy đọc trong Collect: Next ▶ / Auto, tự lấy câu lần lượt từ thư viện, từ điển, Wikipedia, Wiktionary, Wikiquote, Wikinews, Wikisource, Wikivoyage, Wikibooks; nút đọc cho mọi trứng |
-| HATCH-9 | `pending` | ⚡ Tự gom không cần đọc: app tự lấy câu cho mọi trứng (3 trứng một lúc), đủ 50 thì nở thẳng vào New; có thanh tiến độ và Stop |
+| HATCH-9 | `eacbccf` | ⚡ Tự gom không cần đọc: app tự lấy câu cho mọi trứng (3 trứng một lúc), đủ 50 thì nở thẳng vào New; có thanh tiến độ và Stop |
 
 ### BOOKS: Library · sách từ vựng
 | Mã | Commit | Là gì |
