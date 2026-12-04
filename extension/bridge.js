@@ -129,6 +129,7 @@
 
   chrome.runtime.onMessage.addListener(msg => {
     if (msg && msg.type === "flush") post({ type: "hello", caps: [ "dict" ] });
+    if (msg && msg.type === "world") post({ type: "world" });
   });
 
   document.addEventListener("visibilitychange", () => {

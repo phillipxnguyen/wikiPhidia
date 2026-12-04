@@ -259,7 +259,7 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
     eggBub = document.createElement("button");
     eggBub.type = "button";
     eggBub.className = "egg-bub";
-    eggBub.title = "Sentences collected here for words in your Nest. Drag to move.";
+    eggBub.title = "Sentences collected here for words in your Nest. Click to open the egg world in wikiPhidia; drag to move.";
     eggBub.innerHTML = EGG_SVG + "<b>0</b>";
     wrap.appendChild(eggBub);
     eggPlace();
@@ -285,7 +285,7 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
       eggDrag = null;
       eggBub.classList.remove("dragging");
       if (!d.moved) {
-        if (e.type === "pointerup") toast(readsSent.size === 1 ? "1 sentence collected on this page — it goes to the Nest in wikiPhidia" : readsSent.size + " sentences collected on this page — they go to the Nest in wikiPhidia");
+        if (e.type === "pointerup") chrome.runtime.sendMessage({ type: "openWorld" }).catch(() => {});
         return;
       }
       const r = eggBub.getBoundingClientRect();
