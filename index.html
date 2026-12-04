@@ -4994,6 +4994,7 @@ function watchDelete(r) {
 
 function watchRestoreAt(id, back) {
   if (!watch) return;
+  if (back) watch.leaving = false;
   watch.lines = watchLines();
   watch.sig = watchSig();
   if (!watch.graded) watch.graded = new Set;
@@ -5402,7 +5403,7 @@ function paintWatchCounts() {
 }
 
 function watchGrade(isAgain, now1) {
-  const r = watch && watch.lines[watch.at];
+  const r = watch && !watch.leaving && watch.lines[watch.at];
   if (!r) return;
   const cap = document.querySelector("#watchPop .w-capline");
   if (!now1 && watch.prefs.cabin && cap && !cap.classList.contains("reveal")) return cabinReveal();
@@ -5432,7 +5433,13 @@ function watchGrade(isAgain, now1) {
       (watch.pillWait || (watch.pillWait = new Set)).add(r.id);
       watch.flowUntil = performance.now() + 1200;
     }
-    if (taskRun && taskRun.theater && (!q.length || taskRun.day && dayRunOver())) return taskTheaterDone();
+    if (taskRun && taskRun.theater && (!q.length || taskRun.day && dayRunOver())) {
+      watch.leaving = true;
+      paintWatchList();
+      paintWatchCounts();
+      pillLand(r.id, isAgain);
+      return setTimeout(() => watch && watch.leaving && taskTheaterDone(), 1200);
+    }
     paintWatchList();
     const vidNow = !cabin && !reducedMotion() && !watchPhone() && document.querySelector("#watchPop .w-video"), snap = vidNow ? vidNow.getBoundingClientRect() : null;
     const ni = watch.lines.findIndex(x => x.id === nextId);
@@ -18797,15 +18804,43 @@ function joinedSeconds() {
   return timed.reduce((m, r) => Math.max(m, r.join || (r.parts && r.parts.length > 1 ? MERGE_SECONDS : 0)), 0);
 }
 
+function stashJoinSrs(members, c) {
+  if (!c.srs || !Object.values(c.srs).some(st => st && st.reps)) return;
+  const k = c.uid + "~" + (c.join || MERGE_SECONDS);
+  members.forEach(r => r.jsrs = newerJsrs(r.jsrs, {
+    [k]: c.srs
+  }));
+}
+
+function keptJoinSrs(group, uid, sec) {
+  const tag = "~" + sec, old = group[0].jsrs && group[0].jsrs[uid];
+  const votes = new Map;
+  group.forEach(c => Object.keys(c.jsrs || {}).forEach(k => {
+    if (!k.endsWith(tag)) return;
+    const v = votes.get(k) || { n: 0, srs: null };
+    v.n++;
+    v.srs = newerSrs(v.srs, c.jsrs[k]);
+    votes.set(k, v);
+  }));
+  let best = null;
+  votes.forEach(v => {
+    if (!best || v.n > best.n) best = v;
+  });
+  group.forEach(c => {
+    if (!c.jsrs) return;
+    Object.keys(c.jsrs).forEach(k => k.endsWith(tag) && delete c.jsrs[k]);
+    if (!Object.keys(c.jsrs).length) delete c.jsrs;
+  });
+  return best ? best.srs : old;
+}
+
 function splitJoinedCard(c) {
   if (c.src && c.src.length) {
     const back = c.src.map((raw, i) => {
       const r = Object.assign(newRow(raw.q, raw.a, raw.time), normalizeCard(raw));
-      if (!i && c.srs && Object.values(c.srs).some(st => st && st.reps)) r.jsrs = Object.assign({}, r.jsrs, {
-        [c.uid]: c.srs
-      });
       return r;
     });
+    stashJoinSrs(back, c);
     const qs = back.map(r => oneLine(r.q || "")), was = oneLine(joinSentences(qs)), text = oneLine(c.q || "");
     if (text && text !== was) {
       let a = 0, b = 0;
@@ -18958,9 +18993,9 @@ function joinLessonLines(sec) {
       const group = timed.slice(i, i + n);
       i += n;
       if (group.length < 2) continue;
-      const m = Object.assign(newRow("", "", group[0].time), mergedCard(group), {
+      const uid = mergedCard(group).uid, kept = keptJoinSrs(group, uid, sec), m = Object.assign(newRow("", "", group[0].time), mergedCard(group), {
         join: sec
-      }), kept = group[0].jsrs && group[0].jsrs[m.uid];
+      });
       const trs = group.map(c => watchTranslation(c) || rowMt(c));
       if (!watchTranslation(m) && trs.every(Boolean)) {
         m.mt = trs.join(" ");
@@ -23191,10 +23226,7 @@ function mergeLessons(a, b) {
     if (baseUids.has(c.uid) || !(c.src && c.src.length) || c.time == null) return true;
     const parts = c.src.map(raw => raw && baseKeys.get(key(raw)));
     if (!parts.some(Boolean)) return true;
-    const first = parts.find(Boolean);
-    if (c.srs && Object.values(c.srs).some(st => st && st.reps)) first.jsrs = newerJsrs(first.jsrs, {
-      [c.uid]: c.srs
-    });
+    stashJoinSrs(parts.filter(Boolean), c);
     return false;
   });
   return Object.assign({}, base, {

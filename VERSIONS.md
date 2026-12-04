@@ -349,6 +349,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-242 | `0657872` | List YouTube: lề trên, khoảng câu–dịch–notes và lề dưới bằng nhau (12/13/14px theo cỡ); dòng một dòng có lề dưới riêng tính theo pill |
 | THEATER-243 | `90cf46f` | Danh sách theater: câu đang phát tự cuộn mượt lên sát mép trên danh sách (trước đây ở giữa) |
 | THEATER-244 | `f08f7aa` | THEATER-244|Rating keeps the list on the next line while the player is still seeking (no jerk on the first rate) |
+| THEATER-245 | `pending` | Task: chấm câu cuối thì list YouTube giữ đủ các câu đã chấm thêm 1,2 giây rồi mới đi tiếp (trước đây đóng ngay); Easy/Medium/Hard: xoá một câu không làm đoạn Medium/Hard mất tiến độ (cả khi đoạn bị chia lại), Medium và Hard không còn dùng chung tiến độ khi trùng câu |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
