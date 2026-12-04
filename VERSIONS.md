@@ -1118,7 +1118,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | Mã | Commit | Là gì |
 |---|---|---|
 | HATCH-1 | `723e71d` | Từ New phải đọc đủ 50 câu khác nhau (tự thu khi câu nằm trên màn hình, mọi mode, Lessons/Vocabulary, máy tính/điện thoại) mới nở và vào New; 🥚 Nest pixel: trứng nứt dần, con vật nở, hũ ngọc theo nguồn, đi săn ở thư viện/Wikipedia/từ điển/web; extension 1.6.88 tô vàng từ đang ấp và thu câu trên mọi trang |
-| HATCH-2 | `pending` | Nút 🥚 thành bong bóng nổi kiểu chat-head Android (kéo được, dính mép, nhớ chỗ); câu thu được bắn trứng pixel bay vào bong bóng +1; màn nở: trứng lắc, nứt, tách đôi, con vật nhảy ra với tia pixel, không nền tối |
+| HATCH-2 | `2f1137b` | Nút 🥚 thành bong bóng nổi kiểu chat-head Android (kéo được, dính mép, nhớ chỗ); câu thu được bắn trứng pixel bay vào bong bóng +1; màn nở: trứng lắc, nứt, tách đôi, con vật nhảy ra với tia pixel, không nền tối |
 
 ## Cách dùng
 
