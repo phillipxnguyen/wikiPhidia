@@ -1132,7 +1132,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-2 | `2f1137b` | Nút 🥚 thành bong bóng nổi kiểu chat-head Android (kéo được, dính mép, nhớ chỗ); câu thu được bắn trứng pixel bay vào bong bóng +1; màn nở: trứng lắc, nứt, tách đôi, con vật nhảy ra với tia pixel, không nền tối |
 | HATCH-3 | `b0a1d67` | Bong bóng 🥚 kéo đi đâu cũng được, thả đâu nằm đó (không dính mép); extension 1.6.89 có bong bóng 🥚 riêng trên trang, trứng pixel bay từ từ vào bong bóng +1 |
 | HATCH-4 | `f9ec1a4` | Collect: con đường thu thập chủ động cho một nhóm trứng (bài sách): tự tìm câu ở thư viện, từ điển, Wikipedia nhiều trang, cuộn đọc là thu, nở thì tự sang trứng kế, xong thì ▶ Study now |
-| HATCH-5 | `pending` | Thế giới trứng: bấm bong bóng 🥚 mở bản đồ pixel nhìn từ trên, đi 4 hướng (phím mũi tên/WASD, pad + nút A trên điện thoại, chạm để đi tới); nhặt trứng ở Egg Meadow mang vào Library/Wiki Temple/Dictionary Tower đọc câu từng hộp thoại, đủ 50 thì nở, con vật đi lang thang trên bản đồ; Nest là một toà nhà |
+| HATCH-5 | `01a3ff2` | Thế giới trứng: bấm bong bóng 🥚 mở bản đồ pixel nhìn từ trên, đi 4 hướng (phím mũi tên/WASD, pad + nút A trên điện thoại, chạm để đi tới); nhặt trứng ở Egg Meadow mang vào Library/Wiki Temple/Dictionary Tower đọc câu từng hộp thoại, đủ 50 thì nở, con vật đi lang thang trên bản đồ; Nest là một toà nhà |
 
 ### BOOKS: Library · sách từ vựng
 | Mã | Commit | Là gì |
