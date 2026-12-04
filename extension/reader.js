@@ -214,6 +214,18 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
 .yt[disabled]{cursor:default;}
 .yt.busy span{border:3px solid rgba(255,255,255,.3);border-top-color:#fff;box-sizing:border-box;font-size:0;animation:ytspin .8s linear infinite;}
 @keyframes ytspin{to{transform:rotate(360deg);}}
+.egg-bub{position:fixed;width:56px;height:56px;padding:0;border:0;border-radius:28px;background:#fff4d6;box-shadow:0 4px 16px rgba(43,38,34,.24), inset 0 0 0 2px #f2c94c;cursor:grab;touch-action:none;user-select:none;display:flex;align-items:center;justify-content:center;transition:transform .15s;}
+.egg-bub.dragging{transform:scale(1.08);cursor:grabbing;}
+.egg-bub svg{width:24px;height:28px;pointer-events:none;}
+.egg-bub b{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;background:#d9822b;color:#fff;font:700 12px/24px Inter, system-ui, sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none;}
+.egg-bub.right b{right:auto;left:-4px;}
+.egg-bub.bump{animation:ebBump .45s ease-out;}
+.egg-bub i{position:absolute;left:0;right:0;bottom:100%;margin-bottom:4px;font:800 14px/16px Inter, system-ui, sans-serif;font-style:normal;color:#b07a12;text-align:center;pointer-events:none;animation:ebUp 1s ease-out forwards;}
+.egg-fly{position:fixed;left:0;top:0;width:20px;height:24px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(43,38,34,.3));}
+.egg-fly svg{display:block;width:20px;height:24px;}
+@keyframes ebBump{30%{transform:scale(1.25);}60%{transform:scale(.92);}}
+@keyframes ebUp{from{opacity:0;transform:translateY(8px);}20%{opacity:1;}to{opacity:0;transform:translateY(-16px);}}
+@media (prefers-reduced-motion: reduce){.egg-bub.bump, .egg-bub i{animation:none;}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);padding:10px 16px;border-radius:10px;background:#1d2330;color:#fff;font-size:14px;line-height:20px;box-shadow:0 8px 24px rgba(0,0,0,.3);}
 </style><div class="wrap"></div>`;
   const wrap = root.querySelector(".wrap");
@@ -226,16 +238,109 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
 
   hlStyle.textContent += "wkp-hl[data-state=hatch]{color:#a86b00 !important;background:linear-gradient(transparent 70%, rgba(242,201,76,.45) 70%) !important;}";
 
-  let readsSeen = new Set(), readsSent = new Set();
+  let readsSeen = new Set(), readsSent = new Set(), eggBub = null, eggSpot = { x: 0, y: .7 }, eggDrag = null;
+  const EGG_SVG = "<svg class='pix-egg' viewBox='0 0 12 14' shape-rendering='crispEdges' aria-hidden='true'><rect x='4' y='0' width='4' height='1' fill='#2b2622'/><rect x='3' y='1' width='1' height='1' fill='#2b2622'/><rect x='4' y='1' width='4' height='1' fill='#f2c94c'/><rect x='8' y='1' width='1' height='1' fill='#2b2622'/><rect x='2' y='2' width='1' height='1' fill='#2b2622'/><rect x='3' y='2' width='2' height='1' fill='#fffdf6'/><rect x='5' y='2' width='3' height='1' fill='#f2c94c'/><rect x='8' y='2' width='1' height='1' fill='#f2994a'/><rect x='9' y='2' width='1' height='1' fill='#2b2622'/><rect x='2' y='3' width='1' height='1' fill='#2b2622'/><rect x='3' y='3' width='2' height='1' fill='#fffdf6'/><rect x='5' y='3' width='1' height='1' fill='#f2c94c'/><rect x='6' y='3' width='1' height='1' fill='#f2994a'/><rect x='7' y='3' width='2' height='1' fill='#f2c94c'/><rect x='9' y='3' width='1' height='1' fill='#2b2622'/><rect x='1' y='4' width='1' height='1' fill='#2b2622'/><rect x='2' y='4' width='1' height='1' fill='#f2c94c'/><rect x='3' y='4' width='2' height='1' fill='#fffdf6'/><rect x='5' y='4' width='5' height='1' fill='#f2c94c'/><rect x='10' y='4' width='1' height='1' fill='#2b2622'/><rect x='1' y='5' width='1' height='1' fill='#2b2622'/><rect x='2' y='5' width='1' height='1' fill='#f2994a'/><rect x='3' y='5' width='7' height='1' fill='#f2c94c'/><rect x='10' y='5' width='1' height='1' fill='#2b2622'/><rect x='0' y='6' width='1' height='1' fill='#2b2622'/><rect x='1' y='6' width='8' height='1' fill='#f2c94c'/><rect x='9' y='6' width='1' height='1' fill='#f2994a'/><rect x='10' y='6' width='1' height='1' fill='#f2c94c'/><rect x='11' y='6' width='1' height='1' fill='#2b2622'/><rect x='0' y='7' width='1' height='1' fill='#2b2622'/><rect x='1' y='7' width='6' height='1' fill='#f2c94c'/><rect x='7' y='7' width='1' height='1' fill='#f2994a'/><rect x='8' y='7' width='3' height='1' fill='#f2c94c'/><rect x='11' y='7' width='1' height='1' fill='#2b2622'/><rect x='0' y='8' width='1' height='1' fill='#2b2622'/><rect x='1' y='8' width='4' height='1' fill='#f2c94c'/><rect x='5' y='8' width='1' height='1' fill='#f2994a'/><rect x='6' y='8' width='5' height='1' fill='#f2c94c'/><rect x='11' y='8' width='1' height='1' fill='#2b2622'/><rect x='0' y='9' width='1' height='1' fill='#2b2622'/><rect x='1' y='9' width='2' height='1' fill='#f2c94c'/><rect x='3' y='9' width='1' height='1' fill='#f2994a'/><rect x='4' y='9' width='7' height='1' fill='#f2c94c'/><rect x='11' y='9' width='1' height='1' fill='#2b2622'/><rect x='1' y='10' width='1' height='1' fill='#2b2622'/><rect x='2' y='10' width='8' height='1' fill='#f2c94c'/><rect x='10' y='10' width='1' height='1' fill='#2b2622'/><rect x='1' y='11' width='1' height='1' fill='#2b2622'/><rect x='2' y='11' width='6' height='1' fill='#f2c94c'/><rect x='8' y='11' width='1' height='1' fill='#f2994a'/><rect x='9' y='11' width='1' height='1' fill='#f2c94c'/><rect x='10' y='11' width='1' height='1' fill='#2b2622'/><rect x='2' y='12' width='2' height='1' fill='#2b2622'/><rect x='4' y='12' width='2' height='1' fill='#f2c94c'/><rect x='6' y='12' width='1' height='1' fill='#f2994a'/><rect x='7' y='12' width='1' height='1' fill='#f2c94c'/><rect x='8' y='12' width='2' height='1' fill='#2b2622'/><rect x='4' y='13' width='4' height='1' fill='#2b2622'/></svg>";
+  chrome.storage.local.get("eggBubble").then(({ eggBubble }) => {
+    if (eggBubble && typeof eggBubble.x === "number") eggSpot = eggBubble;
+    if (eggBub) eggPlace();
+  }).catch(() => {});
+  function eggPlace() {
+    const w = 56, m = 8, left = Math.round(m + Math.min(1, Math.max(0, eggSpot.x)) * Math.max(0, innerWidth - w - m * 2)), top = Math.round(m + Math.min(1, Math.max(0, eggSpot.y)) * Math.max(0, innerHeight - w - m * 2));
+    eggBub.style.left = left + "px";
+    eggBub.style.top = top + "px";
+    eggBub.classList.toggle("right", left + w / 2 >= innerWidth / 2);
+  }
+  function eggBubble() {
+    mount();
+    if (eggBub) {
+      if (!eggBub.isConnected) wrap.appendChild(eggBub);
+      return eggBub;
+    }
+    eggBub = document.createElement("button");
+    eggBub.type = "button";
+    eggBub.className = "egg-bub";
+    eggBub.title = "Sentences collected here for words in your Nest. Drag to move.";
+    eggBub.innerHTML = EGG_SVG + "<b>0</b>";
+    wrap.appendChild(eggBub);
+    eggPlace();
+    eggBub.addEventListener("pointerdown", e => {
+      if (e.button) return;
+      const r = eggBub.getBoundingClientRect();
+      eggDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: e.clientX - r.left, dy: e.clientY - r.top, moved: false };
+      eggBub.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    eggBub.addEventListener("pointermove", e => {
+      const d = eggDrag;
+      if (!d || d.id !== e.pointerId) return;
+      if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 6) return;
+      d.moved = true;
+      eggBub.classList.add("dragging");
+      eggBub.style.left = Math.round(e.clientX - d.dx) + "px";
+      eggBub.style.top = Math.round(e.clientY - d.dy) + "px";
+    });
+    const up = e => {
+      const d = eggDrag;
+      if (!d || d.id !== e.pointerId) return;
+      eggDrag = null;
+      eggBub.classList.remove("dragging");
+      if (!d.moved) {
+        if (e.type === "pointerup") toast(readsSent.size === 1 ? "1 sentence collected on this page — it goes to the Nest in wikiPhidia" : readsSent.size + " sentences collected on this page — they go to the Nest in wikiPhidia");
+        return;
+      }
+      const r = eggBub.getBoundingClientRect();
+      eggSpot = { x: (r.left - 8) / Math.max(1, innerWidth - 72), y: (r.top - 8) / Math.max(1, innerHeight - 72) };
+      chrome.storage.local.set({ eggBubble: eggSpot }).catch(() => {});
+      eggPlace();
+    };
+    eggBub.addEventListener("pointerup", up);
+    eggBub.addEventListener("pointercancel", up);
+    addEventListener("resize", () => eggBub && eggPlace());
+    return eggBub;
+  }
+  function eggCount(bump) {
+    const b = eggBubble();
+    const num = b.querySelector("b");
+    num.textContent = readsSent.size > 999 ? "999+" : readsSent.size;
+    num.style.display = readsSent.size ? "" : "none";
+    if (!bump) return;
+    b.classList.remove("bump");
+    void b.offsetWidth;
+    b.classList.add("bump");
+    const tag = document.createElement("i");
+    tag.textContent = "+1";
+    b.appendChild(tag);
+    setTimeout(() => tag.remove(), 1000);
+  }
+  function eggFly(from) {
+    const b = eggBubble(), to = b.getBoundingClientRect(), a = from.getBoundingClientRect();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !a.width) return eggCount(true);
+    const egg = document.createElement("div");
+    egg.className = "egg-fly";
+    egg.innerHTML = EGG_SVG;
+    wrap.appendChild(egg);
+    const x0 = Math.round(a.left + a.width / 2 - 10), y0 = Math.round(a.top + a.height / 2 - 12), x1 = Math.round(to.left + 18), y1 = Math.round(to.top + 16);
+    const mx = Math.round((x0 + x1) / 2), my = Math.round(Math.min(y0, y1) - 64);
+    egg.animate([
+      { transform: `translate(${x0}px, ${y0}px) scale(.4)`, opacity: 0 },
+      { transform: `translate(${x0}px, ${y0 - 16}px) scale(1.2)`, opacity: 1, offset: .2 },
+      { transform: `translate(${mx}px, ${my}px) scale(1) rotate(-12deg)`, offset: .6 },
+      { transform: `translate(${x1}px, ${y1}px) scale(.6) rotate(0deg)`, opacity: 1 }
+    ], { duration: 760, easing: "cubic-bezier(.3, .6, .4, 1)" }).onfinish = () => {
+      egg.remove();
+      eggCount(true);
+    };
+  }
   const readParts = text => (text.replace(/\s+/g, " ").match(/[^.!?。！？]+(?:[.!?。！？]+["'”’)\]」』]*|$)/g) || []).map(t => t.trim()).filter(t => t.length >= 4 && t.length <= 400 && /\p{L}/u.test(t));
   function readsSample() {
     if (document.hidden || !marking()) return;
-    const now = new Set(), found = [];
-    let n = 0;
+    const now = new Set(), found = [], flyFrom = [];
+    let n = 0, seen = 0;
     for (const el of document.querySelectorAll("wkp-hl[data-state=hatch]")) {
       if (++n > 400) break;
       const b = el.getBoundingClientRect();
       if (!b.width || b.bottom < 0 || b.top > innerHeight) continue;
+      seen++;
       let box = el.parentElement;
       while (box && box !== document.body && (box.textContent || "").trim().length < 40 && getComputedStyle(box).display.startsWith("inline")) box = box.parentElement;
       if (!box) continue;
@@ -246,10 +351,15 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
       now.add(key);
       if (readsSeen.has(key) && !readsSent.has(key)) {
         readsSent.add(key);
+        if (flyFrom.length < 3) flyFrom.push(el);
         found.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), term: k.term, sentence: part.slice(0, 300), url: location.href, title: document.title, at: Date.now() });
       }
     }
     readsSeen = now;
+    if (seen || readsSent.size) {
+      if (!eggBub || !eggBub.isConnected) eggCount(false);
+      flyFrom.forEach((el, i) => setTimeout(() => eggFly(el), i * 140));
+    } else if (eggBub && eggBub.isConnected) eggBub.remove();
     if (found.length) chrome.storage.local.get("reads").then(({ reads }) => chrome.storage.local.set({ reads: (reads || []).concat(found).slice(-300) })).catch(() => {});
   }
   setInterval(() => {
