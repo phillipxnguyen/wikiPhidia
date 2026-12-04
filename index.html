@@ -36511,6 +36511,7 @@ async function installBookUnit(book, n) {
         }));
       }
     }
+    if (!lesson.createdAt) lesson.createdAt = Date.now();
     upsertLibrary(lesson);
     dbPut("lessons", lesson).catch(() => {});
   });
@@ -36938,13 +36939,17 @@ function bookSyncSoon() {
   if (bookSyncJob) return void (bookSyncAgain = true);
   bookSyncJob = new Promise(r => setTimeout(r, 4e3)).then(async () => {
     const own = bookOwnLangs();
-    for (const book of BOOKS.filter(b => b.kind === "words" && own.has(bookDictLang(b)))) {
+    const books = BOOKS.filter(b => own.has(bookDictLang(b)));
+    for (const book of books.filter(b => b.kind !== "words").concat(books.filter(b => b.kind === "words"))) {
       bookLoad(book);
       if (bookLoading.has(book.id)) await bookLoading.get(book.id);
       for (let n = 1; n <= book.units.length; n++) {
         if (readLocal(LIBRARY_ON_KEY) !== true || !navigator.onLine) return;
-        const have = library.find(l => l.id === bookLessonId(book, n, "vocab"));
-        if (have && have.book && have.book.v === book.version) continue;
+        const unit = bookParsed(book)[n - 1];
+        if (!unit || BOOK_PARTS.every(([part]) => {
+          const have = unit.parts[part] && library.find(l => l.id === bookLessonId(book, n, part));
+          return !unit.parts[part] || have && have.book && have.book.v === book.version;
+        })) continue;
         if (tabPaused) await new Promise(r => setTimeout(r, 3e4));
         await bookFillMeanings(book, n);
         if (bookMissing(book, n).length) continue;
