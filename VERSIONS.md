@@ -796,7 +796,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-23 | `0afacfb` | Count moved from the corner label to small white letters at the bottom of the tank |
 | BAR-24 | `9b9c001` | Tank number drawn at 16px scaled down (no min-font blow-up, no tabular gaps), clear glass, ring on the glass, new card jumps to its own count, Done review red |
 | BAR-25 | `2f70c99` | Cờ trong bể nghe căn giữa bể (trước lệch trái) |
-| BAR-26 | `pending` | Số đếm trong bể nghe lên 12px (trước 10px) |
+| BAR-26 | `8928906` | Số đếm trong bể nghe lên 12px (trước 10px) |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
