@@ -886,7 +886,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-39 | `d8d599c` | Tối ưu cho thư viện lớn (100k từ): nhớ danh sách từ/câu/tô từ, dịch trước 24 thẻ, lưu khi rảnh |
 | LAYOUT-40 | `512bc6c` | Mở bài/Vocabulary nhanh hơn với 100k từ: nhớ chữ đã chuẩn hoá, từ của thẻ, từ trứng theo bài |
 | LAYOUT-41 | `3014ddc` | Import YouTube: nút 简/繁 đổi phụ đề tiếng Trung sang giản thể/phồn thể |
-| LAYOUT-42 | `pending` | Delete không còn đơ trước hiệu ứng (Lessons và Vocabulary) |
+| LAYOUT-42 | `afc847c` | Delete không còn đơ trước hiệu ứng (Lessons và Vocabulary) |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
