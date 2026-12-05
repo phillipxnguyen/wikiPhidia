@@ -12072,8 +12072,28 @@ function foldScripts(s) {
   }).replace(/[\u30a1-\u30f6]/g, c => String.fromCharCode(c.charCodeAt(0) - 96));
 }
 
+const foldVocabMemo = new Map;
+
 function foldVocab(s) {
-  return foldScripts((s || "").normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim());
+  s = s || "";
+  let out = foldVocabMemo.get(s);
+  if (out !== undefined) return out;
+  out = foldScripts(s.normalize("NFKC").toLowerCase().replace(/\s+/g, " ").trim());
+  if (foldVocabMemo.size > 2e5) foldVocabMemo.clear();
+  if (s.length < 400) foldVocabMemo.set(s, out);
+  return out;
+}
+
+const sentenceKeyMemo = new Map;
+
+function sentenceKey(text) {
+  if (!text) return "";
+  let out = sentenceKeyMemo.get(text);
+  if (out !== undefined) return out;
+  out = foldVocab(text).replace(/[\p{P}\s]+/gu, "");
+  if (sentenceKeyMemo.size > 2e5) sentenceKeyMemo.clear();
+  sentenceKeyMemo.set(text, out);
+  return out;
 }
 
 const foldCache = new Map;
@@ -24707,7 +24727,21 @@ function warnVocabExists(term) {
   showToast("“" + term.trim() + "” is already in this lesson's cards");
 }
 
+const vocabEntriesMemo = new WeakMap;
+
 function vocabEntriesOf(card) {
+  const m = vocabEntriesMemo.get(card);
+  if (m && m.n === card.notes && m.h === card.notesHtml) return m.out;
+  const out = vocabEntriesNow(card);
+  vocabEntriesMemo.set(card, {
+    n: card.notes,
+    h: card.notesHtml,
+    out: out
+  });
+  return out;
+}
+
+function vocabEntriesNow(card) {
   const html = card.notesHtml || escapeHtml(card.notes || "").replace(/\n/g, "<br>");
   if (!html.trim()) return [];
   const plain = !card.notesHtml || !/<[a-z]/i.test(card.notesHtml);
@@ -25148,10 +25182,6 @@ function vocabKind(st, now) {
   if (isDoneState(st)) return st.due > now ? 4 : 1;
   if (st.due > now) return 3;
   return st.streak === 0 ? 0 : 1;
-}
-
-function sentenceKey(text) {
-  return text ? foldVocab(text).replace(/[\p{P}\s]+/gu, "") : "";
 }
 
 function vocabSentenceKey(item) {
@@ -25774,8 +25804,15 @@ function readsDirty() {
   huntStale = true;
 }
 
+const readTkMemo = new Map;
+
 function readTk(k) {
-  return k.startsWith("x:") ? subParentKey(k) : k.split("\u0001")[0];
+  let out = readTkMemo.get(k);
+  if (out !== undefined) return out;
+  out = k.startsWith("x:") ? subParentKey(k) : k.split("\u0001")[0];
+  if (readTkMemo.size > 2e5) readTkMemo.clear();
+  readTkMemo.set(k, out);
+  return out;
 }
 
 let readIdxRows = null, readIdxLesson = null, readNoIdx = new Map, readIdxSoft = false, readIdxAt = 0;
@@ -25892,6 +25929,28 @@ function vocabStudyable(item) {
   return !vocabViewOnly(item) && !hatching(item);
 }
 
+function huntRows(items) {
+  return items.filter(i => !vocabViewOnly(i)).map(i => ({
+    i: i,
+    tk: wordTk(i),
+    fresh: !vocabStateOf(i).reps,
+    sent: i.sub ? "" : vocabContext(i).sentence
+  }));
+}
+
+const huntRowsMemo = new WeakMap;
+
+function lessonHuntRows(l) {
+  const m = huntRowsMemo.get(l), sig = [ l.updatedAt, l.cards, l.extraWords, wordDictGen ];
+  if (m && m.sig.every((v, i) => v === sig[i])) return m.rows;
+  const rows = huntRows(lessonVocabItems(lessonCardsWithExtras(l)));
+  huntRowsMemo.set(l, {
+    sig: sig,
+    rows: rows
+  });
+  return rows;
+}
+
 function huntWords() {
   if (huntList && huntLesson === currentLessonId && readIdxRows === rows && !(huntStale && Date.now() - huntAt > 3e4)) return huntList;
   huntStale = false;
@@ -25899,9 +25958,8 @@ function huntWords() {
   huntLesson = currentLessonId;
   readDone = new Set;
   const by = new Map;
-  const take = (items, lesson, cur) => items.forEach(i => {
-    if (vocabViewOnly(i)) return;
-    const tk = wordTk(i), st = vocabStateOf(i);
+  const take = (items, lesson, cur) => items.forEach(row => {
+    const i = row.i, tk = row.tk;
     let w = by.get(tk);
     if (!w) by.set(tk, w = {
       tk: tk,
@@ -25912,7 +25970,7 @@ function huntWords() {
       sents: [],
       lang: ""
     });
-    if (!st.reps) w.fresh = true;
+    if (row.fresh) w.fresh = true;
     if (!i.sub || !w.owners.length) w.owners[i.sub ? "push" : "unshift"]({
       lesson: lesson,
       cur: cur,
@@ -25923,12 +25981,11 @@ function huntWords() {
     if (!i.sub) {
       w.term = i.term;
       w.meaning = w.meaning || i.meaning;
-      const s = vocabContext(i).sentence;
-      if (s) w.sents.push(s);
+      if (row.sent) w.sents.push(row.sent);
     }
   });
-  take(lessonVocabItems(vocabSource()), null, true);
-  library.forEach(l => !isVirtualId(l.id) && l.id !== currentLessonId && !bookHidden(l) && take(lessonVocabItems(lessonCardsWithExtras(l)), l, false));
+  take(huntRows(lessonVocabItems(vocabSource())), null, true);
+  library.forEach(l => !isVirtualId(l.id) && l.id !== currentLessonId && !bookHidden(l) && take(lessonHuntRows(l), l, false));
   by.forEach(w => {
     w.owners.sort((a, b) => (a.item.sub ? 1 : 0) - (b.item.sub ? 1 : 0) || (b.cur ? 1 : 0) - (a.cur ? 1 : 0));
     w.lang = langCode(w.term) || studyLang || "en";
