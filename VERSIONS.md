@@ -1151,6 +1151,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-10 | `0edc02d` | Bấm bong bóng 🥚 của extension mở thế giới trứng trong app (đưa tab wikiPhidia lên hoặc mở tab mới), giống bong bóng trong app; extension 1.6.90 |
 | HATCH-11 | `ab869cf` | Nút 🥚 hiện ngay khi mở app (cả ở Today); bỏ thế giới nhân vật, bấm 🥚 mở lại Nest; extension 1.6.91 cũng mở Nest |
 | HATCH-12 | `8477a8a` | Trứng tự gom câu khi bạn không thao tác (thư viện, từ điển, Tatoeba và Youdao qua extension, Wikipedia), đủ 50 câu tự nở vào New |
+| HATCH-13 | `pending` | Nest: nút 🔨 Smash, búa pixel đập vỡ trứng của từ đã biết và xóa từ (vỏ vỡ, lòng đỏ bẹp), ↶ Undo/⌘Z đưa lại |
 
 ### BOOKS: Library · sách từ vựng
 | Mã | Commit | Là gì |

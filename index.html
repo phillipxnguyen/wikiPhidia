@@ -1546,9 +1546,23 @@ window.onYouTubeIframeAPIReady = function(){
   .run-two{display:flex;gap:8px;margin-bottom:12px;}
   .run-two .run-go{flex:1;margin:0;}
   .run-go.run-self{background:#f2c94c;color:#2b2622;}
+  .run-go.run-smash{flex:0 0 auto;background:#fffdf6;color:#2b2622;}
+  .run-go.run-smash.on{background:#2b2622;color:#fffdf6;}
+  .smash-hint{display:flex;align-items:center;gap:12px;padding:8px 12px;border:2px dashed #2b2622;border-radius:4px;background:#fff4d6;}
+  .smash-hint span{flex:1;}
+  .smash-undo{flex:none;height:32px;padding:0 12px;border:2px solid #2b2622;border-radius:4px;background:#fffdf6;color:#2b2622;font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+  .nest-grid.smash .nest-egg{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cg transform='rotate(-35 8 8)'%3E%3Crect x='1' y='3' width='6' height='6' fill='%232b2622'/%3E%3Crect x='2' y='4' width='4' height='4' fill='%238d96a0'/%3E%3Crect x='2' y='4' width='2' height='1' fill='%23d3dae1'/%3E%3Crect x='7' y='5' width='8' height='2' fill='%232b2622'/%3E%3Crect x='7' y='6' width='7' height='1' fill='%23a0693a'/%3E%3C/g%3E%3C/svg%3E") 4 12, pointer;}
+  .nest-grid.smash .nest-egg:hover{background:#ffd9c2;}
+  .nest-egg.smashed{pointer-events:none;}
+  .nest-egg.broken .pix-egg{visibility:hidden;}
+  .smash-fx{position:fixed;z-index:9300;pointer-events:none;}
+  .smash-hammer{display:block;width:64px;height:40px;image-rendering:pixelated;}
+  .smash-bit{border:1px solid #2b2622;box-sizing:border-box;}
+  .smash-white{position:absolute;left:0;top:2px;width:64px;height:12px;border:2px solid #2b2622;border-radius:50%;box-sizing:border-box;background:#fffdf6;}
+  .smash-yolk{position:absolute;left:22px;top:0;width:20px;height:12px;border:2px solid #2b2622;border-radius:50%;box-sizing:border-box;background:#f2a922;}
   .run-card.bulk{min-height:0;}
   .run-go.wide{display:block;width:100%;margin:0 0 12px;}
-  @media (max-width:520px){.run-line{font-size:18px;line-height:28px;}.run-ctl{flex-wrap:wrap;}.run-go{flex:1 1 100%;}}
+  @media (max-width:520px){.run-line{font-size:18px;line-height:28px;}.run-ctl{flex-wrap:wrap;}.run-go{flex:1 1 100%;}.run-two{flex-wrap:wrap;}.run-two .run-go, .run-two .run-go.run-smash{flex:1 1 100%;}}
   .run-end{display:flex;flex-direction:column;align-items:center;gap:8px;padding:24px 0;text-align:center;}
   .run-end b{font-size:22px;line-height:28px;}
   .hunt-top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
@@ -25683,7 +25697,7 @@ function huntWords() {
 }
 
 function huntEggs() {
-  return huntWords().filter(w => readCount(w.tk) < READ_GOAL);
+  return huntWords().filter(w => !nestSmashed.has(w.tk) && readCount(w.tk) < READ_GOAL);
 }
 
 function hatchedWords() {
@@ -25762,7 +25776,7 @@ function collectReads(text, src, onlyTk) {
   if (!list.length) return [];
   const hit = [];
   readSentences(text).forEach(s => list.forEach(w => {
-    if (onlyTk && w.tk !== onlyTk || readCount(w.tk) >= READ_GOAL) return;
+    if (onlyTk && w.tk !== onlyTk || nestSmashed.has(w.tk) || readCount(w.tk) >= READ_GOAL) return;
     const at = findWordForm(s, w.term);
     if (!at || /^\s*[:：=–—-]/.test(s.slice(at[1])) && !s.slice(0, at[0]).trim()) return;
     if (addRead(w, s, src)) hit.push(w);
@@ -26116,6 +26130,236 @@ function eggBubble() {
   });
   addEventListener("resize", () => eggBubblePlace(el, eggBubbleSpot()));
   return el;
+}
+
+const nestSmashed = new Set, nestSmashing = new Set, nestUndo = [];
+
+const HAMMER_PIX = [ "ooooo...........", "ollmo...........", "olmmo...........", "ommmo...........", "ommmoooooooooooo", "ommmobbbbbbbbbbo", "ommmoooooooooooo", "ommmo...........", "ommmo...........", "ooooo..........." ];
+
+function smashWordNow(tk) {
+  const w = nestWord(tk);
+  if (!w) return false;
+  const snaps = [], cur = new Set;
+  w.owners.forEach(o => {
+    const row = o.card, it = o.item;
+    if (!row || !it) return;
+    const snap = {
+      o: o,
+      notes: row.notes,
+      notesHtml: row.notesHtml,
+      st: row.vocab && row.vocab[it.key],
+      extra: o.lesson && row.uid === EXTRA_UID ? o.lesson.extraWords : null
+    };
+    if (it.sub) {
+      if (!row.vocab) row.vocab = {};
+      row.vocab[it.key] = Object.assign({}, vocabStateOf(it), {
+        due: SUB_GONE
+      });
+    } else {
+      const next = rewrittenVocabNotes(row, it, null, null);
+      if (!next) return;
+      row.notes = next.notes;
+      row.notesHtml = next.notesHtml;
+      if (row.vocab) delete row.vocab[it.key];
+    }
+    snaps.push(snap);
+    smashSave(o, row);
+    if (o.cur && vocabSession) dropVocabSessionKey(it.key);
+  });
+  if (!snaps.length) return false;
+  nestSmashed.add(tk);
+  nestUndo.push({
+    tk: tk,
+    term: w.term,
+    snaps: snaps
+  });
+  if (nestUndo.length > 30) nestUndo.shift();
+  smashSettle();
+  return true;
+}
+
+function smashSave(o, row) {
+  if (o.lesson) {
+    if (row.uid === EXTRA_UID) o.lesson.extraWords = normalizeExtras(Object.assign({}, o.lesson.extraWords, {
+      notes: row.notes,
+      notesHtml: row.notesHtml,
+      vocab: row.vocab || {}
+    }));
+    o.lesson.updatedAt = Date.now();
+    dbPut("lessons", o.lesson).catch(() => {});
+  } else scheduleAutoSave();
+}
+
+function smashUndo() {
+  const u = nestUndo.pop();
+  if (!u) return;
+  u.snaps.reverse().forEach(x => {
+    const row = x.o.card, it = x.o.item;
+    row.notes = x.notes;
+    row.notesHtml = x.notesHtml;
+    if (x.st) (row.vocab || (row.vocab = {}))[it.key] = x.st; else if (row.vocab) delete row.vocab[it.key];
+    if (x.extra) x.o.lesson.extraWords = x.extra;
+    smashSave(x.o, row);
+  });
+  nestSmashed.delete(u.tk);
+  showToast(`“${u.term}” is back`);
+  smashSettle();
+  nestPaint();
+}
+
+function smashSettle() {
+  clearTimeout(smashSettle.t);
+  smashSettle.t = setTimeout(() => {
+    huntStale = true;
+    huntAt = 0;
+    huntList = null;
+    huntWords();
+    nestSmashed.clear();
+    refreshReadCounts();
+    refreshWordMarks();
+    renderLessonList();
+    if (currentView === "vocab" && !vocabStudying) renderVocab();
+    if (document.getElementById("nestPop")) nestPaint();
+  }, 1200);
+}
+
+function smashEgg(tile) {
+  const tk = tile.dataset.tk, egg = tile.querySelector(".pix-egg"), term = (nestWord(tk) || {}).term || tk;
+  if (!tk || tile.classList.contains("smashed")) return;
+  const done = () => {
+    nestSmashing.delete(tk);
+    if (!smashWordNow(tk)) return void (showToast("Couldn't find this word to delete"), nestPaint());
+    showToast(`Smashed “${term}” — deleted`);
+    nestPaint();
+  };
+  if (reducedMotion() || !egg) return done();
+  tile.classList.add("smashed");
+  nestSmashing.add(tk);
+  const r = egg.getBoundingClientRect(), cols = [ ...new Set([ ...egg.querySelectorAll("rect") ].map(x => x.getAttribute("fill")).filter(c => c && c !== "#2b2622")) ];
+  const fx = (css, html) => {
+    const el = document.createElement("div");
+    el.className = "smash-fx";
+    Object.assign(el.style, css);
+    if (html) el.innerHTML = html;
+    document.body.appendChild(el);
+    return el;
+  };
+  const cx = Math.round(r.left + r.width / 2), top = Math.round(r.top), bottom = Math.round(r.bottom);
+  const hammer = fx({
+    left: cx - 10 + "px",
+    top: top + 4 - 40 + "px",
+    width: "64px",
+    height: "40px",
+    transformOrigin: "62px 22px"
+  }, pixSvg(HAMMER_PIX, {
+    o: "#2b2622",
+    m: "#8d96a0",
+    l: "#d3dae1",
+    b: "#a0693a"
+  }, "smash-hammer"));
+  hammer.animate([ {
+    transform: "rotate(70deg)",
+    opacity: 0
+  }, {
+    transform: "rotate(62deg)",
+    opacity: 1,
+    offset: .25
+  }, {
+    transform: "rotate(0deg)",
+    opacity: 1,
+    offset: .55,
+    easing: "cubic-bezier(.2,.8,.3,1)"
+  }, {
+    transform: "rotate(12deg)",
+    opacity: 1,
+    offset: .7
+  }, {
+    transform: "rotate(30deg)",
+    opacity: 0
+  } ], {
+    duration: 560,
+    easing: "cubic-bezier(.6,0,1,.6)"
+  }).onfinish = () => hammer.remove();
+  setTimeout(() => {
+    tile.animate([ {
+      transform: "translate(0px, 0px)"
+    }, {
+      transform: "translate(-4px, 2px)"
+    }, {
+      transform: "translate(4px, -2px)"
+    }, {
+      transform: "translate(-2px, 0px)"
+    }, {
+      transform: "translate(0px, 0px)"
+    } ], {
+      duration: 240
+    });
+    egg.animate([ {
+      transform: "scale(1, 1)",
+      opacity: 1
+    }, {
+      transform: "scale(1.25, .45)",
+      opacity: 1,
+      offset: .5
+    }, {
+      transform: "scale(1.3, .3)",
+      opacity: 0
+    } ], {
+      duration: 120,
+      fill: "forwards"
+    });
+    tile.classList.add("broken");
+    const splat = fx({
+      left: cx - 32 + "px",
+      top: bottom - 14 + "px",
+      width: "64px",
+      height: "16px"
+    }, '<i class="smash-white"></i><i class="smash-yolk"></i>');
+    splat.animate([ {
+      transform: "scale(.2, .4)",
+      opacity: 1
+    }, {
+      transform: "scale(1, 1)",
+      opacity: 1,
+      offset: .25
+    }, {
+      transform: "scale(1.05, 1)",
+      opacity: 1,
+      offset: .75
+    }, {
+      transform: "scale(1.05, 1)",
+      opacity: 0
+    } ], {
+      duration: 900,
+      easing: "cubic-bezier(.2,.8,.3,1)"
+    }).onfinish = () => splat.remove();
+    for (let i = 0; i < 12; i++) {
+      const a = -Math.PI * (.08 + Math.random() * .84), d = 30 + Math.random() * 50, sz = 2 * (2 + Math.floor(Math.random() * 3)), spin = Math.round((Math.random() - .5) * 720);
+      const bit = fx({
+        left: cx - sz / 2 + Math.round((Math.random() - .5) * 20) + "px",
+        top: top + Math.round(r.height * .4) + "px",
+        width: sz + "px",
+        height: sz + "px",
+        background: cols[i % Math.max(1, cols.length)] || "#f2c94c"
+      });
+      bit.classList.add("smash-bit");
+      bit.animate([ {
+        transform: "translate(0px, 0px) rotate(0deg)",
+        opacity: 1
+      }, {
+        transform: `translate(${Math.round(Math.cos(a) * d * .7)}px, ${Math.round(Math.sin(a) * d * .7)}px) rotate(${Math.round(spin / 2)}deg)`,
+        opacity: 1,
+        offset: .4
+      }, {
+        transform: `translate(${Math.round(Math.cos(a) * d)}px, ${Math.round(Math.sin(a) * d * .4 + 40)}px) rotate(${spin}deg)`,
+        opacity: 0
+      } ], {
+        duration: 600 + Math.round(Math.random() * 200),
+        easing: "cubic-bezier(.2,.6,.5,1)"
+      }).onfinish = () => bit.remove();
+    }
+  }, 300);
+  setTimeout(done, 1250);
 }
 
 let nestState = {
@@ -26550,7 +26794,7 @@ function nestPaint() {
   pop.querySelector(".nest-tabs").hidden = nestState.tab === "hunt" || nestState.tab === "run";
   pop.querySelectorAll(".nest-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.n === nestState.tab));
   const keep = body.scrollTop;
-  if (nestState.tab === "eggs") body.innerHTML = eggs.length ? '<div class="run-two"><button type="button" class="run-go" data-n="readall">▶ Read, one sentence at a time</button><button type="button" class="run-go run-self" data-n="bulkall">⚡ Hatch all by itself</button></div><p class="nest-hint">Each new word is an egg. It hatches after ' + READ_GOAL + " different sentences, then joins New. They collect by themselves whenever you are not busy — from your library, dictionaries, Tatoeba and Wikipedia" + (eggAuto && eggAuto.tk && nestWord(eggAuto.tk) ? " (now: <b>" + escapeHtml(nestWord(eggAuto.tk).term) + "</b> " + readCount(eggAuto.tk) + "/" + READ_GOAL + ")" : "") + " — and from anything you read here or on the web.</p><div class=\"nest-grid\">" + eggs.slice().sort((a, b) => readCount(b.tk) - readCount(a.tk)).slice(0, 300).map(w => '<button type="button" class="nest-egg" data-n="hunt" data-tk="' + escapeHtml(w.tk) + '">' + eggSvg(w.tk, readCount(w.tk)) + "<b>" + escapeHtml(w.term) + "</b><span>" + readCount(w.tk) + "/" + READ_GOAL + "</span></button>").join("") + "</div>" : '<p class="nest-empty">No eggs — every new word has read its ' + READ_GOAL + " sentences.</p>";
+  if (nestState.tab === "eggs") body.innerHTML = eggs.length ? '<div class="run-two"><button type="button" class="run-go" data-n="readall">▶ Read, one sentence at a time</button><button type="button" class="run-go run-self" data-n="bulkall">⚡ Hatch all by itself</button><button type="button" class="run-go run-smash' + (nestState.smash ? " on" : "") + '" data-n="smash" aria-pressed="' + !!nestState.smash + '">' + (nestState.smash ? "✓ Done" : "🔨 Smash") + "</button></div>" + (nestState.smash ? '<p class="nest-hint smash-hint"><span>Click the egg of any word you already know: the hammer smashes it and the word is deleted.</span>' + (nestUndo.length ? '<button type="button" class="smash-undo" data-n="unsmash">↶ Undo</button>' : "") + "</p>" : "") + '<p class="nest-hint">Each new word is an egg. It hatches after ' + READ_GOAL + " different sentences, then joins New. They collect by themselves whenever you are not busy — from your library, dictionaries, Tatoeba and Wikipedia" + (eggAuto && eggAuto.tk && nestWord(eggAuto.tk) ? " (now: <b>" + escapeHtml(nestWord(eggAuto.tk).term) + "</b> " + readCount(eggAuto.tk) + "/" + READ_GOAL + ")" : "") + " — and from anything you read here or on the web.</p><div class=\"nest-grid" + (nestState.smash ? " smash" : "") + "\">" + eggs.slice().sort((a, b) => readCount(b.tk) - readCount(a.tk)).slice(0, 300).map(w => '<button type="button" class="nest-egg' + (nestSmashing.has(w.tk) ? " smashed broken" : "") + '" data-n="hunt" data-tk="' + escapeHtml(w.tk) + '">' + eggSvg(w.tk, readCount(w.tk)) + "<b>" + escapeHtml(w.term) + "</b><span>" + readCount(w.tk) + "/" + READ_GOAL + "</span></button>").join("") + "</div>" : '<p class="nest-empty">No eggs — every new word has read its ' + READ_GOAL + " sentences.</p>";
   if (nestState.tab === "hatched") body.innerHTML = hatched.length ? '<div class="nest-grid">' + hatched.slice(0, 300).map(w => '<div class="nest-egg pet">' + creatureSvg(w.tk) + "<b>" + escapeHtml(w.term) + "</b><span>" + CREATURE_NAMES[readHash(w.tk) % CREATURE_NAMES.length] + "</span></div>").join("") + "</div>" : '<p class="nest-empty">Nothing has hatched yet.</p>';
   if (nestState.tab === "hunt") body.innerHTML = huntHtml(nestState.tk);
   if (nestState.tab === "run") body.innerHTML = collectHtml();
@@ -26659,7 +26903,12 @@ function nestClick(e) {
     nestState.tab = n;
     return nestPaint();
   }
-  if (n === "hunt") return openNest(b.dataset.tk);
+  if (n === "hunt") return nestState.smash ? smashEgg(b) : openNest(b.dataset.tk);
+  if (n === "smash") {
+    nestState.smash = !nestState.smash;
+    return nestPaint();
+  }
+  if (n === "unsmash") return smashUndo();
   if (n === "runnext") return collectNext();
   if (n === "runstep") return streamStep();
   if (n === "runauto") return streamAuto(!nestState.auto);
@@ -26700,6 +26949,19 @@ document.addEventListener("keydown", e => {
     e.preventDefault();
     e.stopImmediatePropagation();
     return void streamStep();
+  }
+  if (document.getElementById("nestPop") && !isTypingInField() && !e.repeat) {
+    if ((e.metaKey || e.ctrlKey) && e.code === "KeyZ" && !e.shiftKey && nestUndo.length) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return void smashUndo();
+    }
+    const tile = (e.key === "Delete" || e.key === "Backspace") && document.activeElement && document.activeElement.closest && document.activeElement.closest(".nest-egg[data-tk]");
+    if (tile) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return void smashEgg(tile);
+    }
   }
   if (e.key === "Escape" && document.getElementById("nestPop")) {
     e.preventDefault();
