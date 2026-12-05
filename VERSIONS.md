@@ -872,7 +872,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-25 | `6b4168a` | Dọn rác: bỏ 38 rule CSS của màn giấy IELTS cũ (ielts-paper, paper-*, side-cv, with-notes) và các selector/nhánh JS chết theo nó |
 | LAYOUT-26 | `d8ca316` | Tối ưu: cờ lượn chỉ dùng transform (không vẽ lại mỗi khung), bể nghe không ghi lại giao diện khi không đổi, list YouTube không dựng lại khi y hệt, đo dòng một lần; tô từ nhanh gấp ~3; sách nạp ngầm chỉ khi bạn để yên 8 giây và không phát video |
 | LAYOUT-27 | `9a4d04b` | Đổi tên trong ô giới hạn: Done after → 🎧 Listening, Done returns → ✅ Done |
-| LAYOUT-28 | `pending` | Từ chính trên mặt sau mở đúng popup từ chung; pill căn giữa chữ hoa; nghĩa cách câu 1 dòng |
+| LAYOUT-28 | `718f586` | Từ chính trên mặt sau mở đúng popup từ chung; pill căn giữa chữ hoa; nghĩa cách câu 1 dòng |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
@@ -1153,7 +1153,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-11 | `ab869cf` | Nút 🥚 hiện ngay khi mở app (cả ở Today); bỏ thế giới nhân vật, bấm 🥚 mở lại Nest; extension 1.6.91 cũng mở Nest |
 | HATCH-12 | `8477a8a` | Trứng tự gom câu khi bạn không thao tác (thư viện, từ điển, Tatoeba và Youdao qua extension, Wikipedia), đủ 50 câu tự nở vào New |
 | HATCH-13 | `5b930aa` | Nest: nút 🔨 Smash, búa pixel đập vỡ trứng của từ đã biết và xóa từ (vỏ vỡ, lòng đỏ bẹp), ↶ Undo/⌘Z đưa lại |
-| HATCH-14 | `pending` | Nest/Hunt/Collect cách đều 16px, nút Eggs dính trên cùng; ✕ xóa từng câu đã thu (có Undo, không thu lại) |
+| HATCH-14 | `718f586` | Nest/Hunt/Collect cách đều 16px, nút Eggs dính trên cùng; ✕ xóa từng câu đã thu (có Undo, không thu lại) |
 
 ### BOOKS: Library · sách từ vựng
 | Mã | Commit | Là gì |
