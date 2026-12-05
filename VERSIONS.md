@@ -1158,7 +1158,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-12 | `8477a8a` | Trứng tự gom câu khi bạn không thao tác (thư viện, từ điển, Tatoeba và Youdao qua extension, Wikipedia), đủ 50 câu tự nở vào New |
 | HATCH-13 | `5b930aa` | Nest: nút 🔨 Smash, búa pixel đập vỡ trứng của từ đã biết và xóa từ (vỏ vỡ, lòng đỏ bẹp), ↶ Undo/⌘Z đưa lại |
 | HATCH-14 | `718f586` | Nest/Hunt/Collect cách đều 16px, nút Eggs dính trên cùng; ✕ xóa từng câu đã thu (có Undo, không thu lại) |
-| HATCH-15 | `pending` | Bỏ chữ hướng dẫn trong Nest; Undo bằng ⌘/Ctrl+Z (nút chỉ trên điện thoại); búa thật chéo lên; đập ra trứng sống, nở có nứt và chui ra |
+| HATCH-15 | `31d2dc8` | Bỏ chữ hướng dẫn trong Nest; Undo bằng ⌘/Ctrl+Z (nút chỉ trên điện thoại); búa thật chéo lên; đập ra trứng sống, nở có nứt và chui ra |
 
 ### BOOKS: Library · sách từ vựng
 | Mã | Commit | Là gì |
