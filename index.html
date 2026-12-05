@@ -2867,7 +2867,7 @@ window.onYouTubeIframeAPIReady = function(){
   .dz-line{stroke-width:1;opacity:.9;stroke-dasharray:100;}
   .dz-crack{stroke:#2b2622;stroke-width:3;opacity:.55;stroke-dasharray:100;}
   .dz-shade{stroke:rgba(0,0,0,.22);stroke-width:12;}
-  .cut-half{position:fixed;inset:0;pointer-events:none;}
+  .cut-half{position:fixed;inset:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 8px 12px rgba(0,0,0,.2));}
   .bolt{position:fixed;inset:0;z-index:1510;width:100%;height:100%;pointer-events:none;overflow:visible;}
   .bolt path{fill:none;stroke-linecap:round;stroke-linejoin:round;}
   .bolt .bolt-core{stroke:#8fb2e8;stroke-width:3;}
@@ -17392,15 +17392,6 @@ function stormCut(make, box, z, focus) {
     const far = focus ? Math.max(W, H) * .6 : 50 + Math.max(w, h) * .3, drop = focus ? H * .5 : Math.min(H * .35, 70 + h * 1.2), kick = Math.round((quake ? 14 : 8) * (focus ? 1 : Math.max(.5, S))), gap = Math.round((quake ? 6 : 14) * (focus ? 1 : Math.max(.5, S)));
     pieces.forEach(({el: el, edge: edge, dx: dx, dy: dy}, i) => {
       setTimeout(() => edge.style.opacity = "1", grow);
-      el.animate([ {
-        filter: "drop-shadow(0 1px 1px rgba(0,0,0,.3)) drop-shadow(0 4px 8px rgba(0,0,0,.18))"
-      }, {
-        filter: "drop-shadow(0 2px 2px rgba(0,0,0,.3)) drop-shadow(0 12px 20px rgba(0,0,0,.22))"
-      } ], {
-        duration: 820,
-        easing: "ease-out",
-        fill: "forwards"
-      });
       el.animate([ 0, 1, -1, 1, -1, 0, 0 ].map((k, j) => ({
         translate: `${k * kick * (j % 2 ? 1 : -1)}px ${Math.round(k * kick * .6)}px`,
         offset: [ 0, .1, .25, .4, .55, .7, 1 ][j]
@@ -17523,12 +17514,19 @@ function swipe(parts, dir, update, next, label = dir > 0 ? "Good" : "Again") {
   if (motion && !dragGhost && document.documentElement.classList.contains("focus-on")) {
     const layer = cutLayer(parts);
     if (layer) {
-      if (next) holdPageTo(window.scrollY + window.innerHeight);
-      const settle = next ? null : keepViewAnchor();
-      update();
-      if (settle) settle();
-      if (next) showFromTop(studyAreaTop());
       const kind = label === "Delete" ? "cut" : label === "Vocab" ? "lift" : dir > 0 ? "good" : "again";
+      const run = () => {
+        if (next) holdPageTo(window.scrollY + window.innerHeight);
+        const settle = next ? null : keepViewAnchor();
+        update();
+        if (settle) settle();
+        if (next) showFromTop(studyAreaTop());
+      };
+      if (kind === "cut") {
+        playCut(layer, kind, "");
+        return afterPaint(run);
+      }
+      run();
       playCut(layer, kind, kind === "lift" ? "字" : kind === "good" ? "✓" : kind === "again" ? "✕" : "");
       return;
     }
@@ -17556,11 +17554,25 @@ function swipe(parts, dir, update, next, label = dir > 0 ? "Good" : "Again") {
       fill: "forwards"
     }).finished.then(() => ghost.remove(), () => ghost.remove());
   }
-  if (next) holdPageTo(window.scrollY + window.innerHeight);
-  const settle = next ? null : keepViewAnchor();
-  update();
-  if (settle) settle();
-  if (next) showFromTop(studyAreaTop());
+  const run = () => {
+    if (next) holdPageTo(window.scrollY + window.innerHeight);
+    const settle = next ? null : keepViewAnchor();
+    update();
+    if (settle) settle();
+    if (next) showFromTop(studyAreaTop());
+  };
+  if (sliced) return afterPaint(run);
+  run();
+}
+
+function whenIdle(fn) {
+  (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => fn(), {
+    timeout: 1500
+  });
+}
+
+function afterPaint(fn) {
+  requestAnimationFrame(() => setTimeout(fn, 0));
 }
 
 function keepViewAnchor() {
@@ -29094,7 +29106,7 @@ function deleteWordGroup(head, part) {
   swipe(part ? [ part ] : [ document.getElementById("vocabCard") ], -1, () => {
     render();
     renderVocab();
-    renderLessonList();
+    whenIdle(renderLessonList);
   }, false, "Delete");
 }
 
@@ -29119,7 +29131,7 @@ function deleteVocabEntry(item, part, only) {
     swipe(part ? [ part ] : [ document.getElementById("vocabCard") ], -1, () => {
       render();
       renderVocab();
-      renderLessonList();
+      whenIdle(renderLessonList);
     }, false, "Delete");
     return;
   }
@@ -29143,7 +29155,7 @@ function deleteVocabEntry(item, part, only) {
   swipe(part ? [ part ] : [ document.getElementById("vocabCard") ], -1, () => {
     render();
     renderVocab();
-    renderLessonList();
+    whenIdle(renderLessonList);
   }, false, "Delete");
 }
 
