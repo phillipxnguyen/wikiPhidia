@@ -1162,7 +1162,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-15 | `31d2dc8` | Bỏ chữ hướng dẫn trong Nest; Undo bằng ⌘/Ctrl+Z (nút chỉ trên điện thoại); búa thật chéo lên; đập ra trứng sống, nở có nứt và chui ra |
 | HATCH-16 | `6a9ed3c` | Búa đập từ đúng vị trí và tư thế con trỏ |
 | HATCH-17 | `80a16f6` | Búa luôn nằm trên mảnh vỏ và giọt trứng |
-| HATCH-18 | `pending` | Bỏ tự gom câu cho trứng khi rảnh (cho mượt) |
+| HATCH-18 | `85492ec` | Bỏ tự gom câu cho trứng khi rảnh (cho mượt) |
 
 ### BOOKS: Library · sách từ vựng
 | Mã | Commit | Là gì |
