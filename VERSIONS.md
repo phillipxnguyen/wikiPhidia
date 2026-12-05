@@ -1171,7 +1171,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-16 | `6a9ed3c` | Búa đập từ đúng vị trí và tư thế con trỏ |
 | HATCH-17 | `80a16f6` | Búa luôn nằm trên mảnh vỏ và giọt trứng |
 | HATCH-18 | `85492ec` | Bỏ tự gom câu cho trứng khi rảnh (cho mượt) |
-| HATCH-19 | `pending` | Trứng nở sau 20 câu thay vì 50 |
+| HATCH-19 | `0eef96e` | Trứng nở sau 20 câu thay vì 50 |
 
 ### BOOKS: Library · sách từ vựng
 | Mã | Commit | Là gì |
