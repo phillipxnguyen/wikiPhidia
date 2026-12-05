@@ -775,6 +775,7 @@ window.onYouTubeIframeAPIReady = function(){
   .vocab-card.fill .cloze-notes :is(ul, ol){margin:0;padding-left:1.2em;}
   .vc-stack{display:grid;}
   .vc-stack > *{grid-area:1 / 1;}
+  .vocab-card:not(.flipped) .vc-art > div[class^="b2-"], .vocab-card:not(.flipped) .vc-sign-row > div[class^="b2-"]{cursor:pointer;}
   .vc-art{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;font-size:16px;line-height:20px;font-style:normal;}
   .vc-sign-row{position:relative;display:flex;justify-content:center;}
   .vc-sign{position:absolute;right:calc(100% + 24px);bottom:0;z-index:1;display:flex;flex-direction:column;align-items:center;flex:none;white-space:nowrap;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;font-style:normal;transform-origin:50% 100%;animation:vs-plant .7s cubic-bezier(.3,1.5,.5,1) both;}
@@ -8513,7 +8514,12 @@ function shownEl(el) {
 }
 
 function paintRing(el, p) {
-  const box = el.getBoundingClientRect();
+  const now = performance.now();
+  if (!el.ringBox || now - el.ringBoxAt > 250) {
+    el.ringBox = el.getBoundingClientRect();
+    el.ringBoxAt = now;
+  }
+  const box = el.ringBox;
   const w = Math.round(box.width * 100) / 100, h = Math.round(box.height * 100) / 100;
   let svg = el.querySelector(":scope > .sound-ring");
   if (svg && svg.classList.contains("out")) {
@@ -8561,8 +8567,25 @@ function soundStillOn() {
   return isSequencePlaying || loopingRowId !== null || currentView === "vocab" && vocabSoundOn();
 }
 
+const sayScan = {
+  said: null,
+  at: 0,
+  hit: [],
+  loops: [],
+  says: [],
+  owns: []
+};
+
+function seenEl(el) {
+  const now = performance.now();
+  if (el.seenAt && now - el.seenAt < 250) return el.seenOn;
+  el.seenAt = now;
+  return el.seenOn = shownEl(el);
+}
+
 function soundProgressLoop() {
   cancelAnimationFrame(soundFrame);
+  sayScan.at = 0;
   const tick = () => {
     const row = loopingRowId !== null ? rows.find(r => r.id === loopingRowId) : null;
     let video = null;
@@ -8580,17 +8603,28 @@ function soundProgressLoop() {
     }
     const all = [];
     const add = (el, p) => el && all.push([ el, el.classList.contains("sound-wait") ? 1 : p, el.classList.contains("sound-wait") ]);
-    document.querySelectorAll(".loop-time[data-id]").forEach(el => add(el, el.classList.contains("looping") && Number(el.dataset.id) === loopingRowId ? video : null));
     const said = speech != null && speechTrack ? speechTrack.text : null;
-    document.querySelectorAll(".say-ts, .od-say[data-say]").forEach(el => {
-      const on = said != null && shownEl(el) && cleanForSpeech(el.dataset.say) === said;
+    if (said !== sayScan.said || performance.now() - sayScan.at > 200) {
+      const ringed = [ ...document.querySelectorAll(".sound-ring:not(.out)") ].map(r => r.parentElement);
+      if (said !== sayScan.said || performance.now() - sayScan.at > 600) sayScan.hit = said == null ? [] : [ ...document.querySelectorAll(".say-ts, .od-say[data-say]") ].filter(el => cleanForSpeech(el.dataset.say) === said);
+      sayScan.said = said;
+      sayScan.at = performance.now();
+      sayScan.loops = [ ...new Set([ ...document.querySelectorAll(".loop-time.looping[data-id], .loop-time.sound-wait[data-id]") ].concat(ringed.filter(el => el.matches(".loop-time[data-id]")))) ];
+      sayScan.says = [ ...new Set([ ...document.querySelectorAll(".say-ts.on, .od-say[data-say].on, .say-ts.sound-wait, .od-say[data-say].sound-wait") ].concat(sayScan.hit, ringed.filter(el => el.matches(".say-ts, .od-say[data-say]")))) ];
+      sayScan.owns = [ ...document.querySelectorAll("#vocabCard .own-ts:not(.say-ts)") ];
+    }
+    sayScan.loops.forEach(el => el.isConnected && add(el, el.classList.contains("looping") && Number(el.dataset.id) === loopingRowId ? video : null));
+    sayScan.says.forEach(el => {
+      if (!el.isConnected) return;
+      const on = said != null && sayScan.hit.includes(el) && seenEl(el);
       if (el.classList.contains("on") !== on) el.classList.toggle("on", on);
       if (on && el.classList.contains("sound-wait")) el.classList.remove("sound-wait");
       add(el, on ? speech : null);
     });
-    document.querySelectorAll("#vocabCard .own-ts:not(.say-ts)").forEach(el => {
+    sayScan.owns.forEach(el => {
+      if (!el.isConnected) return;
       const read = video == null && said != null && !!el.dataset.line && cleanForSpeech(el.dataset.line) === said;
-      const on = (video != null || read) && shownEl(el);
+      const on = (video != null || read) && seenEl(el);
       if (el.classList.contains("on") !== on) el.classList.toggle("on", on);
       add(el, on ? video != null ? video : speech : null);
     });
@@ -8603,7 +8637,7 @@ function soundProgressLoop() {
         listenRun.style.width = (lp * 100).toFixed(2) + "%";
       }
     }
-    const chosen = listenRun ? null : all.find(([ el, p ]) => p != null && shownEl(el));
+    const chosen = listenRun ? null : all.find(([ el, p ]) => p != null && seenEl(el));
     if (chosen) ringHold = {
       el: chosen[0],
       until: performance.now() + 600
@@ -8615,7 +8649,7 @@ function soundProgressLoop() {
     let topWait = false;
     tops.forEach(([ el, p ]) => {
       if (p == null && el.classList.contains("active") && soundStillOn()) p = 1;
-      if (p != null && shownEl(el)) paintRing(el, p); else dropRing(el);
+      if (p != null && seenEl(el)) paintRing(el, p); else dropRing(el);
       if (p != null && el.classList.contains("sound-wait")) topWait = true;
     });
     soundFrame = video != null || speech != null || chosen && chosen[2] || hold || topWait ? requestAnimationFrame(tick) : 0;
@@ -8650,6 +8684,7 @@ function fitBadges() {
 const EDGE_SEL = ".lesson-list, .heat-day-list";
 
 function markEdges(el) {
+  if (!el.offsetParent) return;
   if (!el.edgeLen) {
     el.classList.add("edges");
     el.edgeLen = parseFloat(getComputedStyle(el).getPropertyValue("--edge-len"));
@@ -17683,7 +17718,7 @@ document.addEventListener("click", e => {
     if (watch.prefs.cabin && t.closest(".w-cap") && cap && !cap.classList.contains("reveal")) act = cabinReveal;
   } else if (currentView === "vocab" && vocabView === "card" && !vocabEditingKey && t.closest("#viewVocab")) {
     const item = currentVocabItem();
-    if (item && vocabSession && !vocabSession.flipped && !vocabViewOnly(item)) act = flipVocab;
+    if (item && vocabSession && !vocabSession.flipped && t.closest("#vocabCard " + VC_PIC.split(", ").join(", #vocabCard "))) act = () => toggleVocabSound(item); else if (item && vocabSession && !vocabSession.flipped && !vocabViewOnly(item)) act = flipVocab;
   } else if (currentView === "study" && groupState && !activeEdit && studyCardsHidden() && t.closest("#viewStudy")) act = revealAction;
   if (!act) return;
   e.preventDefault();
@@ -19493,7 +19528,10 @@ function serializeCurrentLesson() {
 
 function upsertLibrary(lesson) {
   wordDictIdx = null;
-  readsDirty();
+  if (lesson.id === currentLessonId && readIdx) {
+    readIdxSoft = true;
+    huntStale = true;
+  } else readsDirty();
   const i = library.findIndex(l => l.id === lesson.id);
   trackGone(i === -1 ? null : library[i], lesson);
   if (i === -1) library.push(lesson); else library[i] = lesson;
@@ -25568,6 +25606,7 @@ function buildVocabCard(item) {
       return toggleVocabLine(item, say.dataset.say);
     }
     if (e.target.closest(".own-ts")) return playVocabSound(item, true, true);
+    if (!vocabSession.flipped && e.target.closest(VC_PIC)) return toggleVocabSound(item);
     if (!vocabSession.flipped && !vocabViewOnly(item)) return flipVocab();
     const hit = lookupMark(e.target);
     if (hit && getSelection().isCollapsed) {
@@ -25591,6 +25630,8 @@ function buildVocabCard(item) {
   });
   return el;
 }
+
+const VC_PIC = '.vc-art > div[class^="b2-"], .vc-sign-row > div[class^="b2-"]';
 
 function vocabViewOnly(item) {
   return !!item && !(item.meaning || "").trim();
@@ -25631,10 +25672,12 @@ function readTk(k) {
   return k.startsWith("x:") ? subParentKey(k) : k.split("\u0001")[0];
 }
 
-let readIdxRows = null, readIdxLesson = null, readNoIdx = new Map;
+let readIdxRows = null, readIdxLesson = null, readNoIdx = new Map, readIdxSoft = false, readIdxAt = 0;
 
 function readIndex() {
-  if (readIdx && readIdxRows === rows && readIdxLesson === currentLessonId) return readIdx;
+  if (readIdx && readIdxRows === rows && readIdxLesson === currentLessonId && !(readIdxSoft && Date.now() - readIdxAt > 3e4)) return readIdx;
+  readIdxSoft = false;
+  readIdxAt = Date.now();
   readIdx = new Map;
   readIdxRows = rows;
   readIdxLesson = currentLessonId;
@@ -25851,7 +25894,7 @@ function readSaveLater(lesson) {
       dbPut("lessons", l).catch(() => {});
     });
     readLater.clear();
-  }, 2e3);
+  }, 1e4);
 }
 
 function readSentences(text) {
@@ -26314,6 +26357,7 @@ function smashUndo() {
 function smashSettle() {
   clearTimeout(smashSettle.t);
   smashSettle.t = setTimeout(() => {
+    readsDirty();
     huntStale = true;
     huntAt = 0;
     huntList = null;
@@ -26716,6 +26760,19 @@ function eggAutoToast() {
   }, 2e4);
 }
 
+function studyBusy() {
+  const pop = document.getElementById("watchPop");
+  return soundStillOn() || !!window.speechSynthesis && speechSynthesis.speaking || currentView === "study" && !!groupState || currentView === "vocab" && vocabView === "card" && vocabStudying || !!watch && !!pop && !pop.hidden;
+}
+
+async function eggQuiet() {
+  for (;;) {
+    await bookSyncQuiet();
+    if (!studyBusy()) return;
+    await new Promise(r => setTimeout(r, 5e3));
+  }
+}
+
 async function eggAutoRun() {
   const nap = ms => new Promise(r => setTimeout(r, ms));
   let dry = {};
@@ -26723,7 +26780,7 @@ async function eggAutoRun() {
     dry = JSON.parse(localStorage.getItem(EGG_DRY_KEY) || "{}") || {};
   } catch {}
   for (;;) {
-    await bookSyncQuiet();
+    await eggQuiet();
     if (nestState.bulk || nestState.stream) {
       await nap(5e3);
       continue;
@@ -26746,7 +26803,7 @@ async function eggAutoRun() {
     eggAuto.tk = tk;
     if (document.getElementById("nestPop")) nestPaint();
     while (readCount(tk) < READ_GOAL && !s.done && alive()) {
-      await bookSyncQuiet();
+      await eggQuiet();
       if (!alive()) break;
       s.want = READ_GOAL - readCount(tk) + 4;
       const before = s.queue.length;
