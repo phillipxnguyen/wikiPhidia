@@ -12947,7 +12947,10 @@ function updateTouchBar() {
   [ "tbShow", "tbAgain", "tbGood" ].forEach(id => {
     document.getElementById(id).hidden = !inSession;
   });
-  if (!bar.hidden) sizeTouchBar(bar);
+  if (!bar.hidden && !sizeTouchBar.f) sizeTouchBar.f = requestAnimationFrame(() => {
+    sizeTouchBar.f = 0;
+    if (!bar.hidden) sizeTouchBar(bar);
+  });
   document.getElementById("tbUndo").disabled = !undoStack.length;
   document.getElementById("tbRedo").disabled = !redoStack.length;
   const showBtn = document.getElementById("tbShow");
@@ -21018,7 +21021,18 @@ function lessonTileBar(c) {
   return `<span class="lesson-tile-bar">${part("new", c.fresh)}${part("due", c.due)}${part("later", later)}${part("done", c.done)}</span>`;
 }
 
+let lessonListLate = false;
+
+function lessonListOff() {
+  return !document.getElementById("lessonList").getClientRects().length;
+}
+
+new ResizeObserver(() => {
+  if (lessonListLate && !lessonListOff()) renderLessonList();
+}).observe(document.getElementById("lessonList"));
+
 function updateLessonListItem(lesson) {
+  if (lessonListLate || lessonListOff()) return renderLessonList();
   const item = Array.from(document.querySelectorAll("#lessonList .lesson-item")).find(el => el.dataset.lessonId === lesson.id);
   if (!item || !lessonShown(lesson)) {
     if (item || lessonShown(lesson)) renderLessonList();
@@ -21084,6 +21098,9 @@ function fitThumbWords(el) {
 }
 
 function renderLessonList() {
+  document.querySelector(".shell").classList.toggle("bare", !library.some(l => lessonShown(l, taskRun && taskRun.homeMode || undefined)));
+  if (lessonListOff()) return void (lessonListLate = true);
+  lessonListLate = false;
   buildLessonList();
   placeImportTile(document.getElementById("lessonList"));
 }
@@ -25664,6 +25681,7 @@ let readIdx = null, huntList = null, huntAt = 0, huntStale = false, huntLesson =
 const readLater = new Map;
 
 function readsDirty() {
+  readVer++;
   readIdx = null;
   huntStale = true;
 }
@@ -25832,8 +25850,20 @@ function huntWords() {
   return huntList;
 }
 
+let readVer = 0, eggsMemo = null;
+
 function huntEggs() {
-  return huntWords().filter(w => !nestSmashed.has(w.tk) && readCount(w.tk) < READ_GOAL);
+  const list = huntWords(), idx = readIndex();
+  if (eggsMemo && eggsMemo.list === list && eggsMemo.idx === idx && eggsMemo.ver === readVer && eggsMemo.smashed === nestSmashed.size) return eggsMemo.out.slice();
+  const out = list.filter(w => !nestSmashed.has(w.tk) && readCount(w.tk) < READ_GOAL);
+  eggsMemo = {
+    list: list,
+    idx: idx,
+    ver: readVer,
+    smashed: nestSmashed.size,
+    out: out
+  };
+  return out.slice();
 }
 
 function hatchedWords() {
@@ -25879,6 +25909,7 @@ function addRead(w, text, src) {
   };
   st.reads = (Array.isArray(st.reads) ? st.reads : []).filter(x => x.k !== k).concat(r).slice(-READ_KEEP);
   m.set(k, r);
+  readVer++;
   if (o.cur) scheduleAutoSave(); else readSaveLater(o.lesson);
   return true;
 }
@@ -29232,8 +29263,9 @@ function gradeVocabItems(items, isAgain, label) {
   });
   const ready = s.pending.filter(p => p.readyAt <= now).map(p => p.key);
   s.pending = s.pending.filter(p => p.readyAt > now);
-  const states = new Map(lessonVocabItems(vocabSource()).map(i => [ i.key, vocabStateOf(i) ]));
-  const byKey = new Map(lessonVocabItems(vocabSource()).map(i => [ i.key, i ]));
+  const every = lessonVocabItems(vocabSource());
+  const states = new Map(every.map(i => [ i.key, vocabStateOf(i) ]));
+  const byKey = new Map(every.map(i => [ i.key, i ]));
   const sent = k => (states.get(k) || {}).reps && byKey.get(k) ? vocabSentenceKey(byKey.get(k)) : "";
   const last = items[items.length - 1] && items[items.length - 1].key;
   s.queue = spreadSameSentence(ready.concat(shuffleReviewSlots(s.queue, k => !!(states.get(k) || {}).reps)), sent, last ? sent(last) : "");

@@ -874,6 +874,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-27 | `9a4d04b` | Đổi tên trong ô giới hạn: Done after → 🎧 Listening, Done returns → ✅ Done |
 | LAYOUT-28 | `718f586` | Từ chính trên mặt sau mở đúng popup từ chung; pill căn giữa chữ hoa; nghĩa cách câu 1 dòng |
 | LAYOUT-29 | `f1543a3` | Bớt lag: trứng không tự thu khi đang học/nghe, chỉ mục câu và vòng vẽ âm thanh nhẹ hơn; bấm hình Podcast để nghe lại |
+| LAYOUT-30 | `pending` | Bớt lag khi chấm thẻ: danh sách bài chỉ vẽ lại khi hiện, nhớ số trứng, không đếm lại thừa |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
