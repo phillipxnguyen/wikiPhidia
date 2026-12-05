@@ -1160,7 +1160,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-14 | `718f586` | Nest/Hunt/Collect cách đều 16px, nút Eggs dính trên cùng; ✕ xóa từng câu đã thu (có Undo, không thu lại) |
 | HATCH-15 | `31d2dc8` | Bỏ chữ hướng dẫn trong Nest; Undo bằng ⌘/Ctrl+Z (nút chỉ trên điện thoại); búa thật chéo lên; đập ra trứng sống, nở có nứt và chui ra |
 | HATCH-16 | `6a9ed3c` | Búa đập từ đúng vị trí và tư thế con trỏ |
-| HATCH-17 | `pending` | Búa luôn nằm trên mảnh vỏ và giọt trứng |
+| HATCH-17 | `80a16f6` | Búa luôn nằm trên mảnh vỏ và giọt trứng |
 
 ### BOOKS: Library · sách từ vựng
 | Mã | Commit | Là gì |
