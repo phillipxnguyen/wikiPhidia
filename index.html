@@ -24495,6 +24495,7 @@ async function initApp() {
   await openDefaultLesson();
   startReaderBridge();
   setTimeout(refreshReadCounts);
+  eggAutoSoon();
   if (location.hash === "#nest") {
     history.replaceState(null, "", location.pathname + location.search);
     setTimeout(() => openNest(""), 600);
@@ -25585,7 +25586,8 @@ const READ_SRC = {
   news: [ "Wikinews", "#1f6f8b" ],
   source: [ "Wikisource", "#6b5430" ],
   voyage: [ "Wikivoyage", "#2e8b6e" ],
-  wbook: [ "Wikibooks", "#9a7b2f" ]
+  wbook: [ "Wikibooks", "#9a7b2f" ],
+  tatoeba: [ "Tatoeba", "#7a5fa8" ]
 };
 
 let readIdx = null, huntList = null, huntAt = 0, huntStale = false, huntLesson = null, readDone = new Set, readSeen = new Map;
@@ -26163,6 +26165,37 @@ function openCollectRun(title, tks, study) {
   collectNext();
 }
 
+const STREAM_TATOEBA = {
+  en: "eng",
+  zh: "cmn",
+  ja: "jpn",
+  ko: "kor",
+  vi: "vie"
+};
+
+function streamExtUrls(lang, term) {
+  const out = [], q = encodeURIComponent('"' + term + '"'), t3 = STREAM_TATOEBA[lang];
+  if (t3) for (let p = 1; p <= 5; p++) out.push([ "tatoeba", "https://tatoeba.org/en/api_v0/search?from=" + t3 + "&query=" + q + "&orphans=no&unapproved=no&sort=words&page=" + p ]);
+  if (lang === "zh" || lang === "en") out.push([ "youdao", "https://dict.youdao.com/jsonapi?q=" + encodeURIComponent(term) ]);
+  return out;
+}
+
+function streamExtParse(kind, text) {
+  let j = null;
+  try {
+    j = JSON.parse(text);
+  } catch {
+    return [];
+  }
+  const plain = t => String(t || "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+  if (kind === "tatoeba") return (j && j.results || []).map(r => plain(r.text)).filter(Boolean);
+  const out = [];
+  (j && j.blng_sents_part && j.blng_sents_part["sentence-pair"] || []).forEach(p => [ p.sentence, p["sentence-eng"], p["sentence-translation"] ].forEach(t => t && out.push(plain(t))));
+  (j && j.auth_sents_part && j.auth_sents_part.sent || []).forEach(p => p.foreign && out.push(plain(p.foreign)));
+  (j && j.media_sents_part && j.media_sents_part.sent || []).forEach(p => p.eng && out.push(plain(p.eng)));
+  return out.filter(Boolean);
+}
+
 const STREAM_SITES = [ [ "wiki", "wikipedia" ], [ "wikt", "wiktionary" ], [ "quote", "wikiquote" ], [ "news", "wikinews" ], [ "source", "wikisource" ], [ "voyage", "wikivoyage" ], [ "wbook", "wikibooks" ] ];
 
 let streamTimer = 0;
@@ -26223,6 +26256,18 @@ async function streamFill(s, alive) {
       if (!alive()) return;
       s.src = "dict";
       push(dt.concat(dictSrcSentences(lang, w.term)));
+    }
+    const ext = s.ext || (s.ext = extDictOn ? streamExtUrls(lang, w.term) : []);
+    while (s.queue.length - s.i < (s.want || 6) && (s.x || 0) < ext.length) {
+      const [kind, url] = ext[s.x || 0];
+      s.x = (s.x || 0) + 1;
+      if (s.dry && s.dry[kind]) continue;
+      const text = await extFetch(url);
+      if (!alive()) return;
+      const list = text ? streamExtParse(kind, text) : [];
+      if (kind === "tatoeba" && list.length < 10) (s.dry || (s.dry = {}))[kind] = 1;
+      s.src = kind === "tatoeba" ? "tatoeba" : "dict";
+      push(list);
     }
     while (s.queue.length - s.i < (s.want || 6) && s.site < STREAM_SITES.length) {
       const [src, host] = STREAM_SITES[s.site];
@@ -26295,6 +26340,97 @@ function streamCount(s, item) {
 
 let readQuiet = false;
 
+function streamDry(s) {
+  return s.local && s.site >= STREAM_SITES.length && (s.x || 0) >= (s.ext || []).length;
+}
+
+const EGG_DRY_KEY = "flashcards.eggDry";
+
+let eggAuto = null, eggAutoHatched = 0;
+
+function eggAutoSoon(wait) {
+  if (eggAuto) return;
+  eggAuto = {
+    tk: ""
+  };
+  new Promise(r => setTimeout(r, wait || 2e4)).then(eggAutoRun).catch(() => {}).finally(() => {
+    eggAuto = null;
+    setTimeout(eggAutoSoon, 6e5);
+  });
+}
+
+function eggAutoToast() {
+  clearTimeout(eggAutoToast.t);
+  eggAutoToast.t = setTimeout(() => {
+    if (!eggAutoHatched) return;
+    showToast(countOf(eggAutoHatched, "word") + " hatched — " + (eggAutoHatched === 1 ? "it's" : "they're") + " in New now");
+    eggAutoHatched = 0;
+  }, 2e4);
+}
+
+async function eggAutoRun() {
+  const nap = ms => new Promise(r => setTimeout(r, ms));
+  let dry = {};
+  try {
+    dry = JSON.parse(localStorage.getItem(EGG_DRY_KEY) || "{}") || {};
+  } catch {}
+  for (;;) {
+    await bookSyncQuiet();
+    if (nestState.bulk || nestState.stream) {
+      await nap(5e3);
+      continue;
+    }
+    if (!navigator.onLine) return;
+    const day = Date.now() - 864e5, w = huntEggs().filter(x => !(dry[x.tk] > day)).sort((a, b) => readCount(b.tk) - readCount(a.tk))[0];
+    if (!w) return;
+    const tk = w.tk, s = {
+      tk: tk,
+      queue: [],
+      i: -1,
+      site: 0,
+      page: 0,
+      off: 0,
+      local: false,
+      done: false,
+      busy: false,
+      bulk: true
+    }, alive = () => !nestState.bulk && !nestState.stream;
+    eggAuto.tk = tk;
+    if (document.getElementById("nestPop")) nestPaint();
+    while (readCount(tk) < READ_GOAL && !s.done && alive()) {
+      await bookSyncQuiet();
+      if (!alive()) break;
+      s.want = READ_GOAL - readCount(tk) + 4;
+      const before = s.queue.length;
+      await streamFill(s, alive);
+      for (const item of s.queue.slice(s.i + 1)) {
+        if (readCount(tk) >= READ_GOAL) break;
+        readQuiet = true;
+        collectReads(item.t, item.s, tk);
+        readQuiet = false;
+      }
+      s.i = s.queue.length - 1;
+      if (s.queue.length === before && streamDry(s)) s.done = true;
+      refreshReadCounts();
+      if (document.getElementById("nestPop")) nestPaint();
+      await nap(1500);
+    }
+    if (readCount(tk) >= READ_GOAL) {
+      eggAutoHatched++;
+      eggAutoToast();
+      huntStale = true;
+      huntAt = 0;
+      refreshReadCounts();
+    } else if (s.done) {
+      dry[tk] = Date.now();
+      try {
+        localStorage.setItem(EGG_DRY_KEY, JSON.stringify(dry));
+      } catch {}
+    }
+    eggAuto.tk = "";
+  }
+}
+
 async function bulkCollect(tks) {
   if (nestState.bulk) return;
   const job = nestState.bulk = {
@@ -26344,7 +26480,7 @@ async function bulkCollect(tks) {
             readQuiet = false;
           }
           s.i = s.queue.length - 1;
-          if (s.queue.length === before && s.local && s.site >= STREAM_SITES.length) s.done = true;
+          if (s.queue.length === before && streamDry(s)) s.done = true;
           paint();
         }
         if (readCount(tk) >= READ_GOAL) job.hatched++;
@@ -26414,7 +26550,7 @@ function nestPaint() {
   pop.querySelector(".nest-tabs").hidden = nestState.tab === "hunt" || nestState.tab === "run";
   pop.querySelectorAll(".nest-tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.n === nestState.tab));
   const keep = body.scrollTop;
-  if (nestState.tab === "eggs") body.innerHTML = eggs.length ? '<div class="run-two"><button type="button" class="run-go" data-n="readall">▶ Read, one sentence at a time</button><button type="button" class="run-go run-self" data-n="bulkall">⚡ Hatch all by itself</button></div><p class="nest-hint">Each new word is an egg. It hatches after you read it in ' + READ_GOAL + " different sentences — anywhere in the app, on Wikipedia or on the web. Then it joins New and you start studying it.</p><div class=\"nest-grid\">" + eggs.slice().sort((a, b) => readCount(b.tk) - readCount(a.tk)).slice(0, 300).map(w => '<button type="button" class="nest-egg" data-n="hunt" data-tk="' + escapeHtml(w.tk) + '">' + eggSvg(w.tk, readCount(w.tk)) + "<b>" + escapeHtml(w.term) + "</b><span>" + readCount(w.tk) + "/" + READ_GOAL + "</span></button>").join("") + "</div>" : '<p class="nest-empty">No eggs — every new word has read its ' + READ_GOAL + " sentences.</p>";
+  if (nestState.tab === "eggs") body.innerHTML = eggs.length ? '<div class="run-two"><button type="button" class="run-go" data-n="readall">▶ Read, one sentence at a time</button><button type="button" class="run-go run-self" data-n="bulkall">⚡ Hatch all by itself</button></div><p class="nest-hint">Each new word is an egg. It hatches after ' + READ_GOAL + " different sentences, then joins New. They collect by themselves whenever you are not busy — from your library, dictionaries, Tatoeba and Wikipedia" + (eggAuto && eggAuto.tk && nestWord(eggAuto.tk) ? " (now: <b>" + escapeHtml(nestWord(eggAuto.tk).term) + "</b> " + readCount(eggAuto.tk) + "/" + READ_GOAL + ")" : "") + " — and from anything you read here or on the web.</p><div class=\"nest-grid\">" + eggs.slice().sort((a, b) => readCount(b.tk) - readCount(a.tk)).slice(0, 300).map(w => '<button type="button" class="nest-egg" data-n="hunt" data-tk="' + escapeHtml(w.tk) + '">' + eggSvg(w.tk, readCount(w.tk)) + "<b>" + escapeHtml(w.term) + "</b><span>" + readCount(w.tk) + "/" + READ_GOAL + "</span></button>").join("") + "</div>" : '<p class="nest-empty">No eggs — every new word has read its ' + READ_GOAL + " sentences.</p>";
   if (nestState.tab === "hatched") body.innerHTML = hatched.length ? '<div class="nest-grid">' + hatched.slice(0, 300).map(w => '<div class="nest-egg pet">' + creatureSvg(w.tk) + "<b>" + escapeHtml(w.term) + "</b><span>" + CREATURE_NAMES[readHash(w.tk) % CREATURE_NAMES.length] + "</span></div>").join("") + "</div>" : '<p class="nest-empty">Nothing has hatched yet.</p>';
   if (nestState.tab === "hunt") body.innerHTML = huntHtml(nestState.tk);
   if (nestState.tab === "run") body.innerHTML = collectHtml();
