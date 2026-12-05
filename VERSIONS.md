@@ -881,6 +881,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-34 | `8c7f939` | Vòng tiến trình và tia sét bám đúng nút (cả nút Show/Play ở hàng dưới) |
 | LAYOUT-35 | `04939a4` | Pixel nguyên: cỡ chữ đánh dấu trong câu, dòng chữ popup chuỗi ngày |
 | LAYOUT-36 | `b7cae5b` | Vòng tiến trình vẽ cùng nút, hết lệch nửa pixel khi zoom trình duyệt |
+| LAYOUT-37 | `pending` | Popup từ: ô nghĩa nhiều dòng cao lên theo chữ, không tràn khung |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
