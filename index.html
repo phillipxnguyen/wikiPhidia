@@ -14118,8 +14118,14 @@ function ownDictSetMeaning(found, meaning) {
     return true;
   }
   if (!found.lesson) return updateVocabEntry(found.item, found.term, meaning);
-  const l = found.lesson, it = found.item, next = rewrittenVocabNotes(it.card, it, it.term, cleanPunct(cleanText(meaning)));
+  const l = found.lesson, it = found.item, clean = cleanPunct(cleanText(meaning)), next = rewrittenVocabNotes(it.card, it, it.term, clean);
   if (!next) return false;
+  const newKey = wordKey(it.term, meaningText(clean)), vocab = it.card.uid === EXTRA_UID ? l.extraWords && l.extraWords.vocab : it.card.vocab;
+  if (newKey !== it.key && vocab && vocab[it.key] && !vocab[newKey]) {
+    vocab[newKey] = vocab[it.key];
+    delete vocab[it.key];
+  }
+  renameVocabSessionKey(it.key, newKey);
   if (it.card.uid === EXTRA_UID) l.extraWords = Object.assign({}, l.extraWords, {
     notes: next.notes,
     notesHtml: next.notesHtml
@@ -25191,9 +25197,10 @@ function renameVocabSessionKey(from, to) {
       keys: pl.keys.map(k => k === from ? to : k)
     })));
   }
+  const swap = k => k === from ? to : k, run = taskRun;
+  if (run && from !== to) [ run.current ].concat(run.queue || []).forEach(q => q && q.k === "v" && q.id === from && (q.id = to));
   const s = vocabSession;
   if (!s) return;
-  const swap = k => k === from ? to : k;
   s.queue = s.queue.map(swap);
   s.pending.forEach(p => p.key = swap(p.key));
 }
