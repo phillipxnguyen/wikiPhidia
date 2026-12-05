@@ -876,6 +876,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-29 | `f1543a3` | Bớt lag: trứng không tự thu khi đang học/nghe, chỉ mục câu và vòng vẽ âm thanh nhẹ hơn; bấm hình Podcast để nghe lại |
 | LAYOUT-30 | `b6553a0` | Bớt lag khi chấm thẻ: danh sách bài chỉ vẽ lại khi hiện, nhớ số trứng, không đếm lại thừa |
 | LAYOUT-31 | `9b71137` | Nút Clean up lên đầu tab Clean up, không phải cuộn xuống |
+| LAYOUT-32 | `pending` | Cửa sổ Clean up cách đều 12px, trong nhóm 8px, ô tick thẳng dòng |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
