@@ -2034,6 +2034,9 @@ window.onYouTubeIframeAPIReady = function(){
   .yt-flag > i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg, rgba(0,0,0,.18), rgba(255,255,255,.22), rgba(0,0,0,.18), rgba(255,255,255,.22)) 0 0 / 200% 100%;animation:fpFold 900ms linear infinite;}
   .yt-flag[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb, var(--accent) 14%, var(--surface-2));}
   @media (prefers-reduced-motion: reduce){.yt-flag > i, .yt-flag > i::after{animation:none;}}
+  .yt-zh{flex:none;}
+  .yt-zh button{width:44px;padding:0;font-size:18px;}
+  .yt-zh button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent);}
   .yt-btns > *{flex:1;min-width:0;}
   .yt-btns button{width:100%;padding-left:8px;padding-right:8px;}
   .yt-tr{position:relative;}
@@ -3554,7 +3557,7 @@ window.onYouTubeIframeAPIReady = function(){
     <div class="emoji">🎬</div>
     <h2 id="ytDialogTitle">YouTube subtitles</h2>
     <p id="ytDialogText">Getting the subtitles…</p>
-    <div class="yt-pick"><select id="ytTrack" aria-label="Subtitles language" disabled></select><button id="ytFlag" type="button" class="yt-flag" hidden aria-pressed="false" title="The video's language: use its flag for this lesson"><i></i></button></div>
+    <div class="yt-pick"><select id="ytTrack" aria-label="Subtitles language" disabled></select><button id="ytFlag" type="button" class="yt-flag" hidden aria-pressed="false" title="The video's language: use its flag for this lesson"><i></i></button><div id="ytZh" class="split-btn yt-zh" hidden role="group" aria-label="Chinese script"><button type="button" data-yzh="zh-CN" aria-pressed="false" title="Simplified Chinese: the lesson's lines are converted to Simplified">简</button><button type="button" data-yzh="zh-TW" aria-pressed="false" title="Traditional Chinese: the lesson's lines are converted to Traditional">繁</button></div></div>
     <div class="cloud-row yt-btns"><button id="ytOnlySubs" disabled>Subtitles only</button><div class="yt-tr"><button id="ytWithTranslation" class="primary" aria-haspopup="menu" aria-expanded="false" disabled>With translation ▾</button><div id="ytTransMenu" class="yt-menu" role="menu" hidden></div></div></div>
   </div>
 </div>
@@ -23945,6 +23948,7 @@ function chooseYouTubeImport(how) {
     id: d.id,
     title: d.title,
     flag: ytImport.flag || "",
+    script: String(track.lang).split("-")[0] === "zh" && ytImport.zh || "",
     lang: track.lang,
     target: target,
     lines: (Array.isArray(track.lines) ? track.lines : []).map((e, i) => ({
@@ -24023,8 +24027,23 @@ function syncYouTubeTrackNote() {
   flag.hidden = !vl || vl === own;
   if (flag.hidden) ytImport.flag = null;
   flag.setAttribute("aria-pressed", String(!flag.hidden && ytImport.flag === vl));
+  const zh = base(track) === "zh", zhBox = document.getElementById("ytZh");
+  if (zh && /^zh/.test(vl)) {
+    flag.hidden = true;
+    ytImport.flag = null;
+  }
+  zhBox.hidden = !zh;
+  if (zh && !ytImport.zh) ytImport.zh = own === "zh-TW" ? "zh-TW" : "zh-CN";
+  zhBox.querySelectorAll("[data-yzh]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.yzh === ytImport.zh)));
   if (!flag.hidden) flag.firstChild.style.setProperty("--flag", flagUrl(LANG_COUNTRY[vl]));
 }
+
+document.getElementById("ytZh").onclick = e => {
+  const b = e.target.closest("[data-yzh]");
+  if (!b || !ytImport) return;
+  ytImport.zh = b.dataset.yzh;
+  syncYouTubeTrackNote();
+};
 
 function ytVideoLang(d) {
   const t = String(d.title || ""), raw = String(d.videoLang || "");
@@ -24101,12 +24120,17 @@ async function importFromYouTube(d, translate) {
     showView("study");
     return finishYouTubeImport("Already in your lessons");
   }
-  const studyLang = VALID_STUDY_LANGS.includes(d.flag) && d.flag !== "auto" ? d.flag : YT_STUDY_LANGS[d.lang] || YT_STUDY_LANGS[String(d.lang).split("-")[0]] || "auto";
+  const own = YT_STUDY_LANGS[d.lang] || YT_STUDY_LANGS[String(d.lang).split("-")[0]] || "auto", script = d.script === "zh-CN" || d.script === "zh-TW" ? d.script : "";
+  const studyLang = VALID_STUDY_LANGS.includes(d.flag) && d.flag !== "auto" ? d.flag : script || own;
   const cards = d.lines.filter(l => l && typeof l.q === "string" && l.q.trim() && isFinite(Number(l.t))).map(l => ({
     q: l.q.trim().slice(0, 2e3),
     a: typeof l.a === "string" ? l.a.trim().slice(0, 2e3) : "",
     time: Math.round(Number(l.t) * 10) / 10
   }));
+  if (script && script !== own) {
+    const out = await translateBatch(cards.map(c => c.q), script);
+    cards.forEach((c, i) => c.q = (out[i] || "").trim() || c.q);
+  }
   if (!translate) cards.forEach(c => c.a = "");
   const missing = translate ? cards.filter(c => !c.a) : [];
   if (missing.length) {
