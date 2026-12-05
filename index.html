@@ -4214,6 +4214,7 @@ async function translateIntoMeanings() {
       row.notesHtml = next.notesHtml;
       const key = wordKey(item.term, m);
       if (key !== item.key && row.vocab && row.vocab[item.key]) {
+        vocabItemsMemo = null;
         row.vocab[key] = row.vocab[item.key];
         delete row.vocab[item.key];
       }
@@ -9114,6 +9115,7 @@ function retireVocab(item, st) {
   if (!st.retire) return;
   st.retire = 0;
   st.due = SUB_GONE;
+  vocabItemsMemo = null;
   showToast("Heard enough — " + item.term + " removed");
 }
 
@@ -11035,6 +11037,7 @@ function heardCtx() {
 function heardBump(ctx) {
   if (!ctx || !ctx.st) return;
   ctx.st.heard = heardOf(ctx.st) + 1;
+  vocabItemsMemo = null;
   if (ctx.item) ctx.item.card.vocab[ctx.item.key] = ctx.st;
   scheduleAutoSave();
   const now = heardCtx();
@@ -12046,6 +12049,7 @@ function withWordKeys(card) {
     if (card.vocab[e.key]) return;
     const from = Object.keys(card.vocab).find(k => !used.has(k) && k.split("\u0001")[0] === e.tkey);
     if (!from) return;
+    vocabItemsMemo = null;
     card.vocab[e.key] = card.vocab[from];
     delete card.vocab[from];
   });
@@ -12213,13 +12217,33 @@ let vocabLookupCache = null;
 
 let vocabLookupChecked = false;
 
+const cardWordSigs = new WeakMap;
+
+function cardWordSig(c) {
+  let h = cardWordSigs.get(c);
+  if (!h || h.q !== c.q || h.n !== c.notes || h.h !== c.notesHtml || h.u !== c.uid) {
+    const text = (c.uid || "") + "\u0001" + (c.q || "") + "\u0001" + (c.notesHtml || c.notes || "");
+    let x = 0;
+    for (let i = 0; i < text.length; i++) x = x * 31 + text.charCodeAt(i) | 0;
+    cardWordSigs.set(c, h = {
+      q: c.q,
+      n: c.notes,
+      h: c.notesHtml,
+      u: c.uid,
+      x: x
+    });
+  }
+  return h.x;
+}
+
+function cardsWordSig(cards) {
+  let x = 0;
+  cards.forEach(c => x = x * 31 + cardWordSig(c) | 0);
+  return x;
+}
+
 function vocabLookupSig() {
-  let hash = 0;
-  vocabSource().forEach(r => {
-    const text = (r.id != null ? r.id : r.uid) + "\u0001" + (r.q || "") + "\u0001" + (r.notesHtml || r.notes || "");
-    for (let i = 0; i < text.length; i++) hash = hash * 31 + text.charCodeAt(i) | 0;
-  });
-  return currentLessonId + "\u0001" + library.map(l => l.id + ":" + (l.updatedAt || 0) + ":" + l.cards.length).join("|") + "\u0001" + hash;
+  return currentLessonId + "\u0001" + studyLang + "\u0001" + cardsWordSig(vocabSource()) + "\u0001" + sortedLibrary().map(l => l.id + ":" + (l.studyLang || "") + ":" + (bookHidden(l) ? 1 : 0) + ":" + l.cards.length + ":" + cardsWordSig(l.cards) + ":" + (l.extraWords ? cardWordSig(l.extraWords) : 0)).join("|");
 }
 
 function vocabLookup() {
@@ -19654,9 +19678,15 @@ function renderFileNote(behind) {
 }
 
 function scheduleAutoSave() {
+  vocabItemsMemo = null;
   if (!currentLessonId || tabPaused) return;
   clearTimeout(autoSaveDebounceTimer);
-  autoSaveDebounceTimer = setTimeout(saveCurrentLesson, STORE_DELAY_MS);
+  autoSaveDebounceTimer = setTimeout(() => {
+    const t = autoSaveDebounceTimer;
+    (window.requestIdleCallback || (f => setTimeout(f, 0)))(() => autoSaveDebounceTimer === t && saveCurrentLesson(), {
+      timeout: 2e3
+    });
+  }, STORE_DELAY_MS);
 }
 
 let dedupePrefer = null;
@@ -24802,7 +24832,27 @@ function vocabSource() {
   return vocabExtras && currentLessonId !== VOCAB_ALL_ID ? rows.concat([ vocabExtras ]) : rows;
 }
 
+let vocabItemsMemo = null;
+
+function vocabItemsSig(c) {
+  return [ c, c.notes, c.notesHtml, c.vocab, c.wordWorld, c.wordLang, c.wordKeys, c.wordSince ];
+}
+
 function lessonVocabItems(cards) {
+  wordDictIndex();
+  const m = vocabItemsMemo;
+  if (m && m.gen === wordDictGen && m.cards.length === cards.length && cards.every((c, i) => vocabItemsSig(c).every((v, j) => v === m.sigs[i][j]))) return m.out.slice();
+  const out = lessonVocabItemsNow(cards);
+  vocabItemsMemo = {
+    gen: wordDictGen,
+    cards: cards.slice(),
+    sigs: cards.map(vocabItemsSig),
+    out: out
+  };
+  return out.slice();
+}
+
+function lessonVocabItemsNow(cards) {
   const seen = new Set;
   const items = [];
   cards.forEach(card => {
@@ -25003,6 +25053,7 @@ function stampNewVocab(card, before) {
   unhideWords(fresh.map(e => e.term || ""));
   const at = vocabStamp();
   if (!card.vocab) card.vocab = {};
+  vocabItemsMemo = null;
   fresh.forEach(e => {
     card.vocab[e.key] = Object.assign(card.vocab[e.key] || newSrsState(), {
       added: at
@@ -25110,6 +25161,13 @@ function vocabSentenceKey(item) {
 const SAME_SENTENCE_GAP = 10;
 
 function spreadSameSentence(list, keyOf, prev = "") {
+  if (list.length <= 400) return spreadSameSentenceNow(list, keyOf, prev);
+  const out = [];
+  for (let i = 0; i < list.length; i += 300) out.push(...spreadSameSentenceNow(list.slice(i, i + 300), keyOf, i ? out.slice(-SAME_SENTENCE_GAP).map(keyOf) : prev));
+  return out;
+}
+
+function spreadSameSentenceNow(list, keyOf, prev = "") {
   const order = new Map, groups = new Map, free = [], out = [], lastPos = new Map;
   list.forEach((x, n) => {
     order.set(x, n);
@@ -25512,7 +25570,23 @@ function noteSentence(item) {
   };
 }
 
+const vocabCtxMemo = new WeakMap;
+
 function vocabContext(item) {
+  const c = item.card, st = c.vocab && c.vocab[item.key], sig = [ c.q, c.a, c.time, c.parts, c.notes, c.notesHtml, st && st.notes, item.term, item.tkey ];
+  let m = vocabCtxMemo.get(c);
+  if (!m) vocabCtxMemo.set(c, m = new Map);
+  const hit = m.get(item.key);
+  if (hit && hit.sig.every((v, i) => v === sig[i])) return Object.assign({}, hit.out);
+  const out = vocabContextNow(item);
+  m.set(item.key, {
+    sig: sig,
+    out: out
+  });
+  return Object.assign({}, out);
+}
+
+function vocabContextNow(item) {
   const pieces = text => (text || "").split(/\n+/).flatMap(line => splitIntoSentences(line).map(s => s.text));
   const whole = card => card.time != null && (card.q || "").trim() ? (card.q || "").replace(/\s*\n+\s*/g, " ").trim() : "";
   const sentenceIn = card => [ whole(card) ].concat(pieces(card.q), pieces(card.a)).map(t => t.trim()).find(t => t && findWordForm(t.normalize("NFC"), item.term));
@@ -26450,6 +26524,7 @@ function smashWordNow(tk) {
     };
     if (it.sub) {
       if (!row.vocab) row.vocab = {};
+      vocabItemsMemo = null;
       row.vocab[it.key] = Object.assign({}, vocabStateOf(it), {
         due: SUB_GONE
       });
@@ -26506,6 +26581,7 @@ function smashUndo() {
     const row = x.o.card, it = x.o.item;
     row.notes = x.notes;
     row.notesHtml = x.notesHtml;
+    vocabItemsMemo = null;
     if (x.st) (row.vocab || (row.vocab = {}))[it.key] = x.st; else if (row.vocab) delete row.vocab[it.key];
     if (x.extra) x.o.lesson.extraWords = x.extra;
     smashSave(x.o, row);
@@ -27456,7 +27532,7 @@ async function trPump() {
   try {
     for (let round = 0; round < 50 && currentView === "vocab" && vocabSession && navigator.onLine; round++) {
       const items = lessonVocabItems(vocabSource()), byKey = new Map(items.map(i => [ i.key, i ]));
-      const need = [ ...new Set(vocabSession.queue.map(k => byKey.get(k)).filter(it => it && !trReady(it)).flatMap(trTexts)) ].filter(t => !trOff(t) && !machineTr(t) && !mtJobs.has(t) && !mtTried.has(t)).slice(0, 8);
+      const need = [ ...new Set(vocabSession.queue.slice(0, 24).map(k => byKey.get(k)).filter(it => it && !trReady(it)).flatMap(trTexts)) ].filter(t => !trOff(t) && !machineTr(t) && !mtJobs.has(t) && !mtTried.has(t)).slice(0, 8);
       if (!need.length) {
         if (trWaiting) setTimeout(() => trWaiting && currentView === "vocab" && renderVocab(), 15e3);
         break;
@@ -28284,13 +28360,13 @@ function renderVocab() {
   let item = items.length && vocabView === "card" ? currentVocabItem() : null;
   if (item && vocabSession && !taskRun) {
     const q = vocabSession.queue, seen = new Set([ ...document.querySelectorAll(".vocab-deck > .vocab-card") ].map(el => el.dataset.lookKey));
-    const ready = k => {
-      const it = items.find(i => i.key === k);
+    const byKey = new Map(items.map(i => [ i.key, i ])), ready = k => {
+      const it = byKey.get(k);
       return !!it && vocabStateOf(it).due <= Date.now() && trReady(it);
     };
     const lift = at => {
       if (!q[at] || seen.has(q[at]) || ready(q[at])) return;
-      const j = q.slice(at + 1).findIndex(k => !seen.has(k) && ready(k));
+      const j = q.slice(at + 1, at + 24).findIndex(k => !seen.has(k) && ready(k));
       if (j >= 0) q.splice(at, 0, q.splice(at + 1 + j, 1)[0]);
     };
     if (!vocabSession.flipped && vocabSession.shownKey !== item.key) lift(0);
@@ -28301,7 +28377,7 @@ function renderVocab() {
   } else trWaiting = false;
   if (item && vocabSession && !trWaiting) {
     vocabSession.shownKey = item.key;
-    const ahead = vocabSession.queue.slice(1, 6).map(k => items.find(i => i.key === k)).filter(it => it && !it.sub).map(it => vocabContext(it).sentence).filter(Boolean);
+    const near = new Set(vocabSession.queue.slice(1, 6)), ahead = items.filter(i => near.has(i.key)).filter(it => it && !it.sub).map(it => vocabContext(it).sentence).filter(Boolean);
     if (ahead.length) mtFetch(ahead);
   }
   const studying = item ? [ item ] : [];
@@ -28950,6 +29026,7 @@ function deleteVocabEntry(item, part, only) {
     stopVocabSound();
     pushDeleteUndo("Deleted card — " + item.term);
     if (!row.vocab) row.vocab = {};
+    vocabItemsMemo = null;
     row.vocab[item.key] = Object.assign({}, vocabStateOf(item), {
       due: SUB_GONE
     });
@@ -29344,6 +29421,7 @@ function gradeVocabItems(items, isAgain, label) {
     const st = vocabStateOf(item);
     const fresh = !st.reps;
     scheduleReview(st, grade, now);
+    vocabItemsMemo = null;
     item.card.vocab[item.key] = st;
     logReview(item.card, "Vocab", grade, now, fresh, item.key);
     retireVocab(item, st);
@@ -29463,6 +29541,7 @@ function gradeListItems(key, isAgain) {
     const st = vocabStateOf(item), fresh = !st.reps;
     scheduleReview(st, grade, now);
     if (!item.card.vocab) item.card.vocab = {};
+    vocabItemsMemo = null;
     item.card.vocab[item.key] = st;
     logReview(item.card, "Vocab", grade, now, fresh, item.key);
     retireVocab(item, st);
