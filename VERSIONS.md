@@ -878,6 +878,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-31 | `9b71137` | Nút Clean up lên đầu tab Clean up, không phải cuộn xuống |
 | LAYOUT-32 | `34e0c97` | Cửa sổ Clean up cách đều 12px, trong nhóm 8px, ô tick thẳng dòng |
 | LAYOUT-33 | `161a427` | Mượt hơn: bỏ blur khi hất màn hình và trên video, cache số Today, lưu và tính trứng lúc rảnh |
+| LAYOUT-34 | `pending` | Vòng tiến trình và tia sét bám đúng nút (cả nút Show/Play ở hàng dưới) |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
