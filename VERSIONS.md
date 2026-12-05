@@ -883,7 +883,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-36 | `b7cae5b` | Vòng tiến trình vẽ cùng nút, hết lệch nửa pixel khi zoom trình duyệt |
 | LAYOUT-37 | `ccc5778` | Popup từ: ô nghĩa nhiều dòng cao lên theo chữ, không tràn khung |
 | LAYOUT-38 | `cd01a63` | Sửa thẻ không còn tự qua thẻ khác (task, từ ở bài khác) |
-| LAYOUT-39 | `pending` | Tối ưu cho thư viện lớn (100k từ): nhớ danh sách từ/câu/tô từ, dịch trước 24 thẻ, lưu khi rảnh |
+| LAYOUT-39 | `d8d599c` | Tối ưu cho thư viện lớn (100k từ): nhớ danh sách từ/câu/tô từ, dịch trước 24 thẻ, lưu khi rảnh |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
