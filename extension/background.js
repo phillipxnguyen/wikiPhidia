@@ -62,7 +62,7 @@ function sameApp(tabUrl, appUrl) {
   }
 }
 
-async function openApp(world) {
+async function openApp(nest) {
   const { appUrl } = await settings();
   const tabs = await chrome.tabs.query({});
   const tab = tabs.find(t => sameApp(t.url, appUrl));
@@ -70,10 +70,10 @@ async function openApp(world) {
     await chrome.tabs.update(tab.id, { active: true });
     await chrome.windows.update(tab.windowId, { focused: true });
     chrome.tabs.sendMessage(tab.id, { type: "flush" }).catch(() => {});
-    if (world) chrome.tabs.sendMessage(tab.id, { type: "world" }).catch(() => {});
+    if (nest) chrome.tabs.sendMessage(tab.id, { type: "nest" }).catch(() => {});
     return;
   }
-  await chrome.tabs.create({ url: appUrl + (world ? "#world" : "") });
+  await chrome.tabs.create({ url: appUrl + (nest ? "#nest" : "") });
 }
 
 async function grabTracks() {
@@ -388,8 +388,8 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     checkUpdate().then(() => reply({ ok: true }));
     return true;
   }
-  if (msg && (msg.type === "openApp" || msg.type === "openWorld")) {
-    openApp(msg.type === "openWorld").then(() => reply({ ok: true }), e => reply({ ok: false, error: String(e) }));
+  if (msg && (msg.type === "openApp" || msg.type === "openNest")) {
+    openApp(msg.type === "openNest").then(() => reply({ ok: true }), e => reply({ ok: false, error: String(e) }));
     return true;
   }
   return false;

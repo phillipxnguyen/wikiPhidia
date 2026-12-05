@@ -1149,6 +1149,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-8 | `d7affdf` | Máy đọc trong Collect: Next ▶ / Auto, tự lấy câu lần lượt từ thư viện, từ điển, Wikipedia, Wiktionary, Wikiquote, Wikinews, Wikisource, Wikivoyage, Wikibooks; nút đọc cho mọi trứng |
 | HATCH-9 | `eacbccf` | ⚡ Tự gom không cần đọc: app tự lấy câu cho mọi trứng (3 trứng một lúc), đủ 50 thì nở thẳng vào New; có thanh tiến độ và Stop |
 | HATCH-10 | `0edc02d` | Bấm bong bóng 🥚 của extension mở thế giới trứng trong app (đưa tab wikiPhidia lên hoặc mở tab mới), giống bong bóng trong app; extension 1.6.90 |
+| HATCH-11 | `pending` | Nút 🥚 hiện ngay khi mở app (cả ở Today); bỏ thế giới nhân vật, bấm 🥚 mở lại Nest; extension 1.6.91 cũng mở Nest |
 
 ### BOOKS: Library · sách từ vựng
 | Mã | Commit | Là gì |
