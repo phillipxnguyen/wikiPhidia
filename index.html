@@ -24577,7 +24577,6 @@ async function initApp() {
   await openDefaultLesson();
   startReaderBridge();
   setTimeout(refreshReadCounts);
-  eggAutoSoon();
   if (location.hash === "#nest") {
     history.replaceState(null, "", location.pathname + location.search);
     setTimeout(() => openNest(""), 600);
@@ -26947,106 +26946,6 @@ let readQuiet = false;
 
 function streamDry(s) {
   return s.local && s.site >= STREAM_SITES.length && (s.x || 0) >= (s.ext || []).length;
-}
-
-const EGG_DRY_KEY = "flashcards.eggDry";
-
-let eggAuto = null, eggAutoHatched = 0;
-
-function eggAutoSoon(wait) {
-  if (eggAuto) return;
-  eggAuto = {
-    tk: ""
-  };
-  new Promise(r => setTimeout(r, wait || 2e4)).then(eggAutoRun).catch(() => {}).finally(() => {
-    eggAuto = null;
-    setTimeout(eggAutoSoon, 6e5);
-  });
-}
-
-function eggAutoToast() {
-  clearTimeout(eggAutoToast.t);
-  eggAutoToast.t = setTimeout(() => {
-    if (!eggAutoHatched) return;
-    showToast(countOf(eggAutoHatched, "word") + " hatched — " + (eggAutoHatched === 1 ? "it's" : "they're") + " in New now");
-    eggAutoHatched = 0;
-  }, 2e4);
-}
-
-function studyBusy() {
-  const pop = document.getElementById("watchPop");
-  return soundStillOn() || !!window.speechSynthesis && speechSynthesis.speaking || currentView === "study" && !!groupState || currentView === "vocab" && vocabView === "card" && vocabStudying || !!watch && !!pop && !pop.hidden;
-}
-
-async function eggQuiet() {
-  for (;;) {
-    await bookSyncQuiet();
-    if (!studyBusy()) return;
-    await new Promise(r => setTimeout(r, 5e3));
-  }
-}
-
-async function eggAutoRun() {
-  const nap = ms => new Promise(r => setTimeout(r, ms));
-  let dry = {};
-  try {
-    dry = JSON.parse(localStorage.getItem(EGG_DRY_KEY) || "{}") || {};
-  } catch {}
-  for (;;) {
-    await eggQuiet();
-    if (nestState.bulk || nestState.stream) {
-      await nap(5e3);
-      continue;
-    }
-    if (!navigator.onLine) return;
-    const day = Date.now() - 864e5, w = huntEggs().filter(x => !(dry[x.tk] > day)).sort((a, b) => readCount(b.tk) - readCount(a.tk))[0];
-    if (!w) return;
-    const tk = w.tk, s = {
-      tk: tk,
-      queue: [],
-      i: -1,
-      site: 0,
-      page: 0,
-      off: 0,
-      local: false,
-      done: false,
-      busy: false,
-      bulk: true
-    }, alive = () => !nestState.bulk && !nestState.stream;
-    eggAuto.tk = tk;
-    if (document.getElementById("nestPop")) nestPaint();
-    while (readCount(tk) < READ_GOAL && !s.done && alive()) {
-      await eggQuiet();
-      if (!alive()) break;
-      s.want = READ_GOAL - readCount(tk) + 4;
-      const before = s.queue.length;
-      await streamFill(s, alive);
-      for (const item of s.queue.slice(s.i + 1)) {
-        if (readCount(tk) >= READ_GOAL) break;
-        readQuiet = true;
-        collectReads(item.t, item.s, tk);
-        readQuiet = false;
-      }
-      s.i = s.queue.length - 1;
-      if (s.queue.length === before && streamDry(s)) s.done = true;
-      refreshReadCounts();
-      if (document.getElementById("nestPop")) nestPaint();
-      await nap(1500);
-    }
-    if (readCount(tk) >= READ_GOAL) {
-      eggAutoHatched++;
-      eggAutoToast();
-      huntStale = true;
-      huntAt = 0;
-      refreshReadCounts();
-    } else if (s.done) {
-      dry[tk] = Date.now();
-      try {
-        localStorage.setItem(EGG_DRY_KEY, JSON.stringify(dry));
-      } catch {}
-    }
-    eggAuto.tk = "";
-  }
 }
 
 async function bulkCollect(tks) {
