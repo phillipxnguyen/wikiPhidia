@@ -888,6 +888,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-41 | `3014ddc` | Import YouTube: nút 简/繁 đổi phụ đề tiếng Trung sang giản thể/phồn thể |
 | LAYOUT-42 | `afc847c` | Delete không còn đơ trước hiệu ứng (Lessons và Vocabulary) |
 | LAYOUT-43 | `fc50863` | Thẻ học căn giữa đúng pixel nguyên (hết lệch 0,5 px) |
+| LAYOUT-44 | `pending` | Lưu/Undo nhẹ (câu trứng lưu riêng), Delete mượt hơn, vòng nghe hết lệch, câu đã bỏ không quay lại |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 

@@ -1438,6 +1438,7 @@ window.onYouTubeIframeAPIReady = function(){
   :is(#btnPlaySequence, #vocabSpeak, #tbShow, .loop-time){transition:background-color .4s ease, border-color .4s ease, color .4s ease;}
   .sound-ring{position:absolute;overflow:visible;pointer-events:none;--ring:var(--accent);animation:ringIn .4s ease;transition:opacity .4s ease;}
   .sound-ring.out{opacity:0;}
+  :is(#btnPlaySequence, #vocabSpeak, #tbShow, .loop-time, button):focus-visible:has(> .sound-ring:not(.out)){outline:none;}
   .sound-wait{animation:zap-jolt .6s steps(1) infinite;}
   @keyframes zap-jolt{0%{transform:translate(1px, 0);}20%{transform:none;}50%{transform:translate(-1px, 0);}70%{transform:none;}}
   .zap{position:absolute;overflow:visible;pointer-events:none;z-index:2;}
@@ -6312,12 +6313,30 @@ let redoStack = [];
 
 let localReviewKeys = [];
 
+function snapJson(v, refs) {
+  return JSON.stringify(v, (k, x) => {
+    if ((k === "reads" || k === "readsNo") && Array.isArray(x)) {
+      refs.push(x);
+      return {
+        "\u0002": refs.length - 1
+      };
+    }
+    return x;
+  });
+}
+
+function snapParse(text, refs) {
+  return JSON.parse(text, (k, x) => x && typeof x === "object" && !Array.isArray(x) && "\u0002" in x && refs ? refs[x["\u0002"]] : x);
+}
+
 function takeSnapshot(label, expiresAt) {
   if (currentView === "vocab") commitVocabEdit();
+  const refs = [];
   return {
-    snapshot: JSON.stringify(rows),
-    extrasSnapshot: JSON.stringify(vocabExtras),
-    virtualExtras: isAllLessons() ? JSON.stringify(virtualExtras) : null,
+    refs: refs,
+    snapshot: snapJson(rows, refs),
+    extrasSnapshot: snapJson(vocabExtras, refs),
+    virtualExtras: isAllLessons() ? snapJson(virtualExtras, refs) : null,
     groupSnapshot: JSON.stringify(groupState || savedGroupState),
     inSession: !!groupState,
     importHistory: JSON.stringify(importHistory),
@@ -6449,9 +6468,9 @@ function restoreFrom(fromStack, toStack, verb) {
     q: r.qHidden,
     a: r.aHidden
   } ]));
-  rows = JSON.parse(entry.snapshot);
-  if (entry.extrasSnapshot !== undefined) vocabExtras = JSON.parse(entry.extrasSnapshot);
-  if (entry.virtualExtras && isAllLessons()) virtualExtras = JSON.parse(entry.virtualExtras);
+  rows = snapParse(entry.snapshot, entry.refs);
+  if (entry.extrasSnapshot !== undefined) vocabExtras = snapParse(entry.extrasSnapshot, entry.refs);
+  if (entry.virtualExtras && isAllLessons()) virtualExtras = snapParse(entry.virtualExtras, entry.refs);
   if (entry.importHistory != null) importHistory = JSON.parse(entry.importHistory);
   if (entry.links != null) {
     lessonLinks = JSON.parse(entry.links);
@@ -8551,10 +8570,30 @@ function shownEl(el) {
   }) : !!el.offsetParent;
 }
 
+function layoutBox(el) {
+  const cs = getComputedStyle(el), px = v => parseFloat(v) || 0;
+  let w = px(cs.width), h = px(cs.height);
+  if (!w || !h || cs.display === "inline") {
+    const r = el.getBoundingClientRect();
+    return {
+      width: r.width,
+      height: r.height
+    };
+  }
+  if (cs.boxSizing !== "border-box") {
+    w += px(cs.paddingLeft) + px(cs.paddingRight) + px(cs.borderLeftWidth) + px(cs.borderRightWidth);
+    h += px(cs.paddingTop) + px(cs.paddingBottom) + px(cs.borderTopWidth) + px(cs.borderBottomWidth);
+  }
+  return {
+    width: w,
+    height: h
+  };
+}
+
 function paintRing(el, p) {
   const now = performance.now();
   if (!el.ringBox || now - el.ringBoxAt > 250) {
-    el.ringBox = el.getBoundingClientRect();
+    el.ringBox = layoutBox(el);
     el.ringEdge = [ el.clientLeft, el.clientTop ];
     el.ringBoxAt = now;
   }
@@ -17458,6 +17497,7 @@ function stormCut(make, box, z, focus) {
       });
     });
   }, at);
+  return at + grow + 20;
 }
 
 function stormAway(parts) {
@@ -17480,7 +17520,7 @@ function stormAway(parts) {
   };
   if (box.r - box.l < 2 || box.b - box.t < 2) return false;
   const radius = Math.min(Math.round(parseFloat(getComputedStyle(shown[0]).borderTopLeftRadius) || 0), 24) + "px";
-  stormCut(() => {
+  return stormCut(() => {
     const stage = document.createElement("div"), sheet = document.createElement("div");
     stage.className = "slice-stage";
     sheet.className = "slice-paper";
@@ -17495,7 +17535,6 @@ function stormAway(parts) {
     shown.forEach(el => stage.appendChild(liveCopy(el)));
     return stage;
   }, box, 1500, false);
-  return true;
 }
 
 function playCut(layer, kind, mark) {
@@ -17512,7 +17551,7 @@ function playCut(layer, kind, mark) {
   };
   if (kind === "cut") {
     const z = Number(getComputedStyle(layer).zIndex) || 940;
-    stormCut(i => {
+    return stormCut(i => {
       if (!i) return layer;
       const copy = layer.cloneNode(true);
       copy.inert = true;
@@ -17542,7 +17581,28 @@ function playCut(layer, kind, mark) {
   }).finished.then(() => done(layer), () => done(layer));
 }
 
+let swipeLater = null;
+
+function swipeFlush() {
+  const job = swipeLater;
+  if (!job) return;
+  swipeLater = null;
+  clearTimeout(job.timer);
+  job.run();
+}
+
+[ "keydown", "pointerdown" ].forEach(t => document.addEventListener(t, swipeFlush, true));
+
+function swipeDefer(run, ms) {
+  const job = {
+    run: run
+  };
+  job.timer = setTimeout(() => swipeLater === job && swipeFlush(), ms);
+  swipeLater = job;
+}
+
 function swipe(parts, dir, update, next, label = dir > 0 ? "Good" : "Again") {
+  swipeFlush();
   const motion = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (motion && !dragGhost && document.documentElement.classList.contains("focus-on")) {
     const layer = cutLayer(parts);
@@ -17555,20 +17615,18 @@ function swipe(parts, dir, update, next, label = dir > 0 ? "Good" : "Again") {
         if (settle) settle();
         if (next) showFromTop(studyAreaTop());
       };
-      if (kind === "cut") {
-        playCut(layer, kind, "");
-        return afterPaint(run);
-      }
+      if (kind === "cut") return swipeDefer(run, playCut(layer, kind, "") || 0);
       run();
       playCut(layer, kind, kind === "lift" ? "字" : kind === "good" ? "✓" : kind === "again" ? "✕" : "");
       return;
     }
   }
   const sliced = motion && label === "Delete";
+  let cutAt = 0;
   if (sliced) {
     if (dragGhost) dragGhost.remove();
     dragGhost = null;
-    stormAway(parts);
+    cutAt = stormAway(parts) || 0;
   }
   const ghost = sliced ? null : dragGhost || (motion ? ghostFor(parts) : null);
   const from = dragGhost && dragGhost.style.transform || "none";
@@ -17594,7 +17652,7 @@ function swipe(parts, dir, update, next, label = dir > 0 ? "Good" : "Again") {
     if (settle) settle();
     if (next) showFromTop(studyAreaTop());
   };
-  if (sliced) return afterPaint(run);
+  if (sliced) return swipeDefer(run, cutAt || 16);
   run();
 }
 
@@ -17602,10 +17660,6 @@ function whenIdle(fn) {
   (window.requestIdleCallback || (f => setTimeout(f, 200)))(() => fn(), {
     timeout: 1500
   });
-}
-
-function afterPaint(fn) {
-  requestAnimationFrame(() => setTimeout(fn, 0));
 }
 
 function keepViewAnchor() {
@@ -18980,7 +19034,7 @@ document.getElementById("colDelim").addEventListener("change", renderImportPrevi
 
 const DB_NAME = "flashcards";
 
-const DB_VERSION = 3;
+const DB_VERSION = 4;
 
 let dbPromise = null;
 
@@ -19008,6 +19062,7 @@ function openDb() {
       });
       if (!db.objectStoreNames.contains("handles")) db.createObjectStore("handles");
       if (!db.objectStoreNames.contains("pdfs")) db.createObjectStore("pdfs");
+      if (!db.objectStoreNames.contains("reads")) db.createObjectStore("reads");
     };
     req.onblocked = () => showBlockedNotice("waiting");
     req.onsuccess = () => {
@@ -19039,13 +19094,109 @@ async function dbTx(store, mode, fn) {
   });
 }
 
+const readsSaved = new Map;
+
+function readsSig(x) {
+  const r = x.r || [], n = x.n || [], last = r[r.length - 1];
+  return r.length + "|" + (last ? last.k + "|" + last.at : "") + "|" + n.length + "|" + (n[n.length - 1] || "");
+}
+
+function stripLessonReads(l) {
+  const rows = new Map, head = l.id + "\u0001";
+  const strip = (c, uid) => {
+    if (!c || !c.vocab) return c;
+    let vocab = null;
+    Object.keys(c.vocab).forEach(k => {
+      const st = c.vocab[k];
+      if (!st || !Array.isArray(st.reads) && !Array.isArray(st.readsNo)) return;
+      if (!vocab) vocab = Object.assign({}, c.vocab);
+      const bare = Object.assign({}, st);
+      delete bare.reads;
+      delete bare.readsNo;
+      vocab[k] = bare;
+      rows.set(head + uid + "\u0001" + k, {
+        r: Array.isArray(st.reads) ? st.reads : null,
+        n: Array.isArray(st.readsNo) ? st.readsNo : null
+      });
+    });
+    return vocab ? Object.assign({}, c, {
+      vocab: vocab
+    }) : c;
+  };
+  const cards = (l.cards || []).map(c => strip(c, c.uid || ""));
+  const out = Object.assign({}, l, {
+    cards: cards
+  });
+  if (l.extraWords) out.extraWords = strip(l.extraWords, "~extra");
+  return {
+    lesson: out,
+    rows: rows
+  };
+}
+
+async function dbPutLesson(l) {
+  const db = await openDb();
+  if (!db) throw new Error("storage unavailable");
+  const {lesson: lesson, rows: rows} = stripLessonReads(l), head = l.id + "\u0001";
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction([ "lessons", "reads" ], "readwrite"), rs = tx.objectStore("reads");
+    tx.objectStore("lessons").put(lesson);
+    rows.forEach((x, key) => {
+      const sig = readsSig(x);
+      if (readsSaved.get(key) === sig) return;
+      readsSaved.set(key, sig);
+      rs.put(x, key);
+    });
+    [ ...readsSaved.keys() ].forEach(key => {
+      if (key.startsWith(head) && !rows.has(key)) {
+        readsSaved.delete(key);
+        rs.delete(key);
+      }
+    });
+    tx.oncomplete = () => resolve();
+    tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error);
+  });
+}
+
+async function dbGetLessons() {
+  const db = await openDb();
+  if (!db) return [];
+  return new Promise(resolve => {
+    const tx = db.transaction([ "lessons", "reads" ], "readonly"), uids = new Map;
+    const a = tx.objectStore("lessons").getAll(), b = tx.objectStore("reads").getAll(), c = tx.objectStore("reads").getAllKeys();
+    tx.oncomplete = () => {
+      const lessons = a.result || [], byId = new Map(lessons.map(l => [ l && l.id, l ]));
+      (c.result || []).forEach((key, i) => {
+        const x = (b.result || [])[i], [id, uid, ...rest] = String(key).split("\u0001"), k = rest.join("\u0001"), l = byId.get(id);
+        if (!l || !x) return;
+        if (!uids.has(id)) uids.set(id, new Map((l.cards || []).map(cd => [ cd.uid || "", cd ])));
+        const card = uid === "~extra" ? l.extraWords : uids.get(id).get(uid);
+        const st = card && card.vocab && card.vocab[k];
+        if (!st) return;
+        if (x.r && !Array.isArray(st.reads)) st.reads = x.r;
+        if (x.n && !Array.isArray(st.readsNo)) st.readsNo = x.n;
+        readsSaved.set(key, readsSig(x));
+      });
+      resolve(lessons);
+    };
+    tx.onerror = tx.onabort = () => resolve([]);
+  });
+}
+
 function dbPut(store, value) {
   cloudNoteWrite(store, value, false);
+  if (store === "lessons" && value && value.id) return dbPutLesson(value);
   return dbTx(store, "readwrite", os => os.put(value));
 }
 
 function dbDelete(store, key, entry) {
   cloudNoteWrite(store, entry || key, true);
+  if (store === "lessons") {
+    const head = key + "\u0001";
+    [ ...readsSaved.keys() ].forEach(k => k.startsWith(head) && readsSaved.delete(k));
+    dbTx("reads", "readwrite", os => os.delete(IDBKeyRange.bound(head, head + "\uffff"))).catch(() => {});
+  }
   return dbTx(store, "readwrite", os => os.delete(key)).catch(() => {});
 }
 
@@ -19745,13 +19896,24 @@ function renderFileNote(behind) {
   setFileNote(parts.length ? parts.join(" · ") : "Not saved to a file yet — click Save or 💾 (Back up) to keep a copy");
 }
 
+function effectsRunning() {
+  return document.getAnimations().some(a => a.playState === "running" && a.effect && a.effect.getTiming().iterations !== Infinity);
+}
+
 function scheduleAutoSave() {
   vocabItemsMemo = null;
   if (!currentLessonId || tabPaused) return;
   clearTimeout(autoSaveDebounceTimer);
   autoSaveDebounceTimer = setTimeout(() => {
-    const t = autoSaveDebounceTimer;
-    (window.requestIdleCallback || (f => setTimeout(f, 0)))(() => autoSaveDebounceTimer === t && saveCurrentLesson(), {
+    const t = autoSaveDebounceTimer, from = Date.now(), idle = window.requestIdleCallback || (f => setTimeout(f, 0));
+    const go = () => {
+      if (autoSaveDebounceTimer !== t) return;
+      if (Date.now() - from < 3e3 && effectsRunning()) return idle(go, {
+        timeout: 500
+      });
+      saveCurrentLesson();
+    };
+    idle(go, {
       timeout: 2e3
     });
   }, STORE_DELAY_MS);
@@ -24694,7 +24856,7 @@ async function initApp() {
   updateThemeButton();
   await claimActiveTab();
   await openDb();
-  library = (await dbGetAll("lessons")).filter(l => l && l.id && Array.isArray(l.cards));
+  library = (await dbGetLessons()).filter(l => l && l.id && Array.isArray(l.cards));
   library.forEach(l => l.cards.forEach(c => {
     if (c.srs && MODES.some(m => c.srs[m] && typeof c.srs[m].streak !== "number")) c.srs = normalizeSrs(c.srs);
     if (c.srs && (c.srs.Listen && c.srs.Listen.reps || c.srs.Write && c.srs.Write.reps)) c.srs = mergeModeSrs(normalizeSrs(c.srs));
@@ -25207,6 +25369,10 @@ function normalizeVocabSrs(vocab) {
         at: Number(x.at) || 0
       }));
       if (reads.length) clean.reads = reads;
+    }
+    if (Array.isArray(st.readsNo)) {
+      const no = st.readsNo.filter(x => typeof x === "string" && x).slice(-300);
+      if (no.length) clean.readsNo = no;
     }
     if (typeof st.notes === "string" && st.notes.trim()) {
       clean.notes = sanitizeHtml(st.notes);
