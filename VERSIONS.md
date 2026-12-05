@@ -880,6 +880,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-33 | `161a427` | Mượt hơn: bỏ blur khi hất màn hình và trên video, cache số Today, lưu và tính trứng lúc rảnh |
 | LAYOUT-34 | `8c7f939` | Vòng tiến trình và tia sét bám đúng nút (cả nút Show/Play ở hàng dưới) |
 | LAYOUT-35 | `04939a4` | Pixel nguyên: cỡ chữ đánh dấu trong câu, dòng chữ popup chuỗi ngày |
+| LAYOUT-36 | `pending` | Vòng tiến trình vẽ cùng nút, hết lệch nửa pixel khi zoom trình duyệt |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
