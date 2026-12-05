@@ -882,7 +882,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-35 | `04939a4` | Pixel nguyên: cỡ chữ đánh dấu trong câu, dòng chữ popup chuỗi ngày |
 | LAYOUT-36 | `b7cae5b` | Vòng tiến trình vẽ cùng nút, hết lệch nửa pixel khi zoom trình duyệt |
 | LAYOUT-37 | `ccc5778` | Popup từ: ô nghĩa nhiều dòng cao lên theo chữ, không tràn khung |
-| LAYOUT-38 | `pending` | Sửa thẻ không còn tự qua thẻ khác (task, từ ở bài khác) |
+| LAYOUT-38 | `cd01a63` | Sửa thẻ không còn tự qua thẻ khác (task, từ ở bài khác) |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
