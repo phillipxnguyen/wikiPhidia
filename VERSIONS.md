@@ -890,7 +890,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-43 | `fc50863` | Thẻ học căn giữa đúng pixel nguyên (hết lệch 0,5 px) |
 | LAYOUT-44 | `c2ef80a` | Lưu/Undo nhẹ (câu trứng lưu riêng), Delete mượt hơn, vòng nghe hết lệch, câu đã bỏ không quay lại |
 | LAYOUT-45 | `1b5d81e` | Lưu bài theo từng phần 200 thẻ, chỉ ghi lại phần có thẻ đổi (bài 4.000 thẻ: ~0,4 s → ~0,1 s) |
-| LAYOUT-46 | `pending` | Lưu bài bị lỗi (đầy bộ nhớ…) thì lần sau ghi lại đủ; xoá phần thừa một lần |
+| LAYOUT-46 | `d796c70` | Lưu bài bị lỗi (đầy bộ nhớ…) thì lần sau ghi lại đủ; xoá phần thừa một lần |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
