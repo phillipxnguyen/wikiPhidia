@@ -19095,7 +19095,7 @@ async function dbTx(store, mode, fn) {
   });
 }
 
-const readsSaved = new Map, chunkSaved = new Map, chunkCount = new Map, CARD_CHUNK = 200;
+const readsSaved = new Map, chunkSaved = new Map, CARD_CHUNK = 200;
 
 function readsSig(x) {
   const r = x.r || [], n = x.n || [], last = r[r.length - 1];
@@ -19152,11 +19152,8 @@ async function dbPutLesson(l) {
       chunkSaved.set(key, sig);
       cs.put(text, key);
     });
-    for (let i = parts.length; i < (chunkCount.get(l.id) || 0); i++) {
-      chunkSaved.delete(chunkKey(l.id, i));
-      cs.delete(chunkKey(l.id, i));
-    }
-    chunkCount.set(l.id, parts.length);
+    [ ...chunkSaved.keys() ].forEach(k => k.startsWith(head) && k >= chunkKey(l.id, parts.length) && chunkSaved.delete(k));
+    cs.delete(IDBKeyRange.bound(chunkKey(l.id, parts.length), head + "\uffff"));
     tx.objectStore("lessons").put(lesson);
     rows.forEach((x, key) => {
       const sig = readsSig(x);
@@ -19170,9 +19167,14 @@ async function dbPutLesson(l) {
         rs.delete(key);
       }
     });
+    const forget = () => {
+      [ ...chunkSaved.keys() ].forEach(k => k.startsWith(head) && chunkSaved.delete(k));
+      [ ...readsSaved.keys() ].forEach(k => k.startsWith(head) && readsSaved.delete(k));
+      reject(tx.error);
+    };
     tx.oncomplete = () => resolve();
-    tx.onerror = () => reject(tx.error);
-    tx.onabort = () => reject(tx.error);
+    tx.onerror = forget;
+    tx.onabort = forget;
   });
 }
 
@@ -19195,7 +19197,6 @@ async function dbGetLessons() {
       lessons.forEach(l => {
         if (!l || !l.chunks) return;
         const list = parts.get(l.id) || [];
-        chunkCount.set(l.id, l.chunks);
         try {
           l.cards = list.slice(0, l.chunks).flatMap(t => t ? JSON.parse(t) : []);
         } catch (err) {
@@ -19232,7 +19233,6 @@ function dbDelete(store, key, entry) {
     const head = key + "\u0001", range = IDBKeyRange.bound(head, head + "\uffff");
     [ ...readsSaved.keys() ].forEach(k => k.startsWith(head) && readsSaved.delete(k));
     [ ...chunkSaved.keys() ].forEach(k => k.startsWith(head) && chunkSaved.delete(k));
-    chunkCount.delete(key);
     dbTx("reads", "readwrite", os => os.delete(range)).catch(() => {});
     dbTx("chunks", "readwrite", os => os.delete(range)).catch(() => {});
   }
