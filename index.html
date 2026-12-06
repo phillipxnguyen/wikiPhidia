@@ -12223,11 +12223,10 @@ function foldWithMap(text) {
 
 const termPrep = new Map;
 
-function termSpans(folded, raw) {
-  const spans = [];
+function termPrepOf(raw) {
   let prep = termPrep.get(raw || "");
   if (!prep) {
-    if (termPrep.size > 50000) termPrep.clear();
+    if (termPrep.size > 2e5) termPrep.clear();
     const t = (raw || "").replace(/\p{P}+/gu, " ").replace(/\s+/g, " ").trim(), chars = Array.from(t);
     prep = {
       term: t,
@@ -12236,7 +12235,43 @@ function termSpans(folded, raw) {
     };
     termPrep.set(raw || "", prep);
   }
-  const {term: term, first: first, last: last} = prep;
+  return prep;
+}
+
+const termListMemo = new WeakMap;
+
+function termList(terms) {
+  let list = termListMemo.get(terms);
+  if (!list) {
+    list = [];
+    const by = new Map;
+    terms.forEach((entries, key) => {
+      const t = termPrepOf(key).term;
+      if (t) {
+        const head = t.slice(0, 2);
+        if (by.has(head)) by.get(head).push(list.length); else by.set(head, [ list.length ]);
+      }
+      list.push(key, entries, t);
+    });
+    list.by = by;
+    termListMemo.set(terms, list);
+  }
+  return list;
+}
+
+function termsIn(list, folded) {
+  const at = new Set;
+  for (let p = 0; p < folded.length; p++) {
+    const a = list.by.get(folded[p]), b = list.by.get(folded.substr(p, 2));
+    if (a) for (let i = 0; i < a.length; i++) at.add(a[i]);
+    if (b) for (let i = 0; i < b.length; i++) at.add(b[i]);
+  }
+  return [ ...at ].sort((x, y) => x - y);
+}
+
+function termSpans(folded, raw) {
+  const spans = [];
+  const {term: term, first: first, last: last} = termPrepOf(raw);
   if (!term || folded.indexOf(term) < 0) return spans;
   for (let at = folded.indexOf(term); at !== -1; at = folded.indexOf(term, at + 1)) {
     const end = at + term.length;
@@ -12372,21 +12407,36 @@ function vocabLookupSig() {
   return currentLessonId + "\u0001" + studyLang + "\u0001" + cardsWordSig(vocabSource()) + "\u0001" + sortedLibrary().map(l => l.id + ":" + (l.studyLang || "") + ":" + (bookHidden(l) ? 1 : 0) + ":" + l.cards.length + ":" + cardsWordSig(l.cards) + ":" + (l.extraWords ? cardWordSig(l.extraWords) : 0)).join("|");
 }
 
-const termPairsMemo = new WeakMap;
+const termPairsMemo = new WeakMap, cardPairsMemo = new WeakMap;
 
 function termPairs(cards, lesson, lang) {
   const x = cards.length > 1 ? cardsWordSig(cards) : null, m = x !== null && termPairsMemo.get(cards);
   if (m && m.x === x && m.lesson === lesson && m.lang === lang) return m.pairs;
   const pairs = [];
-  cards.forEach(card => vocabEntriesOf(card).forEach(e => {
-    const key = foldVocab(e.term);
-    if (key) pairs.push(key, {
-      term: e.term,
-      world: wordWorldOf(e.term, lang),
-      card: card,
-      lesson: lesson
-    });
-  }));
+  cards.forEach(card => {
+    const c = cardPairsMemo.get(card), y = cardWordSig(card);
+    let got = c && c.x === y && c.lesson === lesson && c.lang === lang && c.vocab === card.vocab ? c.pairs : null;
+    if (!got) {
+      got = [];
+      vocabEntriesOf(card).forEach(e => {
+        const key = foldVocab(e.term);
+        if (key) got.push(key, {
+          term: e.term,
+          world: wordWorldOf(e.term, lang),
+          card: card,
+          lesson: lesson
+        });
+      });
+      cardPairsMemo.set(card, {
+        x: y,
+        lesson: lesson,
+        lang: lang,
+        vocab: card.vocab,
+        pairs: got
+      });
+    }
+    for (let i = 0; i < got.length; i++) pairs.push(got[i]);
+  });
   if (x !== null) termPairsMemo.set(cards, {
     x: x,
     lesson: lesson,
@@ -12394,6 +12444,21 @@ function termPairs(cards, lesson, lang) {
     pairs: pairs
   });
   return pairs;
+}
+
+function warmWordLookups(list) {
+  (window.requestIdleCallback || setTimeout)(d => {
+    const until = performance.now() + Math.min(40, d && d.timeRemaining ? Math.max(8, d.timeRemaining()) : 16);
+    while (list.length && performance.now() < until) {
+      const l = list.shift();
+      if (!library.includes(l) || isVirtualId(l.id) || l.id === currentLessonId) continue;
+      cardsWordSig(l.cards);
+      termPairs(lessonCardsWithExtras(l), l, l.studyLang);
+    }
+    if (list.length) warmWordLookups(list);
+  }, {
+    timeout: 5e3
+  });
 }
 
 function vocabLookup() {
@@ -12473,10 +12538,12 @@ function highlightVocabInHtml(html, excludeId, extraTerms, onlyKeys) {
     const text = textNode.nodeValue;
     if (!text.trim()) return;
     const fold = foldWithMap(text);
-    const words = [];
-    terms.forEach((entries, key) => {
-      if (onlyKeys && !onlyKeys.has(key)) return;
-      if (!entries.some(e => worldFits(e.world, tw))) return;
+    const words = [], list = termList(terms);
+    for (const i of termsIn(list, fold.folded)) {
+      const key = list[i], entries = list[i + 1];
+      if (fold.folded.indexOf(list[i + 2]) < 0) continue;
+      if (onlyKeys && !onlyKeys.has(key)) continue;
+      if (!entries.some(e => worldFits(e.world, tw))) continue;
       termSpans(fold.folded, key).forEach(span => {
         const a = fold.map[span[0]], b = fold.map[span[1]];
         if (a < b) words.push({
@@ -12487,7 +12554,7 @@ function highlightVocabInHtml(html, excludeId, extraTerms, onlyKeys) {
           hit: entries.some(e => e.card !== exclude)
         });
       });
-    });
+    }
     if (!words.length) return;
     const cuts = Array.from(new Set([ 0, text.length ].concat(...words.map(w => [ w.a, w.b ])))).sort((x, y) => x - y);
     const frag = document.createDocumentFragment();
@@ -16740,10 +16807,21 @@ function mixNext() {
   if (isAllLessons() && taskRun && taskRun.queue) taskAdvance();
 }
 
+const savedCardJson = new WeakMap;
+
 function saveVirtualLesson() {
-  const changed = new Map;
+  const changed = new Map, byId = new Map(library.map(l => [ l.id, l ])), spots = new Map;
+  const spotOf = (lesson, uid) => {
+    if (!spots.has(lesson.id)) {
+      const m = new Map;
+      lesson.cards.forEach((c, i) => m.has(c.uid) || m.set(c.uid, i));
+      spots.set(lesson.id, m);
+    }
+    const i = spots.get(lesson.id).get(uid);
+    return i === undefined ? -1 : i;
+  };
   rows.forEach(r => {
-    const lesson = changed.get(r.srcLessonId) || library.find(l => l.id === r.srcLessonId);
+    const lesson = changed.get(r.srcLessonId) || byId.get(r.srcLessonId);
     if (!lesson) return;
     if (r.uid === EXTRA_UID) {
       const extra = serializeExtras(r);
@@ -16755,10 +16833,13 @@ function saveVirtualLesson() {
       changed.get(lesson.id).extraWords = extra ? normalizeExtras(extra) : null;
       return;
     }
-    const i = lesson.cards.findIndex(c => c.uid === r.uid);
-    if (i === -1) return;
-    const card = JSON.parse(JSON.stringify(serializeCard(r)));
-    if (JSON.stringify(lesson.cards[i]) === JSON.stringify(card)) return;
+    const i = spotOf(lesson, r.uid);
+    if (i === -1 || lesson.cards[i].uid !== r.uid) return;
+    const text = JSON.stringify(serializeCard(r)), was = lesson.cards[i];
+    if (!savedCardJson.has(was)) savedCardJson.set(was, JSON.stringify(was));
+    if (savedCardJson.get(was) === text) return;
+    const card = JSON.parse(text);
+    savedCardJson.set(card, text);
     if (!changed.has(lesson.id)) changed.set(lesson.id, Object.assign({}, lesson, {
       cards: lesson.cards.slice(),
       updatedAt: Date.now()
@@ -21631,7 +21712,7 @@ function showView(view) {
   if (view === "vocab") renderVocab();
   fitAllTextareas();
   if (view === "add") renderAddView();
-  if (view === "vocab" && currentLessonId === VOCAB_ALL_ID) lessonListSoon(); else renderLessonList();
+  if (view === "vocab" && changed) lessonListSoon(); else renderLessonList();
   syncTheater();
   if (changed) window.scrollTo(0, 0);
 }
@@ -25013,6 +25094,7 @@ async function initApp() {
   await openDefaultLesson();
   startReaderBridge();
   setTimeout(refreshReadCounts);
+  warmWordLookups(library.slice());
   if (location.hash === "#nest") {
     history.replaceState(null, "", location.pathname + location.search);
     setTimeout(() => openNest(""), 600);
@@ -26027,13 +26109,22 @@ function noteSentence(item) {
 
 const vocabCtxMemo = new WeakMap;
 
+const ctxTextMemo = new Map;
+
 function vocabContext(item) {
   const c = item.card, st = c.vocab && c.vocab[item.key], sig = [ c.q, c.a, c.time, c.parts, c.notes, c.notesHtml, st && st.notes, item.term, item.tkey ];
   let m = vocabCtxMemo.get(c);
   if (!m) vocabCtxMemo.set(c, m = new Map);
   const hit = m.get(item.key);
   if (hit && hit.sig.every((v, i) => v === sig[i])) return Object.assign({}, hit.out);
-  const out = vocabContextNow(item);
+  const text = [ item.key, item.term, item.tkey, c.q, c.a, c.time, c.parts ? JSON.stringify(c.parts) : "", c.notes, c.notesHtml, st && st.notes ].join("\u0001"), same = ctxTextMemo.get(text);
+  const out = same ? Object.assign({}, same, {
+    card: c
+  }) : vocabContextNow(item);
+  if (!same && out.card === c) {
+    if (ctxTextMemo.size >= 2e5) ctxTextMemo.clear();
+    ctxTextMemo.set(text, out);
+  }
   m.set(item.key, {
     sig: sig,
     out: out
@@ -26232,6 +26323,10 @@ function readsDirty() {
 const readTkMemo = new Map;
 
 function readTk(k) {
+  if (k.charCodeAt(0) !== 120 || k.charCodeAt(1) !== 58) {
+    const at = k.indexOf("\u0001");
+    return at < 0 ? k : k.slice(0, at);
+  }
   let out = readTkMemo.get(k);
   if (out !== undefined) return out;
   out = k.startsWith("x:") ? subParentKey(k) : k.split("\u0001")[0];
@@ -26534,15 +26629,22 @@ const READ_SPOTS = [ [ "#watchPop .w-capline", "video" ], [ "#watchPop .w-row", 
 
 let huntIdle = 0;
 
+function huntWarm(list) {
+  return (window.requestIdleCallback || setTimeout)(d => {
+    const until = performance.now() + Math.min(40, d && d.timeRemaining ? Math.max(8, d.timeRemaining()) : 16);
+    while (list.length && performance.now() < until) lessonHuntRows(list.shift());
+    if (list.length) return huntIdle = huntWarm(list);
+    huntIdle = 0;
+    huntWords();
+  }, {
+    timeout: 4e3
+  });
+}
+
 function readSample() {
   if (document.hidden || !currentLessonId && !library.length) return;
   if (huntList && huntLesson !== currentLessonId) {
-    if (!huntIdle) huntIdle = (window.requestIdleCallback || setTimeout)(() => {
-      huntIdle = 0;
-      huntWords();
-    }, {
-      timeout: 4e3
-    });
+    if (!huntIdle) huntIdle = huntWarm(library.filter(l => !isVirtualId(l.id) && l.id !== currentLessonId && !bookHidden(l)));
     return;
   }
   if (!huntEggs().length) return;
