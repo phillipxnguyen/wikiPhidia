@@ -11556,8 +11556,24 @@ function cleanPunct(text) {
   return String(text ?? "").split("\n").map(line => stripJunk(line).trim()).join("\n").trim();
 }
 
+const boldNotesMemo = new Map, cleanHtmlMemo = new Map, sanitizeMemo = new Map, plainTextMemo = new Map;
+
+function memoText(map, key, fn) {
+  let v = map.get(key);
+  if (v === undefined) {
+    v = fn();
+    if (map.size >= 2e4) map.clear();
+    map.set(key, v);
+  }
+  return v;
+}
+
 function cleanPunctHtml(html) {
   if (!html) return html;
+  return memoText(cleanHtmlMemo, html, () => cleanPunctHtmlNow(html));
+}
+
+function cleanPunctHtmlNow(html) {
   const box = document.createElement("div");
   box.innerHTML = html;
   const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
@@ -11587,6 +11603,10 @@ function tidyTextNodes(root) {
 
 function sanitizeHtml(html, newlines) {
   if (!html) return "";
+  return memoText(sanitizeMemo, (newlines || "") + "\u0001" + html, () => sanitizeHtmlNow(html, newlines));
+}
+
+function sanitizeHtmlNow(html, newlines) {
   const tpl = document.createElement("template");
   tpl.innerHTML = html;
   (function clean(parent) {
@@ -11658,6 +11678,11 @@ function pastedHtml(e) {
 }
 
 function plainTextOf(html, lineBreak = "\n") {
+  if (!html) return "";
+  return memoText(plainTextMemo, lineBreak + "\u0001" + html, () => plainTextNow(html, lineBreak));
+}
+
+function plainTextNow(html, lineBreak) {
   const box = document.createElement("div");
   box.innerHTML = html || "";
   box.querySelectorAll("br").forEach(br => br.replaceWith("\n"));
@@ -12291,23 +12316,6 @@ function findWordForm(text, term) {
   return m ? [ fold.map[m.index], fold.map[m.index + m[0].length] ] : null;
 }
 
-function vocabCardEntries() {
-  const entries = [];
-  const taken = new Set;
-  const add = (card, lesson) => {
-    const id = (lesson ? lesson.id : "") + "\u0001" + card.uid;
-    if (taken.has(id)) return;
-    taken.add(id);
-    entries.push({
-      card: card,
-      lesson: lesson
-    });
-  };
-  if (isVirtualLesson()) rows.forEach(c => add(c, library.find(l => l.id === c.srcLessonId) || null)); else if (!library.some(l => l.id === currentLessonId)) vocabSource().forEach(c => add(c, null));
-  sortedLibrary().filter(l => l.id === currentLessonId || !bookHidden(l)).forEach(l => (l.id === currentLessonId ? vocabSource() : lessonCardsWithExtras(l)).forEach(c => add(c, l)));
-  return entries;
-}
-
 let vocabLookupCache = null;
 
 let vocabLookupChecked = false;
@@ -12331,14 +12339,61 @@ function cardWordSig(c) {
   return h.x;
 }
 
+const cardsSigMemo = new WeakMap;
+
 function cardsWordSig(cards) {
+  const m = cardsSigMemo.get(cards);
+  if (m && m.f.length === cards.length * 5) {
+    const f = m.f;
+    let same = true;
+    for (let i = 0, j = 0; i < cards.length; i++, j += 5) {
+      const c = cards[i];
+      if (f[j] !== c || f[j + 1] !== c.q || f[j + 2] !== c.notes || f[j + 3] !== c.notesHtml || f[j + 4] !== c.uid) {
+        same = false;
+        break;
+      }
+    }
+    if (same) return m.x;
+  }
   let x = 0;
-  cards.forEach(c => x = x * 31 + cardWordSig(c) | 0);
+  const f = [];
+  cards.forEach(c => {
+    x = x * 31 + cardWordSig(c) | 0;
+    f.push(c, c.q, c.notes, c.notesHtml, c.uid);
+  });
+  cardsSigMemo.set(cards, {
+    f: f,
+    x: x
+  });
   return x;
 }
 
 function vocabLookupSig() {
   return currentLessonId + "\u0001" + studyLang + "\u0001" + cardsWordSig(vocabSource()) + "\u0001" + sortedLibrary().map(l => l.id + ":" + (l.studyLang || "") + ":" + (bookHidden(l) ? 1 : 0) + ":" + l.cards.length + ":" + cardsWordSig(l.cards) + ":" + (l.extraWords ? cardWordSig(l.extraWords) : 0)).join("|");
+}
+
+const termPairsMemo = new WeakMap;
+
+function termPairs(cards, lesson, lang) {
+  const x = cards.length > 1 ? cardsWordSig(cards) : null, m = x !== null && termPairsMemo.get(cards);
+  if (m && m.x === x && m.lesson === lesson && m.lang === lang) return m.pairs;
+  const pairs = [];
+  cards.forEach(card => vocabEntriesOf(card).forEach(e => {
+    const key = foldVocab(e.term);
+    if (key) pairs.push(key, {
+      term: e.term,
+      world: wordWorldOf(e.term, lang),
+      card: card,
+      lesson: lesson
+    });
+  }));
+  if (x !== null) termPairsMemo.set(cards, {
+    x: x,
+    lesson: lesson,
+    lang: lang,
+    pairs: pairs
+  });
+  return pairs;
 }
 
 function vocabLookup() {
@@ -12348,17 +12403,25 @@ function vocabLookup() {
   const sig = vocabLookupSig();
   const source = vocabSource();
   if (!vocabLookupCache || vocabLookupCache.sig !== sig || vocabLookupCache.source.length !== source.length || vocabLookupCache.source.some((r, i) => r !== source[i])) {
-    const cards = vocabCardEntries();
-    const terms = new Map;
-    cards.forEach(entry => vocabEntriesOf(entry.card).forEach(e => {
-      const key = foldVocab(e.term);
-      if (!key) return;
-      if (!terms.has(key)) terms.set(key, []);
-      terms.get(key).push(Object.assign({
-        term: e.term,
-        world: wordWorldOf(e.term, entry.lesson ? entry.lesson.id === currentLessonId ? studyLang : entry.lesson.studyLang : studyLang)
-      }, entry));
-    }));
+    const terms = new Map, taken = new Set, from = new Set, byId = new Map(library.map(l => [ l.id, l ]));
+    const langOf = l => l ? l.id === currentLessonId ? studyLang : l.studyLang : studyLang;
+    const put = (pairs, skip) => {
+      for (let i = 0; i < pairs.length; i += 2) {
+        const e = pairs[i + 1];
+        if (skip && taken.has(skip + e.card.uid)) continue;
+        const list = terms.get(pairs[i]);
+        if (list) list.push(e); else terms.set(pairs[i], [ e ]);
+      }
+    };
+    const own = (c, l) => {
+      const id = (l ? l.id : "") + "\u0001" + c.uid;
+      if (taken.has(id)) return;
+      taken.add(id);
+      if (l) from.add(l.id);
+      put(termPairs([ c ], l, langOf(l)));
+    };
+    if (isVirtualLesson()) rows.forEach(c => own(c, byId.get(c.srcLessonId) || null)); else if (!byId.has(currentLessonId)) source.forEach(c => own(c, null));
+    sortedLibrary().filter(l => l.id === currentLessonId || !bookHidden(l)).forEach(l => put(termPairs(l.id === currentLessonId ? source : lessonCardsWithExtras(l), l, langOf(l)), from.has(l.id) && l.id + "\u0001"));
     vocabLookupCache = {
       sig: sig,
       source: source,
@@ -19095,7 +19158,7 @@ async function dbTx(store, mode, fn) {
   });
 }
 
-const readsSaved = new Map, chunkSaved = new Map, CARD_CHUNK = 200;
+const readsSaved = new Map, chunkSaved = new Map, readsOld = new Set, CARD_CHUNK = 200;
 
 function readsSig(x) {
   const r = x.r || [], n = x.n || [], last = r[r.length - 1];
@@ -19116,28 +19179,39 @@ function noReads(k, x) {
   return k === "reads" || k === "readsNo" ? undefined : x;
 }
 
-function lessonReadRows(l) {
-  const rows = new Map, head = l.id + "\u0001";
-  const scan = (c, uid) => c && c.vocab && Object.keys(c.vocab).forEach(k => {
+function lessonReadChunks(l) {
+  const out = new Map;
+  const scan = (c, at, uid) => c && c.vocab && Object.keys(c.vocab).forEach(k => {
     const st = c.vocab[k];
-    if (st && (Array.isArray(st.reads) || Array.isArray(st.readsNo))) rows.set(head + uid + "\u0001" + k, {
+    if (!st || !Array.isArray(st.reads) && !Array.isArray(st.readsNo)) return;
+    if (!out.has(at)) out.set(at, {});
+    out.get(at)[uid + "\u0001" + k] = {
       r: Array.isArray(st.reads) ? st.reads : null,
       n: Array.isArray(st.readsNo) ? st.readsNo : null
-    });
+    };
   });
-  (l.cards || []).forEach(c => scan(c, c.uid || ""));
-  scan(l.extraWords, "~extra");
-  return rows;
+  (l.cards || []).forEach((c, i) => scan(c, readChunkKey(l.id, Math.floor(i / CARD_CHUNK)), c.uid || ""));
+  scan(l.extraWords, readChunkKey(l.id, -1), "~extra");
+  return out;
+}
+
+function readChunkSig(m) {
+  return textSig(Object.keys(m).map(k => k + "|" + readsSig(m[k])).join("\n"));
 }
 
 function chunkKey(id, i) {
   return id + "\u0001" + String(i).padStart(5, "0");
 }
 
+function readChunkKey(id, i) {
+  return id + "\u0001\u0002" + (i < 0 ? "-" : String(i).padStart(5, "0"));
+}
+
 async function dbPutLesson(l) {
   const db = await openDb();
   if (!db) throw new Error("storage unavailable");
-  const rows = lessonReadRows(l), head = l.id + "\u0001", cards = l.cards || [], parts = [];
+  if (!document.hidden) await new Promise(r => setTimeout(r, 0));
+  const reads = lessonReadChunks(l), head = l.id + "\u0001", cards = l.cards || [], parts = [];
   for (let i = 0; i < cards.length; i += CARD_CHUNK) parts.push(JSON.stringify(cards.slice(i, i + CARD_CHUNK), noReads));
   const lesson = Object.assign({}, l, {
     cards: [],
@@ -19153,25 +19227,28 @@ async function dbPutLesson(l) {
       cs.put(text, key);
     });
     [ ...chunkSaved.keys() ].forEach(k => k.startsWith(head) && k >= chunkKey(l.id, parts.length) && chunkSaved.delete(k));
-    cs.delete(IDBKeyRange.bound(chunkKey(l.id, parts.length), head + "\uffff"));
+    cs.delete(IDBKeyRange.bound(chunkKey(l.id, parts.length), head + "￿"));
     tx.objectStore("lessons").put(lesson);
-    rows.forEach((x, key) => {
-      const sig = readsSig(x);
+    reads.forEach((m, key) => {
+      const sig = readChunkSig(m);
       if (readsSaved.get(key) === sig) return;
       readsSaved.set(key, sig);
-      rs.put(x, key);
+      rs.put(JSON.stringify(m), key);
     });
     [ ...readsSaved.keys() ].forEach(key => {
-      if (key.startsWith(head) && !rows.has(key)) {
+      if (key.startsWith(head) && !reads.has(key)) {
         readsSaved.delete(key);
         rs.delete(key);
       }
     });
+    if (!readsOld.has(l.id)) rs.delete(IDBKeyRange.bound(head + "\u0003", head + "￿"));
     const forget = () => {
       [ ...chunkSaved.keys() ].forEach(k => k.startsWith(head) && chunkSaved.delete(k));
       [ ...readsSaved.keys() ].forEach(k => k.startsWith(head) && readsSaved.delete(k));
+      readsOld.delete(l.id);
       reject(tx.error);
     };
+    readsOld.add(l.id);
     tx.oncomplete = () => resolve();
     tx.onerror = forget;
     tx.onabort = forget;
@@ -19204,8 +19281,8 @@ async function dbGetLessons() {
         }
         delete l.chunks;
       });
-      (c.result || []).forEach((key, i) => {
-        const x = (b.result || [])[i], [id, uid, ...rest] = String(key).split("\u0001"), k = rest.join("\u0001"), l = byId.get(id);
+      const merge = (id, uid, k, x) => {
+        const l = byId.get(id);
         if (!l || !x) return;
         if (!uids.has(id)) uids.set(id, new Map((l.cards || []).map(cd => [ cd.uid || "", cd ])));
         const card = uid === "~extra" ? l.extraWords : uids.get(id).get(uid);
@@ -19213,7 +19290,21 @@ async function dbGetLessons() {
         if (!st) return;
         if (x.r && !Array.isArray(st.reads)) st.reads = x.r;
         if (x.n && !Array.isArray(st.readsNo)) st.readsNo = x.n;
-        readsSaved.set(key, readsSig(x));
+      };
+      (c.result || []).forEach((key, i) => {
+        const x = (b.result || [])[i], [id, uid, ...rest] = String(key).split("\u0001");
+        if (uid && uid[0] === "\u0002") {
+          let m = null;
+          try {
+            m = typeof x === "string" ? JSON.parse(x) : null;
+          } catch (err) {}
+          if (!m) return;
+          Object.keys(m).forEach(wk => {
+            const at = wk.indexOf("\u0001");
+            merge(id, wk.slice(0, at), wk.slice(at + 1), m[wk]);
+          });
+          readsSaved.set(key, readChunkSig(m));
+        } else merge(id, uid, rest.join("\u0001"), x);
       });
       resolve(lessons);
     };
@@ -19331,10 +19422,12 @@ function normalizeCard(c) {
   };
   liftNoteTranslation(card);
   if (card.notesHtml && /[:：=＝]/.test(card.notes || card.notesHtml)) {
-    const box = document.createElement("div");
-    box.innerHTML = card.notesHtml;
-    boldNoteWords(box);
-    const html = sanitizeHtml(flatVocabLists(box.innerHTML));
+    const html = memoText(boldNotesMemo, card.notesHtml, () => {
+      const box = document.createElement("div");
+      box.innerHTML = card.notesHtml;
+      boldNoteWords(box);
+      return sanitizeHtml(flatVocabLists(box.innerHTML));
+    });
     if (html !== card.notesHtml) {
       card.notesHtml = html;
       card.notes = plainTextOf(html, "\n");
@@ -21331,7 +21424,16 @@ function lessonTileBar(c) {
   return `<span class="lesson-tile-bar">${part("new", c.fresh)}${part("due", c.due)}${part("later", later)}${part("done", c.done)}</span>`;
 }
 
-let lessonListLate = false;
+let lessonListLate = false, lessonListIdle = false, vocabViewNext = null;
+
+function lessonListSoon() {
+  if (lessonListIdle) return;
+  lessonListIdle = true;
+  whenIdle(() => {
+    lessonListIdle = false;
+    renderLessonList();
+  });
+}
 
 function lessonListOff() {
   return !document.getElementById("lessonList").getClientRects().length;
@@ -21487,6 +21589,10 @@ function showView(view) {
   if (changed) stopAllSound();
   currentView = view;
   if (changed && (view === "study" || view === "vocab")) showListModes();
+  if (vocabViewNext && view === "vocab") {
+    if (vocabView !== vocabViewNext) commitVocabEdit();
+    vocabView = vocabViewNext;
+  }
   if (changed) {
     hideSessionCompletePanel();
     document.getElementById("vocabStage").innerHTML = "";
@@ -21525,7 +21631,7 @@ function showView(view) {
   if (view === "vocab") renderVocab();
   fitAllTextareas();
   if (view === "add") renderAddView();
-  renderLessonList();
+  if (view === "vocab" && currentLessonId === VOCAB_ALL_ID) lessonListSoon(); else renderLessonList();
   syncTheater();
   if (changed) window.scrollTo(0, 0);
 }
@@ -25122,14 +25228,28 @@ function serializeExtras(x) {
   } : null;
 }
 
+const extrasMemo = new WeakMap;
+
 function lessonCardsWithExtras(lesson) {
-  return lesson.extraWords ? lesson.cards.concat([ Object.assign({
+  const x = lesson.extraWords;
+  if (!x) return lesson.cards;
+  const m = extrasMemo.get(lesson), keys = Object.keys(x), cards = lesson.cards;
+  if (m && m.x === x && m.arr.length === cards.length + 1 && keys.length === m.n && keys.every(k => m.copy[k] === x[k]) && cards.every((c, i) => m.arr[i] === c)) return m.arr;
+  const copy = Object.assign({
     q: "",
     a: "",
     time: null
-  }, lesson.extraWords, {
+  }, x, {
     uid: EXTRA_UID
-  }) ]) : lesson.cards;
+  });
+  const arr = cards.concat([ copy ]);
+  extrasMemo.set(lesson, {
+    x: x,
+    copy: copy,
+    n: keys.length,
+    arr: arr
+  });
+  return arr;
 }
 
 function vocabSource() {
@@ -25142,17 +25262,48 @@ function vocabItemsSig(c) {
   return [ c, c.notes, c.notesHtml, c.vocab, c.wordWorld, c.wordLang, c.wordKeys, c.wordSince ];
 }
 
+const vocabItemsMemos = new WeakMap;
+
+function vocabStateSig(cards) {
+  let h = 0, n = 0;
+  cards.forEach(c => {
+    const v = c.vocab;
+    if (v) for (const k in v) {
+      const st = v[k];
+      n++;
+      h = Math.imul(h, 31) + k.length + (st ? (st.added || 0) + (st.due >= SUB_GONE ? 7 : 1) : 0) | 0;
+    }
+  });
+  return n + ":" + h;
+}
+
+function vocabItemsFits(m, cards) {
+  if (!m || m.gen !== wordDictGen || m.cards.length !== cards.length) return false;
+  const f = m.sigs;
+  for (let i = 0, j = 0; i < cards.length; i++, j += 8) {
+    const c = cards[i];
+    if (f[j] !== c || f[j + 1] !== c.notes || f[j + 2] !== c.notesHtml || f[j + 3] !== c.vocab || f[j + 4] !== c.wordWorld || f[j + 5] !== c.wordLang || f[j + 6] !== c.wordKeys || f[j + 7] !== c.wordSince) return false;
+  }
+  return true;
+}
+
 function lessonVocabItems(cards) {
   wordDictIndex();
-  const m = vocabItemsMemo;
-  if (m && m.gen === wordDictGen && m.cards.length === cards.length && cards.every((c, i) => vocabItemsSig(c).every((v, j) => v === m.sigs[i][j]))) return m.out.slice();
+  if (vocabItemsFits(vocabItemsMemo, cards)) return vocabItemsMemo.out.slice();
+  const st = vocabStateSig(cards), w = vocabItemsMemos.get(cards);
+  if (vocabItemsFits(w, cards) && w.st === st) {
+    vocabItemsMemo = w;
+    return w.out.slice();
+  }
   const out = lessonVocabItemsNow(cards);
   vocabItemsMemo = {
     gen: wordDictGen,
     cards: cards.slice(),
-    sigs: cards.map(vocabItemsSig),
+    sigs: cards.flatMap(vocabItemsSig),
+    st: st,
     out: out
   };
+  vocabItemsMemos.set(cards, vocabItemsMemo);
   return out.slice();
 }
 
@@ -26265,11 +26416,19 @@ function huntWords() {
     w.lang = langCode(w.term) || studyLang || "en";
   });
   huntList = [ ...by.values() ].filter(w => w.fresh && w.owners.length);
-  huntList.forEach(w => w.sents.forEach(s => readCount(w.tk) < READ_GOAL && addRead(w, s, "card")));
+  huntList.forEach(w => w.sents.forEach(s => {
+    const k = w.tk + "\u0001" + s;
+    if (huntTried.has(k) || readCount(w.tk) >= READ_GOAL) return;
+    if (huntTried.size >= 5e5) huntTried.clear();
+    huntTried.add(k);
+    addRead(w, s, "card");
+  }));
   return huntList;
 }
 
 let readVer = 0, eggsMemo = null;
+
+const huntTried = new Set;
 
 function huntEggs() {
   const list = huntWords(), idx = readIndex();
@@ -36856,7 +37015,9 @@ function fitTextarea(el) {
 }
 
 function fitAllTextareas() {
-  document.querySelectorAll("textarea.autofit").forEach(fitTextarea);
+  const els = [ ...document.querySelectorAll("textarea.autofit") ].filter(el => el.offsetParent);
+  els.forEach(el => el.style.height = "auto");
+  els.map(el => el.scrollHeight + (el.offsetHeight - el.clientHeight)).forEach((h, i) => els[i].style.height = h + "px");
 }
 
 document.addEventListener("input", e => {
@@ -40400,7 +40561,7 @@ function troubleWords(items) {
   return items.filter(i => vocabStateOf(i).lapses > 0).sort((a, b) => vocabStateOf(b).lapses - vocabStateOf(a).lapses).filter(i => !seen.has(i.tkey) && seen.add(i.tkey));
 }
 
-function openWordWorld(world, keys, title, since) {
+function openWordWorld(world, keys, title, since, view) {
   commitActiveEdit();
   discardIfEmptyDraft();
   flushAutoSave();
@@ -40440,8 +40601,10 @@ function openWordWorld(world, keys, title, since) {
   });
   noteVirtualMembers();
   vocabVideoId = null;
+  vocabViewNext = view || "card";
   showView("study");
-  setVocabView("card");
+  vocabViewNext = null;
+  setVocabView(view || "card");
   return true;
 }
 
@@ -40661,7 +40824,7 @@ document.getElementById("viewWords").addEventListener("click", e => {
     wordAnim = true;
     renderWords();
   } else if (act === "study") openWordWorld(wordWorld); else if (act === "list") {
-    if (openWordWorld(wordWorld)) setVocabView("list");
+    openWordWorld(wordWorld, null, null, null, "list");
   } else if (act === "weak") drillWords(wordWorld, weakWordKeys(items, 12), "Weak words"); else if (act === "quick") drillWords(wordWorld, shuffledKeys(items.filter(i => vocabStateOf(i).reps)).slice(0, 10), "Quick check"); else if (act === "work") drillWords(wordWorld, troubleWords(items).slice(0, 16).map(i => i.key), "Words to work on"); else if (act === "day") {
     const d = wordDays(wordWorld, items).find(x => x.day === b.dataset.day);
     if (d) drillWords(wordWorld, [ ...d.keys ], "Again: " + new Date(d.ts).toLocaleDateString());
