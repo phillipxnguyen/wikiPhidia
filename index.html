@@ -19034,7 +19034,7 @@ document.getElementById("colDelim").addEventListener("change", renderImportPrevi
 
 const DB_NAME = "flashcards";
 
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 let dbPromise = null;
 
@@ -19063,6 +19063,7 @@ function openDb() {
       if (!db.objectStoreNames.contains("handles")) db.createObjectStore("handles");
       if (!db.objectStoreNames.contains("pdfs")) db.createObjectStore("pdfs");
       if (!db.objectStoreNames.contains("reads")) db.createObjectStore("reads");
+      if (!db.objectStoreNames.contains("chunks")) db.createObjectStore("chunks");
     };
     req.onblocked = () => showBlockedNotice("waiting");
     req.onsuccess = () => {
@@ -19094,52 +19095,68 @@ async function dbTx(store, mode, fn) {
   });
 }
 
-const readsSaved = new Map;
+const readsSaved = new Map, chunkSaved = new Map, chunkCount = new Map, CARD_CHUNK = 200;
 
 function readsSig(x) {
   const r = x.r || [], n = x.n || [], last = r[r.length - 1];
   return r.length + "|" + (last ? last.k + "|" + last.at : "") + "|" + n.length + "|" + (n[n.length - 1] || "");
 }
 
-function stripLessonReads(l) {
+function textSig(t) {
+  let a = 2166136261, b = 5381;
+  for (let i = 0; i < t.length; i++) {
+    const c = t.charCodeAt(i);
+    a = Math.imul(a ^ c, 16777619);
+    b = Math.imul(b, 33) + c | 0;
+  }
+  return t.length + ":" + (a >>> 0) + ":" + (b >>> 0);
+}
+
+function noReads(k, x) {
+  return k === "reads" || k === "readsNo" ? undefined : x;
+}
+
+function lessonReadRows(l) {
   const rows = new Map, head = l.id + "\u0001";
-  const strip = (c, uid) => {
-    if (!c || !c.vocab) return c;
-    let vocab = null;
-    Object.keys(c.vocab).forEach(k => {
-      const st = c.vocab[k];
-      if (!st || !Array.isArray(st.reads) && !Array.isArray(st.readsNo)) return;
-      if (!vocab) vocab = Object.assign({}, c.vocab);
-      const bare = Object.assign({}, st);
-      delete bare.reads;
-      delete bare.readsNo;
-      vocab[k] = bare;
-      rows.set(head + uid + "\u0001" + k, {
-        r: Array.isArray(st.reads) ? st.reads : null,
-        n: Array.isArray(st.readsNo) ? st.readsNo : null
-      });
+  const scan = (c, uid) => c && c.vocab && Object.keys(c.vocab).forEach(k => {
+    const st = c.vocab[k];
+    if (st && (Array.isArray(st.reads) || Array.isArray(st.readsNo))) rows.set(head + uid + "\u0001" + k, {
+      r: Array.isArray(st.reads) ? st.reads : null,
+      n: Array.isArray(st.readsNo) ? st.readsNo : null
     });
-    return vocab ? Object.assign({}, c, {
-      vocab: vocab
-    }) : c;
-  };
-  const cards = (l.cards || []).map(c => strip(c, c.uid || ""));
-  const out = Object.assign({}, l, {
-    cards: cards
   });
-  if (l.extraWords) out.extraWords = strip(l.extraWords, "~extra");
-  return {
-    lesson: out,
-    rows: rows
-  };
+  (l.cards || []).forEach(c => scan(c, c.uid || ""));
+  scan(l.extraWords, "~extra");
+  return rows;
+}
+
+function chunkKey(id, i) {
+  return id + "\u0001" + String(i).padStart(5, "0");
 }
 
 async function dbPutLesson(l) {
   const db = await openDb();
   if (!db) throw new Error("storage unavailable");
-  const {lesson: lesson, rows: rows} = stripLessonReads(l), head = l.id + "\u0001";
+  const rows = lessonReadRows(l), head = l.id + "\u0001", cards = l.cards || [], parts = [];
+  for (let i = 0; i < cards.length; i += CARD_CHUNK) parts.push(JSON.stringify(cards.slice(i, i + CARD_CHUNK), noReads));
+  const lesson = Object.assign({}, l, {
+    cards: [],
+    chunks: parts.length
+  });
+  if (l.extraWords) lesson.extraWords = JSON.parse(JSON.stringify(l.extraWords, noReads));
   return new Promise((resolve, reject) => {
-    const tx = db.transaction([ "lessons", "reads" ], "readwrite"), rs = tx.objectStore("reads");
+    const tx = db.transaction([ "lessons", "reads", "chunks" ], "readwrite"), rs = tx.objectStore("reads"), cs = tx.objectStore("chunks");
+    parts.forEach((text, i) => {
+      const key = chunkKey(l.id, i), sig = textSig(text);
+      if (chunkSaved.get(key) === sig) return;
+      chunkSaved.set(key, sig);
+      cs.put(text, key);
+    });
+    for (let i = parts.length; i < (chunkCount.get(l.id) || 0); i++) {
+      chunkSaved.delete(chunkKey(l.id, i));
+      cs.delete(chunkKey(l.id, i));
+    }
+    chunkCount.set(l.id, parts.length);
     tx.objectStore("lessons").put(lesson);
     rows.forEach((x, key) => {
       const sig = readsSig(x);
@@ -19163,10 +19180,29 @@ async function dbGetLessons() {
   const db = await openDb();
   if (!db) return [];
   return new Promise(resolve => {
-    const tx = db.transaction([ "lessons", "reads" ], "readonly"), uids = new Map;
+    const tx = db.transaction([ "lessons", "reads", "chunks" ], "readonly"), uids = new Map;
     const a = tx.objectStore("lessons").getAll(), b = tx.objectStore("reads").getAll(), c = tx.objectStore("reads").getAllKeys();
+    const d = tx.objectStore("chunks").getAll(), e = tx.objectStore("chunks").getAllKeys();
     tx.oncomplete = () => {
-      const lessons = a.result || [], byId = new Map(lessons.map(l => [ l && l.id, l ]));
+      const lessons = a.result || [], byId = new Map(lessons.map(l => [ l && l.id, l ])), parts = new Map;
+      (e.result || []).forEach((key, i) => {
+        const at = String(key).lastIndexOf("\u0001"), id = String(key).slice(0, at), l = byId.get(id), text = (d.result || [])[i];
+        if (!l || !l.chunks || typeof text !== "string") return;
+        if (!parts.has(id)) parts.set(id, []);
+        parts.get(id)[Number(String(key).slice(at + 1))] = text;
+        chunkSaved.set(key, textSig(text));
+      });
+      lessons.forEach(l => {
+        if (!l || !l.chunks) return;
+        const list = parts.get(l.id) || [];
+        chunkCount.set(l.id, l.chunks);
+        try {
+          l.cards = list.slice(0, l.chunks).flatMap(t => t ? JSON.parse(t) : []);
+        } catch (err) {
+          l.cards = [];
+        }
+        delete l.chunks;
+      });
       (c.result || []).forEach((key, i) => {
         const x = (b.result || [])[i], [id, uid, ...rest] = String(key).split("\u0001"), k = rest.join("\u0001"), l = byId.get(id);
         if (!l || !x) return;
@@ -19193,9 +19229,12 @@ function dbPut(store, value) {
 function dbDelete(store, key, entry) {
   cloudNoteWrite(store, entry || key, true);
   if (store === "lessons") {
-    const head = key + "\u0001";
+    const head = key + "\u0001", range = IDBKeyRange.bound(head, head + "\uffff");
     [ ...readsSaved.keys() ].forEach(k => k.startsWith(head) && readsSaved.delete(k));
-    dbTx("reads", "readwrite", os => os.delete(IDBKeyRange.bound(head, head + "\uffff"))).catch(() => {});
+    [ ...chunkSaved.keys() ].forEach(k => k.startsWith(head) && chunkSaved.delete(k));
+    chunkCount.delete(key);
+    dbTx("reads", "readwrite", os => os.delete(range)).catch(() => {});
+    dbTx("chunks", "readwrite", os => os.delete(range)).catch(() => {});
   }
   return dbTx(store, "readwrite", os => os.delete(key)).catch(() => {});
 }
