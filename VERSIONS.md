@@ -892,7 +892,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-45 | `1b5d81e` | Lưu bài theo từng phần 200 thẻ, chỉ ghi lại phần có thẻ đổi (bài 4.000 thẻ: ~0,4 s → ~0,1 s) |
 | LAYOUT-46 | `d796c70` | Lưu bài bị lỗi (đầy bộ nhớ…) thì lần sau ghi lại đủ; xoá phần thừa một lần |
 | LAYOUT-47 | `2e7096f` | Mở danh sách từ nhanh hơn (~0,6–0,9 s → ~0,3 s): vẽ một lần, thanh bên khi rảnh, nhớ từ từng bài, câu trứng lưu theo 200 thẻ |
-| LAYOUT-48 | `pending` | Vocabulary mở nhanh hơn (~0,38 s → ~0,15 s), Delete nhẹ hơn (~0,14 s → ~0,08 s), lưu khi học danh sách từ nhẹ hơn, dò trứng chia nhỏ khi rảnh |
+| LAYOUT-48 | `db6b9e6` | Vocabulary mở nhanh hơn (~0,38 s → ~0,15 s), Delete nhẹ hơn (~0,14 s → ~0,08 s), lưu khi học danh sách từ nhẹ hơn, dò trứng chia nhỏ khi rảnh |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
