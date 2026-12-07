@@ -352,7 +352,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-245 | `bf1ca2d` | Task: chấm câu cuối thì list YouTube giữ đủ các câu đã chấm thêm 1,2 giây rồi mới đi tiếp (trước đây đóng ngay); Easy/Medium/Hard: xoá một câu không làm đoạn Medium/Hard mất tiến độ (cả khi đoạn bị chia lại), Medium và Hard không còn dùng chung tiến độ khi trùng câu |
 | THEATER-246 | `51186b2` | List YouTube: bấm vào câu mở popup sửa câu; bấm pill giờ mới phát từ câu đó (điện thoại: chạm chọn, chạm 2 lần mở popup, pill phát) |
 | THEATER-247 | `be88e5d` | Chọn bản dịch (🌐) trong theater của Today's Start (trộn nhiều bài) giờ hoạt động; trước đó bấm cờ không có tác dụng |
-| THEATER-248 | `pending` | Easy/Medium/Hard tách riêng như 3 bài: tiến độ và xoá riêng từng mức, notes/từ dùng chung; mức xoá hết thẻ hiện ✓ và bị khoá |
+| THEATER-248 | `310ffef` | Easy/Medium/Hard tách riêng như 3 bài: tiến độ và xoá riêng từng mức, notes/từ dùng chung; mức xoá hết thẻ hiện ✓ và bị khoá |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -784,7 +784,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-50 | `82a9cc0` | Delete key ignored when repeating, composing, synthetic, within 0.5 s of another key, or followed by typed text |
 | DATA-51 | `425b33c` | Done mới: sau khi Done cần tổng 30 lần nghe qua các lượt ôn, mỗi Good −5 và đi 7 ngày; Good khi đã nghe đủ thì tự xoá thẻ (Vocabulary chỉ thẻ đó, có Undo); Again về học lại |
 | DATA-52 | `cf23bbd` | Âm thanh thẻ dừng đúng câu: xoá dòng thì ghi điểm kết thúc lên dòng trước; đoạn phát không dài quá độ dài câu |
-| DATA-53 | `pending` | Số lần nghe để Done mặc định 50 (trước 100), máy đang để 100 tự chuyển 50 |
+| DATA-53 | `310ffef` | Số lần nghe để Done mặc định 50 (trước 100), máy đang để 100 tự chuyển 50 |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
