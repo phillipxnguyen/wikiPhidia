@@ -353,7 +353,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-246 | `51186b2` | List YouTube: bấm vào câu mở popup sửa câu; bấm pill giờ mới phát từ câu đó (điện thoại: chạm chọn, chạm 2 lần mở popup, pill phát) |
 | THEATER-247 | `be88e5d` | Chọn bản dịch (🌐) trong theater của Today's Start (trộn nhiều bài) giờ hoạt động; trước đó bấm cờ không có tác dụng |
 | THEATER-248 | `310ffef` | Easy/Medium/Hard tách riêng như 3 bài: tiến độ và xoá riêng từng mức, notes/từ dùng chung; mức xoá hết thẻ hiện ✓ và bị khoá |
-| THEATER-249 | `pending` | Interpreter: bấm Show video hết mờ mượt trở lại (quy tắc opacity đã đè mất hiệu ứng chuyển) |
+| THEATER-249 | `b7cbb36` | Interpreter: bấm Show video hết mờ mượt trở lại (quy tắc opacity đã đè mất hiệu ứng chuyển) |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
