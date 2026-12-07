@@ -595,6 +595,9 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-231 | `60dd15a` | Chỉ đếm lần nghe ở mặt sau; mặt trước không tính |
 | FLASH-232 | `ad9a0ae` | Mặt trước: nghĩa không có trong bản dịch thì chỉ hiện (và đọc) nghĩa, không kèm bản dịch câu |
 | FLASH-233 | `be88e5d` | Bấm vào thẻ từ (mặt sau, chỗ trống, bản dịch, notes, chữ chính ở mặt trước) mở popup từ thường thay cho trình sửa nặng; E vẫn mở trình sửa |
+| FLASH-234 | `pending` | Một popup từ duy nhất: bấm thẻ, E, ☰ List, tìm kiếm đều mở popup từ; sửa được câu và bản dịch ngay trong popup (Return/bấm ra ngoài lưu, Undo được); bỏ trình sửa từ cũ (chỉ thẻ định nghĩa/ví dụ giữ ô sửa nhỏ) |
+| FLASH-235 | `pending` | Mặt sau flashcard: chữ chính, nghĩa và câu cách đều nhau (nghĩa không còn dính chữ chính); dòng pinyin không còn tách chữ Latin thành từng chữ cái |
+| FLASH-236 | `pending` | Undo/Redo dừng âm thanh đang phát và không tự phát thẻ được đưa về (cả theater) |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -972,6 +975,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-41 | `357f9f4` | Xoá: bỏ hết vồng sáng (vòng sóng, tâm nổ, quầng quanh sét/thiên thạch/laser/đường nứt), thay bằng vụn giấy nhỏ văng ra; màu dịu, nét mảnh |
 | MOVE-42 | `d556dd1` | Xoá: hiệu ứng gói gọn đúng vùng xoá (xoá nhỏ không phủ cả màn hình), thêm cháy sém, khói, vòng bụi, mảnh cháy, vết nứt lan từ điểm trúng |
 | MOVE-43 | `9258c33` | Xoá: thiên thạch thành khối đá xoay, mặt trước nóng đỏ, đuôi lửa lởm chởm; khói và bụi thành đám cuộn mép rách thay cho viên tròn |
+| MOVE-44 | `pending` | Delete: nguyên nhân trước, kết quả sau — giấy nguyên vẹn đến lúc sét/thiên thạch/tia laser chạm tới (sét vẽ từ trên xuống, động đất rung trước), rồi mới nứt |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
