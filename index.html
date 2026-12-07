@@ -6313,12 +6313,18 @@ let redoStack = [];
 
 let localReviewKeys = [];
 
+const snapRefIds = new WeakMap;
+
+let snapRefNext = 0;
+
 function snapJson(v, refs) {
   return JSON.stringify(v, (k, x) => {
     if ((k === "reads" || k === "readsNo") && Array.isArray(x)) {
-      refs.push(x);
+      let id = snapRefIds.get(x);
+      if (id === undefined) snapRefIds.set(x, id = ++snapRefNext);
+      refs.set(id, x);
       return {
-        "\u0002": refs.length - 1
+        "\u0002": id
       };
     }
     return x;
@@ -6326,15 +6332,15 @@ function snapJson(v, refs) {
 }
 
 function snapParse(text, refs) {
-  return JSON.parse(text, (k, x) => x && typeof x === "object" && !Array.isArray(x) && "\u0002" in x && refs ? refs[x["\u0002"]] : x);
+  return JSON.parse(text, (k, x) => x && typeof x === "object" && !Array.isArray(x) && "\u0002" in x && refs ? refs.get(x["\u0002"]) : x);
 }
 
 function takeSnapshot(label, expiresAt) {
   if (currentView === "vocab") commitVocabEdit();
-  const refs = [];
+  const refs = new Map;
   return {
     refs: refs,
-    snapshot: snapJson(rows, refs),
+    snapshot: rows.map(r => snapJson(r, refs)),
     extrasSnapshot: snapJson(vocabExtras, refs),
     virtualExtras: isAllLessons() ? snapJson(virtualExtras, refs) : null,
     groupSnapshot: JSON.stringify(groupState || savedGroupState),
@@ -6468,7 +6474,14 @@ function restoreFrom(fromStack, toStack, verb) {
     q: r.qHidden,
     a: r.aHidden
   } ]));
-  rows = snapParse(entry.snapshot, entry.refs);
+  const same = new Map;
+  oppositeEntry.snapshot.forEach((t, i) => same.has(t) || same.set(t, rows[i]));
+  rows = entry.snapshot.map(t => {
+    const r = same.get(t);
+    if (!r) return snapParse(t, entry.refs);
+    same.delete(t);
+    return r;
+  });
   if (entry.extrasSnapshot !== undefined) vocabExtras = snapParse(entry.extrasSnapshot, entry.refs);
   if (entry.virtualExtras && isAllLessons()) virtualExtras = snapParse(entry.virtualExtras, entry.refs);
   if (entry.importHistory != null) importHistory = JSON.parse(entry.importHistory);
@@ -11649,6 +11662,7 @@ function memoText(map, key, fn) {
 
 function cleanPunctHtml(html) {
   if (!html) return html;
+  if (!/[<>&\r\u00a0]/.test(html)) return stripJunk(html).replace(/^\s+|\s+$/g, "");
   return memoText(cleanHtmlMemo, html, () => cleanPunctHtmlNow(html));
 }
 
@@ -11682,6 +11696,10 @@ function tidyTextNodes(root) {
 
 function sanitizeHtml(html, newlines) {
   if (!html) return "";
+  if (typeof html === "string" && !/[<>&\r\n]/.test(html)) {
+    const t = tidySpaces(html);
+    return newlines === "br" && !t.trim() ? "" : t;
+  }
   return memoText(sanitizeMemo, (newlines || "") + "\u0001" + html, () => sanitizeHtmlNow(html, newlines));
 }
 
@@ -11758,6 +11776,7 @@ function pastedHtml(e) {
 
 function plainTextOf(html, lineBreak = "\n") {
   if (!html) return "";
+  if (typeof html === "string" && !/[<>&\r]/.test(html)) return tidySpaces(html.replace(/[^\S\n]*\n\s*/g, lineBreak)).trim();
   return memoText(plainTextMemo, lineBreak + "\u0001" + html, () => plainTextNow(html, lineBreak));
 }
 
