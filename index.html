@@ -8754,11 +8754,18 @@ function paintSoundState() {
 
 let badgeFrame = 0;
 
+let badgeAll = true;
+
 function fitBadges() {
   badgeFrame = 0;
-  const els = [ ...document.querySelectorAll(".loop-time") ].filter(el => el.offsetParent);
+  const all = badgeAll, look = document.documentElement.className;
+  badgeAll = false;
+  const els = [ ...document.querySelectorAll(".loop-time") ].filter(el => (all || el.dataset.fit !== el.textContent + "|" + look) && el.offsetParent);
   els.forEach(el => el.style.width = "");
-  els.map(el => [ el, el.getBoundingClientRect().width ]).forEach(([ el, w ]) => el.style.width = Math.ceil(w / 2) * 2 + "px");
+  els.map(el => [ el, el.getBoundingClientRect().width ]).forEach(([ el, w ]) => {
+    el.style.width = Math.ceil(w / 2) * 2 + "px";
+    el.dataset.fit = el.textContent + "|" + look;
+  });
 }
 
 const EDGE_SEL = ".lesson-list, .heat-day-list";
@@ -8799,7 +8806,14 @@ document.addEventListener("scroll", queueScrollCues, true);
 
 addEventListener("resize", queueScrollCues);
 
-new MutationObserver(queueScrollCues).observe(document.body, {
+function onlyRows(records) {
+  return records.every(r => {
+    const el = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+    return !!el && (el.id === "tbody" || !!el.closest("#tbody") && !el.closest(".edit-row"));
+  });
+}
+
+new MutationObserver(records => onlyRows(records) || queueScrollCues()).observe(document.body, {
   childList: true,
   subtree: true,
   attributes: true,
@@ -8817,7 +8831,15 @@ new MutationObserver(records => {
   subtree: true
 });
 
-addEventListener("resize", queueFitBadges);
+addEventListener("resize", () => {
+  badgeAll = true;
+  queueFitBadges();
+});
+
+document.fonts && document.fonts.addEventListener("loadingdone", () => {
+  badgeAll = true;
+  queueFitBadges();
+});
 
 let zapTimer = 0;
 
@@ -9141,7 +9163,7 @@ function moveOneCardToVocab(row) {
   pushUndo("Moved to Vocabulary — " + cardSummary(row));
   if (carry.length) appendWordItems(extrasFor(row, true), carry);
   carryWordNotes([ row ], carry, extrasFor(row));
-  const parts = isCardMode() ? studyParts() : [ document.querySelector(`#tbody tr[data-id="${row.id}"]`) ].filter(Boolean);
+  const parts = isCardMode() ? studyParts() : [ rowTr(row.id) ].filter(Boolean);
   if (activeEdit && activeEdit.row.id === row.id) discardActiveEdit();
   rows = rows.filter(r => r !== row);
   dedupeLibrary({
@@ -9160,7 +9182,7 @@ function moveOneCardToVocab(row) {
 
 function cardLineEl(id) {
   const w = watch && !watch.prefs.cabin && document.querySelector(`#watchPop .w-row[data-id="${id}"]`);
-  return w || document.querySelector(`#tbody tr[data-id="${id}"]`) || document.querySelector(`#watchPop .w-row[data-id="${id}"]`);
+  return w || rowTr(id) || document.querySelector(`#watchPop .w-row[data-id="${id}"]`);
 }
 
 function retireRow(id) {
@@ -10422,7 +10444,7 @@ fitDictHeight();
 window.addEventListener("resize", fitDictHeight);
 
 function centerCounts() {
-  document.querySelectorAll(".toolbar:not(.w-topbar)").forEach(bar => {
+  [ ...document.getElementsByClassName("toolbar") ].filter(bar => !bar.classList.contains("w-topbar")).forEach(bar => {
     const counts = [ ...bar.querySelectorAll(":scope > .toolbar-counts") ].find(el => el.offsetParent && el.offsetWidth);
     if (!counts) return;
     const shown = el => !!el && !!el.offsetParent && el.getBoundingClientRect().width > 0;
@@ -10532,6 +10554,7 @@ function showSingleCard(on) {
 }
 
 function renderStudy() {
+  rowFill = null;
   vocabLookupChecked = false;
   updateLessonChrome();
   releaseHeldPage();
@@ -10641,11 +10664,67 @@ function renderStudy() {
     requestAnimationFrame(refreshTouchSelection);
     return;
   }
+  const sync = rowsNeeded(tbody, visibleRows), frag = document.createDocumentFragment();
   tbody.innerHTML = "";
-  visibleRows.forEach(r => {
-    tbody.appendChild(buildRowTr(r));
-  });
+  visibleRows.slice(0, sync).forEach(r => frag.appendChild(buildRowTr(r)));
+  tbody.appendChild(frag);
+  if (sync < visibleRows.length) {
+    rowFill = {
+      tbody: tbody,
+      list: visibleRows,
+      at: sync
+    };
+    rowFillSoon(rowFill);
+  }
   requestAnimationFrame(refreshTouchSelection);
+}
+
+let rowFill = null;
+
+function rowsNeeded(tbody, list) {
+  const at = new Map(list.map((r, i) => [ String(r.id), i ]));
+  let need = 120;
+  [ ...tbody.querySelectorAll("tr[data-id]") ].forEach(el => {
+    const i = at.get(el.dataset.id);
+    if (i !== undefined && i + 80 > need && el.getBoundingClientRect().top < innerHeight) need = i + 80;
+  });
+  [ selectedRowId, loopingRowId, pinnedCardId ].forEach(id => {
+    const i = id == null ? undefined : at.get(String(id));
+    if (i !== undefined) need = Math.max(need, i + 40);
+  });
+  return Math.min(list.length, need);
+}
+
+function rowFillMore(f, until) {
+  const frag = document.createDocumentFragment();
+  while (f.at < f.list.length && (until === undefined || performance.now() < until)) frag.appendChild(buildRowTr(f.list[f.at++]));
+  f.tbody.appendChild(frag);
+  if (f.at >= f.list.length && rowFill === f) rowFill = null;
+}
+
+function rowFillSoon(f) {
+  (window.requestIdleCallback || setTimeout)(d => {
+    if (rowFill !== f) return;
+    rowFillMore(f, performance.now() + Math.min(30, d && d.timeRemaining ? Math.max(8, d.timeRemaining()) : 16));
+    if (rowFill === f) rowFillSoon(f);
+  }, {
+    timeout: 500
+  });
+}
+
+window.addEventListener("scroll", () => {
+  if (rowFill && scrollY + innerHeight * 3 > document.documentElement.scrollHeight) rowFillMore(rowFill, performance.now() + 12);
+}, {
+  passive: true
+});
+
+function flushRows() {
+  if (rowFill) rowFillMore(rowFill);
+}
+
+function rowTr(id) {
+  flushRows();
+  return document.querySelector(`#tbody tr[data-id="${id}"]`);
 }
 
 function cardWords(row) {
@@ -12339,6 +12418,22 @@ function formRe(key) {
   }
   formReCache.set(key, re);
   return re;
+}
+
+const termFormsMemo = new Map;
+
+function termFormsOf(term) {
+  let f = termFormsMemo.get(term);
+  if (!f) {
+    const key = foldVocab(term), words = key.replace(/\p{P}+/gu, " ").split(/\s+/).filter(Boolean);
+    f = {
+      t: termPrepOf(key).term,
+      forms: words.length && words.every(w => /^[a-z]+$/.test(w)) ? wordForms(words[0]) : []
+    };
+    if (termFormsMemo.size >= 2e5) termFormsMemo.clear();
+    termFormsMemo.set(term, f);
+  }
+  return f;
 }
 
 function findWordForm(text, term) {
@@ -15947,7 +16042,7 @@ function markNotesClip(box) {
   box.classList.toggle("clip-list", !!li);
 }
 
-new MutationObserver(() => NOTES_CLIP_IDS.forEach(id => {
+new MutationObserver(records => onlyRows(records) || NOTES_CLIP_IDS.forEach(id => {
   const box = document.getElementById(id);
   if (box) markNotesClip(box);
 })).observe(document.body, {
@@ -20605,8 +20700,8 @@ const ICON_SELECTS = "#listJoin, .w-join, .w-size, .w-rate";
 let selMeasure = null;
 
 function centerIconSelects() {
-  document.querySelectorAll(ICON_SELECTS).forEach(sel => {
-    if (!sel.offsetParent || sel.selectedIndex < 0) return;
+  [ document.getElementById("listJoin"), ...[ "w-join", "w-size", "w-rate" ].flatMap(c => [ ...document.getElementsByClassName(c) ]) ].forEach(sel => {
+    if (!sel || sel.tagName !== "SELECT" || !sel.offsetParent || sel.selectedIndex < 0) return;
     const text = sel.options[sel.selectedIndex].textContent, theme = document.documentElement.className;
     if (sel.dataset.cs === text + "|" + sel.offsetWidth + "|" + theme) return;
     sel.style.backgroundPositionX = sel.style.paddingLeft = sel.style.paddingRight = sel.style.width = "";
@@ -20634,7 +20729,8 @@ document.addEventListener("change", e => {
   if (e.target.matches && e.target.matches(ICON_SELECTS)) centerIconSelects();
 }, true);
 
-new MutationObserver(() => {
+new MutationObserver(records => {
+  if (onlyRows(records)) return;
   if (!countRollFrame) countRollFrame = requestAnimationFrame(() => {
     rollCounts();
     centerIconSelects();
@@ -26615,12 +26711,17 @@ function collectReads(text, src, onlyTk) {
   const list = huntWords();
   if (!list.length) return [];
   const hit = [];
-  readSentences(text).forEach(s => list.forEach(w => {
-    if (onlyTk && w.tk !== onlyTk || nestSmashed.has(w.tk) || readCount(w.tk) >= READ_GOAL) return;
-    const at = findWordForm(s, w.term);
-    if (!at || /^\s*[:：=–—-]/.test(s.slice(at[1])) && !s.slice(0, at[0]).trim()) return;
-    if (addRead(w, s, src)) hit.push(w);
-  }));
+  readSentences(text).forEach(s => {
+    const folded = foldWithMap(s).folded, tokens = new Set(folded.split(/[^\p{L}\p{N}]+/u));
+    list.forEach(w => {
+      if (onlyTk && w.tk !== onlyTk || nestSmashed.has(w.tk) || readCount(w.tk) >= READ_GOAL) return;
+      const f = termFormsOf(w.term);
+      if (!(f.t && folded.indexOf(f.t) >= 0) && !f.forms.some(x => tokens.has(x))) return;
+      const at = findWordForm(s, w.term);
+      if (!at || /^\s*[:：=–—-]/.test(s.slice(at[1])) && !s.slice(0, at[0]).trim()) return;
+      if (addRead(w, s, src)) hit.push(w);
+    });
+  });
   if (hit.length) readFeedback(hit);
   return hit;
 }
@@ -37428,7 +37529,7 @@ async function runSpot(it) {
   if (it.kind === "card") {
     setReviewMode("full");
     const row = rows.find(r => r.uid === it.card.uid);
-    const tr = row && document.querySelector(`#tbody tr[data-id="${row.id}"]`);
+    const tr = row && rowTr(row.id);
     if (tr) {
       tr.scrollIntoView({ block: "center" });
       openEdit(tr, row);
@@ -41065,7 +41166,7 @@ document.addEventListener("keydown", e => {
   if (letter && e.code === "KeyE") {
     const {scope: scope, picked: picked} = studyPick();
     const row = picked || (groupState && isCardMode() ? scope[0] : null);
-    const tr = row && !isCardMode() && document.querySelector(`#tbody tr[data-id="${row.id}"]`);
+    const tr = row && !isCardMode() && rowTr(row.id);
     if (!row || !isCardMode() && !tr) return;
     e.preventDefault();
     if (tr) openEdit(tr, row); else openSingleCardEdit(row);
