@@ -354,6 +354,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-247 | `be88e5d` | Chọn bản dịch (🌐) trong theater của Today's Start (trộn nhiều bài) giờ hoạt động; trước đó bấm cờ không có tác dụng |
 | THEATER-248 | `310ffef` | Easy/Medium/Hard tách riêng như 3 bài: tiến độ và xoá riêng từng mức, notes/từ dùng chung; mức xoá hết thẻ hiện ✓ và bị khoá |
 | THEATER-249 | `b7cbb36` | Interpreter: bấm Show video hết mờ mượt trở lại (quy tắc opacity đã đè mất hiệu ứng chuyển) |
+| THEATER-250 | `pending` | Sửa notes/bản dịch ở Medium/Hard không còn mất khi đổi mức |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -980,6 +981,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-43 | `9258c33` | Xoá: thiên thạch thành khối đá xoay, mặt trước nóng đỏ, đuôi lửa lởm chởm; khói và bụi thành đám cuộn mép rách thay cho viên tròn |
 | MOVE-44 | `26a93d8` | Delete: nguyên nhân trước, kết quả sau — giấy nguyên vẹn đến lúc sét/thiên thạch/tia laser chạm tới (sét vẽ từ trên xuống, động đất rung trước), rồi mới nứt |
 | MOVE-45 | `7082165` | Phím tắt khi bật bộ gõ tiếng Việt (Telex/VNI): chữ bộ gõ đổi (á, đ, ư…) được hiểu là phím vừa bấm (s, d, w), không nhảy loạn thẻ, mọi mode |
+| MOVE-46 | `pending` | Phím tắt: chỉ chữ có dấu riêng của tiếng Việt mới bị coi là bộ gõ (é của bàn phím Pháp không bị đổi thành S); dọn biến và dòng code thừa |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
