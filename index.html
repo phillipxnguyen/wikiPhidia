@@ -4486,8 +4486,10 @@ function trChoices() {
   return (own === "en" ? [ "vi", "en", "zh-CN", "ko", "ja" ] : [ "en", "vi", "zh-CN", "ko", "ja" ]).filter(x => x !== own);
 }
 
+let trLangLoose = "";
+
 function trTarget() {
-  const l = library.find(x => x.id === currentLessonId), own = lessonOwnLang(), t = l && VI_TR_LANGS.includes(l.trLang) && l.trLang !== own ? l.trLang : "";
+  const l = library.find(x => x.id === currentLessonId), pick = l ? l.trLang : trLangLoose, own = lessonOwnLang(), t = VI_TR_LANGS.includes(pick) && pick !== own ? pick : "";
   return own === "vi" ? t : t || (own === "vi" ? "en" : "vi");
 }
 
@@ -4562,12 +4564,11 @@ async function viTrFill() {
 }
 
 function setViTrLang(tl, where) {
-  const l = library.find(x => x.id === currentLessonId);
-  if (!l) return;
-  if (lessonViNow()) {
-    if (VI_TR_LANGS.includes(tl)) l.trLang = tl; else delete l.trLang;
-  } else {
-    if (VI_TR_LANGS.includes(tl)) l.trLang = tl;
+  const l = library.find(x => x.id === currentLessonId), keep = VI_TR_LANGS.includes(tl) ? tl : "";
+  if (l) {
+    if (keep) l.trLang = keep; else if (lessonViNow()) delete l.trLang;
+  } else if (keep || lessonViNow()) trLangLoose = keep;
+  if (!lessonViNow()) {
     if (where === "list") {
       listTrOn = !!tl;
       try {
@@ -15153,9 +15154,9 @@ window.addEventListener("click", e => {
     const k = box ? Math.min(also.length, Math.floor((e.clientX - box.left) * (also.length + 1) / box.width)) : 0;
     if (k) return openMarkFloat(split, null, also[k - 1]);
   }
-  const word = onText && (own.closest(".cloze-head") || own === mk) && item.card;
-  if (word) return editOwnWord(item.card, item, (own.closest(".cloze-head") ? own.closest(".cloze-head").querySelector(".cloze-main") || own : own).getBoundingClientRect());
-  openVocabEditor(item.key);
+  if (!item.card || item.sub) return openVocabEditor(item.key);
+  const at = onText && own === mk ? own : document.querySelector("#vocabCard .cloze-head .cloze-main") || own || document.querySelector("#vocabCard .vocab-back-main") || e.target;
+  editOwnWord(item.card, item, at.getBoundingClientRect());
 }, true);
 
 function keepStudying(studying) {
@@ -26389,7 +26390,7 @@ function buildVocabCard(item) {
     const head = e.target.closest(".cloze-head .cloze-main, .cloze-head .cloze-mean, .vocab-term:not(.fill) > span:only-child, .vocab-meaning");
     if (head) {
       hideTooltip();
-      if (!el.classList.contains("flipped")) return openVocabEditor(item.key);
+      if (item.sub && !el.classList.contains("flipped")) return openVocabEditor(item.key);
       return editOwnWord(item.card, item, (head.closest(".cloze-head") ? head.closest(".cloze-head").querySelector(".cloze-main") || head : head).getBoundingClientRect());
     }
     if (isTouch() && !isDoubleTap("c" + item.key)) toggleVocabSound(item);
