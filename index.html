@@ -4846,7 +4846,7 @@ function paintWatchSound(state) {
     btn.classList.toggle("sound-wait", wait);
     if (wait) kickSoundLoop();
   }
-  const playing = hidden ? speechSynthesis.speaking || !!watch.waitSince : state === 1 || state === 3 || !!watch.waitSince;
+  const playing = hidden ? speechBusy() || !!watch.waitSince : state === 1 || state === 3 || !!watch.waitSince;
   if (p == null && state === 1 && r) p = Math.max(0, Math.min(1, (watchTime() - r.time) / ((next ? next.time : r.time + 8) - r.time || 1)));
   const on = playing;
   if (btn.dataset.on !== String(on)) {
@@ -4873,7 +4873,7 @@ function watchSoundBtn() {
       }
       return watchHearAgain();
     }
-    if (speechSynthesis.speaking) return speechSynthesis.cancel();
+    if (speechBusy()) return speechSynthesis.cancel();
     return watchHearAgain();
   }
   watchToggle();
@@ -6192,7 +6192,7 @@ function playBusy() {
     const el = document.getElementById(id);
     return !!el && !el.hidden;
   };
-  return shown("editPopup") || shown("quickAdd") || dialogOpen() || !!ownDictFloat || !!wordAudio || !!activeEdit || vocabEditingKey !== null || speechSynthesis.speaking && !speechSynthesis.paused;
+  return shown("editPopup") || shown("quickAdd") || dialogOpen() || !!ownDictFloat || !!wordAudio || !!activeEdit || vocabEditingKey !== null || !!speechAudio || speechSynthesis.speaking && !speechSynthesis.paused;
 }
 
 function holdSpeech() {
@@ -7221,7 +7221,7 @@ function onPlayerStateChange(event) {
   }
   if (event.data === YT.PlayerState.PLAYING) {
     soundBlocked = false;
-    if (speechSynthesis.speaking || speechSynthesis.pending || ttsPlaying) {
+    if (speechBusy() || speechSynthesis.pending || ttsPlaying) {
       stopTts();
     }
   }
@@ -8475,51 +8475,149 @@ if (window.speechSynthesis) {
       el.classList.remove("sound-wait");
       speechWaiters.delete(el);
     });
+    stopSpeechAudio();
     cancelSpeech();
   };
 }
 
-function speakSpeech(utter, origin) {
+const ONLINE_VOICE_KEY = "flashcards.onlineVoice";
+
+let speechAudio = null, speechGone = 0;
+
+function onlineVoiceOn() {
+  return readLocal(ONLINE_VOICE_KEY) === true || speechGone >= 2 || !window.speechSynthesis;
+}
+
+function speechBusy() {
+  return !!speechAudio || !!window.speechSynthesis && speechSynthesis.speaking;
+}
+
+function stopSpeechAudio() {
+  const a = speechAudio;
+  speechAudio = null;
+  if (!a) return;
+  a.onended = a.onerror = a.onplaying = null;
+  try {
+    a.pause();
+  } catch (e) {}
+}
+
+function onlineSpeechUrl(text, lang) {
+  const l = (lang || "").split("-")[0].toLowerCase(), q = encodeURIComponent(text), le = {
+    zh: "zh",
+    ja: "jap",
+    ko: "ko",
+    fr: "fr"
+  }[l];
+  if (l === "en") return "https://dict.youdao.com/dictvoice?type=2&audio=" + q;
+  if (le) return "https://dict.youdao.com/dictvoice?le=" + le + "&audio=" + q;
+  return "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + encodeURIComponent(l || "en") + "&q=" + q;
+}
+
+function speakOnline(root, began) {
+  stopSpeechAudio();
+  const parts = speechChunks(cleanForSpeech(root.text || "")).filter(Boolean), fire = (type, e) => root.dispatchEvent(speechEvent(type, root, e));
+  let k = 0, started = !!began;
+  const next = () => {
+    if (k >= parts.length) {
+      speechAudio = null;
+      return fire("end");
+    }
+    const a = new Audio, gone = () => {
+      if (speechAudio !== a) return;
+      speechAudio = null;
+      fire("error", {
+        error: "synthesis-failed"
+      });
+    };
+    speechAudio = a;
+    a.preload = "auto";
+    a.playbackRate = Math.max(.5, Math.min(2, root.rate || 1));
+    a.onplaying = () => {
+      if (speechAudio !== a || started) return;
+      started = true;
+      speechStarted();
+      fire("start");
+    };
+    a.onended = () => {
+      if (speechAudio !== a) return;
+      k++;
+      fire("boundary", {
+        charIndex: parts.slice(0, k).join(" ").length
+      });
+      next();
+    };
+    a.onerror = gone;
+    a.src = onlineSpeechUrl(parts[k], root.lang);
+    const p = a.play();
+    if (p && p.catch) p.catch(gone);
+  };
+  if (!parts.length) return setTimeout(() => fire("end"), 0);
+  next();
+}
+
+function speakSpeech(utter, origin, tries) {
   const wait = Math.round(speechCancelAt + 120 - performance.now());
   if (wait > 0) {
     const at = performance.now();
-    return setTimeout(() => speechCancelAt > at ? utter.dispatchEvent(speechEvent("error", utter, {
+    return setTimeout(() => speechCancelAt > at ? (origin || utter).dispatchEvent(speechEvent("error", origin || utter, {
       error: "canceled"
-    })) : speakSpeech(utter, origin), wait);
+    })) : speakSpeech(utter, origin, tries), wait);
   }
-  let settled = false;
-  const settle = () => settled = true, born = performance.now(), root = origin || utter, tries = utter.tries || 0;
-  utter.addEventListener("start", settle);
-  utter.addEventListener("start", speechStarted);
-  utter.addEventListener("end", settle);
-  utter.addEventListener("error", settle);
-  utter.addEventListener("error", e => /synthesis|network|voice|unavailable/.test(e.error || "") && markBadVoice(utter.voice));
-  voiceMissing(utter.lang);
-  if (speechSynthesis.paused) speechSynthesis.resume();
-  speechSynthesis.speak(utter);
-  setTimeout(() => {
-    if (settled || speechCancelAt > born) return;
-    utter.dropped = true;
-    const keep = {
-      onend: utter.onend,
-      onerror: utter.onerror
-    };
-    utter.onend = utter.onerror = null;
+  const root = origin || utter;
+  tries = tries || 0;
+  voiceMissing(root.lang);
+  if (onlineVoiceOn() || !sameLangVoices(root.lang || "").length && ttsVoices.length) return speakOnline(root);
+  const twin = new SpeechSynthesisUtterance(root.text);
+  twin.lang = root.lang;
+  twin.rate = root.rate;
+  twin.pitch = root.pitch;
+  twin.volume = root.volume;
+  const local = sameLangVoices(root.lang || "").find(v => v.localService && v !== root.voice);
+  twin.voice = tries === 1 && local ? local : root.voice || null;
+  let settled = false, startAt = 0;
+  const born = performance.now(), forward = (type, e) => twin.dropped || root.dispatchEvent(speechEvent(type, root, e));
+  const online = why => {
+    if (twin.dropped) return;
+    twin.dropped = true;
+    if (why) speechGone++;
     speechRetrying = true;
     speechSynthesis.cancel();
     speechRetrying = false;
-    setTimeout(() => Object.assign(utter, keep), 60);
-    if (tries === 2) showToast("The voice is slow to start, still trying…");
-    const twin = new SpeechSynthesisUtterance(utter.text);
-    twin.lang = utter.lang;
-    twin.rate = utter.rate;
-    twin.pitch = utter.pitch;
-    twin.volume = utter.volume;
-    twin.tries = tries + 1;
-    const local = sameLangVoices(utter.lang || "").find(v => v.localService && v !== root.voice);
-    twin.voice = tries % 2 === 0 && local ? local : root.voice || null;
-    [ "start", "end", "error", "boundary" ].forEach(type => twin.addEventListener(type, e => twin.dropped || root.dispatchEvent(speechEvent(type, root, e))));
-    speakSpeech(twin, root);
+    speakOnline(root, startAt);
+  };
+  twin.addEventListener("start", e => {
+    settled = true;
+    startAt = performance.now();
+    speechStarted();
+    forward("start", e);
+  });
+  twin.addEventListener("boundary", e => forward("boundary", e));
+  twin.addEventListener("end", e => {
+    settled = true;
+    const said = cleanForSpeech(root.text || "").replace(/[\s\p{P}]/gu, "").length;
+    if (!twin.dropped && startAt && said >= 4 && performance.now() - startAt < Math.max(250, said * 25 / (root.rate || 1))) {
+      markBadVoice(twin.voice);
+      return online(true);
+    }
+    forward("end", e);
+  });
+  twin.addEventListener("error", e => {
+    settled = true;
+    if (e.error === "interrupted" || e.error === "canceled") return forward("error", e);
+    markBadVoice(twin.voice);
+    online(true);
+  });
+  if (speechSynthesis.paused) speechSynthesis.resume();
+  speechSynthesis.speak(twin);
+  setTimeout(() => {
+    if (settled || speechCancelAt > born || twin.dropped) return;
+    if (tries) return online(true);
+    twin.dropped = true;
+    speechRetrying = true;
+    speechSynthesis.cancel();
+    speechRetrying = false;
+    speakSpeech(root, root, 1);
   }, 3e3);
 }
 
@@ -8566,7 +8664,7 @@ function speechProgress() {
   if (!track || !track.start || track.done) return null;
   const of = said => Math.max(0, Math.min(.99, (track.base + said) / (track.total || track.len)));
   if (track.next) return performance.now() - track.next < 1500 ? of(track.len) : null;
-  if (!speechSynthesis.speaking) return null;
+  if (!speechBusy()) return null;
   const now = performance.now(), spent = now - track.start;
   if (track.at > 0 && track.atT > track.start) {
     const speed = track.at / (track.atT - track.start);
@@ -18332,7 +18430,7 @@ function voiceMissing(lang) {
       return l;
     }
   })();
-  showToast(`This browser has no ${name} voice, so it may not read this aloud; add one in the system's speech settings or use another browser`);
+  showToast(`This browser has no ${name} voice, so the online voice reads it; turn on ⚙️ Online voice to always use it`);
 }
 
 function markBadVoice(v) {
@@ -22855,7 +22953,8 @@ function settingsPopHtml() {
   const lives = `<label class="set-font set-switch"><span class="set-sample">🎭</span><span class="set-meta"><b>Many Lives</b></span><input type="checkbox" data-lives-on${readLocal(LIVES_ON_KEY) === true ? " checked" : ""} aria-label="Show Many Lives"></label>`;
   const pixel = document.documentElement.classList.contains("pixel");
   const px = `<label class="set-font set-switch"><span class="set-sample">👾</span><span class="set-meta"><b>Pixel look</b></span><input type="checkbox" data-pixel-on${pixel ? " checked" : ""} aria-label="Pixel look"></label>`;
-  return `<div class="set-theme" role="group" aria-label="Theme">${theme}</div><div class="set-fonts">${px}</div><div class="set-fonts">${fonts}</div><div class="set-fonts">${books}${lives}</div><div class="set-tools"><button type="button" data-tools="replace">🔁 Replace</button><button type="button" data-tools="clean">🧹 Clean up</button></div>`;
+  const voice = `<label class="set-font set-switch"><span class="set-sample">🗣️</span><span class="set-meta"><b>Online voice</b></span><input type="checkbox" data-online-voice${readLocal(ONLINE_VOICE_KEY) === true ? " checked" : ""} aria-label="Online voice"></label>`;
+  return `<div class="set-theme" role="group" aria-label="Theme">${theme}</div><div class="set-fonts">${px}${voice}</div><div class="set-fonts">${fonts}</div><div class="set-fonts">${books}${lives}</div><div class="set-tools"><button type="button" data-tools="replace">🔁 Replace</button><button type="button" data-tools="clean">🧹 Clean up</button></div>`;
 }
 
 function tidyTools() {
@@ -23683,6 +23782,13 @@ document.getElementById("settingsPop").addEventListener("change", e => {
       localStorage.setItem("flashcards.pixel", JSON.stringify(e.target.checked));
     } catch (err) {}
     placeSettingsPop();
+    return;
+  }
+  if (e.target.matches("[data-online-voice]")) {
+    try {
+      localStorage.setItem(ONLINE_VOICE_KEY, JSON.stringify(e.target.checked));
+    } catch (err) {}
+    if (!e.target.checked) speechGone = 0;
     return;
   }
   if (e.target.matches("[data-lives-on]")) {
