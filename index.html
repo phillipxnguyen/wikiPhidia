@@ -8493,6 +8493,8 @@ function speakSpeech(utter, origin) {
   utter.addEventListener("start", speechStarted);
   utter.addEventListener("end", settle);
   utter.addEventListener("error", settle);
+  utter.addEventListener("error", e => /synthesis|network|voice|unavailable/.test(e.error || "") && markBadVoice(utter.voice));
+  voiceMissing(utter.lang);
   if (speechSynthesis.paused) speechSynthesis.resume();
   speechSynthesis.speak(utter);
   setTimeout(() => {
@@ -18303,9 +18305,47 @@ if ("onvoiceschanged" in speechSynthesis) speechSynthesis.onvoiceschanged = load
 
 const ODD_VOICES = /^(Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Deranged|Good News|Hysterical|Jester|Organ|Pipe Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Junior|Ralph|Fred|Kathy|Princess|Agnes|Bruce|Vicki|Eddy|Flo|Grandma|Grandpa|Reed|Rocko|Sandy|Shelley)\b/i;
 
+const BAD_VOICE_KEY = "flashcards.badVoices", badVoices = new Set(readLocal(BAD_VOICE_KEY) || []);
+
+const browserBrands = ((navigator.userAgentData || {}).brands || []).map(b => b.brand).join(" "), realChrome = /Google Chrome/.test(browserBrands), realEdge = /Microsoft Edge/.test(browserBrands) || /\bEdg\//.test(navigator.userAgent);
+
+function voiceWorks(v) {
+  if (badVoices.has(v.voiceURI)) return false;
+  if (v.localService) return true;
+  if (/google/i.test(v.name)) return realChrome;
+  if (/microsoft/i.test(v.name)) return realEdge;
+  return true;
+}
+
+const voiceWarned = new Set;
+
+function voiceMissing(lang) {
+  const l = (lang || "").split("-")[0];
+  if (!l || voiceWarned.has(l) || !ttsVoices.length || sameLangVoices(l).length) return;
+  voiceWarned.add(l);
+  const name = (() => {
+    try {
+      return new Intl.DisplayNames([ "en" ], {
+        type: "language"
+      }).of(l);
+    } catch (e) {
+      return l;
+    }
+  })();
+  showToast(`This browser has no ${name} voice, so it may not read this aloud; add one in the system's speech settings or use another browser`);
+}
+
+function markBadVoice(v) {
+  if (!v || v.localService || badVoices.has(v.voiceURI)) return;
+  badVoices.add(v.voiceURI);
+  try {
+    localStorage.setItem(BAD_VOICE_KEY, JSON.stringify([ ...badVoices ]));
+  } catch (e) {}
+}
+
 function sameLangVoices(lang) {
   if (ttsVoices.length === 0) loadTtsVoices();
-  const prefix = lang.split("-")[0].toLowerCase(), same = ttsVoices.filter(v => v.lang.toLowerCase().replace("_", "-").startsWith(prefix)), plain = same.filter(v => !ODD_VOICES.test(v.name));
+  const prefix = lang.split("-")[0].toLowerCase(), all = ttsVoices.filter(v => v.lang.toLowerCase().replace("_", "-").startsWith(prefix)), ok = all.filter(voiceWorks), same = ok.length ? ok : all, plain = same.filter(v => !ODD_VOICES.test(v.name));
   return plain.length ? plain : same;
 }
 
