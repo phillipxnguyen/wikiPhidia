@@ -976,6 +976,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-42 | `d556dd1` | Xoá: hiệu ứng gói gọn đúng vùng xoá (xoá nhỏ không phủ cả màn hình), thêm cháy sém, khói, vòng bụi, mảnh cháy, vết nứt lan từ điểm trúng |
 | MOVE-43 | `9258c33` | Xoá: thiên thạch thành khối đá xoay, mặt trước nóng đỏ, đuôi lửa lởm chởm; khói và bụi thành đám cuộn mép rách thay cho viên tròn |
 | MOVE-44 | `26a93d8` | Delete: nguyên nhân trước, kết quả sau — giấy nguyên vẹn đến lúc sét/thiên thạch/tia laser chạm tới (sét vẽ từ trên xuống, động đất rung trước), rồi mới nứt |
+| MOVE-45 | `pending` | Phím tắt khi bật bộ gõ tiếng Việt (Telex/VNI): chữ bộ gõ đổi (á, đ, ư…) được hiểu là phím vừa bấm (s, d, w), không nhảy loạn thẻ, mọi mode |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 

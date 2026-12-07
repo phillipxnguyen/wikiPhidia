@@ -3841,17 +3841,63 @@ window.onYouTubeIframeAPIReady = function(){
 <script>
 let rows = [];
 
-let lastOtherKeyAt = 0;
+let lastOtherKeyAt = 0, imeBurstAt = -1e9, imeKeyTimer = 0, imeLast = null;
+
+const imeEchoes = new WeakSet;
+
+function imeIntendedKey(ch) {
+  const d = ch.normalize("NFD"), base = d[0].toLowerCase();
+  const tone = {
+    "\u0301": "s",
+    "\u0300": "f",
+    "\u0309": "r",
+    "\u0303": "x",
+    "\u0323": "j"
+  };
+  for (const m of d.slice(1)) if (tone[m]) return tone[m];
+  if (/[\u0306\u031b]/.test(d)) return "w";
+  if (/[đ]/i.test(ch)) return "d";
+  return /^[a-z]$/.test(base) ? base : "";
+}
 
 window.addEventListener("keydown", e => {
+  if (imeEchoes.has(e)) return;
   if (e.key === "Backspace" || e.key === "Delete") {
     if (!isTypingInField() && (e.repeat || e.isComposing || e.keyCode === 229 || !e.code || performance.now() - lastOtherKeyAt < 500)) {
       e.preventDefault();
       e.stopImmediatePropagation();
+      imeBurstAt = performance.now();
     }
     return;
   }
-  if (!/^(Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) lastOtherKeyAt = performance.now();
+  if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) return;
+  const burst = performance.now() - imeBurstAt < 150, odd = e.key.length === 1 && /[^\x00-\x7f]/.test(e.key) && /\p{L}/u.test(e.key);
+  if (!isTypingInField() && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.length === 1 && (burst || odd && imeIntendedKey(e.key))) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    imeBurstAt = performance.now();
+    imeLast = {
+      key: imeIntendedKey(e.key),
+      target: e.target
+    };
+    clearTimeout(imeKeyTimer);
+    imeKeyTimer = setTimeout(() => {
+      const t = imeLast;
+      imeLast = null;
+      if (!t || !t.key) return;
+      const ev = new KeyboardEvent("keydown", {
+        key: t.key,
+        code: "Key" + t.key.toUpperCase(),
+        bubbles: true,
+        cancelable: true
+      });
+      imeEchoes.add(ev);
+      lastOtherKeyAt = performance.now();
+      (t.target && t.target.isConnected ? t.target : document.body).dispatchEvent(ev);
+    }, 60);
+    return;
+  }
+  lastOtherKeyAt = performance.now();
 }, true);
 
 const WORD_SCENES = [ "radio", "call", "voice", "tape", "night", "vinyl", "walkie", "tv", "cafe", "rain", "beach", "fire", "subway", "space", "phones", "park" ];
