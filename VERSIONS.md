@@ -1003,7 +1003,7 @@ Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 | RING-19 | `dcbca15` | Nhãn giờ của câu trên mặt sau chờ cùng nút trên cùng khi clip đang tải (sau Show), rồi chạy vòng khi phát |
 | RING-20 | `354c04c` | Điện giật trên nút âm thanh giữ tới khi tiếng thật sự phát (bỏ hẹn giờ 6–8 giây); giọng đọc bị trình duyệt nuốt thì thử lại mỗi 3 giây, xen kẽ giọng khác, tới khi phát được; video theater chưa chạy thì nhắc phát lại mỗi 0,6 giây |
 | RING-21 | `3585ec5` | Đọc to chạy được ở mọi trình duyệt: giọng online của Google chỉ dùng trên Chrome, của Microsoft chỉ trên Edge (Cốc Cốc, Brave… dùng giọng có sẵn của máy); giọng lỗi một lần thì không chọn lại; thiếu giọng cho ngôn ngữ thì báo một lần |
-| RING-22 | `pending` | Giọng online (Youdao/Google) đọc thay khi giọng trình duyệt lỗi, im hoặc kết thúc ngay (Cốc Cốc); công tắc ⚙️ Online voice |
+| RING-22 | `479cbeb` | Giọng online (Youdao/Google) đọc thay khi giọng trình duyệt lỗi, im hoặc kết thúc ngay (Cốc Cốc); công tắc ⚙️ Online voice |
 
 Hàm chính: `paintRing`, `dropRing`, `setDash`.
 
