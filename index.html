@@ -1495,11 +1495,18 @@ window.onYouTubeIframeAPIReady = function(){
   .cam-egg .cam-grip{position:absolute;right:0;bottom:0;width:24px;height:24px;border-radius:0 0 12px 0;background:linear-gradient(135deg, transparent 50%, rgba(255, 255, 255, .9) 50%);cursor:nwse-resize;opacity:0;transition:opacity .2s;}
   .cam-egg:hover .cam-grip{opacity:1;}
   @media (hover:none){.cam-egg .cam-grip{opacity:1;}}
-  .cam-clip{position:fixed;z-index:971;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);padding:8px;border-radius:16px;background:var(--surface, #fff);box-shadow:0 8px 24px rgba(0, 0, 0, .24);}
+  .cam-clip{position:fixed;z-index:971;box-sizing:border-box;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 32px);padding:4px;border-radius:24px;background:rgba(20, 22, 26, .86);box-shadow:0 8px 24px rgba(0, 0, 0, .28), 0 0 0 2px rgba(255, 255, 255, .9);color:#fff;color-scheme:dark;}
   .cam-clip[hidden]{display:none;}
-  .cam-clip audio{width:240px;max-width:60vw;height:36px;}
-  .cam-clip video{width:240px;max-width:60vw;border-radius:8px;}
-  .cam-clip a, .cam-clip button{display:flex;align-items:center;justify-content:center;height:32px;padding:0 12px;border:0;border-radius:16px;background:var(--surface-2, #eee);color:var(--text, #222);font:inherit;font-size:14px;text-decoration:none;cursor:pointer;white-space:nowrap;}
+  .cam-clip audio{display:block;width:240px;max-width:50vw;height:40px;}
+  .cam-clip video{display:none;}
+  .cam-clip.is-video{flex-direction:column;align-items:stretch;width:360px;padding:8px;border-radius:16px;}
+  .cam-clip.is-video audio{display:none;}
+  .cam-clip.is-video video{display:block;width:100%;border-radius:8px;background:#000;}
+  .cam-clip.is-video .cam-clip-row{justify-content:flex-end;}
+  .cam-clip-row{display:flex;align-items:center;gap:4px;}
+  .cam-clip a, .cam-clip button{display:flex;align-items:center;justify-content:center;height:40px;min-width:40px;box-sizing:border-box;padding:0 12px;border:0;border-radius:20px;background:rgba(255, 255, 255, .12);color:#fff;font:inherit;font-size:14px;line-height:20px;text-decoration:none;cursor:pointer;white-space:nowrap;}
+  .cam-clip button{padding:0;}
+  .cam-clip a:hover, .cam-clip button:hover{background:rgba(255, 255, 255, .22);}
   .egg-bump{animation:eggBump .45s ease-out;}
   @keyframes eggBump{30%{transform:scale(1.25);}60%{transform:scale(.92);}}
   .egg-heal{color:#b07a12;}
@@ -28011,7 +28018,8 @@ async function camRecScreen() {
   try {
     disp = await navigator.mediaDevices.getDisplayMedia({
       video: {
-        frameRate: 30
+        frameRate: 30,
+        displaySurface: "browser"
       },
       audio: true,
       preferCurrentTab: true,
@@ -28033,8 +28041,20 @@ async function camRecScreen() {
     ac.close().catch(() => {});
   });
   const track = disp.getVideoTracks()[0];
+  if (track) {
+    const probe = document.createElement("video");
+    probe.muted = true;
+    probe.srcObject = new MediaStream([ track ]);
+    probe.play().catch(() => {});
+    setTimeout(() => {
+      if (cam.screen && !probe.videoWidth) showToast(CAM_NO_PICTURE);
+      probe.srcObject = null;
+    }, 3e3);
+  }
   if (track) track.addEventListener("ended", () => cam.screen && cam.screen.rec.state !== "inactive" && cam.screen.rec.stop());
 }
+
+const CAM_NO_PICTURE = "The screen recording gets no picture: pick \u201cThis tab\u201d, or allow the browser under the computer's Privacy settings \u2192 Screen Recording";
 
 function camClip(blob, kind) {
   let box = document.getElementById("camClip");
@@ -28055,9 +28075,23 @@ function camClip(blob, kind) {
   cam.clipUrl = URL.createObjectURL(blob);
   const d = new Date, pad = n => String(n).padStart(2, "0"), ext = /mp4/.test(blob.type) ? kind === "screen" ? "mp4" : "m4a" : "webm";
   const name = "wikiPhidia-" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "-" + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds()) + (kind === "screen" ? "-screen" : "-voice") + "." + ext;
-  box.innerHTML = (kind === "screen" ? `<video controls playsinline src="${cam.clipUrl}"></video>` : `<audio controls src="${cam.clipUrl}"></audio>`) + `<a href="${cam.clipUrl}" download="${name}">⬇ Save</a><button type="button" data-clip-close aria-label="Close">✕</button>`;
+  box.classList.toggle("is-video", kind === "screen");
+  box.innerHTML = (kind === "screen" ? `<video controls playsinline src="${cam.clipUrl}"></video>` : `<audio controls src="${cam.clipUrl}"></audio>`) + `<div class="cam-clip-row"><a href="${cam.clipUrl}" download="${name}" title="Save the recording to Downloads">⬇ Save</a><button type="button" data-clip-close aria-label="Close" title="Close">✕</button></div>`;
   box.hidden = false;
   camClipPlace();
+  const v = box.querySelector("video");
+  if (v) v.addEventListener("loadedmetadata", () => {
+    if (v.videoWidth) return camClipPlace();
+    box.classList.remove("is-video");
+    const a = document.createElement("audio");
+    a.controls = true;
+    a.src = cam.clipUrl;
+    v.replaceWith(a);
+    showToast(CAM_NO_PICTURE);
+    camClipPlace();
+  }, {
+    once: true
+  });
 }
 
 function camClipPlace() {

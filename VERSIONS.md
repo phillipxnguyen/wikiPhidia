@@ -923,6 +923,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-11 | `f4f3f59` | Mặt trước kiểu nghe (cảnh vẽ, biển Definition): cảnh luôn nằm giữa thẻ, chữ ẩn dài (định nghĩa) không còn đẩy cảnh lên trên |
 | FOCUS-12 | `197107e` | Camera trong mode học (⚙️ 📷): khung chữ nhật kéo đi và chỉnh cỡ được như bong bóng trứng, ghi âm, ghi màn hình, lưu file |
 | FOCUS-13 | `195ca7c` | Nút ✕ thoát mode học và bộ đếm lượt nghe cùng tầng với các nút khác, không nổi lên trên camera |
+| FOCUS-14 | `pending` | Ghi màn hình: báo khi không thu được hình (quyền Screen Recording của macOS), mở sẵn chọn tab; trình phát bản ghi màu tối, gọn |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
