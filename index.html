@@ -1492,6 +1492,12 @@ window.onYouTubeIframeAPIReady = function(){
   .cam-egg .cam-time{position:absolute;left:50%;top:12px;padding:0 8px;border-radius:10px;background:#e0453a;color:#fff;font-size:12px;line-height:20px;font-weight:700;transform:translateX(-50%);white-space:nowrap;pointer-events:none;}
   .cam-egg.off .cam-time{top:auto;bottom:calc(100% + 4px);}
   .cam-egg .cam-time[hidden]{display:none;}
+  .cam-egg .cam-sub{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;justify-content:flex-end;max-height:72px;overflow:hidden;text-align:center;pointer-events:none;transition:bottom .2s;}
+  .cam-egg .cam-sub span{align-self:center;padding:2px 6px;border-radius:4px;background:rgba(0, 0, 0, .72);color:#fff;font-size:16px;line-height:24px;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .cam-egg .cam-sub[hidden], .cam-egg.off .cam-sub{display:none;}
+  .cam-egg:hover .cam-sub, .cam-egg.rec .cam-sub{bottom:52px;}
+  @media (hover:none){.cam-egg .cam-sub{bottom:52px;}}
+  .cam-egg .cam-ctl button.lit{background:#fff;color:#14161a;}
   .cam-egg .cam-grip{position:absolute;right:0;bottom:0;width:24px;height:24px;border-radius:0 0 12px 0;background:linear-gradient(135deg, transparent 50%, rgba(255, 255, 255, .9) 50%);cursor:nwse-resize;opacity:0;transition:opacity .2s;}
   .cam-egg:hover .cam-grip{opacity:1;}
   @media (hover:none){.cam-egg .cam-grip{opacity:1;}}
@@ -3879,7 +3885,7 @@ let rows = [];
 
 const JOIN_LEVELS = [ 0, 15, 30 ];
 
-const CAM_ON_KEY = "flashcards.cameraOn", CAM_SPOT_KEY = "flashcards.cameraSpot";
+const CAM_ON_KEY = "flashcards.cameraOn", CAM_SPOT_KEY = "flashcards.cameraSpot", CAM_DICT_KEY = "flashcards.cameraDictate";
 
 const CAM_ICONS = {
   cam: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h3l2-3h8l2 3h3v11H3z"/><circle cx="12" cy="13" r="4"/></svg>',
@@ -3887,7 +3893,8 @@ const CAM_ICONS = {
   screen: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14.5h5M8 11.5v3"/></svg>',
   stop: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.5" fill="currentColor"/></svg>',
   close: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
-  save: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13.5h10"/></svg>'
+  save: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13.5h10"/></svg>',
+  sub: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="3" width="13" height="10" rx="2"/><path d="M4.5 8.5h3M9.5 8.5h2M4.5 10.5h7"/></svg>'
 };
 
 const cam = {
@@ -3897,6 +3904,8 @@ const cam = {
   starting: false,
   mic: null,
   screen: null,
+  dict: null,
+  dictClear: 0,
   tick: 0,
   clipUrl: ""
 };
@@ -27801,7 +27810,7 @@ function camEl() {
   el.className = "cam-egg off";
   el.hidden = true;
   el.title = "Your camera: drag to move, drag the corner or scroll to resize";
-  el.innerHTML = `<div class="cam-view"><video muted playsinline autoplay></video></div><button type="button" class="cam-wake" aria-label="Turn the camera on" title="Turn the camera on">${CAM_ICONS.cam}</button><span class="cam-time" hidden></span><div class="cam-ctl"><button type="button" data-cam="mic" aria-label="Record your voice" title="Record your voice">${CAM_ICONS.mic}</button><button type="button" data-cam="screen" aria-label="Record the screen" title="Record the screen with your voice">${CAM_ICONS.screen}</button><button type="button" data-cam="off" aria-label="Turn the camera off" title="Turn the camera off">${CAM_ICONS.close}</button></div><span class="cam-grip" aria-hidden="true"></span>`;
+  el.innerHTML = `<div class="cam-view"><video muted playsinline autoplay></video></div><button type="button" class="cam-wake" aria-label="Turn the camera on" title="Turn the camera on">${CAM_ICONS.cam}</button><span class="cam-time" hidden></span><div class="cam-sub" hidden><span></span></div><div class="cam-ctl"><button type="button" data-cam="mic" aria-label="Record your voice" title="Record your voice">${CAM_ICONS.mic}</button><button type="button" data-cam="screen" aria-label="Record the screen" title="Record the screen with your voice">${CAM_ICONS.screen}</button><button type="button" data-cam="dict" aria-label="Show what you say" title="Show what you say"${camDictOk() ? "" : " hidden"}>${CAM_ICONS.sub}</button><button type="button" data-cam="off" aria-label="Turn the camera off" title="Turn the camera off">${CAM_ICONS.close}</button></div><span class="cam-grip" aria-hidden="true"></span>`;
   el.querySelector('[data-cam="screen"]').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) || isTouch();
   document.body.appendChild(el);
   let drag = null;
@@ -27884,6 +27893,13 @@ function camEl() {
     if (b.dataset.cam === "off") return camStop(true);
     if (b.dataset.cam === "mic") return cam.mic ? cam.mic.rec.stop() : camRecMic();
     if (b.dataset.cam === "screen") return cam.screen ? cam.screen.rec.stop() : camRecScreen();
+    if (b.dataset.cam === "dict") {
+      const on = !cam.dict;
+      try {
+        localStorage.setItem(CAM_DICT_KEY, JSON.stringify(on));
+      } catch (err) {}
+      return on ? camDictStart() : camDictStop();
+    }
   });
   addEventListener("resize", () => cam.el && camPlace(camSpot()));
   return el;
@@ -27901,6 +27917,10 @@ function camPaint() {
     b.setAttribute("aria-label", b.title);
   });
   el.querySelector('[data-cam="off"]').hidden = !live;
+  const d = el.querySelector('[data-cam="dict"]');
+  d.classList.toggle("lit", !!cam.dict);
+  d.title = cam.dict ? "Stop showing what you say" : "Show what you say";
+  d.setAttribute("aria-label", d.title);
   const time = el.querySelector(".cam-time");
   time.hidden = !rec;
   clearInterval(cam.tick);
@@ -27942,6 +27962,7 @@ async function camStart() {
     const v = camEl().querySelector("video");
     v.srcObject = stream;
     v.play().catch(() => {});
+    if (readLocal(CAM_DICT_KEY) === true) camDictStart();
   } catch (err) {
     cam.starting = false;
     showToast(err && err.name === "NotAllowedError" ? "The camera is blocked: allow it for this site in the browser" : "No camera found");
@@ -27951,6 +27972,7 @@ async function camStart() {
 
 function camStop(byHand) {
   if (byHand) cam.shut = true;
+  camDictStop();
   if (cam.stream) cam.stream.getTracks().forEach(t => t.stop());
   cam.stream = null;
   if (cam.el) {
@@ -27961,6 +27983,100 @@ function camStop(byHand) {
 
 function camShown() {
   return camWanted() && document.documentElement.classList.contains("focus-on");
+}
+
+function camDictOk() {
+  return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+
+function camDictLang() {
+  const pick = studyLang && studyLang !== "auto" && studyLang !== "multi" ? studyLang : "";
+  let l = pick;
+  if (!l && vocabStudying) l = autoDetectLangs(lessonVocabItems(vocabSource()).map(i => i.term))[0] || "";
+  if (!l) l = lessonOwnLang() || "en";
+  if (l.startsWith("zh")) return l === "zh-TW" ? "zh-TW" : "zh-CN";
+  return {
+    en: "en-US",
+    vi: "vi-VN",
+    ja: "ja-JP",
+    ko: "ko-KR",
+    fr: "fr-FR",
+    de: "de-DE",
+    es: "es-ES"
+  }[l.split("-")[0]] || l;
+}
+
+function camDictShow(text) {
+  const box = cam.el && cam.el.querySelector(".cam-sub");
+  if (!box) return;
+  clearTimeout(cam.dictClear);
+  box.firstChild.textContent = text;
+  box.hidden = !text;
+  if (text) cam.dictClear = setTimeout(() => {
+    box.hidden = true;
+    box.firstChild.textContent = "";
+  }, 6e3);
+}
+
+function camDictStart() {
+  if (cam.dict || !camDictOk() || !cam.stream) return camPaint();
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = new SR;
+  rec.lang = camDictLang();
+  rec.continuous = true;
+  rec.interimResults = true;
+  const me = {
+    rec: rec,
+    fails: 0,
+    began: 0
+  };
+  cam.dict = me;
+  rec.onresult = e => {
+    me.fails = 0;
+    camDictShow([ ...e.results ].slice(-3).map(r => r[0].transcript).join(/^(zh|ja)/.test(rec.lang) ? "" : " ").replace(/\s+/g, " ").trim());
+  };
+  rec.onerror = e => {
+    if (cam.dict !== me) return;
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      showToast("The microphone is blocked: allow it for this site in the browser");
+      camDictStop();
+    } else if (e.error === "network") {
+      showToast("Showing what you say needs the internet in this browser");
+      camDictStop();
+    } else if (e.error === "language-not-supported") {
+      showToast("This browser cannot write down " + rec.lang);
+      camDictStop();
+    }
+  };
+  rec.onend = () => {
+    if (cam.dict !== me) return;
+    me.fails = performance.now() - me.began < 1500 ? me.fails + 1 : 0;
+    if (me.fails > 4) return camDictStop();
+    me.began = performance.now();
+    try {
+      rec.lang = camDictLang();
+      rec.start();
+    } catch (err) {
+      camDictStop();
+    }
+  };
+  try {
+    me.began = performance.now();
+    rec.start();
+  } catch (err) {
+    cam.dict = null;
+  }
+  camPaint();
+}
+
+function camDictStop() {
+  const d = cam.dict;
+  cam.dict = null;
+  if (d) try {
+    d.rec.onresult = d.rec.onend = d.rec.onerror = null;
+    d.rec.abort();
+  } catch (err) {}
+  camDictShow("");
+  if (cam.el) camPaint();
 }
 
 function syncCam() {
