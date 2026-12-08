@@ -929,7 +929,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-17 | `f44b61d` | Camera: nút 💬 ghi lại lời bạn nói thành phụ đề ngay trên khung, theo ngôn ngữ bài đang học, không chấm điểm |
 | FOCUS-18 | `ef1bcd1` | Phụ đề lời nói chuyển ra khung riêng ngay dưới camera, chữ to hơn; trình phát bản ghi xếp dưới nó |
 | FOCUS-19 | `541c64c` | Phụ đề lời nói giữ lại toàn bộ, cuộn để xem lại; chữ nhỏ hơn, khung cao hơn (tới 200 px), mỗi cụm một dòng |
-| FOCUS-20 | `pending` | Bấm vào phụ đề để phóng to mượt thành bảng lịch sử lời nói; lịch sử giữ suốt buổi học (tắt 💬/camera vẫn giữ), rời hẳn mode học mới xoá |
+| FOCUS-20 | `1a7965e` | Bấm vào phụ đề để phóng to mượt thành bảng lịch sử lời nói; lịch sử giữ suốt buổi học (tắt 💬/camera vẫn giữ), rời hẳn mode học mới xoá |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
