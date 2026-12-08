@@ -28163,7 +28163,6 @@ function camLogClose(now) {
   }).catch(() => {});
 }
 
-
 function camDictStart() {
   if (cam.dict || !camDictOk() || !cam.stream) return camPaint();
   const me = {
@@ -28182,7 +28181,7 @@ function camDictStart() {
 function camDictRun(me, wait) {
   clearTimeout(me.timer);
   me.timer = setTimeout(() => {
-    if (cam.dict !== me) return;
+    if (cam.dict !== me || document.hidden) return;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = new SR, tidy = t => t.replace(/\s+/g, " ").trim();
     rec.lang = camDictLang();
     rec.continuous = true;
@@ -28213,6 +28212,8 @@ function camDictRun(me, wait) {
       cam.dictPast.push(...me.lines, ...me.tmp ? [ me.tmp ] : []);
       me.lines = [];
       me.tmp = "";
+      me.rec = null;
+      if (document.hidden) return;
       me.fails = performance.now() - me.began < 1500 ? me.fails + 1 : 0;
       if (me.fails > 6) {
         showToast("Writing down what you say has stopped: press 💬 to start it again");
@@ -28230,6 +28231,26 @@ function camDictRun(me, wait) {
     }
   }, wait);
 }
+
+document.addEventListener("visibilitychange", () => {
+  const me = cam.dict;
+  if (!me) return;
+  if (document.hidden) {
+    clearTimeout(me.timer);
+    const rec = me.rec;
+    if (rec) {
+      rec.onend();
+      try {
+        rec.onresult = rec.onend = rec.onerror = null;
+        rec.abort();
+      } catch (err) {}
+    }
+    camDictShow();
+    return;
+  }
+  me.fails = 0;
+  if (!me.rec) camDictRun(me, 400);
+});
 
 function camDictStop() {
   const d = cam.dict;
@@ -28264,6 +28285,10 @@ function syncCam() {
     return;
   }
   el.hidden = false;
+  const d = cam.dict;
+  if (d && d.rec && d.rec.lang !== camDictLang()) try {
+    d.rec.stop();
+  } catch (err) {}
   if (!cam.shut) camStart(); else camPaint();
 }
 
