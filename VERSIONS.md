@@ -921,7 +921,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-9 | `2799b23` | Thông báo streak tắt ngay khi chạm, bấm hay gõ phím; ✕ thoát focus kèm tắt luôn thông báo |
 | FOCUS-10 | `6b345f3` | Vuốt: nền đổi sẵn sang màu của thẻ sau (chọn trước, khớp khi thẻ ra); huỷ vuốt thì về màu cũ |
 | FOCUS-11 | `f4f3f59` | Mặt trước kiểu nghe (cảnh vẽ, biển Definition): cảnh luôn nằm giữa thẻ, chữ ẩn dài (định nghĩa) không còn đẩy cảnh lên trên |
-| FOCUS-12 | `pending` | Camera trong mode học (⚙️ 📷): khung chữ nhật kéo đi và chỉnh cỡ được như bong bóng trứng, ghi âm, ghi màn hình, lưu file |
+| FOCUS-12 | `197107e` | Camera trong mode học (⚙️ 📷): khung chữ nhật kéo đi và chỉnh cỡ được như bong bóng trứng, ghi âm, ghi màn hình, lưu file |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
