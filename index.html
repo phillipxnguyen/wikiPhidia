@@ -1492,11 +1492,9 @@ window.onYouTubeIframeAPIReady = function(){
   .cam-egg .cam-time{position:absolute;left:50%;top:12px;padding:0 8px;border-radius:10px;background:#e0453a;color:#fff;font-size:12px;line-height:20px;font-weight:700;transform:translateX(-50%);white-space:nowrap;pointer-events:none;}
   .cam-egg.off .cam-time{top:auto;bottom:calc(100% + 4px);}
   .cam-egg .cam-time[hidden]{display:none;}
-  .cam-egg .cam-sub{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-direction:column;justify-content:flex-end;max-height:72px;overflow:hidden;text-align:center;pointer-events:none;transition:bottom .2s;}
-  .cam-egg .cam-sub span{align-self:center;padding:2px 6px;border-radius:4px;background:rgba(0, 0, 0, .72);color:#fff;font-size:16px;line-height:24px;font-weight:600;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
+  .cam-egg .cam-sub{position:absolute;left:0;right:0;top:calc(100% + 8px);box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;max-height:112px;overflow:hidden;padding:8px 12px;border-radius:12px;background:rgba(20, 22, 26, .86);box-shadow:0 8px 24px rgba(0, 0, 0, .28), 0 0 0 2px rgba(255, 255, 255, .9);color:#fff;font-size:20px;line-height:32px;font-weight:600;text-align:center;pointer-events:none;}
+  .cam-egg .cam-sub.up{top:auto;bottom:calc(100% + 8px);}
   .cam-egg .cam-sub[hidden], .cam-egg.off .cam-sub{display:none;}
-  .cam-egg:hover .cam-sub, .cam-egg.rec .cam-sub{bottom:52px;}
-  @media (hover:none){.cam-egg .cam-sub{bottom:52px;}}
   .cam-egg .cam-ctl button.lit{background:#fff;color:#14161a;}
   .cam-egg .cam-grip{position:absolute;right:0;bottom:0;width:24px;height:24px;border-radius:0 0 12px 0;background:linear-gradient(135deg, transparent 50%, rgba(255, 255, 255, .9) 50%);cursor:nwse-resize;opacity:0;transition:opacity .2s;}
   .cam-egg:hover .cam-grip{opacity:1;}
@@ -28012,9 +28010,15 @@ function camDictShow(text) {
   clearTimeout(cam.dictClear);
   box.firstChild.textContent = text;
   box.hidden = !text;
+  if (text) {
+    const r = cam.el.getBoundingClientRect();
+    box.classList.toggle("up", r.bottom + 8 + box.offsetHeight > innerHeight - 16 && r.top - 8 - box.offsetHeight >= 16);
+  }
+  camClipPlace();
   if (text) cam.dictClear = setTimeout(() => {
     box.hidden = true;
     box.firstChild.textContent = "";
+    camClipPlace();
   }, 6e3);
 }
 
@@ -28213,12 +28217,21 @@ function camClip(blob, kind) {
 function camClipPlace() {
   const box = document.getElementById("camClip");
   if (!box || box.hidden || !cam.el) return;
-  const r = cam.el.hidden ? {
+  let r = cam.el.hidden ? {
     left: 16,
     top: innerHeight - 16,
     bottom: innerHeight - 16,
     width: 0
-  } : cam.el.getBoundingClientRect();
+  } : cam.el.getBoundingClientRect(), sub = cam.el.querySelector(".cam-sub");
+  if (!cam.el.hidden && sub && !sub.hidden && sub.offsetHeight) {
+    const q = sub.getBoundingClientRect();
+    r = {
+      left: r.left,
+      width: r.width,
+      top: Math.min(r.top, q.top),
+      bottom: Math.max(r.bottom, q.bottom)
+    };
+  }
   box.style.width = Math.round(Math.min(innerWidth - 32, Math.max(240, r.width))) + "px";
   const bw = box.offsetWidth, bh = box.offsetHeight;
   const left = Math.round(Math.max(16, Math.min(innerWidth - bw - 16, r.left + r.width / 2 - bw / 2)));
