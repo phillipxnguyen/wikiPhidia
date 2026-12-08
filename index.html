@@ -1492,7 +1492,10 @@ window.onYouTubeIframeAPIReady = function(){
   .cam-egg .cam-time{position:absolute;left:50%;top:12px;padding:0 8px;border-radius:10px;background:#e0453a;color:#fff;font-size:12px;line-height:20px;font-weight:700;transform:translateX(-50%);white-space:nowrap;pointer-events:none;}
   .cam-egg.off .cam-time{top:auto;bottom:calc(100% + 4px);}
   .cam-egg .cam-time[hidden]{display:none;}
-  .cam-egg .cam-sub{position:absolute;left:0;right:0;top:calc(100% + 8px);box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;max-height:112px;overflow:hidden;padding:8px 12px;border-radius:12px;background:rgba(20, 22, 26, .86);box-shadow:0 8px 24px rgba(0, 0, 0, .28), 0 0 0 2px rgba(255, 255, 255, .9);color:#fff;font-size:20px;line-height:32px;font-weight:600;text-align:center;pointer-events:none;}
+  .cam-egg .cam-sub{position:absolute;left:0;right:0;top:calc(100% + 8px);box-sizing:border-box;max-height:200px;overflow-y:auto;overscroll-behavior:contain;padding:8px 12px;border-radius:12px;background:rgba(20, 22, 26, .86);box-shadow:0 8px 24px rgba(0, 0, 0, .28), 0 0 0 2px rgba(255, 255, 255, .9);color:#fff;font-size:14px;line-height:20px;font-weight:500;text-align:left;cursor:auto;user-select:text;-webkit-user-select:text;scrollbar-width:thin;scrollbar-color:rgba(255, 255, 255, .3) transparent;}
+  .cam-egg .cam-sub p{margin:0 0 4px;}
+  .cam-egg .cam-sub p:last-child{margin-bottom:0;}
+  .cam-egg .cam-sub p.tmp{color:rgba(255, 255, 255, .6);}
   .cam-egg .cam-sub.up{top:auto;bottom:calc(100% + 8px);}
   .cam-egg .cam-sub[hidden], .cam-egg.off .cam-sub{display:none;}
   .cam-egg .cam-ctl button.lit{background:#fff;color:#14161a;}
@@ -3903,7 +3906,7 @@ const cam = {
   mic: null,
   screen: null,
   dict: null,
-  dictClear: 0,
+  dictPast: [],
   tick: 0,
   clipUrl: ""
 };
@@ -27808,13 +27811,13 @@ function camEl() {
   el.className = "cam-egg off";
   el.hidden = true;
   el.title = "Your camera: drag to move, drag the corner or scroll to resize";
-  el.innerHTML = `<div class="cam-view"><video muted playsinline autoplay></video></div><button type="button" class="cam-wake" aria-label="Turn the camera on" title="Turn the camera on">${CAM_ICONS.cam}</button><span class="cam-time" hidden></span><div class="cam-sub" hidden><span></span></div><div class="cam-ctl"><button type="button" data-cam="mic" aria-label="Record your voice" title="Record your voice">${CAM_ICONS.mic}</button><button type="button" data-cam="screen" aria-label="Record the screen" title="Record the screen with your voice">${CAM_ICONS.screen}</button><button type="button" data-cam="dict" aria-label="Show what you say" title="Show what you say"${camDictOk() ? "" : " hidden"}>${CAM_ICONS.sub}</button><button type="button" data-cam="off" aria-label="Turn the camera off" title="Turn the camera off">${CAM_ICONS.close}</button></div><span class="cam-grip" aria-hidden="true"></span>`;
+  el.innerHTML = `<div class="cam-view"><video muted playsinline autoplay></video></div><button type="button" class="cam-wake" aria-label="Turn the camera on" title="Turn the camera on">${CAM_ICONS.cam}</button><span class="cam-time" hidden></span><div class="cam-sub" hidden></div><div class="cam-ctl"><button type="button" data-cam="mic" aria-label="Record your voice" title="Record your voice">${CAM_ICONS.mic}</button><button type="button" data-cam="screen" aria-label="Record the screen" title="Record the screen with your voice">${CAM_ICONS.screen}</button><button type="button" data-cam="dict" aria-label="Show what you say" title="Show what you say"${camDictOk() ? "" : " hidden"}>${CAM_ICONS.sub}</button><button type="button" data-cam="off" aria-label="Turn the camera off" title="Turn the camera off">${CAM_ICONS.close}</button></div><span class="cam-grip" aria-hidden="true"></span>`;
   el.querySelector('[data-cam="screen"]').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) || isTouch();
   document.body.appendChild(el);
   let drag = null;
   const pts = new Map;
   el.addEventListener("pointerdown", e => {
-    if (e.button || e.target.closest(".cam-ctl")) return;
+    if (e.button || e.target.closest(".cam-ctl, .cam-sub")) return;
     pts.set(e.pointerId, [ e.clientX, e.clientY ]);
     el.setPointerCapture(e.pointerId);
     const r = el.getBoundingClientRect();
@@ -27879,7 +27882,7 @@ function camEl() {
   el.addEventListener("pointerup", up);
   el.addEventListener("pointercancel", up);
   el.addEventListener("wheel", e => {
-    if (el.classList.contains("off")) return;
+    if (el.classList.contains("off") || e.target.closest(".cam-sub")) return;
     e.preventDefault();
     camResize(el.getBoundingClientRect().width - e.deltaY * .25);
   }, {
@@ -28004,22 +28007,29 @@ function camDictLang() {
   }[l.split("-")[0]] || l;
 }
 
-function camDictShow(text) {
+function camDictShow() {
   const box = cam.el && cam.el.querySelector(".cam-sub");
   if (!box) return;
-  clearTimeout(cam.dictClear);
-  box.firstChild.textContent = text;
-  box.hidden = !text;
-  if (text) {
+  const d = cam.dict, lines = [ ...cam.dictPast, ...d ? d.lines : [] ], tmp = d ? d.tmp : "";
+  const stick = box.hidden || box.scrollTop + box.clientHeight >= box.scrollHeight - 8;
+  box.replaceChildren(...lines.map(t => {
+    const p = document.createElement("p");
+    p.textContent = t;
+    return p;
+  }));
+  if (tmp) {
+    const p = document.createElement("p");
+    p.className = "tmp";
+    p.textContent = tmp;
+    box.appendChild(p);
+  }
+  box.hidden = !lines.length && !tmp;
+  if (!box.hidden) {
     const r = cam.el.getBoundingClientRect();
     box.classList.toggle("up", r.bottom + 8 + box.offsetHeight > innerHeight - 16 && r.top - 8 - box.offsetHeight >= 16);
+    if (stick) box.scrollTop = box.scrollHeight;
   }
   camClipPlace();
-  if (text) cam.dictClear = setTimeout(() => {
-    box.hidden = true;
-    box.firstChild.textContent = "";
-    camClipPlace();
-  }, 6e3);
 }
 
 function camDictStart() {
@@ -28031,12 +28041,18 @@ function camDictStart() {
   const me = {
     rec: rec,
     fails: 0,
-    began: 0
+    began: 0,
+    lines: [],
+    tmp: ""
   };
   cam.dict = me;
+  const tidy = t => t.replace(/\s+/g, " ").trim();
   rec.onresult = e => {
     me.fails = 0;
-    camDictShow([ ...e.results ].slice(-3).map(r => r[0].transcript).join(/^(zh|ja)/.test(rec.lang) ? "" : " ").replace(/\s+/g, " ").trim());
+    const all = [ ...e.results ];
+    me.lines = all.filter(r => r.isFinal).map(r => tidy(r[0].transcript)).filter(Boolean);
+    me.tmp = tidy(all.filter(r => !r.isFinal).map(r => r[0].transcript).join(/^(zh|ja)/.test(rec.lang) ? "" : " "));
+    camDictShow();
   };
   rec.onerror = e => {
     if (cam.dict !== me) return;
@@ -28053,6 +28069,9 @@ function camDictStart() {
   };
   rec.onend = () => {
     if (cam.dict !== me) return;
+    cam.dictPast.push(...me.lines);
+    me.lines = [];
+    me.tmp = "";
     me.fails = performance.now() - me.began < 1500 ? me.fails + 1 : 0;
     if (me.fails > 4) return camDictStop();
     me.began = performance.now();
@@ -28079,7 +28098,8 @@ function camDictStop() {
     d.rec.onresult = d.rec.onend = d.rec.onerror = null;
     d.rec.abort();
   } catch (err) {}
-  camDictShow("");
+  cam.dictPast = [];
+  camDictShow();
   if (cam.el) camPaint();
 }
 

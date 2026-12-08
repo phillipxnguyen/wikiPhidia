@@ -928,6 +928,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-16 | `f7d3d9f` | Trình phát bản ghi: Save và ✕ thành biểu tượng tròn nhỏ; ghi âm gọn một hàng, ghi màn hình để biểu tượng ở góc video |
 | FOCUS-17 | `f44b61d` | Camera: nút 💬 ghi lại lời bạn nói thành phụ đề ngay trên khung, theo ngôn ngữ bài đang học, không chấm điểm |
 | FOCUS-18 | `ef1bcd1` | Phụ đề lời nói chuyển ra khung riêng ngay dưới camera, chữ to hơn; trình phát bản ghi xếp dưới nó |
+| FOCUS-19 | `pending` | Phụ đề lời nói giữ lại toàn bộ, cuộn để xem lại; chữ nhỏ hơn, khung cao hơn (tới 200 px), mỗi cụm một dòng |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
