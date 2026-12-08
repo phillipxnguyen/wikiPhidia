@@ -3917,6 +3917,7 @@ const cam = {
   dict: null,
   dictPast: [],
   dictWipe: 0,
+  dictStoppedAt: -1e4,
   tick: 0,
   clipUrl: ""
 };
@@ -28165,67 +28166,79 @@ function camLogClose(now) {
 
 function camDictStart() {
   if (cam.dict || !camDictOk() || !cam.stream) return camPaint();
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = new SR;
-  rec.lang = camDictLang();
-  rec.continuous = true;
-  rec.interimResults = true;
   const me = {
-    rec: rec,
+    rec: null,
+    timer: 0,
     fails: 0,
     began: 0,
     lines: [],
     tmp: ""
   };
   cam.dict = me;
-  const tidy = t => t.replace(/\s+/g, " ").trim();
-  rec.onresult = e => {
-    me.fails = 0;
-    const all = [ ...e.results ];
-    me.lines = all.filter(r => r.isFinal).map(r => tidy(r[0].transcript)).filter(Boolean);
-    me.tmp = tidy(all.filter(r => !r.isFinal).map(r => r[0].transcript).join(/^(zh|ja)/.test(rec.lang) ? "" : " "));
-    camDictShow();
-  };
-  rec.onerror = e => {
+  camDictRun(me, Math.max(0, Math.round(400 - (performance.now() - cam.dictStoppedAt))));
+  camPaint();
+}
+
+function camDictRun(me, wait) {
+  clearTimeout(me.timer);
+  me.timer = setTimeout(() => {
     if (cam.dict !== me) return;
-    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-      showToast("The microphone is blocked: allow it for this site in the browser");
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = new SR, tidy = t => t.replace(/\s+/g, " ").trim();
+    rec.lang = camDictLang();
+    rec.continuous = true;
+    rec.interimResults = true;
+    me.rec = rec;
+    rec.onresult = e => {
+      if (me.rec !== rec) return;
+      me.fails = 0;
+      const all = [ ...e.results ];
+      me.lines = all.filter(r => r.isFinal).map(r => tidy(r[0].transcript)).filter(Boolean);
+      me.tmp = tidy(all.filter(r => !r.isFinal).map(r => r[0].transcript).join(/^(zh|ja)/.test(rec.lang) ? "" : " "));
+      camDictShow();
+    };
+    rec.onerror = e => {
+      if (cam.dict !== me || me.rec !== rec) return;
+      const say = {
+        "not-allowed": "The microphone is blocked: allow it for this site in the browser",
+        "service-not-allowed": "This browser does not allow writing down what you say",
+        network: "Showing what you say needs the internet in this browser",
+        "language-not-supported": "This browser cannot write down " + rec.lang
+      }[e.error];
+      if (!say) return;
+      showToast(say);
       camDictStop();
-    } else if (e.error === "network") {
-      showToast("Showing what you say needs the internet in this browser");
-      camDictStop();
-    } else if (e.error === "language-not-supported") {
-      showToast("This browser cannot write down " + rec.lang);
-      camDictStop();
-    }
-  };
-  rec.onend = () => {
-    if (cam.dict !== me) return;
-    cam.dictPast.push(...me.lines);
-    me.lines = [];
-    me.tmp = "";
-    me.fails = performance.now() - me.began < 1500 ? me.fails + 1 : 0;
-    if (me.fails > 4) return camDictStop();
+    };
+    rec.onend = () => {
+      if (cam.dict !== me || me.rec !== rec) return;
+      cam.dictPast.push(...me.lines, ...me.tmp ? [ me.tmp ] : []);
+      me.lines = [];
+      me.tmp = "";
+      me.fails = performance.now() - me.began < 1500 ? me.fails + 1 : 0;
+      if (me.fails > 6) {
+        showToast("Writing down what you say has stopped: press 💬 to start it again");
+        return camDictStop();
+      }
+      camDictRun(me, me.fails ? 300 * me.fails : 0);
+    };
     me.began = performance.now();
     try {
-      rec.lang = camDictLang();
       rec.start();
     } catch (err) {
-      camDictStop();
+      me.fails++;
+      if (me.fails > 6) return camDictStop();
+      camDictRun(me, 300 * me.fails);
     }
-  };
-  try {
-    me.began = performance.now();
-    rec.start();
-  } catch (err) {
-    cam.dict = null;
-  }
-  camPaint();
+  }, wait);
 }
 
 function camDictStop() {
   const d = cam.dict;
   cam.dict = null;
-  if (d) try {
+  if (d) {
+    clearTimeout(d.timer);
+    cam.dictStoppedAt = performance.now();
+  }
+  if (d && d.rec) try {
     d.rec.onresult = d.rec.onend = d.rec.onerror = null;
     d.rec.abort();
   } catch (err) {}
