@@ -934,6 +934,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-22 | `83d5742` | Phụ đề: tắt camera (✕) rồi bật lại vẫn nhận diện tiếp; mỗi lần nghe lại dùng bộ nhận mới, chờ một chút sau khi dừng, báo nếu trình duyệt từ chối |
 | FOCUS-23 | `07ca9c1` | Bảng lịch sử lời nói: bỏ tiêu đề What you said, lề trên dưới bằng nhau |
 | FOCUS-24 | `4aab14e` | Phụ đề: sang tab/app khác thì tạm dừng rồi tự nghe lại khi quay về (trước đây có thể tắt hẳn); đổi sang bài khác ngôn ngữ thì nghe theo ngôn ngữ mới |
+| FOCUS-25 | `pending` | Dọn dẹp: phụ đề chỉ thêm dòng mới thay vì vẽ lại toàn bộ, gộp luật CSS trùng, cuộn phụ đề trên điện thoại chắc chắn hơn |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
