@@ -933,7 +933,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-21 | `5055b21` | Bỏ nút ✕ của bảng lịch sử lời nói: bấm ra ngoài hoặc Esc là đóng |
 | FOCUS-22 | `83d5742` | Phụ đề: tắt camera (✕) rồi bật lại vẫn nhận diện tiếp; mỗi lần nghe lại dùng bộ nhận mới, chờ một chút sau khi dừng, báo nếu trình duyệt từ chối |
 | FOCUS-23 | `07ca9c1` | Bảng lịch sử lời nói: bỏ tiêu đề What you said, lề trên dưới bằng nhau |
-| FOCUS-24 | `pending` | Phụ đề: sang tab/app khác thì tạm dừng rồi tự nghe lại khi quay về (trước đây có thể tắt hẳn); đổi sang bài khác ngôn ngữ thì nghe theo ngôn ngữ mới |
+| FOCUS-24 | `4aab14e` | Phụ đề: sang tab/app khác thì tạm dừng rồi tự nghe lại khi quay về (trước đây có thể tắt hẳn); đổi sang bài khác ngôn ngữ thì nghe theo ngôn ngữ mới |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
