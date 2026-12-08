@@ -1496,6 +1496,18 @@ window.onYouTubeIframeAPIReady = function(){
   .cam-egg .cam-sub p{margin:0 0 4px;}
   .cam-egg .cam-sub p:last-child{margin-bottom:0;}
   .cam-egg .cam-sub p.tmp{color:rgba(255, 255, 255, .6);}
+  .cam-egg .cam-sub{cursor:zoom-in;}
+  .cam-log{position:fixed;inset:0;z-index:2050;}
+  .cam-log[hidden]{display:none;}
+  .cam-log-back{position:absolute;inset:0;background:rgba(10, 12, 16, .45);}
+  .cam-log-panel{position:fixed;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;border-radius:12px;background:rgba(20, 22, 26, .94);box-shadow:0 24px 60px rgba(0, 0, 0, .4), 0 0 0 2px rgba(255, 255, 255, .9);color:#fff;}
+  .cam-log-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 12px 8px 20px;font-size:16px;line-height:24px;}
+  .cam-log-head button{display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:16px;background:rgba(255, 255, 255, .14);color:#fff;cursor:pointer;}
+  .cam-log-head button:hover{background:rgba(255, 255, 255, .26);}
+  .cam-log-head svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+  .cam-log-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 20px 20px;font-size:18px;line-height:28px;user-select:text;-webkit-user-select:text;scrollbar-width:thin;scrollbar-color:rgba(255, 255, 255, .3) transparent;}
+  .cam-log-list p{margin:0 0 8px;}
+  .cam-log-list p.tmp{color:rgba(255, 255, 255, .6);}
   .cam-egg .cam-sub.up{top:auto;bottom:calc(100% + 8px);}
   .cam-egg .cam-sub[hidden], .cam-egg.off .cam-sub{display:none;}
   .cam-egg .cam-ctl button.lit{background:#fff;color:#14161a;}
@@ -3907,6 +3919,7 @@ const cam = {
   screen: null,
   dict: null,
   dictPast: [],
+  dictWipe: 0,
   tick: 0,
   clipUrl: ""
 };
@@ -4378,6 +4391,14 @@ function openTrMenu(anchor, label, run) {
 
 document.addEventListener("pointerdown", e => {
   if (trMenuEl && !trMenuEl.contains(e.target)) closeTrMenu();
+}, true);
+
+window.addEventListener("keydown", e => {
+  const log = document.getElementById("camLog");
+  if (e.key !== "Escape" || !log || !log.classList.contains("open")) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  camLogClose();
 }, true);
 
 window.addEventListener("keydown", e => {
@@ -27817,7 +27838,17 @@ function camEl() {
   let drag = null;
   const pts = new Map;
   el.addEventListener("pointerdown", e => {
-    if (e.button || e.target.closest(".cam-ctl, .cam-sub")) return;
+    if (e.target.closest(".cam-sub")) {
+      const at = [ e.clientX, e.clientY ];
+      e.target.closest(".cam-sub").addEventListener("pointerup", u => {
+        const sel = String(getSelection() || "");
+        if (!sel && Math.hypot(u.clientX - at[0], u.clientY - at[1]) < 6) camLogOpen();
+      }, {
+        once: true
+      });
+      return;
+    }
+    if (e.button || e.target.closest(".cam-ctl")) return;
     pts.set(e.pointerId, [ e.clientX, e.clientY ]);
     el.setPointerCapture(e.pointerId);
     const r = el.getBoundingClientRect();
@@ -28007,9 +28038,7 @@ function camDictLang() {
   }[l.split("-")[0]] || l;
 }
 
-function camDictShow() {
-  const box = cam.el && cam.el.querySelector(".cam-sub");
-  if (!box) return;
+function camDictFill(box) {
   const d = cam.dict, lines = [ ...cam.dictPast, ...d ? d.lines : [] ], tmp = d ? d.tmp : "";
   const stick = box.hidden || box.scrollTop + box.clientHeight >= box.scrollHeight - 8;
   box.replaceChildren(...lines.map(t => {
@@ -28023,14 +28052,119 @@ function camDictShow() {
     p.textContent = tmp;
     box.appendChild(p);
   }
-  box.hidden = !lines.length && !tmp;
+  return () => {
+    if (stick) box.scrollTop = box.scrollHeight;
+  };
+}
+
+function camDictShow() {
+  const box = cam.el && cam.el.querySelector(".cam-sub");
+  if (!box) return;
+  const done = camDictFill(box);
+  box.hidden = !box.childElementCount;
   if (!box.hidden) {
     const r = cam.el.getBoundingClientRect();
     box.classList.toggle("up", r.bottom + 8 + box.offsetHeight > innerHeight - 16 && r.top - 8 - box.offsetHeight >= 16);
-    if (stick) box.scrollTop = box.scrollHeight;
+    done();
   }
+  const log = document.getElementById("camLog");
+  if (log && log.classList.contains("open")) camDictFill(log.querySelector(".cam-log-list"))();
   camClipPlace();
 }
+
+function camLogRects() {
+  const sub = cam.el && cam.el.querySelector(".cam-sub"), q = sub && !sub.hidden && sub.offsetHeight ? sub.getBoundingClientRect() : null;
+  const w = Math.min(720, innerWidth - 32), h = Math.min(Math.round(innerHeight * .7), innerHeight - 32);
+  const to = {
+    left: Math.round((innerWidth - w) / 2),
+    top: Math.round((innerHeight - h) / 2),
+    width: w,
+    height: h
+  };
+  const from = q ? {
+    left: Math.round(q.left),
+    top: Math.round(q.top),
+    width: Math.round(q.width),
+    height: Math.round(q.height)
+  } : {
+    left: to.left + Math.round(w / 2) - 60,
+    top: to.top + Math.round(h / 2) - 40,
+    width: 120,
+    height: 80
+  };
+  const px = r => ({
+    left: r.left + "px",
+    top: r.top + "px",
+    width: r.width + "px",
+    height: r.height + "px"
+  });
+  return [ px(from), px(to) ];
+}
+
+function camLogOpen() {
+  let log = document.getElementById("camLog");
+  if (!log) {
+    log = document.createElement("div");
+    log.id = "camLog";
+    log.className = "cam-log";
+    log.innerHTML = `<div class="cam-log-back" data-log-close></div><div class="cam-log-panel" role="dialog" aria-label="What you said"><div class="cam-log-head"><b>What you said</b><button type="button" data-log-close aria-label="Close" title="Close">${CAM_ICONS.close}</button></div><div class="cam-log-list"></div></div>`;
+    document.body.appendChild(log);
+    log.addEventListener("click", e => e.target.closest("[data-log-close]") && camLogClose());
+  }
+  if (log.classList.contains("open")) return;
+  const panel = log.querySelector(".cam-log-panel"), [from, to] = camLogRects(), sub = cam.el && cam.el.querySelector(".cam-sub");
+  log.hidden = false;
+  log.classList.add("open");
+  Object.assign(panel.style, to);
+  camDictFill(log.querySelector(".cam-log-list"));
+  if (sub) sub.style.visibility = "hidden";
+  const list = log.querySelector(".cam-log-list");
+  list.scrollTop = list.scrollHeight;
+  panel.animate([ from, to ], {
+    duration: 320,
+    easing: "cubic-bezier(.2, .8, .2, 1)"
+  });
+  log.querySelector(".cam-log-back").animate([ {
+    opacity: 0
+  }, {
+    opacity: 1
+  } ], {
+    duration: 320,
+    easing: "ease-out"
+  });
+}
+
+function camLogClose(now) {
+  const log = document.getElementById("camLog");
+  if (!log || !log.classList.contains("open")) return;
+  log.classList.remove("open");
+  const panel = log.querySelector(".cam-log-panel"), [from, to] = camLogRects(), sub = cam.el && cam.el.querySelector(".cam-sub");
+  const end = () => {
+    log.hidden = true;
+    if (sub) sub.style.visibility = "";
+  };
+  if (now || !sub || sub.hidden) return end();
+  log.querySelector(".cam-log-back").animate([ {
+    opacity: 1
+  }, {
+    opacity: 0
+  } ], {
+    duration: 260,
+    easing: "ease-in",
+    fill: "forwards"
+  });
+  panel.animate([ to, from ], {
+    duration: 260,
+    easing: "cubic-bezier(.4, 0, .2, 1)",
+    fill: "forwards"
+  }).finished.then(() => {
+    if (log.classList.contains("open")) return;
+    panel.getAnimations().forEach(a => a.cancel());
+    log.querySelector(".cam-log-back").getAnimations().forEach(a => a.cancel());
+    end();
+  }).catch(() => {});
+}
+
 
 function camDictStart() {
   if (cam.dict || !camDictOk() || !cam.stream) return camPaint();
@@ -28098,7 +28232,7 @@ function camDictStop() {
     d.rec.onresult = d.rec.onend = d.rec.onerror = null;
     d.rec.abort();
   } catch (err) {}
-  cam.dictPast = [];
+  if (d) cam.dictPast.push(...d.lines, ...d.tmp ? [ d.tmp ] : []);
   camDictShow();
   if (cam.el) camPaint();
 }
@@ -28106,8 +28240,15 @@ function camDictStop() {
 function syncCam() {
   if (!camWanted() && !cam.el) return;
   const el = camEl(), show = camShown();
+  clearTimeout(cam.dictWipe);
   if (!show) {
     camStop(false);
+    cam.dictWipe = setTimeout(() => {
+      if (camShown()) return;
+      cam.dictPast = [];
+      camLogClose(true);
+      camDictShow();
+    }, 2e3);
     if (!camWanted()) cam.shut = false;
     el.hidden = !(cam.mic || cam.screen);
     return;
