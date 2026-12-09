@@ -796,6 +796,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-52 | `cf23bbd` | Âm thanh thẻ dừng đúng câu: xoá dòng thì ghi điểm kết thúc lên dòng trước; đoạn phát không dài quá độ dài câu |
 | DATA-53 | `310ffef` | Số lần nghe để Done mặc định 50 (trước 100), máy đang để 100 tự chuyển 50 |
 | DATA-54 | `b8ad565` | Lá cờ trong bể nước không nhô lên khỏi mép thanh khi nước đầy |
+| DATA-55 | `d9e4c80` | Bài có cờ thứ 2 (ngôn ngữ phụ đề, khi khác ngôn ngữ tiếng), lưu cùng bài; cờ nhỏ ở chân cột cờ chính, chưa chọn thì hiện + khi trỏ |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
@@ -966,6 +967,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-41 | `b441ff4` | Sửa lỗi cụm phụ đề: thanh phụ đề camera nằm hẳn trong cụm phụ đề video (không còn nâng bằng hiệu ứng chậm rồi đè nhau), luôn cách 8px, cùng bề rộng, đi cùng một khối; bật 💬 là thanh và ··· hiện ngay |
 | FOCUS-42 | `84e54cd` | Phụ đề camera: sang thẻ mới hiện ··· ngay ở đầu phần thẻ đó; thanh nhỏ và bảng lớn chung một khoảng cách (dòng cách 8px, giữa các thẻ 24px), chữ 18px cả hai |
 | FOCUS-43 | `d555be9` | Thanh phụ đề camera trong cụm theater dùng đúng cỡ chữ của hộp dịch (theo Aa 100/125/150%); 3 dòng tính theo cỡ chữ đó |
+| FOCUS-44 | `d9e4c80` | 💬 đọc chính tả nghe đúng ngôn ngữ bạn nói: Interpreter (luyện dịch) theo cờ phụ đề nếu có, mode khác theo cờ tiếng; đổi mode/cờ là đổi ngay |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
