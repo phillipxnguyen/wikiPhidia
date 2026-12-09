@@ -1503,6 +1503,7 @@ window.onYouTubeIframeAPIReady = function(){
   .cam-cap[hidden]{display:none;}
   .cam-cap-in{display:flex;flex-direction:column;justify-content:flex-end;max-height:84px;overflow:hidden;-webkit-user-select:text;user-select:text;}
   .cam-cap-in p{margin:0;}
+  .cam-cap-in p.gap{margin-top:16px;}
   .cam-cap-in p.tmp{color:rgba(255, 255, 255, .6);}
   .cam-cap-in p.note{color:#ffb4a8;font-size:14px;line-height:20px;}
   .cam-cap-in:empty::after{content:"";display:block;width:4px;height:4px;margin:12px 8px 12px 0;border-radius:2px;animation:camListen 1.2s ease-in-out infinite;}
@@ -1515,7 +1516,7 @@ window.onYouTubeIframeAPIReady = function(){
   .cam-log-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px;font-size:18px;line-height:28px;user-select:text;-webkit-user-select:text;scrollbar-width:thin;scrollbar-color:rgba(255, 255, 255, .3) transparent;}
   .cam-log-list p{margin:0 0 8px;}
   .cam-log-list p:last-child{margin-bottom:0;}
-  .cam-log-list p.gap{margin-top:24px;}
+  .cam-log-list p.gap{margin-top:40px;}
   .cam-log-list p.tmp{color:rgba(255, 255, 255, .6);}
   .cam-egg.mini{border-radius:32px;}
   .cam-egg.mini :is(.cam-ctl, .cam-grip){display:none;}
@@ -28197,15 +28198,27 @@ function camCapPlace() {
     const r = el.getBoundingClientRect();
     if (r.height && r.top > innerHeight / 2) low = Math.min(low, r.top - 12);
   }));
-  const vid = document.querySelector("#watchPop .w-video"), vr = vid && vid.getClientRects().length ? vid.getBoundingClientRect() : null, side = vr && vr.width > 200 ? [ Math.round(vr.left), Math.round(innerWidth - vr.right) ] : [ 0, 0 ];
-  if (box.style.left !== side[0] + "px") box.style.left = side[0] + "px";
-  if (box.style.right !== side[1] + "px") box.style.right = side[1] + "px";
-  box.style.maxWidth = vr && vr.width > 200 ? Math.min(720, Math.round(vr.width) - 32) + "px" : "";
-  const b = Math.round(innerHeight - low);
-  if (box.style.getPropertyValue("--cap-b") !== b + "px") html.style.setProperty("--cap-b", b + "px");
-  const top = box.getBoundingClientRect().top, wc = document.querySelector("#watchPop .w-cap");
-  const lift = wc && wc.getClientRects().length ? Math.max(0, Math.round(wc.getBoundingClientRect().bottom - top + 12)) : 0;
-  html.style.setProperty("--cap-lift", lift + "px");
+  const wc = document.querySelector("#watchPop .w-cap"), line = wc && wc.getClientRects().length && wc.querySelector(".w-capline"), lr = line && line.getClientRects().length ? line.getBoundingClientRect() : null;
+  const vid = document.querySelector("#watchPop .w-video"), vr = vid && vid.getClientRects().length ? vid.getBoundingClientRect() : null;
+  let lift = 0, b = Math.round(innerHeight - low);
+  if (lr && lr.width > 120) {
+    const left = Math.round(lr.left), right = Math.round(innerWidth - lr.right), gap = parseInt(getComputedStyle(line).rowGap) || 8;
+    if (box.style.left !== left + "px") box.style.left = left + "px";
+    if (box.style.right !== right + "px") box.style.right = right + "px";
+    box.style.width = Math.round(lr.width) + "px";
+    box.style.maxWidth = "none";
+    const h = box.offsetHeight, wb = wc.getBoundingClientRect().bottom, capTop = low - h;
+    lift = Math.max(0, Math.round(wb - capTop + gap));
+    if (!lift) b = Math.round(innerHeight - (wb + gap + h));
+  } else {
+    const side = vr && vr.width > 200 ? [ Math.round(vr.left), Math.round(innerWidth - vr.right) ] : [ 0, 0 ];
+    if (box.style.left !== side[0] + "px") box.style.left = side[0] + "px";
+    if (box.style.right !== side[1] + "px") box.style.right = side[1] + "px";
+    box.style.width = "";
+    box.style.maxWidth = vr && vr.width > 200 ? Math.min(720, Math.round(vr.width) - 32) + "px" : "";
+  }
+  if (html.style.getPropertyValue("--cap-b") !== b + "px") html.style.setProperty("--cap-b", b + "px");
+  if (html.style.getPropertyValue("--cap-lift") !== lift + "px") html.style.setProperty("--cap-lift", lift + "px");
   if (document.querySelector(".sp-role")) speakFit();
 }
 
@@ -28275,6 +28288,17 @@ function camLogOpen() {
     duration: 320,
     easing: "cubic-bezier(.2, .8, .2, 1)"
   });
+  list.animate([ {
+    opacity: 0
+  }, {
+    opacity: 0,
+    offset: .4
+  }, {
+    opacity: 1
+  } ], {
+    duration: 360,
+    easing: "ease-out"
+  });
   log.querySelector(".cam-log-back").animate([ {
     opacity: 0
   }, {
@@ -28292,7 +28316,16 @@ function camLogClose(now) {
   const panel = log.querySelector(".cam-log-panel"), [from, to] = camLogRects(), sub = document.getElementById("camCap");
   const end = () => {
     log.hidden = true;
-    if (sub) sub.style.visibility = "";
+    if (!sub) return;
+    sub.style.visibility = "";
+    if (!now && sub.firstElementChild) sub.firstElementChild.animate([ {
+      opacity: 0
+    }, {
+      opacity: 1
+    } ], {
+      duration: 200,
+      easing: "ease-out"
+    });
   };
   if (now || !sub || sub.hidden) return end();
   log.querySelector(".cam-log-back").animate([ {
@@ -28304,6 +28337,15 @@ function camLogClose(now) {
     easing: "ease-in",
     fill: "forwards"
   });
+  log.querySelector(".cam-log-list").animate([ {
+    opacity: 1
+  }, {
+    opacity: 0
+  } ], {
+    duration: 120,
+    easing: "ease-in",
+    fill: "forwards"
+  });
   panel.animate([ to, from ], {
     duration: 260,
     easing: "cubic-bezier(.4, 0, .2, 1)",
@@ -28311,6 +28353,7 @@ function camLogClose(now) {
   }).finished.then(() => {
     if (log.classList.contains("open")) return;
     panel.getAnimations().forEach(a => a.cancel());
+    log.querySelector(".cam-log-list").getAnimations().forEach(a => a.cancel());
     log.querySelector(".cam-log-back").getAnimations().forEach(a => a.cancel());
     end();
   }).catch(() => {});
