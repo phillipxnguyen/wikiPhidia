@@ -942,6 +942,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-30 | `29a3fb9` | Phụ đề: chữ Listening có 3 chấm nhấp nháy lần lượt khi chưa nói, cả khi ghim lẫn khi nổi |
 | FOCUS-31 | `6de34c3` | Bỏ chữ Listening, chỉ còn 3 chấm nhấp nháy khi chưa nói |
 | FOCUS-32 | `8efd4da` | 3 chấm chờ nói căn đúng giữa dòng |
+| FOCUS-33 | `pending` | Cỡ chữ phụ đề 14 → 17 px (dòng 24 px), 3 chấm vẫn giữa dòng |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
