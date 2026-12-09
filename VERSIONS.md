@@ -82,7 +82,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-55 | `b06b410` | Speaking trong task Today (gộp bài): có bể đếm nghe (và đếm được), nút 🔊/tốc độ bật thay vì nút YouTube khoá, nút ▶/⏸ sau Show, búa Good/Again như trong bài |
 | SPEAK-56 | `100e110` | Bể nghe Speaking: +1 cho mỗi lượt Q rồi A đọc liền, cộng khi câu A cuối đọc xong (trước đây cộng sau Q của lượt sau) |
 | SPEAK-57 | `f50790c` | Speaking: mở ô sửa/popup từ/tiếng từ chỉ tạm dừng, đóng hết thì đọc tiếp từ bong bóng đang đọc (luật của theater) |
-| SPEAK-58 | `pending` | Speaking: đã hiện đáp án thì đoạn hội thoại phát một lần; chỉ lặp khi bật 🔁 Loop |
+| SPEAK-58 | `45191d7` | Speaking: đã hiện đáp án thì đoạn hội thoại phát một lần; chỉ lặp khi bật 🔁 Loop |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
@@ -357,7 +357,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-249 | `b7cbb36` | Interpreter: bấm Show video hết mờ mượt trở lại (quy tắc opacity đã đè mất hiệu ứng chuyển) |
 | THEATER-250 | `cfd76bb` | Sửa notes/bản dịch ở Medium/Hard không còn mất khi đổi mức |
 | THEATER-251 | `ebd7b6e` | Phụ đề riêng của YouTube bị tắt hẳn ở mọi trình phát (theater dùng chung trình phát chính trước đây thiếu cc_load_policy; giờ tắt lại mỗi lần video chạy/nạp) |
-| THEATER-252 | `pending` | Nút loop của theater dùng chung công tắc 🔁 Loop với các mode khác, và hiện cả trong Interpreter (câu đã hiện chỉ lặp khi bật) |
+| THEATER-252 | `45191d7` | Nút loop của theater dùng chung công tắc 🔁 Loop với các mode khác, và hiện cả trong Interpreter (câu đã hiện chỉ lặp khi bật) |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -604,7 +604,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-234 | `26a93d8` | Một popup từ duy nhất: bấm thẻ, E, ☰ List, tìm kiếm đều mở popup từ; sửa được câu và bản dịch ngay trong popup (Return/bấm ra ngoài lưu, Undo được); bỏ trình sửa từ cũ (chỉ thẻ định nghĩa/ví dụ giữ ô sửa nhỏ) |
 | FLASH-235 | `26a93d8` | Mặt sau flashcard: chữ chính, nghĩa và câu cách đều nhau (nghĩa không còn dính chữ chính); dòng pinyin không còn tách chữ Latin thành từng chữ cái |
 | FLASH-236 | `26a93d8` | Undo/Redo dừng âm thanh đang phát và không tự phát thẻ được đưa về (cả theater) |
-| FLASH-237 | `pending` | Flashcard/Podcast: âm thanh mặt trước, mặt sau và clip chỉ phát một lượt khi 🔁 Loop tắt |
+| FLASH-237 | `45191d7` | Flashcard/Podcast: âm thanh mặt trước, mặt sau và clip chỉ phát một lượt khi 🔁 Loop tắt |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -824,7 +824,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-25 | `2f70c99` | Cờ trong bể nghe căn giữa bể (trước lệch trái) |
 | BAR-26 | `8928906` | Số đếm trong bể nghe lên 12px (trước 10px) |
 | BAR-27 | `0650b1a` | Bộ đếm 🆕⏳✅ và số bể nghe: số vừa hiện (1,5 giây đầu) lấy giá trị ngay, không còn về 0 rồi đếm lên |
-| BAR-28 | `pending` | Nút 🔁 Loop cạnh nút 🔊 ở mọi mode (Speaking, ☰ Full, Vocabulary), một công tắc chung cho cả app; tắt (mặc định) thì mọi âm thanh chỉ phát một lượt rồi dừng |
+| BAR-28 | `45191d7` | Nút 🔁 Loop cạnh nút 🔊 ở mọi mode (Speaking, ☰ Full, Vocabulary), một công tắc chung cho cả app; tắt (mặc định) thì mọi âm thanh chỉ phát một lượt rồi dừng |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
