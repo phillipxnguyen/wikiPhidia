@@ -1496,6 +1496,7 @@ window.onYouTubeIframeAPIReady = function(){
   .cam-egg .cam-sub p{margin:0 0 4px;}
   .cam-egg .cam-sub p:last-child{margin-bottom:0;}
   .cam-egg .cam-sub p.tmp{color:rgba(255, 255, 255, .6);}
+  .cam-egg .cam-sub p.note, .cam-log-list p.note{color:#ffb4a8;font-size:14px;line-height:20px;}
   .cam-log{position:fixed;inset:0;z-index:2050;}
   .cam-log[hidden]{display:none;}
   .cam-log-back{position:absolute;inset:0;background:rgba(10, 12, 16, .45);}
@@ -3939,6 +3940,7 @@ const cam = {
   dictWipe: 0,
   dictStoppedAt: -1e4,
   dictFail: false,
+  dictNote: "",
   tick: 0,
   dockTick: 0,
   clipUrl: ""
@@ -28000,6 +28002,7 @@ function camEl() {
     if (b.dataset.cam === "screen") return cam.screen ? cam.screen.rec.stop() : camRecScreen();
     if (b.dataset.cam === "dock") {
       cam.dictFail = false;
+      cam.dictNote = "";
       camSave({
         dock: !camSpot().dock
       });
@@ -28008,6 +28011,7 @@ function camEl() {
     if (b.dataset.cam === "dict") {
       const on = !cam.dict;
       cam.dictFail = false;
+      cam.dictNote = "";
       try {
         localStorage.setItem(CAM_DICT_KEY, JSON.stringify(on));
       } catch (err) {}
@@ -28124,7 +28128,7 @@ function camDictLang() {
 }
 
 function camDictFill(box) {
-  const d = cam.dict, lines = [ ...cam.dictPast, ...d ? d.lines : [] ], tmp = d ? d.tmp : "";
+  const d = cam.dict, lines = [ ...cam.dictPast, ...d ? d.lines : [] ], tmp = d ? d.tmp : cam.dictNote;
   const stick = box.hidden || box.scrollTop + box.clientHeight >= box.scrollHeight - 8;
   let last = box.querySelector("p.tmp");
   const done = box.querySelectorAll("p:not(.tmp)");
@@ -28143,6 +28147,7 @@ function camDictFill(box) {
     box.appendChild(last);
   }
   if (last) tmp ? last.textContent !== tmp && (last.textContent = tmp) : last.remove();
+  if (last) last.classList.toggle("note", !d);
   return () => {
     if (stick) box.scrollTop = box.scrollHeight;
   };
@@ -28152,7 +28157,7 @@ function camDictShow() {
   const box = cam.el && cam.el.querySelector(".cam-sub");
   if (!box) return;
   const done = camDictFill(box);
-  box.hidden = !cam.dict;
+  box.hidden = !cam.dict && !cam.dictNote;
   if (!box.hidden) {
     const r = cam.el.getBoundingClientRect();
     box.classList.toggle("up", !cam.el.classList.contains("docked") && r.bottom + 8 + box.offsetHeight > innerHeight - 16 && r.top - 8 - box.offsetHeight >= 16);
@@ -28261,12 +28266,14 @@ function camDictStart() {
   const me = {
     rec: null,
     timer: 0,
+    net: 0,
     fails: 0,
     began: 0,
     lines: [],
     tmp: ""
   };
   cam.dict = me;
+  cam.dictNote = "";
   camDictShow();
   camDictRun(me, Math.max(0, Math.round(400 - (performance.now() - cam.dictStoppedAt))));
   camPaint();
@@ -28284,6 +28291,7 @@ function camDictRun(me, wait) {
     rec.onresult = e => {
       if (me.rec !== rec) return;
       me.fails = 0;
+      me.net = 0;
       const all = [ ...e.results ];
       me.lines = all.filter(r => r.isFinal).map(r => tidy(r[0].transcript)).filter(Boolean);
       me.tmp = tidy(all.filter(r => !r.isFinal).map(r => r[0].transcript).join(/^(zh|ja)/.test(rec.lang) ? "" : " "));
@@ -28291,16 +28299,16 @@ function camDictRun(me, wait) {
     };
     rec.onerror = e => {
       if (cam.dict !== me || me.rec !== rec) return;
+      if (e.error === "network") {
+        me.net++;
+        return;
+      }
       const say = {
         "not-allowed": "The microphone is blocked: allow it for this site in the browser",
         "service-not-allowed": "This browser does not allow writing down what you say",
-        network: "Showing what you say needs the internet in this browser",
         "language-not-supported": "This browser cannot write down " + rec.lang
       }[e.error];
-      if (!say) return;
-      showToast(say);
-      cam.dictFail = true;
-      camDictStop();
+      if (say) camDictGiveUp(say);
     };
     rec.onend = () => {
       if (cam.dict !== me || me.rec !== rec) return;
@@ -28309,12 +28317,12 @@ function camDictRun(me, wait) {
       me.tmp = "";
       me.rec = null;
       if (document.hidden) return;
-      me.fails = performance.now() - me.began < 1500 ? me.fails + 1 : 0;
-      if (me.fails > 6) {
-        showToast(camSpot().dock === true ? "Writing down what you say has stopped: pin the camera again to restart it" : "Writing down what you say has stopped: press 💬 to start it again");
-        cam.dictFail = true;
-        return camDictStop();
+      if (me.net) {
+        if (me.net > 8) return camDictGiveUp("The browser's speech service cannot be reached: check the connection, then " + (camSpot().dock === true ? "pin the camera again" : "press 💬 again"));
+        return camDictRun(me, Math.min(8e3, 500 * 2 ** me.net));
       }
+      me.fails = performance.now() - me.began < 1500 ? me.fails + 1 : 0;
+      if (me.fails > 6) return camDictGiveUp("Writing down what you say has stopped: " + (camSpot().dock === true ? "pin the camera again" : "press 💬") + " to start it again");
       camDictRun(me, me.fails ? 300 * me.fails : 0);
     };
     me.began = performance.now();
@@ -28348,6 +28356,12 @@ document.addEventListener("visibilitychange", () => {
   if (!me.rec) camDictRun(me, 400);
 });
 
+function camDictGiveUp(note) {
+  cam.dictFail = true;
+  cam.dictNote = note;
+  camDictStop();
+}
+
 function camDictStop() {
   const d = cam.dict;
   cam.dict = null;
@@ -28370,6 +28384,7 @@ function syncCam() {
   clearTimeout(cam.dictWipe);
   if (!show) {
     cam.dictFail = false;
+    cam.dictNote = "";
     camStop(false);
     cam.dictWipe = setTimeout(() => {
       if (camShown()) return;
