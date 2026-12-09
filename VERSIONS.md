@@ -938,7 +938,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-26 | `6ee9514` | Camera 2 chế độ: nổi (kéo đi được) hoặc ghim bên phải thành cột (hình trên, phụ đề dưới), phần học co lại bên trái không bị che; kéo mép trái đổi độ rộng; điện thoại chỉ có nổi |
 | FOCUS-27 | `f8468de` | Nút 💬 bật/tắt thì khung phụ đề hiện/ẩn theo; nội dung vẫn giữ, bật lại thấy đủ |
 | FOCUS-28 | `2b7c5af` | Camera ghim bên phải: phụ đề và trình phát nằm thẳng trên cột, bỏ khung lồng trong khung |
-| FOCUS-29 | `pending` | Camera ghim: phụ đề luôn bật (hiện Listening… khi chưa nói), ẩn nút 💬, bỏ đường kẻ ngang trên trình phát |
+| FOCUS-29 | `22df982` | Camera ghim: phụ đề luôn bật (hiện Listening… khi chưa nói), ẩn nút 💬, bỏ đường kẻ ngang trên trình phát |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
