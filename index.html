@@ -377,6 +377,12 @@ window.onYouTubeIframeAPIReady = function(){
   .vocab-toolbar .segmented{align-items:center;}
   .title-flag{position:relative;z-index:2;flex:none;display:flex;height:40px;margin:0 -4px 0 14px;}
   .title-flag select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+  .title-flag.sub-flag{align-items:flex-end;width:20px;height:40px;margin:0 0 0 4px;}
+  .sub-flag .flag-sub{display:flex;align-items:center;justify-content:center;width:20px;height:16px;margin-bottom:4px;}
+  .sub-flag .flag-sub-cloth{display:block;width:20px;height:14px;border-radius:2px;background:var(--flag) center / cover no-repeat;box-shadow:0 0 0 1px rgba(0, 0, 0, .12);}
+  .sub-flag .flag-sub-add{display:flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:8px;background:color-mix(in srgb, var(--text) 10%, transparent);color:var(--text-2);font-size:14px;line-height:16px;font-weight:700;opacity:0;transition:opacity .2s;}
+  .title-flag:hover + .sub-flag .flag-sub-add, .sub-flag:hover .flag-sub-add, .sub-flag:focus-within .flag-sub-add{opacity:1;}
+  @media (hover:none){.sub-flag .flag-sub-add{opacity:1;}}
   .flag-set{display:flex;--cw:32px;--ch:24px;}
   .toolbar-flag{margin-right:auto;align-items:center;gap:8px;}
   .toolbar-flag[hidden]{display:none;}
@@ -3811,6 +3817,15 @@ window.onYouTubeIframeAPIReady = function(){
   <header class="lesson-header">
     <label class="title-flag" title="Language"><span class="flag-set"></span><select id="studyLang" aria-label="Language">
         <option value="auto" selected>Auto-detect</option>
+        <option value="zh-CN">🇨🇳 Simplified</option>
+        <option value="zh-TW">🇹🇼 Traditional</option>
+        <option value="ko">🇰🇷 Korean</option>
+        <option value="ja">🇯🇵 Japanese</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="vi">🇻🇳 Vietnamese</option>
+      </select></label>
+    <label id="subLangPick" class="title-flag sub-flag" title="Subtitle language, when it is not the sound's"><span class="flag-sub"></span><select id="subLang" aria-label="Subtitle language">
+        <option value="">Subtitles in the sound's language</option>
         <option value="zh-CN">🇨🇳 Simplified</option>
         <option value="zh-TW">🇹🇼 Traditional</option>
         <option value="ko">🇰🇷 Korean</option>
@@ -12149,7 +12164,16 @@ function plainTextNow(html, lineBreak) {
   return tidySpaces(box.textContent.replace(/[^\S\n]*\n\s*/g, lineBreak)).trim();
 }
 
-let studyLang = "auto";
+let studyLang = "auto", subLang = "";
+
+function paintSubFlag() {
+  const box = document.querySelector("#subLangPick .flag-sub");
+  if (!box) return;
+  const cc = subLang && subLang !== studyLang ? LANG_COUNTRY[subLang] : "";
+  const html = cc ? `<span class="flag-sub-cloth" style='--flag:${flagUrl(cc)}'></span>` : '<span class="flag-sub-add" aria-hidden="true">+</span>';
+  if (box.innerHTML !== html) box.innerHTML = html;
+  document.getElementById("subLangPick").classList.toggle("set", !!cc);
+}
 
 function effectiveScriptMode() {
   if (studyLang === "zh-CN" || studyLang === "zh-TW") return "zh";
@@ -12244,8 +12268,18 @@ function updateLessonFlag() {
   if (currentView !== "vocab") showFlags(row ? [ langCode(row.q) ] : studyLang === "auto" ? autoDetectLangs().slice(0, isAllLessons() ? 5 : 1) : [ studyLang ]);
 }
 
+document.getElementById("subLang").addEventListener("change", e => {
+  subLang = e.target.value;
+  paintSubFlag();
+  if (cam.dict && cam.dict.rec) try {
+    cam.dict.rec.stop();
+  } catch (err) {}
+  scheduleAutoSave();
+});
+
 document.getElementById("studyLang").addEventListener("change", e => {
   studyLang = e.target.value;
+  paintSubFlag();
   transliterationCache.clear();
   hideTooltip();
   if (activeEdit && typeof activeEdit.updateEditDict === "function") activeEdit.updateEditDict();
@@ -20167,6 +20201,9 @@ function normalizeLesson(data, fileName) {
     name: cleanText(data.lesson || data.name || (fileName || "").replace(/\.json$/i, "")) || "Untitled lesson",
     mediaUrl: typeof data.mediaUrl === "string" ? data.mediaUrl : "",
     studyLang: legacyStudyLang(data),
+    ...(VALID_STUDY_LANGS.includes(data.subLang) && data.subLang !== "auto" ? {
+      subLang: data.subLang
+    } : {}),
     importHistory: Array.isArray(data.importHistory) ? data.importHistory.filter(h => h && typeof h === "object" && h.date) : [],
     createdAt: Number(data.createdAt) || now,
     updatedAt: Number(data.updatedAt) || now,
@@ -20723,6 +20760,9 @@ function serializeCurrentLesson() {
     name: cleanText(document.getElementById("lessonName").value),
     mediaUrl: document.getElementById("mediaUrl").value.trim(),
     studyLang: studyLang,
+    ...(subLang && subLang !== studyLang ? {
+      subLang: subLang
+    } : {}),
     importHistory: importHistory,
     createdAt: prev ? prev.createdAt : Date.now(),
     updatedAt: Date.now(),
@@ -21166,6 +21206,9 @@ function openLesson(lesson) {
   vocabExtras = lesson.extraWords ? normalizeExtras(lesson.extraWords) : null;
   studyLang = VALID_STUDY_LANGS.includes(lesson.studyLang) ? lesson.studyLang : "auto";
   document.getElementById("studyLang").value = studyLang;
+  subLang = VALID_STUDY_LANGS.includes(lesson.subLang) && lesson.subLang !== "auto" ? lesson.subLang : "";
+  document.getElementById("subLang").value = subLang;
+  paintSubFlag();
   showAllCardsInFullMode();
   hideSessionCompletePanel();
   updateGroupUI();
@@ -28127,7 +28170,7 @@ function camDictOk() {
 }
 
 function camDictLang() {
-  const pick = studyLang && studyLang !== "auto" && studyLang !== "multi" ? studyLang : "";
+  const pick = !vocabStudying && watch && watch.prefs.cabin && subLang && subLang !== studyLang ? subLang : studyLang && studyLang !== "auto" && studyLang !== "multi" ? studyLang : "";
   let l = pick;
   if (!l && vocabStudying) l = autoDetectLangs(lessonVocabItems(vocabSource()).map(i => i.term))[0] || "";
   if (!l) l = lessonOwnLang() || "en";
