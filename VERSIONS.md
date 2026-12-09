@@ -100,6 +100,7 @@ Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`,
 | FULL-9 | `d29dbc4` | Bản dịch nằm trong Notes của câu video được chuyển hẳn thành bản dịch của câu (xanh, giãn dòng như dịch máy); trong list, dịch không còn nằm cạnh câu ngắn; ô sửa giãn dòng dịch đều |
 | FULL-10 | `021e4d9` | Bấm ＋ mở luôn ô thẻ, con trỏ ở dòng Q (Lessons và Vocabulary); Esc khi ô trống đóng cửa sổ thêm |
 | FULL-11 | `b18212a` | 🌐 lại ẩn/hiện mọi bản dịch (cả bản đã lưu); bản dịch câu video sửa được trong ô sửa, chỉ dịch lại khi câu Q đổi |
+| FULL-12 | `ba6026e` | Chấm đầu dòng trong Notes (☰ Full, ☰ List) nằm đúng giữa chữ thường của dòng đầu, không còn lệch lên trên |
 
 Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `selectRow`, `clearRowSelection`, `updateSelBar`.
 
@@ -360,6 +361,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-252 | `45191d7` | Nút loop của theater dùng chung công tắc 🔁 Loop với các mode khác, và hiện cả trong Interpreter (câu đã hiện chỉ lặp khi bật) |
 | THEATER-253 | `3af77e5` | Nút loop của theater về lại chỗ cũ ở hàng nút dưới video (cả Interpreter) |
 | THEATER-254 | `b8ad565` | Hàng 🆕⏳✅ cao 40px, cách 8px như Speaking; trên điện thoại nằm giữa thay vì dồn phải |
+| THEATER-255 | `ba6026e` | Chấm đầu dòng trong Notes ở danh sách câu theater nằm giữa chữ thường của dòng, mọi cỡ chữ (100/125/150%) |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
