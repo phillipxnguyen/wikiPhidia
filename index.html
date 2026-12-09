@@ -377,13 +377,6 @@ window.onYouTubeIframeAPIReady = function(){
   .vocab-toolbar .segmented{align-items:center;}
   .title-flag{position:relative;z-index:2;flex:none;display:flex;height:40px;margin:0 -4px 0 14px;}
   .title-flag select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
-  .title-flag.sub-flag[hidden]{display:none;}
-  .title-flag.sub-flag{align-items:flex-end;width:20px;height:40px;margin:0 0 0 4px;}
-  .sub-flag .flag-sub{display:flex;align-items:center;justify-content:center;width:20px;height:16px;margin-bottom:4px;}
-  .sub-flag .flag-sub-cloth{display:block;width:20px;height:14px;border-radius:2px;background:var(--flag) center / cover no-repeat;box-shadow:0 0 0 1px rgba(0, 0, 0, .12);}
-  .sub-flag .flag-sub-add{display:flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:8px;background:color-mix(in srgb, var(--text) 10%, transparent);color:var(--text-2);font-size:14px;line-height:16px;font-weight:700;opacity:0;transition:opacity .2s;}
-  .title-flag:hover + .sub-flag .flag-sub-add, .sub-flag:hover .flag-sub-add, .sub-flag:focus-within .flag-sub-add{opacity:1;}
-  @media (hover:none){.sub-flag .flag-sub-add{opacity:1;}}
   .flag-set{display:flex;--cw:32px;--ch:24px;}
   .toolbar-flag{margin-right:auto;align-items:center;gap:8px;}
   .toolbar-flag[hidden]{display:none;}
@@ -1506,7 +1499,10 @@ window.onYouTubeIframeAPIReady = function(){
   .cam-egg .cam-ctl button{display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:16px;background:rgba(20, 22, 26, .78);color:#fff;cursor:pointer;}
   .cam-egg .cam-ctl button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   .cam-egg .cam-ctl button.on{background:#e0453a;}
-  .cam-egg .cam-ctl button[hidden]{display:none;}
+  .cam-egg .cam-ctl button[hidden], .cam-egg .cam-lang[hidden]{display:none;}
+  .cam-egg .cam-lang{position:relative;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:16px;background:rgba(20, 22, 26, .78);color:#fff;font-size:12px;line-height:16px;font-weight:700;cursor:pointer;}
+  .cam-egg .cam-lang.lit{background:#fff;color:#14161a;}
+  .cam-egg .cam-lang select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
   .cam-egg .cam-time{position:absolute;left:50%;top:12px;padding:0 8px;border-radius:10px;background:#e0453a;color:#fff;font-size:12px;line-height:20px;font-weight:700;transform:translateX(-50%);white-space:nowrap;pointer-events:none;}
   .cam-egg.off .cam-time{top:auto;bottom:calc(100% + 4px);}
   .cam-egg .cam-time[hidden]{display:none;}
@@ -3818,15 +3814,6 @@ window.onYouTubeIframeAPIReady = function(){
   <header class="lesson-header">
     <label class="title-flag" title="Language"><span class="flag-set"></span><select id="studyLang" aria-label="Language">
         <option value="auto" selected>Auto-detect</option>
-        <option value="zh-CN">🇨🇳 Simplified</option>
-        <option value="zh-TW">🇹🇼 Traditional</option>
-        <option value="ko">🇰🇷 Korean</option>
-        <option value="ja">🇯🇵 Japanese</option>
-        <option value="en">🇬🇧 English</option>
-        <option value="vi">🇻🇳 Vietnamese</option>
-      </select></label>
-    <label id="subLangPick" class="title-flag sub-flag" title="Subtitle language, when it is not the sound's"><span class="flag-sub"></span><select id="subLang" aria-label="Subtitle language">
-        <option value="">Subtitles in the sound's language</option>
         <option value="zh-CN">🇨🇳 Simplified</option>
         <option value="zh-TW">🇹🇼 Traditional</option>
         <option value="ko">🇰🇷 Korean</option>
@@ -12165,17 +12152,7 @@ function plainTextNow(html, lineBreak) {
   return tidySpaces(box.textContent.replace(/[^\S\n]*\n\s*/g, lineBreak)).trim();
 }
 
-let studyLang = "auto", subLang = "";
-
-function paintSubFlag() {
-  const box = document.querySelector("#subLangPick .flag-sub");
-  if (!box) return;
-  document.getElementById("subLangPick").hidden = !extractYouTubeId(document.getElementById("mediaUrl").value.trim());
-  const cc = subLang && subLang !== studyLang ? LANG_COUNTRY[subLang] : "";
-  const html = cc ? `<span class="flag-sub-cloth" style='--flag:${flagUrl(cc)}'></span>` : '<span class="flag-sub-add" aria-hidden="true">+</span>';
-  if (box.innerHTML !== html) box.innerHTML = html;
-  document.getElementById("subLangPick").classList.toggle("set", !!cc);
-}
+let studyLang = "auto";
 
 function effectiveScriptMode() {
   if (studyLang === "zh-CN" || studyLang === "zh-TW") return "zh";
@@ -12266,25 +12243,12 @@ function autoDetectLangs(texts) {
 }
 
 function updateLessonFlag() {
-  paintSubFlag();
   const row = groupState ? studyScope().find(r => r.q) : null;
   if (currentView !== "vocab") showFlags(row ? [ langCode(row.q) ] : studyLang === "auto" ? autoDetectLangs().slice(0, isAllLessons() ? 5 : 1) : [ studyLang ]);
 }
 
-[ "input", "change" ].forEach(t => document.getElementById("mediaUrl").addEventListener(t, paintSubFlag));
-
-document.getElementById("subLang").addEventListener("change", e => {
-  subLang = e.target.value;
-  paintSubFlag();
-  if (cam.dict && cam.dict.rec) try {
-    cam.dict.rec.stop();
-  } catch (err) {}
-  scheduleAutoSave();
-});
-
 document.getElementById("studyLang").addEventListener("change", e => {
   studyLang = e.target.value;
-  paintSubFlag();
   transliterationCache.clear();
   hideTooltip();
   if (activeEdit && typeof activeEdit.updateEditDict === "function") activeEdit.updateEditDict();
@@ -20206,9 +20170,6 @@ function normalizeLesson(data, fileName) {
     name: cleanText(data.lesson || data.name || (fileName || "").replace(/\.json$/i, "")) || "Untitled lesson",
     mediaUrl: typeof data.mediaUrl === "string" ? data.mediaUrl : "",
     studyLang: legacyStudyLang(data),
-    ...(VALID_STUDY_LANGS.includes(data.subLang) && data.subLang !== "auto" ? {
-      subLang: data.subLang
-    } : {}),
     importHistory: Array.isArray(data.importHistory) ? data.importHistory.filter(h => h && typeof h === "object" && h.date) : [],
     createdAt: Number(data.createdAt) || now,
     updatedAt: Number(data.updatedAt) || now,
@@ -20765,9 +20726,6 @@ function serializeCurrentLesson() {
     name: cleanText(document.getElementById("lessonName").value),
     mediaUrl: document.getElementById("mediaUrl").value.trim(),
     studyLang: studyLang,
-    ...(subLang && subLang !== studyLang ? {
-      subLang: subLang
-    } : {}),
     importHistory: importHistory,
     createdAt: prev ? prev.createdAt : Date.now(),
     updatedAt: Date.now(),
@@ -21211,9 +21169,6 @@ function openLesson(lesson) {
   vocabExtras = lesson.extraWords ? normalizeExtras(lesson.extraWords) : null;
   studyLang = VALID_STUDY_LANGS.includes(lesson.studyLang) ? lesson.studyLang : "auto";
   document.getElementById("studyLang").value = studyLang;
-  subLang = VALID_STUDY_LANGS.includes(lesson.subLang) && lesson.subLang !== "auto" ? lesson.subLang : "";
-  document.getElementById("subLang").value = subLang;
-  paintSubFlag();
   showAllCardsInFullMode();
   hideSessionCompletePanel();
   updateGroupUI();
@@ -27978,7 +27933,7 @@ function camEl() {
   el.className = "cam-egg off";
   el.hidden = true;
   el.title = "Your camera: drag to move, drag the corner or scroll to resize";
-  el.innerHTML = `<div class="cam-view"><video muted playsinline autoplay></video></div><button type="button" class="cam-wake" aria-label="Turn the camera on" title="Turn the camera on">${CAM_ICONS.cam}</button><span class="cam-time" hidden></span><div class="cam-ctl"><button type="button" data-cam="mic" aria-label="Record your voice" title="Record your voice">${CAM_ICONS.mic}</button><button type="button" data-cam="screen" aria-label="Record the screen" title="Record the screen with your voice">${CAM_ICONS.screen}</button><button type="button" data-cam="dict" aria-label="Show what you say" title="Show what you say"${camDictOk() ? "" : " hidden"}>${CAM_ICONS.sub}</button><button type="button" data-cam="mini" aria-label="Shrink to a small circle" title="Shrink to a small circle">${CAM_ICONS.mini}</button></div><button type="button" class="cam-x" data-cam="off" aria-label="Turn the camera off" title="Turn the camera off">${CAM_ICONS.close}</button><span class="cam-grip" aria-hidden="true"></span>`;
+  el.innerHTML = `<div class="cam-view"><video muted playsinline autoplay></video></div><button type="button" class="cam-wake" aria-label="Turn the camera on" title="Turn the camera on">${CAM_ICONS.cam}</button><span class="cam-time" hidden></span><div class="cam-ctl"><button type="button" data-cam="mic" aria-label="Record your voice" title="Record your voice">${CAM_ICONS.mic}</button><button type="button" data-cam="screen" aria-label="Record the screen" title="Record the screen with your voice">${CAM_ICONS.screen}</button><button type="button" data-cam="dict" aria-label="Show what you say" title="Show what you say"${camDictOk() ? "" : " hidden"}>${CAM_ICONS.sub}</button><label class="cam-lang" title="The language you speak, for 💬"${camDictOk() ? "" : " hidden"}><b></b><select aria-label="The language you speak">${CAM_LANGS.map(([k, t]) => `<option value="${k}">${k ? t : "Auto: the lesson's language"}</option>`).join("")}</select></label><button type="button" data-cam="mini" aria-label="Shrink to a small circle" title="Shrink to a small circle">${CAM_ICONS.mini}</button></div><button type="button" class="cam-x" data-cam="off" aria-label="Turn the camera off" title="Turn the camera off">${CAM_ICONS.close}</button><span class="cam-grip" aria-hidden="true"></span>`;
   el.querySelector('[data-cam="screen"]').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) || isTouch();
   document.body.appendChild(el);
   let drag = null;
@@ -28061,6 +28016,7 @@ function camEl() {
     passive: false
   });
   el.querySelector(".cam-x").addEventListener("click", () => camStop(true));
+  el.querySelector(".cam-lang select").addEventListener("change", e => camLangSet(e.target.value));
   el.querySelector(".cam-ctl").addEventListener("click", e => {
     const b = e.target.closest("[data-cam]");
     if (!b) return;
@@ -28104,6 +28060,12 @@ function camPaint() {
   el.classList.toggle("mini", live && camSpot().mini === true);
   el.title = el.classList.contains("mini") ? "Your camera: click to open it again, drag to move" : "Your camera: drag to move, drag the corner or scroll to resize";
   d.title = cam.dict ? "Stop showing what you say" : "Show what you say";
+  const lp = el.querySelector(".cam-lang"), own = camLangOwn(), auto = camDictLang();
+  lp.querySelector("select").value = own;
+  const lc = own || (auto.startsWith("zh") ? auto : auto.split("-")[0]);
+  lp.querySelector("b").textContent = (CAM_LANGS.find(([k]) => k && k === lc) || [ "", "Auto" ])[1];
+  lp.classList.toggle("lit", !!own);
+  lp.title = own ? "💬 listens in " + lp.querySelector("b").textContent + " (picked for this lesson)" : "💬 listens in the lesson's language: pick another one here";
   d.setAttribute("aria-label", d.title);
   const time = el.querySelector(".cam-time");
   time.hidden = !rec;
@@ -28174,8 +28136,32 @@ function camDictOk() {
   return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 }
 
+const CAM_LANG_KEY = "flashcards.camLangs", CAM_LANGS = [ [ "", "Auto" ], [ "en", "EN" ], [ "vi", "VI" ], [ "zh-CN", "中" ], [ "zh-TW", "繁" ], [ "ja", "日" ], [ "ko", "한" ] ];
+
+function camLangKey() {
+  return String(currentLessonId || "");
+}
+
+function camLangOwn() {
+  const m = readLocal(CAM_LANG_KEY) || {}, v = m[camLangKey()];
+  return CAM_LANGS.some(([k]) => k && k === v) ? v : "";
+}
+
+function camLangSet(v) {
+  const m = readLocal(CAM_LANG_KEY) || {};
+  if (v) m[camLangKey()] = v; else delete m[camLangKey()];
+  try {
+    localStorage.setItem(CAM_LANG_KEY, JSON.stringify(m));
+  } catch (e) {}
+  const d = cam.dict;
+  if (d && d.rec) try {
+    d.rec.stop();
+  } catch (err) {}
+  camPaint();
+}
+
 function camDictLang() {
-  const pick = !vocabStudying && watch && watch.prefs.cabin && subLang && subLang !== studyLang && extractYouTubeId(document.getElementById("mediaUrl").value.trim()) ? subLang : studyLang && studyLang !== "auto" && studyLang !== "multi" ? studyLang : "";
+  const own = camLangOwn(), pick = own || (studyLang && studyLang !== "auto" && studyLang !== "multi" ? studyLang : "");
   let l = pick;
   if (!l && vocabStudying) l = autoDetectLangs(lessonVocabItems(vocabSource()).map(i => i.term))[0] || "";
   if (!l) l = lessonOwnLang() || "en";
