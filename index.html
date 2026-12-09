@@ -1522,7 +1522,9 @@ window.onYouTubeIframeAPIReady = function(){
   html.cam-docked .watch-pop .w-topbar{left:max(16px, calc(50% - var(--cam-dock) / 2 - 760px));right:calc(var(--cam-dock) + max(16px, calc(50% - var(--cam-dock) / 2 - 760px)) + 52px);}
   html.cam-docked #watchSwipeMark{left:calc(50% - var(--cam-dock) / 2);}
   .cam-egg.docked .cam-sub{box-shadow:none;background:none;}
-  html.cam-docked .cam-clip{padding:12px 20px;border-radius:0;box-shadow:inset 0 1px 0 rgba(255, 255, 255, .1);background:none;}
+  html.cam-docked .cam-clip{padding:12px 20px;border-radius:0;box-shadow:none;background:none;}
+  .cam-egg.docked .cam-ctl [data-cam="dict"]{display:none;}
+  .cam-egg.docked .cam-sub:empty::before{content:"Listening\2026";color:rgba(255, 255, 255, .4);}
   .cam-egg .cam-grip{position:absolute;right:0;bottom:0;width:24px;height:24px;border-radius:0 0 12px 0;background:linear-gradient(135deg, transparent 50%, rgba(255, 255, 255, .9) 50%);cursor:nwse-resize;opacity:0;transition:opacity .2s;}
   .cam-egg:hover .cam-grip{opacity:1;}
   @media (hover:none){.cam-egg .cam-grip{opacity:1;}}
@@ -3934,6 +3936,7 @@ const cam = {
   dictPast: [],
   dictWipe: 0,
   dictStoppedAt: -1e4,
+  dictFail: false,
   tick: 0,
   dockTick: 0,
   clipUrl: ""
@@ -27820,6 +27823,7 @@ function camSyncDock() {
   html.classList.toggle("cam-docked", on);
   if (on) html.style.setProperty("--cam-dock", w + "px"); else html.style.removeProperty("--cam-dock");
   if (cam.el) cam.el.classList.toggle("docked", on);
+  if (on && !cam.dict && !cam.dictFail && camDictOk()) camDictStart(); else if (!on && was && cam.dict && readLocal(CAM_DICT_KEY) !== true) camDictStop();
   if (was !== w && !(cam.el && cam.el.classList.contains("sizing"))) {
     cancelAnimationFrame(cam.dockTick);
     cam.dockTick = requestAnimationFrame(() => dispatchEvent(new Event("resize")));
@@ -27993,6 +27997,7 @@ function camEl() {
     if (b.dataset.cam === "mic") return cam.mic ? cam.mic.rec.stop() : camRecMic();
     if (b.dataset.cam === "screen") return cam.screen ? cam.screen.rec.stop() : camRecScreen();
     if (b.dataset.cam === "dock") {
+      cam.dictFail = false;
       camSave({
         dock: !camSpot().dock
       });
@@ -28000,6 +28005,7 @@ function camEl() {
     }
     if (b.dataset.cam === "dict") {
       const on = !cam.dict;
+      cam.dictFail = false;
       try {
         localStorage.setItem(CAM_DICT_KEY, JSON.stringify(on));
       } catch (err) {}
@@ -28144,7 +28150,7 @@ function camDictShow() {
   const box = cam.el && cam.el.querySelector(".cam-sub");
   if (!box) return;
   const done = camDictFill(box);
-  box.hidden = !cam.dict || !box.childElementCount;
+  box.hidden = !cam.dict || !box.childElementCount && !cam.el.classList.contains("docked");
   if (!box.hidden) {
     const r = cam.el.getBoundingClientRect();
     box.classList.toggle("up", !cam.el.classList.contains("docked") && r.bottom + 8 + box.offsetHeight > innerHeight - 16 && r.top - 8 - box.offsetHeight >= 16);
@@ -28291,6 +28297,7 @@ function camDictRun(me, wait) {
       }[e.error];
       if (!say) return;
       showToast(say);
+      cam.dictFail = true;
       camDictStop();
     };
     rec.onend = () => {
@@ -28302,7 +28309,8 @@ function camDictRun(me, wait) {
       if (document.hidden) return;
       me.fails = performance.now() - me.began < 1500 ? me.fails + 1 : 0;
       if (me.fails > 6) {
-        showToast("Writing down what you say has stopped: press 💬 to start it again");
+        showToast(camSpot().dock === true ? "Writing down what you say has stopped: pin the camera again to restart it" : "Writing down what you say has stopped: press 💬 to start it again");
+        cam.dictFail = true;
         return camDictStop();
       }
       camDictRun(me, me.fails ? 300 * me.fails : 0);
@@ -28359,6 +28367,7 @@ function syncCam() {
   const el = camEl(), show = camShown();
   clearTimeout(cam.dictWipe);
   if (!show) {
+    cam.dictFail = false;
     camStop(false);
     cam.dictWipe = setTimeout(() => {
       if (camShown()) return;
