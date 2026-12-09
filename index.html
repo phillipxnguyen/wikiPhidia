@@ -1499,10 +1499,10 @@ window.onYouTubeIframeAPIReady = function(){
   .cam-egg .cam-ctl button{display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:16px;background:rgba(20, 22, 26, .78);color:#fff;cursor:pointer;}
   .cam-egg .cam-ctl button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
   .cam-egg .cam-ctl button.on{background:#e0453a;}
-  .cam-egg .cam-ctl button[hidden], .cam-egg .cam-lang[hidden]{display:none;}
-  .cam-egg .cam-lang{position:relative;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:16px;background:rgba(20, 22, 26, .78);color:#fff;font-size:12px;line-height:16px;font-weight:700;cursor:pointer;}
-  .cam-egg .cam-lang.lit{background:#fff;color:#14161a;}
-  .cam-egg .cam-lang select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+  .cam-egg .cam-ctl button[hidden]{display:none;}
+  .cam-egg .cam-lang .flag-dot{margin:0;}
+  .cam-egg .cam-lang svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;}
+  .w-trmenu.cam-langmenu{position:fixed;z-index:2100;--tw-ink:#f1f1f1;}
   .cam-egg .cam-time{position:absolute;left:50%;top:12px;padding:0 8px;border-radius:10px;background:#e0453a;color:#fff;font-size:12px;line-height:20px;font-weight:700;transform:translateX(-50%);white-space:nowrap;pointer-events:none;}
   .cam-egg.off .cam-time{top:auto;bottom:calc(100% + 4px);}
   .cam-egg .cam-time[hidden]{display:none;}
@@ -27936,7 +27936,7 @@ function camEl() {
   el.className = "cam-egg off";
   el.hidden = true;
   el.title = "Your camera: drag to move, drag the corner or scroll to resize";
-  el.innerHTML = `<div class="cam-view"><video muted playsinline autoplay></video></div><button type="button" class="cam-wake" aria-label="Turn the camera on" title="Turn the camera on">${CAM_ICONS.cam}</button><span class="cam-time" hidden></span><div class="cam-ctl"><button type="button" data-cam="mic" aria-label="Record your voice" title="Record your voice">${CAM_ICONS.mic}</button><button type="button" data-cam="screen" aria-label="Record the screen" title="Record the screen with your voice">${CAM_ICONS.screen}</button><button type="button" data-cam="dict" aria-label="Show what you say" title="Show what you say"${camDictOk() ? "" : " hidden"}>${CAM_ICONS.sub}</button><label class="cam-lang" title="The language you speak, for 💬"${camDictOk() ? "" : " hidden"}><b></b><select aria-label="The language you speak">${CAM_LANGS.map(([k, t]) => `<option value="${k}">${k ? t : "Auto: the lesson's language"}</option>`).join("")}</select></label><button type="button" data-cam="mini" aria-label="Shrink to a small circle" title="Shrink to a small circle">${CAM_ICONS.mini}</button></div><button type="button" class="cam-x" data-cam="off" aria-label="Turn the camera off" title="Turn the camera off">${CAM_ICONS.close}</button><span class="cam-grip" aria-hidden="true"></span>`;
+  el.innerHTML = `<div class="cam-view"><video muted playsinline autoplay></video></div><button type="button" class="cam-wake" aria-label="Turn the camera on" title="Turn the camera on">${CAM_ICONS.cam}</button><span class="cam-time" hidden></span><div class="cam-ctl"><button type="button" data-cam="mic" aria-label="Record your voice" title="Record your voice">${CAM_ICONS.mic}</button><button type="button" data-cam="screen" aria-label="Record the screen" title="Record the screen with your voice">${CAM_ICONS.screen}</button><button type="button" data-cam="dict" aria-label="Show what you say" title="Show what you say"${camDictOk() ? "" : " hidden"}>${CAM_ICONS.sub}</button><button type="button" class="cam-lang" aria-haspopup="menu" aria-label="The language you speak" title="The language you speak, for 💬"${camDictOk() ? "" : " hidden"}></button><button type="button" data-cam="mini" aria-label="Shrink to a small circle" title="Shrink to a small circle">${CAM_ICONS.mini}</button></div><button type="button" class="cam-x" data-cam="off" aria-label="Turn the camera off" title="Turn the camera off">${CAM_ICONS.close}</button><span class="cam-grip" aria-hidden="true"></span>`;
   el.querySelector('[data-cam="screen"]').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) || isTouch();
   document.body.appendChild(el);
   let drag = null;
@@ -28019,7 +28019,7 @@ function camEl() {
     passive: false
   });
   el.querySelector(".cam-x").addEventListener("click", () => camStop(true));
-  el.querySelector(".cam-lang select").addEventListener("change", e => camLangSet(e.target.value));
+  el.querySelector(".cam-lang").addEventListener("click", e => camLangMenu(e.currentTarget));
   el.querySelector(".cam-ctl").addEventListener("click", e => {
     const b = e.target.closest("[data-cam]");
     if (!b) return;
@@ -28063,12 +28063,9 @@ function camPaint() {
   el.classList.toggle("mini", live && camSpot().mini === true);
   el.title = el.classList.contains("mini") ? "Your camera: click to open it again, drag to move" : "Your camera: drag to move, drag the corner or scroll to resize";
   d.title = cam.dict ? "Stop showing what you say" : "Show what you say";
-  const lp = el.querySelector(".cam-lang"), own = camLangOwn(), auto = camDictLang();
-  lp.querySelector("select").value = own;
-  const lc = own || (auto.startsWith("zh") ? auto : auto.split("-")[0]);
-  lp.querySelector("b").textContent = (CAM_LANGS.find(([k]) => k && k === lc) || [ "", "Auto" ])[1];
-  lp.classList.toggle("lit", !!own);
-  lp.title = own ? "💬 listens in " + lp.querySelector("b").textContent + " (picked for this lesson)" : "💬 listens in the lesson's language: pick another one here";
+  const lp = el.querySelector(".cam-lang"), own = camLangOwn(), face = camLangFace(own);
+  if (lp.innerHTML !== face) lp.innerHTML = face;
+  lp.title = own ? "💬 listens in " + CAM_LANGS.find(([k]) => k === own)[1] + " (picked for this lesson)" : "💬 listens in the lesson's language: pick another one here";
   d.setAttribute("aria-label", d.title);
   const time = el.querySelector(".cam-time");
   time.hidden = !rec;
@@ -28139,7 +28136,35 @@ function camDictOk() {
   return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
 }
 
-const CAM_LANG_KEY = "flashcards.camLangs", CAM_LANGS = [ [ "", "Auto" ], [ "en", "EN" ], [ "vi", "VI" ], [ "zh-CN", "中" ], [ "zh-TW", "繁" ], [ "ja", "日" ], [ "ko", "한" ] ];
+const CAM_LANG_KEY = "flashcards.camLangs", CAM_LANGS = [ [ "", "Auto" ], [ "zh-CN", "Simplified Chinese" ], [ "zh-TW", "Traditional Chinese" ], [ "ko", "Korean" ], [ "ja", "Japanese" ], [ "en", "English" ], [ "vi", "Vietnamese" ] ];
+
+function camLangFace(k) {
+  return k ? `<i class="flag-dot" style='--flag:${flagUrl(LANG_COUNTRY[k])}'></i>` : TR_GLOBE;
+}
+
+function camLangMenu(btn) {
+  const old = document.getElementById("camLangMenu");
+  if (old) return old.remove();
+  const menu = document.createElement("div"), own = camLangOwn(), b = btn.getBoundingClientRect();
+  menu.id = "camLangMenu";
+  menu.className = "w-trmenu cam-langmenu";
+  menu.setAttribute("role", "menu");
+  menu.innerHTML = CAM_LANGS.map(([k, t]) => `<button type="button" role="menuitemradio" aria-checked="${k === own}" data-caml="${k}" title="${k ? t : "Auto: the lesson's language"}">${camLangFace(k)}</button>`).join("");
+  document.body.appendChild(menu);
+  menu.style.left = Math.round(Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, b.left + b.width / 2 - menu.offsetWidth / 2))) + "px";
+  menu.style.top = Math.round(b.top - menu.offsetHeight - 8 >= 8 ? b.top - menu.offsetHeight - 8 : b.bottom + 8) + "px";
+}
+
+document.addEventListener("click", e => {
+  const menu = document.getElementById("camLangMenu");
+  if (!menu) return;
+  const pick = e.target.closest && e.target.closest("#camLangMenu [data-caml]");
+  if (pick) {
+    menu.remove();
+    return camLangSet(pick.dataset.caml);
+  }
+  if (!menu.contains(e.target) && !(e.target.closest && e.target.closest(".cam-lang"))) menu.remove();
+}, true);
 
 function camLangKey() {
   return String(currentLessonId || "");
