@@ -797,6 +797,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-53 | `310ffef` | Số lần nghe để Done mặc định 50 (trước 100), máy đang để 100 tự chuyển 50 |
 | DATA-54 | `b8ad565` | Lá cờ trong bể nước không nhô lên khỏi mép thanh khi nước đầy |
 | DATA-55 | `d9e4c80` | Bài có cờ thứ 2 (ngôn ngữ phụ đề, khi khác ngôn ngữ tiếng), lưu cùng bài; cờ nhỏ ở chân cột cờ chính, chưa chọn thì hiện + khi trỏ |
+| DATA-56 | `1a01d90` | Cờ phụ đề chỉ có ở bài có video YouTube; bài không video và Vocabulary giữ một cờ |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
