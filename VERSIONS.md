@@ -355,7 +355,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-248 | `310ffef` | Easy/Medium/Hard tách riêng như 3 bài: tiến độ và xoá riêng từng mức, notes/từ dùng chung; mức xoá hết thẻ hiện ✓ và bị khoá |
 | THEATER-249 | `b7cbb36` | Interpreter: bấm Show video hết mờ mượt trở lại (quy tắc opacity đã đè mất hiệu ứng chuyển) |
 | THEATER-250 | `cfd76bb` | Sửa notes/bản dịch ở Medium/Hard không còn mất khi đổi mức |
-| THEATER-251 | `pending` | Phụ đề riêng của YouTube bị tắt hẳn ở mọi trình phát (theater dùng chung trình phát chính trước đây thiếu cc_load_policy; giờ tắt lại mỗi lần video chạy/nạp) |
+| THEATER-251 | `ebd7b6e` | Phụ đề riêng của YouTube bị tắt hẳn ở mọi trình phát (theater dùng chung trình phát chính trước đây thiếu cc_load_policy; giờ tắt lại mỗi lần video chạy/nạp) |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
