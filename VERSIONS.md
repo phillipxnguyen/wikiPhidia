@@ -358,6 +358,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-250 | `cfd76bb` | Sửa notes/bản dịch ở Medium/Hard không còn mất khi đổi mức |
 | THEATER-251 | `ebd7b6e` | Phụ đề riêng của YouTube bị tắt hẳn ở mọi trình phát (theater dùng chung trình phát chính trước đây thiếu cc_load_policy; giờ tắt lại mỗi lần video chạy/nạp) |
 | THEATER-252 | `45191d7` | Nút loop của theater dùng chung công tắc 🔁 Loop với các mode khác, và hiện cả trong Interpreter (câu đã hiện chỉ lặp khi bật) |
+| THEATER-253 | `pending` | Nút loop của theater về lại chỗ cũ ở hàng nút dưới video (cả Interpreter) |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -826,6 +827,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-27 | `0650b1a` | Bộ đếm 🆕⏳✅ và số bể nghe: số vừa hiện (1,5 giây đầu) lấy giá trị ngay, không còn về 0 rồi đếm lên |
 | BAR-28 | `45191d7` | Nút 🔁 Loop cạnh nút 🔊 ở mọi mode (Speaking, ☰ Full, Vocabulary), một công tắc chung cho cả app; tắt (mặc định) thì mọi âm thanh chỉ phát một lượt rồi dừng |
 | BAR-29 | `e9b176e` | Nút 🔁 Loop chuyển sang bên trái, ngay sau lá cờ (theater: sau nút Interpreter/YouTube); bộ đếm vẫn căn giữa |
+| BAR-30 | `pending` | Nút 🔁 cạnh cờ cân với bên phải: rộng bằng nút 🔊, cách cờ bằng khoảng 🔊–1x; ở ☰ Full rộng bằng nút 🌐 |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
