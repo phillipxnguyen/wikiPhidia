@@ -974,6 +974,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-46 | `048b820` | Chữ phụ đề camera 18px ở mọi mode (bỏ FOCUS-43); theater lấy 18px làm mức Aa 100%, lớn dần theo Aa: 22px ở 125%, 27px ở 150% |
 | FOCUS-47 | `63ed3cb` | Nút ngôn ngữ camera: 🌐 cho Auto, cờ khi chọn tay; mở hàng ngang giống nút dịch ở theater, cờ theo thứ tự thường (🇨🇳 🇹🇼 🇰🇷 🇯🇵 🇬🇧 🇻🇳) |
 | FOCUS-48 | `c2105e2` | Hàng chọn ngôn ngữ camera canh giữa khung camera (giữa hàng nút), chỉ dịch khi sát mép màn hình |
+| FOCUS-49 | `1515821` | Đang mở hàng chọn cờ thì nút camera luôn hiện (không theo hover); chọn xong, bấm ra ngoài hoặc tắt camera thì trở lại bình thường |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
