@@ -958,6 +958,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-35 | `96b72d5` | Phụ đề: lỗi mạng của dịch vụ nhận giọng tự thử lại im lặng (không còn thông báo 'needs the internet' rồi tắt); nếu bỏ cuộc thì giữ phụ đề và ghi một dòng lý do ngay trong khung |
 | FOCUS-36 | `e9b176e` | Phụ đề: câu nói ở mỗi thẻ (dòng theater, từ) tách khỏi thẻ trước một khoảng (16 px trong khung, 24 px trong bảng lịch sử), không kẻ dòng |
 | FOCUS-37 | `b8ad565` | Thanh trên khi học cân đối: mọi nút cao 40px, cách nhau 8px (bể nước, Loop, 🆕⏳✅, 🔊, tốc độ, ✕) ở Speaking/flashcard giống theater; ✕ đọc được trên cảnh Speaking |
+| FOCUS-38 | `ee0e6b6` | Camera: phụ đề lời bạn nói thành thanh kiểu Google Meet ở giữa đáy màn hình (3 dòng mới nhất, theater nằm giữa dưới video), chat Speaking và phụ đề video đẩy lên trên; bỏ ghim cột bên phải; thêm nút ⤡ thu camera thành bong bóng tròn 64px, click mở lại |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
