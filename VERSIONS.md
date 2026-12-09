@@ -965,6 +965,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-40 | `c0e9c1a` | Nút ✕ tắt camera lên góc trên phải khung, cách mép trên và mép phải 12px (bằng hàng nút cách đáy 12px) |
 | FOCUS-41 | `b441ff4` | Sửa lỗi cụm phụ đề: thanh phụ đề camera nằm hẳn trong cụm phụ đề video (không còn nâng bằng hiệu ứng chậm rồi đè nhau), luôn cách 8px, cùng bề rộng, đi cùng một khối; bật 💬 là thanh và ··· hiện ngay |
 | FOCUS-42 | `84e54cd` | Phụ đề camera: sang thẻ mới hiện ··· ngay ở đầu phần thẻ đó; thanh nhỏ và bảng lớn chung một khoảng cách (dòng cách 8px, giữa các thẻ 24px), chữ 18px cả hai |
+| FOCUS-43 | `d555be9` | Thanh phụ đề camera trong cụm theater dùng đúng cỡ chữ của hộp dịch (theo Aa 100/125/150%); 3 dòng tính theo cỡ chữ đó |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
