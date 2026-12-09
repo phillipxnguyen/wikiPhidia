@@ -943,7 +943,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-31 | `6de34c3` | Bỏ chữ Listening, chỉ còn 3 chấm nhấp nháy khi chưa nói |
 | FOCUS-32 | `8efd4da` | 3 chấm chờ nói căn đúng giữa dòng |
 | FOCUS-33 | `7a2364d` | Cỡ chữ phụ đề 14 → 17 px (dòng 24 px), 3 chấm vẫn giữa dòng |
-| FOCUS-34 | `pending` | Camera ghim: các nút trên cùng sát ✕ như bình thường (trước bị tách 52 px), New/Due/Done về đúng giữa phần học; phụ đề 18 px |
+| FOCUS-34 | `008d58a` | Camera ghim: các nút trên cùng sát ✕ như bình thường (trước bị tách 52 px), New/Due/Done về đúng giữa phần học; phụ đề 18 px |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
