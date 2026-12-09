@@ -972,6 +972,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-44 | `d9e4c80` | 💬 đọc chính tả nghe đúng ngôn ngữ bạn nói: Interpreter (luyện dịch) theo cờ phụ đề nếu có, mode khác theo cờ tiếng; đổi mode/cờ là đổi ngay |
 | FOCUS-45 | `6f7de5b` | Nút ngôn ngữ cạnh 💬 trên camera: hiện ngôn ngữ đang nghe (EN, VI, 中, 繁, 日, 한), Auto theo cờ bài, chọn tay thì sáng trắng và nhớ theo từng bài |
 | FOCUS-46 | `048b820` | Chữ phụ đề camera 18px ở mọi mode (bỏ FOCUS-43); theater lấy 18px làm mức Aa 100%, lớn dần theo Aa: 22px ở 125%, 27px ở 150% |
+| FOCUS-47 | `63ed3cb` | Nút ngôn ngữ camera: 🌐 cho Auto, cờ khi chọn tay; mở hàng ngang giống nút dịch ở theater, cờ theo thứ tự thường (🇨🇳 🇹🇼 🇰🇷 🇯🇵 🇬🇧 🇻🇳) |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
