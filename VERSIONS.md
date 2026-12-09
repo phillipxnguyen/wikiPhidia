@@ -960,6 +960,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-37 | `b8ad565` | Thanh trên khi học cân đối: mọi nút cao 40px, cách nhau 8px (bể nước, Loop, 🆕⏳✅, 🔊, tốc độ, ✕) ở Speaking/flashcard giống theater; ✕ đọc được trên cảnh Speaking |
 | FOCUS-38 | `ee0e6b6` | Camera: phụ đề lời bạn nói thành thanh kiểu Google Meet ở giữa đáy màn hình (3 dòng mới nhất, theater nằm giữa dưới video), chat Speaking và phụ đề video đẩy lên trên; bỏ ghim cột bên phải; thêm nút ⤡ thu camera thành bong bóng tròn 64px, click mở lại |
 | FOCUS-39 | `eed3d3c` | Thanh phụ đề camera ở theater thành hộp thứ 3 của cụm phụ đề video (cùng bề rộng, cách 8px, cả cụm nâng lên); khoảng cách giữa các thẻ 16px ở thanh, 40px ở bảng lớn; đóng bảng lớn: chữ mờ đi trước, thanh hiện chữ lại sau, hết nhảy chữ |
+| FOCUS-40 | `c0e9c1a` | Nút ✕ tắt camera lên góc trên phải khung, cách mép trên và mép phải 12px (bằng hàng nút cách đáy 12px) |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
