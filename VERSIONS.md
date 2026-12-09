@@ -944,7 +944,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-32 | `8efd4da` | 3 chấm chờ nói căn đúng giữa dòng |
 | FOCUS-33 | `7a2364d` | Cỡ chữ phụ đề 14 → 17 px (dòng 24 px), 3 chấm vẫn giữa dòng |
 | FOCUS-34 | `008d58a` | Camera ghim: các nút trên cùng sát ✕ như bình thường (trước bị tách 52 px), New/Due/Done về đúng giữa phần học; phụ đề 18 px |
-| FOCUS-35 | `pending` | Phụ đề: lỗi mạng của dịch vụ nhận giọng tự thử lại im lặng (không còn thông báo 'needs the internet' rồi tắt); nếu bỏ cuộc thì giữ phụ đề và ghi một dòng lý do ngay trong khung |
+| FOCUS-35 | `96b72d5` | Phụ đề: lỗi mạng của dịch vụ nhận giọng tự thử lại im lặng (không còn thông báo 'needs the internet' rồi tắt); nếu bỏ cuộc thì giữ phụ đề và ghi một dòng lý do ngay trong khung |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
