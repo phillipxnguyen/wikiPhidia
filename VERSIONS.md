@@ -825,7 +825,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-26 | `8928906` | Số đếm trong bể nghe lên 12px (trước 10px) |
 | BAR-27 | `0650b1a` | Bộ đếm 🆕⏳✅ và số bể nghe: số vừa hiện (1,5 giây đầu) lấy giá trị ngay, không còn về 0 rồi đếm lên |
 | BAR-28 | `45191d7` | Nút 🔁 Loop cạnh nút 🔊 ở mọi mode (Speaking, ☰ Full, Vocabulary), một công tắc chung cho cả app; tắt (mặc định) thì mọi âm thanh chỉ phát một lượt rồi dừng |
-| BAR-29 | `pending` | Nút 🔁 Loop chuyển sang bên trái, ngay sau lá cờ (theater: sau nút Interpreter/YouTube); bộ đếm vẫn căn giữa |
+| BAR-29 | `e9b176e` | Nút 🔁 Loop chuyển sang bên trái, ngay sau lá cờ (theater: sau nút Interpreter/YouTube); bộ đếm vẫn căn giữa |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
@@ -951,7 +951,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-33 | `7a2364d` | Cỡ chữ phụ đề 14 → 17 px (dòng 24 px), 3 chấm vẫn giữa dòng |
 | FOCUS-34 | `008d58a` | Camera ghim: các nút trên cùng sát ✕ như bình thường (trước bị tách 52 px), New/Due/Done về đúng giữa phần học; phụ đề 18 px |
 | FOCUS-35 | `96b72d5` | Phụ đề: lỗi mạng của dịch vụ nhận giọng tự thử lại im lặng (không còn thông báo 'needs the internet' rồi tắt); nếu bỏ cuộc thì giữ phụ đề và ghi một dòng lý do ngay trong khung |
-| FOCUS-36 | `pending` | Phụ đề: câu nói ở mỗi thẻ (dòng theater, từ) tách khỏi thẻ trước một khoảng (16 px trong khung, 24 px trong bảng lịch sử), không kẻ dòng |
+| FOCUS-36 | `e9b176e` | Phụ đề: câu nói ở mỗi thẻ (dòng theater, từ) tách khỏi thẻ trước một khoảng (16 px trong khung, 24 px trong bảng lịch sử), không kẻ dòng |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
