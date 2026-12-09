@@ -940,6 +940,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-28 | `2b7c5af` | Camera ghim bên phải: phụ đề và trình phát nằm thẳng trên cột, bỏ khung lồng trong khung |
 | FOCUS-29 | `22df982` | Camera ghim: phụ đề luôn bật (hiện Listening… khi chưa nói), ẩn nút 💬, bỏ đường kẻ ngang trên trình phát |
 | FOCUS-30 | `29a3fb9` | Phụ đề: chữ Listening có 3 chấm nhấp nháy lần lượt khi chưa nói, cả khi ghim lẫn khi nổi |
+| FOCUS-31 | `pending` | Bỏ chữ Listening, chỉ còn 3 chấm nhấp nháy khi chưa nói |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
