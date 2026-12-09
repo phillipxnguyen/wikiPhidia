@@ -359,6 +359,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-251 | `ebd7b6e` | Phụ đề riêng của YouTube bị tắt hẳn ở mọi trình phát (theater dùng chung trình phát chính trước đây thiếu cc_load_policy; giờ tắt lại mỗi lần video chạy/nạp) |
 | THEATER-252 | `45191d7` | Nút loop của theater dùng chung công tắc 🔁 Loop với các mode khác, và hiện cả trong Interpreter (câu đã hiện chỉ lặp khi bật) |
 | THEATER-253 | `3af77e5` | Nút loop của theater về lại chỗ cũ ở hàng nút dưới video (cả Interpreter) |
+| THEATER-254 | `b8ad565` | Hàng 🆕⏳✅ cao 40px, cách 8px như Speaking; trên điện thoại nằm giữa thay vì dồn phải |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -792,6 +793,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-51 | `425b33c` | Done mới: sau khi Done cần tổng 30 lần nghe qua các lượt ôn, mỗi Good −5 và đi 7 ngày; Good khi đã nghe đủ thì tự xoá thẻ (Vocabulary chỉ thẻ đó, có Undo); Again về học lại |
 | DATA-52 | `cf23bbd` | Âm thanh thẻ dừng đúng câu: xoá dòng thì ghi điểm kết thúc lên dòng trước; đoạn phát không dài quá độ dài câu |
 | DATA-53 | `310ffef` | Số lần nghe để Done mặc định 50 (trước 100), máy đang để 100 tự chuyển 50 |
+| DATA-54 | `b8ad565` | Lá cờ trong bể nước không nhô lên khỏi mép thanh khi nước đầy |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
@@ -828,6 +830,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-28 | `45191d7` | Nút 🔁 Loop cạnh nút 🔊 ở mọi mode (Speaking, ☰ Full, Vocabulary), một công tắc chung cho cả app; tắt (mặc định) thì mọi âm thanh chỉ phát một lượt rồi dừng |
 | BAR-29 | `e9b176e` | Nút 🔁 Loop chuyển sang bên trái, ngay sau lá cờ (theater: sau nút Interpreter/YouTube); bộ đếm vẫn căn giữa |
 | BAR-30 | `3af77e5` | Nút 🔁 cạnh cờ cân với bên phải: rộng bằng nút 🔊, cách cờ bằng khoảng 🔊–1x; ở ☰ Full rộng bằng nút 🌐 |
+| BAR-31 | `b8ad565` | Save/Reset/Delete ở hàng tên bài cao 36px (trước 34), cả Lessons và Vocabulary, thẳng tâm với lá cờ |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
@@ -954,6 +957,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-34 | `008d58a` | Camera ghim: các nút trên cùng sát ✕ như bình thường (trước bị tách 52 px), New/Due/Done về đúng giữa phần học; phụ đề 18 px |
 | FOCUS-35 | `96b72d5` | Phụ đề: lỗi mạng của dịch vụ nhận giọng tự thử lại im lặng (không còn thông báo 'needs the internet' rồi tắt); nếu bỏ cuộc thì giữ phụ đề và ghi một dòng lý do ngay trong khung |
 | FOCUS-36 | `e9b176e` | Phụ đề: câu nói ở mỗi thẻ (dòng theater, từ) tách khỏi thẻ trước một khoảng (16 px trong khung, 24 px trong bảng lịch sử), không kẻ dòng |
+| FOCUS-37 | `b8ad565` | Thanh trên khi học cân đối: mọi nút cao 40px, cách nhau 8px (bể nước, Loop, 🆕⏳✅, 🔊, tốc độ, ✕) ở Speaking/flashcard giống theater; ✕ đọc được trên cảnh Speaking |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
