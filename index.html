@@ -4928,6 +4928,7 @@ function openWatch() {
     },
     events: {
       onReady: e => {
+        ytNoCaptions(e.target);
         try {
           e.target.setPlaybackRate(watch.prefs.rate);
         } catch (err) {}
@@ -4935,7 +4936,10 @@ function openWatch() {
         const capr = document.querySelector("#watchPop .w-capline");
         if (!watch.started) watchStart(); else if (watch.frontClip) cabinClip(watch.lines[watch.at]); else if (capr && capr.classList.contains("reveal")) watchSeek(watch.at, true);
       },
-      onStateChange: () => updateTouchBar()
+      onStateChange: e => {
+        if (e.data === 1 || e.data === 5) ytNoCaptions(e.target);
+        updateTouchBar();
+      }
     }
   });
   watch.timer = setInterval(watchTick, 200);
@@ -7273,6 +7277,7 @@ function isCardMode() {
 
 function onPlayerReady() {
   ytReady = true;
+  ytNoCaptions(ytPlayer);
   ytHasError = false;
   fullVolume();
   syncMediaTitle();
@@ -7318,6 +7323,7 @@ function buildPlayer() {
       rel: 0,
       fs: 0,
       iv_load_policy: 3,
+      cc_load_policy: 0,
       disablekb: 1
     },
     events: {
@@ -7386,7 +7392,17 @@ function createYtPlayer(videoId) {
 
 whenYtApiReady(ensurePlayer);
 
+function ytNoCaptions(p) {
+  if (!p) return;
+  [ "captions", "cc" ].forEach(m => {
+    try {
+      p.unloadModule(m);
+    } catch (err) {}
+  });
+}
+
 function onPlayerStateChange(event) {
+  if (event.data === 1 || event.data === 5) ytNoCaptions(event.target);
   if (event.data === YT.PlayerState.CUED) {
     ytCueing = false;
     vocabCueDone();
