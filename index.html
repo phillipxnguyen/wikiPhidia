@@ -26779,6 +26779,14 @@ function vocabKind(st, now) {
   return st.streak === 0 ? 0 : 1;
 }
 
+function vocabWordKey(item) {
+  return item ? "w:" + wordTk(item) : "";
+}
+
+function vocabSpreadKeys(item) {
+  return [ vocabSentenceKey(item), vocabWordKey(item) ];
+}
+
 function vocabSentenceKey(item) {
   return item && !vocabViewOnly(item) ? sentenceKey(vocabContext(item).sentence) : "";
 }
@@ -26793,38 +26801,33 @@ function spreadSameSentence(list, keyOf, prev = "") {
 }
 
 function spreadSameSentenceNow(list, keyOf, prev = "") {
-  const order = new Map, groups = new Map, free = [], out = [], lastPos = new Map;
-  list.forEach((x, n) => {
-    order.set(x, n);
-    const k = keyOf(x);
-    if (!k) return free.push(x);
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k).push(x);
-  });
-  const recent = (Array.isArray(prev) ? prev : [ prev ]).filter(Boolean);
-  recent.forEach((k, r) => lastPos.set(k, r - recent.length));
-  const heads = [ ...groups ].map(([k, q]) => ({
-    k: k,
-    q: q,
-    at: 0
+  const keysOf = x => [].concat(keyOf(x) || []).filter(Boolean), left = new Map, lastPos = new Map, out = [];
+  const rest = list.map(x => ({
+    x: x,
+    ks: keysOf(x)
   }));
-  let freeAt = 0;
-  while (out.length < list.length) {
-    let best = null, bestOk = false, bestLeft = -1, bestFar = -1, bestOrder = Infinity;
-    const consider = (g, ok, many, d, n) => {
-      const better = ok ? !bestOk || many > bestLeft || many === bestLeft && n < bestOrder : !bestOk && (d > bestFar || d === bestFar && (many > bestLeft || many === bestLeft && n < bestOrder));
-      if (better) best = g, bestOk = ok, bestLeft = many, bestFar = d, bestOrder = n;
-    };
-    heads.forEach(g => {
-      if (g.at >= g.q.length) return;
-      const d = lastPos.has(g.k) ? out.length - 1 - lastPos.get(g.k) : Infinity;
-      consider(g, d >= SAME_SENTENCE_GAP, g.q.length - g.at, d, order.get(g.q[g.at]));
+  rest.forEach(r => r.ks.forEach(k => left.set(k, (left.get(k) || 0) + 1)));
+  const gap = new Map([ ...left ].map(([ k, n ]) => [ k, Math.min(SAME_SENTENCE_GAP, Math.max(1, Math.floor(list.length / n) - 1)) ]));
+  const recent = Array.isArray(prev) ? prev : [ prev ];
+  recent.forEach((e, r) => [].concat(e || []).forEach(k => k && lastPos.set(k, r - recent.length)));
+  while (rest.length) {
+    let bi = -1, bUrge = -1, fi = -1, fFar = -1, fLeft = -1;
+    rest.forEach((r, i) => {
+      const room = r.ks.reduce((m, k) => Math.min(m, lastPos.has(k) ? (out.length - 1 - lastPos.get(k)) / gap.get(k) : Infinity), Infinity);
+      const urge = r.ks.reduce((m, k) => left.get(k) > 1 ? Math.max(m, left.get(k) * (gap.get(k) + 1) + gap.get(k) - rest.length) : m, -1);
+      if (room >= 1) {
+        if (bi < 0 || urge >= 0 && urge > bUrge) bi = i, bUrge = Math.max(bUrge, urge);
+      } else {
+        const many = r.ks.reduce((m, k) => Math.max(m, left.get(k)), 0);
+        if (room > fFar || room === fFar && many > fLeft) fi = i, fFar = room, fLeft = many;
+      }
     });
-    if (freeAt < free.length) consider(null, true, 0, Infinity, order.get(free[freeAt]));
-    if (best) {
-      out.push(best.q[best.at++]);
-      lastPos.set(best.k, out.length - 1);
-    } else out.push(free[freeAt++]);
+    const r = rest.splice(bi >= 0 ? bi : fi, 1)[0];
+    out.push(r.x);
+    r.ks.forEach(k => {
+      lastPos.set(k, out.length - 1);
+      left.set(k, left.get(k) - 1);
+    });
   }
   return out;
 }
@@ -26857,9 +26860,9 @@ function startVocabSession() {
   picked.sort((a, b) => a.kind - b.kind || (a.kind === 2 ? a.at - b.at : a.shuffle - b.shuffle));
   let allowed = limitVocab(picked.map(p => p.item));
   const dueCount = allowed.filter(i => vocabStateOf(i).reps).length;
-  if (allowed.slice(0, dueCount).every(i => vocabStateOf(i).reps)) allowed = spreadSameSentence(allowed.slice(0, dueCount), vocabSentenceKey).concat(allowed.slice(dueCount));
+  if (allowed.slice(0, dueCount).every(i => vocabStateOf(i).reps)) allowed = spreadSameSentence(allowed.slice(0, dueCount), vocabSpreadKeys).concat(allowed.slice(dueCount));
   allowed = orderStudy(allowed, i => !vocabStateOf(i).reps);
-  allowed = spreadSameSentence(allowed, vocabSentenceKey);
+  allowed = spreadSameSentence(allowed, vocabSpreadKeys);
   vocabSession = {
     lessonId: currentLessonId,
     queue: allowed.map(i => i.key),
@@ -31960,9 +31963,9 @@ function gradeVocabItems(items, isAgain, label) {
   const every = lessonVocabItems(vocabSource());
   const states = new Map(every.map(i => [ i.key, vocabStateOf(i) ]));
   const byKey = new Map(every.map(i => [ i.key, i ]));
-  const sent = k => (states.get(k) || {}).reps && byKey.get(k) ? vocabSentenceKey(byKey.get(k)) : "";
+  const sent = k => [ (states.get(k) || {}).reps && byKey.get(k) ? vocabSentenceKey(byKey.get(k)) : "", vocabWordKey(byKey.get(k)) ];
   const last = items[items.length - 1] && items[items.length - 1].key;
-  s.queue = spreadSameSentence(ready.concat(shuffleReviewSlots(s.queue, k => !!(states.get(k) || {}).reps)), sent, last ? sent(last) : "");
+  s.queue = spreadSameSentence(ready.concat(shuffleReviewSlots(s.queue, k => !!(states.get(k) || {}).reps)), sent, last ? [ sent(last) ] : "");
   s.flipped = false;
   closeVocabList();
   scheduleAutoSave();
@@ -33275,7 +33278,7 @@ function taskQueue(l, run) {
   const sentenceOf = pick => {
     if (pick.k === "v") {
       const w = words.get(pick.id);
-      return w && vocabStateOf(w).reps ? vocabSentenceKey(w) : "";
+      return [ w && vocabStateOf(w).reps ? vocabSentenceKey(w) : "", vocabWordKey(w) ];
     }
     const c = cards.get(pick.id);
     return c && srsOf(c).reps ? sentenceKey(c.q) : "";
@@ -33284,7 +33287,7 @@ function taskQueue(l, run) {
   if (run && run.rem) {
     const r = run.rem;
     const due = spreadSameSentence(interleave(picks("c", lc.dueIds.slice(0, r.dueC)), picks("v", lv.dueIds.slice(0, r.dueV))), sentenceOf);
-    const fresh = interleave(picks("c", lc.freshIds.slice(0, r.freshC)), picks("v", lv.freshIds.slice(0, r.freshV)));
+    const fresh = spreadSameSentence(interleave(picks("c", lc.freshIds.slice(0, r.freshC)), picks("v", lv.freshIds.slice(0, r.freshV))), sentenceOf);
     return studyRules.order === "new" ? fresh.concat(due) : studyRules.order === "mixed" ? interleave(due, fresh) : due.concat(fresh);
   }
   return spreadSameSentence(interleave(picks("c", lc.ids), picks("v", lv.ids)), sentenceOf);
@@ -33360,8 +33363,8 @@ async function taskAdvance() {
     const words = new Map(lessonVocabItems(lessonCardsWithExtras(tl)).map(i => [ i.key, i ]));
     const cards = new Map(tl.cards.map(c => [ c.uid, c ]));
     const reviewed = p => p.k === "v" ? !!(words.get(p.id) && vocabStateOf(words.get(p.id)).reps) : !!(cards.get(p.id) && srsOf(cards.get(p.id)).reps);
-    const sentenceOf = p => !reviewed(p) ? "" : p.k === "v" ? vocabSentenceKey(words.get(p.id)) : sentenceKey(cards.get(p.id).q);
-    run.queue = spreadSameSentence(shuffleReviewSlots(run.queue, p => p.tries === 0 && reviewed(p)), sentenceOf, sentenceOf(run.current));
+    const sentenceOf = p => p.k === "v" ? [ reviewed(p) ? vocabSentenceKey(words.get(p.id)) : "", vocabWordKey(words.get(p.id)) ] : reviewed(p) ? sentenceKey(cards.get(p.id).q) : "";
+    run.queue = spreadSameSentence(shuffleReviewSlots(run.queue, p => p.tries === 0 && reviewed(p)), sentenceOf, [ sentenceOf(run.current) ]);
   }
   if (run.day && dayRunOver()) {
     dayRun = null;

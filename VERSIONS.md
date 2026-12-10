@@ -612,6 +612,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-237 | `45191d7` | Flashcard/Podcast: âm thanh mặt trước, mặt sau và clip chỉ phát một lượt khi 🔁 Loop tắt |
 | FLASH-238 | `24e114f` | Vocabulary: tắt 🔁 Loop khi đang đọc thì dừng ngay sau lượt đó, không lặp tiếp |
 | FLASH-239 | `f152e44` | Mặt trước thẻ ví dụ/định nghĩa từ điển luôn là bản dịch của chính câu đó, không còn lặp nghĩa từ; nghĩa có dấu chấm cuối vẫn tìm thấy trong bản dịch |
+| FLASH-240 | (this commit) | Thẻ cùng một từ (từ, định nghĩa, ví dụ) luôn cách nhau ≥10 thẻ, không đủ thì rải đều cả lượt, không dồn cuối (Vocabulary và task) |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
