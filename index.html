@@ -28468,10 +28468,6 @@ function camLangSet(v) {
   try {
     localStorage.setItem(CAM_LANG_KEY, JSON.stringify(m));
   } catch (e) {}
-  const d = cam.dict;
-  if (d && d.rec) try {
-    d.rec.stop();
-  } catch (err) {}
   camPaint();
 }
 
@@ -28611,8 +28607,11 @@ setInterval(() => {
     cam.dictKey = k;
     camDictShow();
   }
+  const idle = performance.now() - me.last;
+  if (me.rec && (me.relang && idle > 1500 || me.tmp && idle > 4e3 || idle > 3e4)) return camDictKick(me);
   if (me.rec && !me.relang && me.rec.lang !== camDictLang()) {
     me.relang = true;
+    me.last = performance.now();
     try {
       me.rec.stop();
     } catch (err) {}
@@ -28764,6 +28763,7 @@ function camDictStart() {
     lines: [],
     keys: [],
     rk: [],
+    last: 0,
     tkey: "",
     relang: false,
     tmp: ""
@@ -28773,6 +28773,21 @@ function camDictStart() {
   camDictShow();
   camDictRun(me, Math.max(0, Math.round(400 - (performance.now() - cam.dictStoppedAt))));
   camPaint();
+}
+
+function camDictKick(me) {
+  const rec = me.rec;
+  if (!rec) return;
+  rec.onresult = rec.onend = rec.onerror = null;
+  try {
+    rec.abort();
+  } catch (err) {}
+  camDictKeep(me);
+  me.rec = null;
+  me.relang = false;
+  me.fails = 0;
+  camDictShow();
+  camDictRun(me, 300);
 }
 
 function camDictKeep(me) {
@@ -28807,6 +28822,7 @@ function camDictRun(me, wait) {
     me.rec = rec;
     rec.onresult = e => {
       if (me.rec !== rec) return;
+      me.last = performance.now();
       me.fails = 0;
       me.net = 0;
       camDictZap(me);
@@ -28852,7 +28868,7 @@ function camDictRun(me, wait) {
       camDictZap(me);
       camDictRun(me, Math.min(5e3, 300 * me.fails));
     };
-    me.began = performance.now();
+    me.began = me.last = performance.now();
     try {
       rec.start();
     } catch (err) {
@@ -28938,10 +28954,6 @@ function syncCam() {
     return;
   }
   el.hidden = false;
-  const d = cam.dict;
-  if (d && d.rec && d.rec.lang !== camDictLang()) try {
-    d.rec.stop();
-  } catch (err) {}
   if (!cam.shut && !cam.stream) camStart(); else camPaint();
 }
 
