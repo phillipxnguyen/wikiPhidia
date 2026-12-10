@@ -865,6 +865,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-21 | `b06b410` | Task Today ở Speaking dùng chung bể nghe, nút âm thanh và búa chấm với bài thường |
 | TODAY-22 | `0650b1a` | Bỏ 10/20/30 min/All: app tự giao lượng mỗi ngày (mọi Due tối đa 150, New = 20 trừ 1 cho mỗi 5 Due, 100 Due trở lên thì 0 New), nút ＋10 more khi xong ngày; Up next đếm theo kế hoạch |
 | TODAY-23 | `6dfac33` | Câu hỏi của ngày (Question generator) dưới ngày tháng: ~300 câu hỏi trò chuyện, đổi theo ngày, hỏi bằng ngôn ngữ cờ đang bật (cờ bấm để đổi), 🔊 nghe, 🎲 câu khác, bấm câu để xem nghĩa tiếng Việt
+| TODAY-24 | `1b9e4e2` | Câu hỏi của ngày luôn đúng ngôn ngữ của cờ: đang dịch hiện …, dịch lỗi thì chuyển cờ 🇬🇧 và câu tiếng Anh |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -977,6 +978,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-48 | `c2105e2` | Hàng chọn ngôn ngữ camera canh giữa khung camera (giữa hàng nút), chỉ dịch khi sát mép màn hình |
 | FOCUS-49 | `1515821` | Đang mở hàng chọn cờ thì nút camera luôn hiện (không theo hover); chọn xong, bấm ra ngoài hoặc tắt camera thì trở lại bình thường |
 | FOCUS-50 | `94f6ceb` | Phụ đề camera 20px (Aa 25/30px), dòng sít như sub video (padding 8/16, cùng thẻ không cách, khác thẻ 16px), cuộn được bằng lăn chuột; ··· hiện ngay khi sang dòng mới; chép lời không bao giờ tự dừng, tự chạy lại, mất mạng thì 💬 vàng ⚡ rung; nút 1x cân giữa; ô Type the meaning chỉ hiện khi bấm 🔍
+| FOCUS-51 | `1b9e4e2` | Bật camera là có phụ đề luôn (bỏ nút 💬); mất mạng hiện dòng ⚡ vàng trên thanh phụ đề; sửa lỗi thanh phụ đề bị xoá (trùng tên class với hiệu ứng tia điện) và lỗi mất thanh khi theater vẽ lại |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
