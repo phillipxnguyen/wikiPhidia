@@ -649,7 +649,7 @@ Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWor
 | POD-31 | `d155043` | Subway: tàu chạy trái → phải, đầu tàu bên phải có kính lái, gió thổi phía sau (bên trái); điện thoại: tàu dạt phải để gió không đè biển báo |
 | POD-32 | `5aad7d0` | Điện thoại: biển báo không còn đè lên cảnh — biển đứng riêng bên trái, cảnh thu 72% bên cạnh, cách 12px |
 | POD-33 | `f50790c` | Vocabulary/Podcast và giọng đọc Lessons: mở ô sửa từ/popup chỉ tạm dừng, đóng hết thì tự phát tiếp (luật của theater) |
-| POD-34 | (this commit) | Giọng đọc tiếng Trung luôn là phổ thông: bỏ hẳn giọng Quảng Đông (Hồng Kông, Macau) ở mọi chế độ |
+| POD-34 | `5e7a197` | Giọng đọc tiếng Trung luôn là phổ thông: bỏ hẳn giọng Quảng Đông (Hồng Kông, Macau) ở mọi chế độ |
 
 Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLines`, `blindNext`, `paintBlind`, `paintBlindLive`, `blindPlay`, `blindPlayOne`, `blindPlayLine`, `blindPlayer`, `blindSpeak`, `blindGrade`, `blindUndo`, `blindEdit`, `blindAct`, `blindFly`, `blindArt`, `blindSceneFor`, `blindCountsHtml`, `withLeadTime`, `blindTime`, `BLIND_SCENES`.
 
