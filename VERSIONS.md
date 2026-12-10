@@ -1005,7 +1005,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-49 | `1515821` | Đang mở hàng chọn cờ thì nút camera luôn hiện (không theo hover); chọn xong, bấm ra ngoài hoặc tắt camera thì trở lại bình thường |
 | FOCUS-50 | `94f6ceb` | Phụ đề camera 20px (Aa 25/30px), dòng sít như sub video (padding 8/16, cùng thẻ không cách, khác thẻ 16px), cuộn được bằng lăn chuột; ··· hiện ngay khi sang dòng mới; chép lời không bao giờ tự dừng, tự chạy lại, mất mạng thì 💬 vàng ⚡ rung; nút 1x cân giữa; ô Type the meaning chỉ hiện khi bấm 🔍
 | FOCUS-51 | `1b9e4e2` | Bật camera là có phụ đề luôn (bỏ nút 💬); mất mạng hiện dòng ⚡ vàng trên thanh phụ đề; sửa lỗi thanh phụ đề bị xoá (trùng tên class với hiệu ứng tia điện) và lỗi mất thanh khi theater vẽ lại |
-| FOCUS-52 | (this commit) | Phụ đề camera ngoài theater rộng cố định 720px (như theater), không co thành cột hẹp |
+| FOCUS-52 | `01ea826` | Phụ đề camera ngoài theater rộng cố định 720px (như theater), không co thành cột hẹp |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
