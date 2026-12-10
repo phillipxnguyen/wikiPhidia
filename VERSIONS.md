@@ -947,7 +947,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-49 | `ac423e5` | Bài dài (4.000 thẻ): ☰ Full ~2 s → ~0,1 s, Delete ~1 s → ~0,13 s, Undo ~0,8 s → ~0,27 s, Show ~0,27 s → ~0,05 s |
 | LAYOUT-50 | `c4a5313` | Mở bài 4.000 thẻ lần đầu ~0,4 s → ~0,09 s; Undo ~0,3 s → ~0,17 s (chỉ dựng lại thẻ đã đổi) |
 | LAYOUT-51 | `be9b6e2` | Import YouTube: cờ của bài luôn hiện, cán ngang trượt vào từ trái, bấm để chọn ngôn ngữ bất kỳ (vd học Trung với phụ đề Anh) |
-| LAYOUT-52 | (this commit) | Import YouTube: bỏ nút cờ nhỏ, dùng cờ to (như cờ chạy vào khi học) ở mép trái màn hình, bấm vào cờ để chọn ngôn ngữ |
+| LAYOUT-52 | `d99dbde` | Import YouTube: bỏ nút cờ nhỏ, dùng cờ to (như cờ chạy vào khi học) ở mép trái màn hình, bấm vào cờ để chọn ngôn ngữ |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
