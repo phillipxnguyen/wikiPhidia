@@ -813,7 +813,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-69 | `18883ec` | 💣 trên ô bài chuyển sang góc trên phải (cạnh số từ mới nếu có) |
 | DATA-70 | `9795f85` | 💣 trên ô bài gom vào cuối thanh tiến độ: chữ nhỏ xám, đỏ nhấp nháy 2 ngày cuối |
 | DATA-71 | `da529b7` | 💣 không nền trượt trên thanh tiến độ của ô bài theo thời gian đã trôi, nhấp nháy 2 ngày cuối |
-| DATA-72 | (this commit) | Bom trên thanh ô bài vẽ bằng SVG, thân bom căn đúng tâm thanh trên mọi máy |
+| DATA-72 | `3edfed2` | Bom trên thanh ô bài vẽ bằng SVG, thân bom căn đúng tâm thanh trên mọi máy |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
