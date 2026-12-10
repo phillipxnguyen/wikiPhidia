@@ -801,6 +801,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-57 | `6f7de5b` | Bỏ cờ thứ 2 (DATA-55, 56): ngôn ngữ đọc chính tả chọn ở camera thay vì ở cờ bài |
 | DATA-58 | `e1cea5a` | Chế độ tự hủy 💣 trong ⚙️ (Tắt/7/14 ngày, cho mọi bài): tính từ ngày học bài lần đầu, hết hạn mà còn thẻ chưa học lần nào thì xoá hẳn bài; 2 ngày cuối có huy hiệu 💣 đỏ trên ô bài và thông báo mỗi ngày |
 | DATA-59 | `ca3f5e3` | Tự hủy thêm mốc 3/5/7/10/14/21/30 ngày (2 hàng 4 nút); huy hiệu 💣 cả ở Up next, ô Today ở thanh bên và khung Today |
+| DATA-60 | `e649f30` | Clean up: pinyin trong dòng từ điển bỏ gọn (còn 1 gạch), dòng tải lại từ từ điển cũng tự làm sạch nên không quay lại |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
@@ -868,6 +869,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-22 | `0650b1a` | Bỏ 10/20/30 min/All: app tự giao lượng mỗi ngày (mọi Due tối đa 150, New = 20 trừ 1 cho mỗi 5 Due, 100 Due trở lên thì 0 New), nút ＋10 more khi xong ngày; Up next đếm theo kế hoạch |
 | TODAY-23 | `6dfac33` | Câu hỏi của ngày (Question generator) dưới ngày tháng: ~300 câu hỏi trò chuyện, đổi theo ngày, hỏi bằng ngôn ngữ cờ đang bật (cờ bấm để đổi), 🔊 nghe, 🎲 câu khác, bấm câu để xem nghĩa tiếng Việt
 | TODAY-24 | `1b9e4e2` | Câu hỏi của ngày luôn đúng ngôn ngữ của cờ: đang dịch hiện …, dịch lỗi thì chuyển cờ 🇬🇧 và câu tiếng Anh |
+| TODAY-25 | `e649f30` | Sửa Up next và thống kê bị trống (lỗi 💣 khi tự hủy đang tắt); Up next trống có nút ＋ Add cards |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
