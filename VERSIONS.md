@@ -816,7 +816,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-72 | `3edfed2` | Bom trên thanh ô bài vẽ bằng SVG, thân bom căn đúng tâm thanh trên mọi máy |
 | DATA-73 | `04881cf` | Thanh ô bài thành dây ngòi: chấm đầu, 💥 cuối, đoạn bom đã qua xám như dây cháy |
 | DATA-74 | `c1f5502` | Dây ngòi đẹp hơn: đoạn đã cháy là nét tro mảnh đứt quãng, đỏ cam ngay sau bom; thanh tiến độ bắt đầu từ bom |
-| DATA-75 | (this commit) | Dây ngòi kiểu A: đoạn bom đã qua chỉ mờ đi (vẫn thấy màu tiến độ), chấm xanh đầu, 💥 cuối |
+| DATA-75 | `364efba` | Dây ngòi kiểu A: đoạn bom đã qua chỉ mờ đi (vẫn thấy màu tiến độ), chấm xanh đầu, 💥 cuối |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
