@@ -24257,7 +24257,7 @@ function cleanPopHtml() {
   const f = cleanFound = cleanScan(), row = (k, title, n, list) => `<div class="tool-group"><label class="tool-group-head"><span><input type="checkbox" data-clean="${k}"${n ? " checked" : " disabled"}><span>${title}</span></span><span>${n}</span></label>${list}</div>`;
   const items = xs => xs.slice(0, 40).map(x => `<div class="tool-item"><span>${x}</span></div>`).join("") + (xs.length > 40 ? `<div class="tool-item"><span>… ${xs.length - 40} more</span></div>` : "");
   const lines = f.notes.flatMap(x => x.lines.map(t => `<b>${escapeHtml(x.word)}</b>${escapeHtml(t)}`));
-  return `<button type="button" id="cleanGo" class="primary clean-top"${f.notes.length || f.empty.length || f.cache || f.pinyin.length ? "" : " disabled"}>🧹 Clean up</button><p class="tool-empty">Undo brings it back for a minute. <span id="cleanSpace">Storage used: …</span></p>` + row("notes", "Note lines copied in by an older version (the card's sentence, its translation, a pronunciation)", lines.length, items(lines)) + row("pinyin", "Pinyin copied into a Chinese sentence by mistake (it is taken out, the characters stay)", f.pinyin.length, items(f.pinyin.map(x => escapeHtml(x.was.slice(0, 60)) + " → " + escapeHtml(x.now.slice(0, 40))))) + row("empty", "Empty cards (no sentence, answer or notes)", f.empty.length, items(f.empty.map(x => escapeHtml(x.where)))) + row("cache", "Stored translations no card uses any more", f.cache, "") + `<div class="tool-group"><div class="tool-group-head"><span>Duplicate cards: ✕ deletes one, Keep one keeps the one with the most progress</span><span>${f.dups}</span></div></div>${dupListHtml()}`;
+  return `<button type="button" id="cleanGo" class="primary clean-top"${f.notes.length || f.empty.length || f.cache || f.pinyin.length ? "" : " disabled"}>🧹 Clean up</button><p class="tool-empty">Undo brings it back for a minute. <span id="cleanSpace">Storage used: …</span></p>` + row("notes", "Note lines copied in by an older version (the card's sentence, its translation, a pronunciation)", lines.length, items(lines)) + row("pinyin", "Pinyin copied into a Chinese sentence by mistake (it is taken out, the characters stay)", f.pinyin.length, items(f.pinyin.map(x => escapeHtml(x.was.slice(0, 60)) + " → " + escapeHtml(x.now.slice(0, 40))))) + row("empty", "Empty cards (no sentence, answer or notes)", f.empty.length, items(f.empty.map(x => escapeHtml(x.where)))) + row("cache", "Stored translations no card uses any more", f.cache, "") + `<div class="tool-group"><div class="tool-group-head"><span>Duplicate cards: ✕ deletes one, Keep one keeps the one with the most progress</span>${f.dups > 1 ? `<button data-tool-keep="all">Keep one of each</button>` : `<span>${f.dups}</span>`}</div></div>${dupListHtml()}`;
 }
 
 function cleanSpaceShow() {
@@ -24323,6 +24323,31 @@ function openTools(tab) {
   if (toolTab === "clean") cleanSpaceShow();
 }
 
+async function toolKeepAll() {
+  commitActiveEdit();
+  await flushAutoSave();
+  const drop = toolGroups.flatMap(g => g.slice().sort((a, b) => b.worth - a.worth).slice(1));
+  if (!drop.length) return;
+  const homes = [ ...new Set(drop.map(x => x.home)) ];
+  pushDeleteUndo("Deleted " + countOf(drop.length, "duplicate")).others = toolBackup(homes);
+  drop.forEach(x => {
+    if (x.row) {
+      const at = x.home.cards.indexOf(x.row);
+      if (at >= 0) x.home.cards.splice(at, 1);
+      return;
+    }
+    const card = x.word.card, next = rewrittenVocabNotes(card, x.word, null, null);
+    if (!next) return;
+    card.notes = next.notes;
+    card.notesHtml = next.notesHtml;
+    if (card.vocab) delete card.vocab[x.word.key];
+  });
+  homes.forEach(toolSave);
+  toolRefresh();
+  showToast(`Deleted ${countOf(drop.length, "duplicate")}, kept the one with the most progress in each of ${countOf(toolGroups.length, "group")}`);
+  openTools("clean");
+}
+
 function closeTools() {
   document.getElementById("toolPop").hidden = true;
 }
@@ -24359,6 +24384,7 @@ document.getElementById("toolPop").addEventListener("click", e => {
     return openTools("clean");
   }
   const keep = e.target.closest("[data-tool-keep]");
+  if (keep && keep.dataset.toolKeep === "all") return toolKeepAll();
   if (keep) {
     const g = toolGroups[Number(keep.dataset.toolKeep)].slice().sort((a, b) => b.worth - a.worth);
     g.slice(1).forEach(toolDelete);

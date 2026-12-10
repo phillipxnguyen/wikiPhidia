@@ -821,6 +821,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-77 | `0a4c333` | Bài còn ≤ 2 ngày được xếp đầu Up next với đủ thẻ mới để cứu bài; chip 💣 trong Up next chữ trắng |
 | DATA-78 | `f77c7e6` | Tắt/bật hay đổi số ngày không còn gia hạn; menu 💣 của bài ẩn các mốc đã qua; ⚙️ hỏi trước khi bật làm bài quá hạn |
 | DATA-79 | `c9acb31` | Bài quá hạn nổ ngay khi rời bài hay đổi màn hình (không chờ mỗi giờ); bật ở ⚙️ làm bài quá hạn thì nổ ngay sau khi đồng ý |
+| DATA-80 | (this commit) | Clean up: nút Keep one of each giữ một bản cho mọi nhóm trùng cùng lúc, một lần Undo (Lessons + Vocabulary) |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
