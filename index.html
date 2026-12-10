@@ -885,9 +885,12 @@ window.onYouTubeIframeAPIReady = function(){
   @media (prefers-reduced-motion: reduce){.tile-new{animation:none;}}
   .tile-boom{position:absolute;top:-8px;left:-8px;z-index:2;box-sizing:border-box;height:24px;padding:0 8px;border:2px solid var(--surface-2);border-radius:12px;background:#d93a2b;color:#fff;font-size:12px;line-height:20px;font-weight:800;white-space:nowrap;animation:boomTick 1s steps(2) infinite;}
   @keyframes boomTick{50%{background:#a8261a;}}
-  @media (prefers-reduced-motion: reduce){.tile-boom{animation:none;}}
-  .set-boom{margin:0 8px 8px;}
-  .set-boom button{font-size:14px;line-height:20px;font-weight:600;color:var(--text);}
+  @media (prefers-reduced-motion: reduce){:is(.tile-boom, .boom-chip, .hero-boom){animation:none;}}
+  .set-theme.set-boom{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));margin:0 8px 8px;}
+  .boom-chip{display:inline-flex;align-items:center;flex:none;height:20px;margin-left:8px;padding:0 6px;border-radius:10px;background:#d93a2b;color:#fff;font-size:12px;line-height:16px;font-weight:800;white-space:nowrap;vertical-align:2px;text-shadow:none;animation:boomTick 1s steps(2) infinite;}
+  .pad-next span.boom-chip{flex:none;min-width:auto;overflow:visible;margin-left:0;font-family:system-ui, sans-serif;}
+  .hero-plan.hero-boom{background:#d93a2b;color:#fff;text-shadow:none;animation:boomTick 1s steps(2) infinite;}
+  .set-boom button{font-size:13px;line-height:20px;font-weight:600;color:var(--text);white-space:nowrap;}
   @media (hover:hover){.lesson-item.tile:hover{background:color-mix(in srgb, var(--accent) 6%, var(--surface));border-color:var(--border);}}
   .lesson-list .lesson-item.tile.active{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 35%, transparent);box-shadow:none;}
   .lesson-item.tile .lesson-item-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:32px;margin-top:2px;padding:0 2px;font-size:12px;line-height:16px;white-space:normal;overflow-wrap:anywhere;}
@@ -21922,7 +21925,7 @@ function resetLessonProgress() {
   showToast("All cards are New again");
 }
 
-const BOOM_KEY = "flashcards.selfDestruct", BOOM_WARN_KEY = "flashcards.selfDestructWarned", BOOM_DAYS = [ 0, 7, 14 ];
+const BOOM_KEY = "flashcards.selfDestruct", BOOM_WARN_KEY = "flashcards.selfDestructWarned", BOOM_DAYS = [ 0, 3, 5, 7, 10, 14, 21, 30 ];
 
 function boomCfg() {
   const c = readLocal(BOOM_KEY);
@@ -21952,10 +21955,10 @@ function boomLeftText(ms) {
   return ms >= 432e5 ? Math.ceil(ms / 864e5) + "d" : Math.max(1, Math.ceil(ms / 36e5)) + "h";
 }
 
-function boomTag(l, cfg, first) {
-  const left = boomLeft(l, cfg, first);
+function boomTag(l, cfg, first, cls = "tile-boom") {
+  const left = l ? boomLeft(l, cfg, first) : Infinity;
   if (left > 2 * 864e5) return "";
-  return `<span class="tile-boom" title="Self-destructs in ${left >= 432e5 ? countOf(Math.ceil(left / 864e5), "day") : countOf(Math.max(1, Math.ceil(left / 36e5)), "hour")} unless every card has been studied once">💣 ${boomLeftText(left)}</span>`;
+  return `<span class="${cls}" title="Self-destructs in ${left >= 432e5 ? countOf(Math.ceil(left / 864e5), "day") : countOf(Math.max(1, Math.ceil(left / 36e5)), "hour")} unless every card has been studied once">💣 ${boomLeftText(left)}</span>`;
 }
 
 async function boomSweep() {
@@ -32767,7 +32770,8 @@ function todayGoalHtml(tasks) {
     return `<button class="hero-lang${on ? " on" : ""}" data-lang="${l}" title="${LANG_NAMES[l]}" aria-pressed="${on}">${flagChip(l)}${on && n ? `<b>${n}</b>` : ""}</button>`;
   }).join("")}</div>`;
   const plan2 = x.sum.due + x.sum.fresh ? `<span class="hero-plan" title="Today's plan, set by the app: every review due (150 at most) and up to ${DAY_NEW} new cards, fewer the more reviews there are">${[ x.sum.due ? x.sum.due + " to review" : "", x.sum.fresh ? x.sum.fresh + " new" : "" ].filter(Boolean).join(" · ")}</span>` : "";
-  const chips = plan2 || !x.open.length && spare && x.planned.length ? `<div class="hero-limits">${plan2}${!x.open.length && spare && x.planned.length ? `<button class="hero-limit on hero-more" title="Ten more new cards for today only">＋ ${Math.min(10, spare)} more</button>` : ""}</div>` : "";
+  const boom = boomCfg(), firsts = boom.days ? boomFirsts() : null, booms = boom.days ? library.filter(l => boomLeft(l, boom, firsts) <= 2 * 864e5).map(l => `<span class="hero-plan hero-boom" title="Study every new card of ${escapeAttr(l.name || "Untitled lesson")} or it self-destructs">💣 ${escapeHtml(l.name || "Untitled lesson")} · ${boomLeftText(boomLeft(l, boom, firsts))}</span>`).join("") : "";
+  const chips = plan2 || booms || !x.open.length && spare && x.planned.length ? `<div class="hero-limits">${plan2}${booms}${!x.open.length && spare && x.planned.length ? `<button class="hero-limit on hero-more" title="Ten more new cards for today only">＋ ${Math.min(10, spare)} more</button>` : ""}</div>` : "";
   const full = x.done;
   const ring = `<div class="hero-ring${full ? " full" : ""}" title="${x.sum.did} of ${x.sum.did + x.left} cards studied today">${todayRingSvg(78, 10, full ? 100 : x.pct, 168)}<div class="hero-ring-in">${x.left ? `<b>${x.left}</b><span>cards</span>` : full ? '<b class="ring-done">✓</b><span>All done</span>' : `<b>${x.sum.did}</b><span>done</span>`}</div></div>`;
   const go = x.open.length ? '<button class="hero-go" aria-label="Start today\'s study"><i aria-hidden="true">▶</i><b>Start</b></button>' : "";
@@ -32788,14 +32792,14 @@ function todayTaskSide(t) {
 }
 
 function todayUpNextHtml(tasks) {
-  const open = todayOpenTasks(tasks);
+  const open = todayOpenTasks(tasks), boom = boomCfg(), firsts = boom.days ? boomFirsts() : null;
   const row = (t, i) => {
     const n = todayTaskCounts(t), again = lessonAgain(t.lesson).now, did = t.did || 0, left = n.due + n.fresh + (n.due + n.fresh ? 0 : again);
     const id = t.lesson.mediaUrl ? extractYouTubeId(t.lesson.mediaUrl) : null;
     const thumb = id ? `<span class="up-thumb"><img src="https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg" alt="" loading="lazy"></span>` : `<span class="up-thumb words" aria-hidden="true">${escapeHtml(Array.from((t.lesson.name || "?").trim()).slice(0, 2).join(""))}</span>`;
     const sd = todayTaskSides(t), side = sd.side;
     const bits = (sd.c || sd.v ? [ sd.c ? `<em class="side-c">${sd.c} card${sd.c === 1 ? "" : "s"}</em>` : "", sd.v ? `<em class="side-v">${sd.v} word${sd.v === 1 ? "" : "s"}</em>` : "" ] : [ n.due ? `<em class="due">${n.due} to review</em>` : "", n.fresh ? `<em class="new">${n.fresh} new</em>` : "", !n.due && !n.fresh && again ? `<em class="due">${again} back to review</em>` : "" ]).filter(Boolean).join(" · ");
-    return `<div class="up-row side-${side}" data-key="${escapeAttr(t.key)}">${thumb}<div class="up-body"><b>${escapeHtml(todayTaskName(t))}</b><span>${bits}</span><div class="up-bar"><i style="width:${did + left ? Math.round(did / (did + left) * 100) : 0}%"></i></div></div><button class="up-go" aria-label="Start from this lesson" title="Start from this lesson">▶</button></div>`;
+    return `<div class="up-row side-${side}" data-key="${escapeAttr(t.key)}">${thumb}<div class="up-body"><b>${escapeHtml(todayTaskName(t))}${boomTag(t.lesson, boom, firsts, "boom-chip")}</b><span>${bits}</span><div class="up-bar"><i style="width:${did + left ? Math.round(did / (did + left) * 100) : 0}%"></i></div></div><button class="up-go" aria-label="Start from this lesson" title="Start from this lesson">▶</button></div>`;
   };
   return `${open.length ? open.map(row).join("") : '<p class="up-empty">Every lesson planned for today is studied.</p>'}`;
 }
@@ -32920,7 +32924,7 @@ function todayItemHtml() {
   const flags = x.planned.map(l => [ l, todayLangCount(x, l) ]).filter(([, n]) => n).map(([l, n]) => `<span>${flagChip(l)}${n}</span>`).join("");
   const tomorrow = dueForecast(2)[1];
   const head = x.left ? `${flags ? `<span class="pad-flags">${flags}</span>` : ""}` : `<b>${x.done ? "Today is done 🎉" : x.waiting ? "Done for now ✓" : "Nothing waiting"}</b><span>${[ x.sum.did ? x.sum.did + " cards" : "", x.streak ? "🔥 " + x.streak : "" ].filter(Boolean).join(" · ")}</span>`;
-  const foot = next ? `<div class="pad-next side-${todayTaskSide(next)}" data-pad-go="1"><span>${escapeHtml(todayTaskName(next))}</span><i aria-hidden="true">▶</i></div>` : `<div class="pad-next quiet"><span>${tomorrow ? `Tomorrow: ${tomorrow} to review` : "Nothing due tomorrow"}</span></div>`;
+  const foot = next ? `<div class="pad-next side-${todayTaskSide(next)}" data-pad-go="1"><span>${escapeHtml(todayTaskName(next))}</span>${boomTag(next.lesson, undefined, undefined, "boom-chip")}<i aria-hidden="true">▶</i></div>` : `<div class="pad-next quiet"><span>${tomorrow ? `Tomorrow: ${tomorrow} to review` : "Nothing due tomorrow"}</span></div>`;
   return `<div class="today-pad${active ? " active" : ""}${x.done ? " done" : ""}" data-today-pad="1" role="button" tabindex="0" aria-label="${escapeAttr(label)}" title="${escapeAttr(label)}"${active ? ' aria-current="page"' : ""}><div class="pad-row"><div class="pad-ring">${todayRingSvg(28, 6, x.done ? 100 : x.pct, 64)}<b>${x.left || (x.done ? "✓" : x.sum.did || 0)}</b></div><div class="pad-text">${head}</div></div>${foot}</div>`;
 }
 
