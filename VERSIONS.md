@@ -819,7 +819,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-75 | `364efba` | Dây ngòi kiểu A: đoạn bom đã qua chỉ mờ đi (vẫn thấy màu tiến độ), chấm xanh đầu, 💥 cuối |
 | DATA-76 | `c1b7b83` | Kiểm tra tự hủy: nút 💣 cập nhật khi mở bài (điện thoại), bom sáng hơn ở chế độ tối, tắt nhấp nháy khi giảm chuyển động |
 | DATA-77 | `0a4c333` | Bài còn ≤ 2 ngày được xếp đầu Up next với đủ thẻ mới để cứu bài; chip 💣 trong Up next chữ trắng |
-| DATA-78 | (this commit) | Tắt/bật hay đổi số ngày không còn gia hạn; menu 💣 của bài ẩn các mốc đã qua; ⚙️ hỏi trước khi bật làm bài quá hạn |
+| DATA-78 | `f77c7e6` | Tắt/bật hay đổi số ngày không còn gia hạn; menu 💣 của bài ẩn các mốc đã qua; ⚙️ hỏi trước khi bật làm bài quá hạn |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
