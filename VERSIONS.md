@@ -1009,7 +1009,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-52 | `01ea826` | Phụ đề camera ngoài theater rộng cố định 720px (như theater), không co thành cột hẹp |
 | FOCUS-53 | `d3f3a76` | Phụ đề camera: Auto nghe theo ngôn ngữ của từng thẻ (Anh → Hàn đổi ngay), câu nói dở giữ đúng thẻ của nó |
 | FOCUS-54 | `f094f99` | Bong bóng camera thu nhỏ to hơn: 96px thay vì 64px, nhìn rõ mặt |
-| FOCUS-55 | (this commit) | Phụ đề camera không còn chết sau một lúc: trình nghe bị treo (chữ xám kẹt 4 giây, im 30 giây, đổi ngôn ngữ không xong) tự mở lại |
+| FOCUS-55 | `518b083` | Phụ đề camera không còn chết sau một lúc: trình nghe bị treo (chữ xám kẹt 4 giây, im 30 giây, đổi ngôn ngữ không xong) tự mở lại |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
