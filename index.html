@@ -886,6 +886,12 @@ window.onYouTubeIframeAPIReady = function(){
   .tile-boom{position:absolute;top:-8px;left:-8px;z-index:2;box-sizing:border-box;height:24px;padding:0 8px;border:2px solid var(--surface-2);border-radius:12px;background:#d93a2b;color:#fff;font-size:12px;line-height:20px;font-weight:800;white-space:nowrap;animation:boomTick 1s steps(2) infinite;}
   @keyframes boomTick{50%{background:#a8261a;}}
   @media (prefers-reduced-motion: reduce){:is(.tile-boom, .boom-chip, .hero-boom){animation:none;}}
+  .boom-btn.off{opacity:.55;}
+  .boom-btn.soon{color:#d93a2b;font-weight:800;}
+  .boom-menu{position:fixed;z-index:2100;display:flex;gap:4px;padding:4px;border-radius:12px;background:var(--surface);box-shadow:0 12px 32px rgba(10,20,40,.18), 0 0 0 1px var(--border);}
+  .boom-menu button{min-width:44px;height:36px;padding:0 10px;border:0;border-radius:8px;background:none;color:var(--text);font-size:14px;line-height:20px;font-weight:600;white-space:nowrap;}
+  .boom-menu button.on{background:var(--accent);color:#fff;}
+  @media (hover:hover){.boom-menu button:not(.on):hover{background:var(--surface-2);}}
   .set-theme.set-boom{display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));margin:0 8px 8px;}
   .boom-chip{display:inline-flex;align-items:center;flex:none;height:20px;margin-left:8px;padding:0 6px;border-radius:10px;background:#d93a2b;color:#fff;font-size:12px;line-height:16px;font-weight:800;white-space:nowrap;vertical-align:2px;text-shadow:none;animation:boomTick 1s steps(2) infinite;}
   .pad-next span.boom-chip{flex:none;min-width:auto;overflow:visible;margin-left:0;font-family:system-ui, sans-serif;}
@@ -3813,6 +3819,7 @@ window.onYouTubeIframeAPIReady = function(){
     <div class="header-actions">
       <button id="vocabSaveBtn" class="ghost" title="Save this lesson as a .json file. Shift-click to pick a different file.">Save</button>
       <button id="vocabResetBtn" class="ghost" title="Make every card in this lesson New again. Cards and statistics stay.">Reset</button>
+      <button type="button" class="ghost boom-btn" data-boom-lesson aria-haspopup="menu">💣</button>
       <button id="vocabDeleteBtn" class="ghost danger" title="Delete this lesson">Delete</button>
     </div>
   </div>
@@ -3854,6 +3861,7 @@ window.onYouTubeIframeAPIReady = function(){
     <div class="header-actions">
       <button id="btnSaveFile" class="ghost" title="Save this lesson as a .json file. The first time you pick the file; after that it is overwritten in place. Shift-click to pick a different file.">Save</button>
       <button id="btnResetLesson" class="ghost" title="Make every card in this lesson New again in all modes, to study it from the start. Cards, notes and statistics stay.">Reset</button>
+      <button type="button" class="ghost boom-btn" data-boom-lesson aria-haspopup="menu">💣</button>
       <button id="btnDeleteLesson" class="ghost danger" title="Delete this lesson">Delete</button>
     </div>
   </header>
@@ -20786,6 +20794,9 @@ function serializeCurrentLesson() {
     } : {}),
     ...(prev && prev.wordDict ? {
       wordDict: prev.wordDict
+    } : {}),
+    ...(prev && prev.boom ? {
+      boom: prev.boom
     } : {})
   };
 }
@@ -21957,8 +21968,26 @@ function boomFresh(l) {
   return isVocabOnlyLesson(l) ? vocabCounts(lessonVocabItems(lessonCardsWithExtras(l))).fresh : lessonCounts(l).fresh;
 }
 
-function boomLeft(l, cfg, first) {
+function boomOn(cfg) {
+  return !!(cfg || boomCfg()).days || library.some(l => l.boom && l.boom.days);
+}
+
+function boomOf(l, cfg) {
+  if (l && l.boom && BOOM_DAYS.includes(l.boom.days)) return {
+    days: l.boom.days,
+    since: l.boom.since || 0,
+    own: true
+  };
   cfg = cfg || boomCfg();
+  return {
+    days: cfg.days,
+    since: cfg.since,
+    own: false
+  };
+}
+
+function boomLeft(l, base, first) {
+  const cfg = boomOf(l, base);
   if (!cfg.days || !l || l.book || isVirtualId(l.id)) return Infinity;
   const f = (first || boomFirsts()).get(l.id);
   if (!f || !boomFresh(l)) return Infinity;
@@ -21977,7 +22006,7 @@ function boomTag(l, cfg, first, cls = "tile-boom") {
 
 async function boomSweep() {
   const cfg = boomCfg();
-  if (!cfg.days) return;
+  if (!boomOn(cfg)) return;
   const first = boomFirsts(), busy = (currentView === "study" || currentView === "vocab") && currentLessonId;
   const gone = library.filter(l => l.id !== busy && boomLeft(l, cfg, first) <= 0), say = [];
   if (gone.length) {
@@ -21994,7 +22023,7 @@ async function boomSweep() {
       rows = [];
       await openDefaultLesson();
     } else renderLessonList();
-    say.push(`💥 Self-destructed (not learned within ${cfg.days} days): ${gone.map(l => l.name || "Untitled lesson").join(", ")}`);
+    say.push(`💥 Self-destructed (not learned in time): ${gone.map(l => `${l.name || "Untitled lesson"} (${boomOf(l, cfg).days} days)`).join(", ")}`);
   }
   const soon = library.filter(l => boomLeft(l, cfg, first) <= 2 * 864e5), day = new Date().toDateString();
   if (soon.length && readLocal(BOOM_WARN_KEY) !== day) {
@@ -22006,6 +22035,61 @@ async function boomSweep() {
   if (say.length) showToast(say.join(" · "));
 }
 
+function boomPaint() {
+  const l = library.find(x => x.id === currentLessonId), base = boomCfg(), c = boomOf(l, base), left = l ? boomLeft(l, base) : Infinity;
+  document.querySelectorAll("[data-boom-lesson]").forEach(b => {
+    b.hidden = !l || !!l.book || isVirtualId(l.id);
+    const text = "💣 " + (!c.days ? "Off" : left < Infinity ? boomLeftText(Math.max(0, left)) : c.days + "d");
+    if (b.textContent !== text) b.textContent = text;
+    b.classList.toggle("off", !c.days);
+    b.classList.toggle("soon", left <= 2 * 864e5);
+    b.title = (!c.days ? "Self-destruct is off for this lesson" : left < Infinity ? `Self-destructs in ${boomLeftText(Math.max(0, left))} unless every card has been studied once` : boomFresh(l) ? `Self-destructs ${c.days} days after you first study it, unless every card has been studied once` : `Every card has been studied: this lesson is safe`) + (c.own ? " (set for this lesson)" : " (from ⚙️ Settings)") + ". Click to change it for this lesson";
+  });
+}
+
+function boomMenuClose() {
+  const m = document.getElementById("boomMenu");
+  if (m) m.remove();
+}
+
+function boomMenu(btn) {
+  if (document.getElementById("boomMenu")) return boomMenuClose();
+  const l = library.find(x => x.id === currentLessonId);
+  if (!l) return;
+  const base = boomCfg(), own = l.boom && BOOM_DAYS.includes(l.boom.days) ? l.boom.days : null, menu = document.createElement("div"), b = btn.getBoundingClientRect();
+  menu.id = "boomMenu";
+  menu.className = "boom-menu";
+  menu.setAttribute("role", "menu");
+  menu.innerHTML = [ [ "auto", `⚙️ ${base.days ? base.days + "d" : "Off"}`, "Follow ⚙️ Settings" ] ].concat(BOOM_DAYS.map(d => [ String(d), d ? String(d) : "Off", d ? d + " days for this lesson" : "No self-destruct for this lesson" ])).map(([ k, t, tip ]) => `<button type="button" role="menuitemradio" data-boom-set="${k}" aria-checked="${k === "auto" ? own === null : own === Number(k)}" class="${(k === "auto" ? own === null : own === Number(k)) ? "on" : ""}" title="${tip}">${t}</button>`).join("");
+  document.body.appendChild(menu);
+  menu.style.left = Math.round(Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, b.right - menu.offsetWidth))) + "px";
+  menu.style.top = Math.round(b.bottom + menu.offsetHeight + 8 <= innerHeight - 8 ? b.bottom + 8 : b.top - menu.offsetHeight - 8) + "px";
+}
+
+function boomSetLesson(v) {
+  const l = library.find(x => x.id === currentLessonId);
+  if (!l) return;
+  if (v === "auto") delete l.boom; else l.boom = {
+    days: Number(v),
+    since: Date.now()
+  };
+  if (l.id === currentLessonId) scheduleAutoSave(); else dbPut("lessons", l).catch(() => {});
+  boomPaint();
+  renderLessonList();
+  const c = boomOf(l);
+  showToast(v === "auto" ? `This lesson follows ⚙️ Settings: ${c.days ? c.days + " days" : "off"}` : c.days ? `💣 This lesson self-destructs ${c.days} days from now (or from its first study) unless every card has been studied once` : "No self-destruct for this lesson");
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest && e.target.closest("[data-boom-lesson], #boomMenu [data-boom-set]");
+  if (t && t.matches("[data-boom-lesson]")) return boomMenu(t);
+  if (t) {
+    boomMenuClose();
+    return boomSetLesson(t.dataset.boomSet);
+  }
+  if (!(e.target.closest && e.target.closest("#boomMenu"))) boomMenuClose();
+});
+
 function boomSet(days) {
   const was = boomCfg();
   try {
@@ -22015,6 +22099,7 @@ function boomSet(days) {
     }));
   } catch (e) {}
   renderLessonList();
+  boomPaint();
   showToast(days ? `💣 A lesson you have started self-destructs ${days} days after you first studied it, unless every card has been studied once` : "Self-destruct is off");
 }
 
@@ -22477,6 +22562,7 @@ function renderLessonList() {
   lessonListLate = false;
   buildLessonList();
   placeImportTile(document.getElementById("lessonList"));
+  boomPaint();
 }
 
 function buildLessonList() {
@@ -22490,7 +22576,7 @@ function buildLessonList() {
     list.innerHTML = `<div class="lesson-group vocab words-side">${todayItemHtml()}${wordPadHtml()}</div>`;
     return;
   }
-  const items = modeLibrary(), boom = boomCfg(), firsts = boom.days ? boomFirsts() : null;
+  const items = modeLibrary(), boom = boomCfg(), firsts = boomOn(boom) ? boomFirsts() : null;
   const itemHtml = l => {
     const active = l.id === currentLessonId && (currentView === "study" || currentView === "vocab");
     const name = l.name || "Untitled lesson";
@@ -32785,7 +32871,7 @@ function todayGoalHtml(tasks) {
     return `<button class="hero-lang${on ? " on" : ""}" data-lang="${l}" title="${LANG_NAMES[l]}" aria-pressed="${on}">${flagChip(l)}${on && n ? `<b>${n}</b>` : ""}</button>`;
   }).join("")}</div>`;
   const plan2 = x.sum.due + x.sum.fresh ? `<span class="hero-plan" title="Today's plan, set by the app: every review due (150 at most) and up to ${DAY_NEW} new cards, fewer the more reviews there are">${[ x.sum.due ? x.sum.due + " to review" : "", x.sum.fresh ? x.sum.fresh + " new" : "" ].filter(Boolean).join(" · ")}</span>` : "";
-  const boom = boomCfg(), firsts = boom.days ? boomFirsts() : null, booms = boom.days ? library.filter(l => boomLeft(l, boom, firsts) <= 2 * 864e5).map(l => `<span class="hero-plan hero-boom" title="Study every new card of ${escapeAttr(l.name || "Untitled lesson")} or it self-destructs">💣 ${escapeHtml(l.name || "Untitled lesson")} · ${boomLeftText(boomLeft(l, boom, firsts))}</span>`).join("") : "";
+  const boom = boomCfg(), firsts = boomOn(boom) ? boomFirsts() : null, booms = firsts ? library.filter(l => boomLeft(l, boom, firsts) <= 2 * 864e5).map(l => `<span class="hero-plan hero-boom" title="Study every new card of ${escapeAttr(l.name || "Untitled lesson")} or it self-destructs">💣 ${escapeHtml(l.name || "Untitled lesson")} · ${boomLeftText(boomLeft(l, boom, firsts))}</span>`).join("") : "";
   const chips = plan2 || booms || !x.open.length && spare && x.planned.length ? `<div class="hero-limits">${plan2}${booms}${!x.open.length && spare && x.planned.length ? `<button class="hero-limit on hero-more" title="Ten more new cards for today only">＋ ${Math.min(10, spare)} more</button>` : ""}</div>` : "";
   const full = x.done;
   const ring = `<div class="hero-ring${full ? " full" : ""}" title="${x.sum.did} of ${x.sum.did + x.left} cards studied today">${todayRingSvg(78, 10, full ? 100 : x.pct, 168)}<div class="hero-ring-in">${x.left ? `<b>${x.left}</b><span>cards</span>` : full ? '<b class="ring-done">✓</b><span>All done</span>' : `<b>${x.sum.did}</b><span>done</span>`}</div></div>`;
@@ -32807,7 +32893,7 @@ function todayTaskSide(t) {
 }
 
 function todayUpNextHtml(tasks) {
-  const open = todayOpenTasks(tasks), boom = boomCfg(), firsts = boom.days ? boomFirsts() : null;
+  const open = todayOpenTasks(tasks), boom = boomCfg(), firsts = boomOn(boom) ? boomFirsts() : null;
   const row = (t, i) => {
     const n = todayTaskCounts(t), again = lessonAgain(t.lesson).now, did = t.did || 0, left = n.due + n.fresh + (n.due + n.fresh ? 0 : again);
     const id = t.lesson.mediaUrl ? extractYouTubeId(t.lesson.mediaUrl) : null;
