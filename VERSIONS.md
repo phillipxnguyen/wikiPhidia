@@ -864,6 +864,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-20 | `3c4c272` | Lửa streak về lại 🔥 hoạt hình, chuyển động sống động hơn (nhảy múa, quầng sáng phập phồng, tia lửa) |
 | TODAY-21 | `b06b410` | Task Today ở Speaking dùng chung bể nghe, nút âm thanh và búa chấm với bài thường |
 | TODAY-22 | `0650b1a` | Bỏ 10/20/30 min/All: app tự giao lượng mỗi ngày (mọi Due tối đa 150, New = 20 trừ 1 cho mỗi 5 Due, 100 Due trở lên thì 0 New), nút ＋10 more khi xong ngày; Up next đếm theo kế hoạch |
+| TODAY-23 | `6dfac33` | Câu hỏi của ngày (Question generator) dưới ngày tháng: ~300 câu hỏi trò chuyện, đổi theo ngày, hỏi bằng ngôn ngữ cờ đang bật (cờ bấm để đổi), 🔊 nghe, 🎲 câu khác, bấm câu để xem nghĩa tiếng Việt
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
