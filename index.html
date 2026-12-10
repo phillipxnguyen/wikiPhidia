@@ -28345,7 +28345,7 @@ function camPaint() {
   el.title = el.classList.contains("mini") ? "Your camera: click to open it again, drag to move" : "Your camera: drag to move, drag the corner or scroll to resize";
   const lp = el.querySelector(".cam-lang"), own = camLangOwn(), face = camLangFace(own);
   if (lp.innerHTML !== face) lp.innerHTML = face;
-  lp.title = own ? "The captions listen in " + CAM_LANGS.find(([k]) => k === own)[1] + " (picked for this lesson)" : "The captions listen in the lesson's language: pick another one here";
+  lp.title = own ? "The captions listen in " + CAM_LANGS.find(([k]) => k === own)[1] + " (picked for this lesson)" : "The captions listen in each card's own language: pick another one here";
   const time = el.querySelector(".cam-time");
   time.hidden = !rec;
   clearInterval(cam.tick);
@@ -28435,7 +28435,7 @@ function camLangMenu(btn) {
   menu.id = "camLangMenu";
   menu.className = "w-trmenu cam-langmenu";
   menu.setAttribute("role", "menu");
-  menu.innerHTML = CAM_LANGS.map(([k, t]) => `<button type="button" role="menuitemradio" aria-checked="${k === own}" data-caml="${k}" title="${k ? t : "Auto: the lesson's language"}">${camLangFace(k)}</button>`).join("");
+  menu.innerHTML = CAM_LANGS.map(([k, t]) => `<button type="button" role="menuitemradio" aria-checked="${k === own}" data-caml="${k}" title="${k ? t : "Auto: each card's own language"}">${camLangFace(k)}</button>`).join("");
   document.body.appendChild(menu);
   const f = cam.el.getBoundingClientRect(), mid = f.left + f.width / 2;
   menu.style.left = Math.round(Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, mid - menu.offsetWidth / 2))) + "px";
@@ -28476,7 +28476,8 @@ function camLangSet(v) {
 }
 
 function camDictLang() {
-  const own = camLangOwn(), pick = own || (studyLang && studyLang !== "auto" && studyLang !== "multi" ? studyLang : "");
+  const c = heardCtx(), said = c ? c.item ? c.item.term : c.row.q : "";
+  const own = camLangOwn(), pick = own || said && langCode(said) || (studyLang && studyLang !== "auto" && studyLang !== "multi" ? studyLang : "");
   let l = pick;
   if (!l && vocabStudying) l = autoDetectLangs(lessonVocabItems(vocabSource()).map(i => i.term))[0] || "";
   if (!l) l = lessonOwnLang() || "en";
@@ -28499,8 +28500,7 @@ function camCardKey() {
 
 function camDictFill(box) {
   const d = cam.dict, lines = [ ...cam.dictPast, ...d ? d.lines : [] ], tmp = d ? d.tmp : cam.dictNote;
-  const stick = box.hidden || box.scrollTop + box.clientHeight >= box.scrollHeight - 8, now = camCardKey(), keys = cam.dictCards;
-  keys.length = Math.min(keys.length, lines.length);
+  const stick = box.hidden || box.scrollTop + box.clientHeight >= box.scrollHeight - 8, now = camCardKey(), keys = [ ...cam.dictCards, ...d ? d.keys : [] ];
   while (keys.length < lines.length) keys.push(now);
   let last = box.querySelector("p.tmp");
   const done = box.querySelectorAll("p:not(.tmp):not(.wait)");
@@ -28524,7 +28524,7 @@ function camDictFill(box) {
   if (last) tmp ? last.textContent !== tmp && (last.textContent = tmp) : last.remove();
   if (last) {
     last.classList.toggle("note", !d);
-    last.classList.toggle("gap", !!d && lines.length > 0 && keys[lines.length - 1] !== now);
+    last.classList.toggle("gap", !!d && lines.length > 0 && keys[lines.length - 1] !== (d.tkey || now));
   }
   if (d && !tmp && (!lines.length || keys[lines.length - 1] !== now)) {
     if (!wait) {
@@ -28610,6 +28610,12 @@ setInterval(() => {
   if (k !== cam.dictKey) {
     cam.dictKey = k;
     camDictShow();
+  }
+  if (me.rec && !me.relang && me.rec.lang !== camDictLang()) {
+    me.relang = true;
+    try {
+      me.rec.stop();
+    } catch (err) {}
   }
 }, 250);
 
@@ -28756,6 +28762,10 @@ function camDictStart() {
     fails: 0,
     began: 0,
     lines: [],
+    keys: [],
+    rk: [],
+    tkey: "",
+    relang: false,
     tmp: ""
   };
   cam.dict = me;
@@ -28763,6 +28773,17 @@ function camDictStart() {
   camDictShow();
   camDictRun(me, Math.max(0, Math.round(400 - (performance.now() - cam.dictStoppedAt))));
   camPaint();
+}
+
+function camDictKeep(me) {
+  const now = camCardKey();
+  cam.dictPast.push(...me.lines, ...me.tmp ? [ me.tmp ] : []);
+  cam.dictCards.push(...me.lines.map((t, i) => me.keys[i] || now), ...me.tmp ? [ me.tkey || now ] : []);
+  me.lines = [];
+  me.keys = [];
+  me.rk = [];
+  me.tkey = "";
+  me.tmp = "";
 }
 
 function camDictZap(me) {
@@ -28789,8 +28810,13 @@ function camDictRun(me, wait) {
       me.fails = 0;
       me.net = 0;
       camDictZap(me);
-      const all = [ ...e.results ];
-      me.lines = all.filter(r => r.isFinal).map(r => tidy(r[0].transcript)).filter(Boolean);
+      const all = [ ...e.results ], k = camCardKey();
+      all.forEach((r, i) => me.rk[i] === undefined && (me.rk[i] = k));
+      const fin = all.map((r, i) => [ r.isFinal ? tidy(r[0].transcript) : "", me.rk[i] ]).filter(x => x[0]);
+      me.lines = fin.map(x => x[0]);
+      me.keys = fin.map(x => x[1]);
+      const ti = all.findIndex(r => !r.isFinal);
+      me.tkey = ti < 0 ? "" : me.rk[ti];
       me.tmp = tidy(all.filter(r => !r.isFinal).map(r => r[0].transcript).join(/^(zh|ja)/.test(rec.lang) ? "" : " "));
       camDictShow();
     };
@@ -28810,11 +28836,14 @@ function camDictRun(me, wait) {
     };
     rec.onend = () => {
       if (cam.dict !== me || me.rec !== rec) return;
-      cam.dictPast.push(...me.lines, ...me.tmp ? [ me.tmp ] : []);
-      me.lines = [];
-      me.tmp = "";
+      camDictKeep(me);
       me.rec = null;
       if (document.hidden) return;
+      if (me.relang) {
+        me.relang = false;
+        me.fails = 0;
+        return camDictRun(me, 0);
+      }
       if (me.net) {
         camDictZap(me);
         return camDictRun(me, Math.min(8e3, 500 * 2 ** Math.min(me.net, 4)));
@@ -28883,7 +28912,7 @@ function camDictStop() {
     d.rec.onresult = d.rec.onend = d.rec.onerror = null;
     d.rec.abort();
   } catch (err) {}
-  if (d) cam.dictPast.push(...d.lines, ...d.tmp ? [ d.tmp ] : []);
+  if (d) camDictKeep(d);
   camDictShow();
   if (cam.el) camPaint();
 }
