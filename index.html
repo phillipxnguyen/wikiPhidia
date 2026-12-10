@@ -2283,6 +2283,7 @@ window.onYouTubeIframeAPIReady = function(){
   .up-bar i{display:block;height:100%;border-radius:2px;background:var(--new-color);}
   .up-go{flex:none;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border:0;border-radius:16px;background:var(--warm);color:#fff;font-size:12px;line-height:16px;}
   .up-empty{margin:8px 0 0;font-size:14px;line-height:20px;color:var(--text-2);}
+  .up-add{display:block;width:100%;height:40px;margin-top:16px;border-radius:8px;font-size:15px;line-height:20px;font-weight:700;}
   .wk-head{margin-top:20px;}
   .wk{display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:8px;align-items:end;}
   .wk-day{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;line-height:16px;color:var(--text-2);}
@@ -14080,6 +14081,17 @@ function storeWordDict(lesson, tkey, entry, own) {
     });
     if (before) entry = carryVi(before, entry);
   }
+  const tidy = list => Array.isArray(list) ? list.map(d => d && [ "t", "x" ].some(f => stripCopiedPinyin(d[f])) ? Object.assign({}, d, ...[ "t", "x" ].map(f => {
+    const v = stripCopiedPinyin(d[f]);
+    return v ? {
+      [f]: v
+    } : {};
+  })) : d) : list;
+  entry = Object.assign({}, entry, entry.defs ? {
+    defs: tidy(entry.defs)
+  } : {}, entry.ex ? {
+    ex: tidy(entry.ex)
+  } : {});
   lesson.wordDict = Object.assign({}, lesson.wordDict, {
     [tkey]: entry
   });
@@ -21945,9 +21957,11 @@ function boomFresh(l) {
   return isVocabOnlyLesson(l) ? vocabCounts(lessonVocabItems(lessonCardsWithExtras(l))).fresh : lessonCounts(l).fresh;
 }
 
-function boomLeft(l, cfg = boomCfg(), first = boomFirsts()) {
-  const f = first.get(l.id);
-  if (!cfg.days || !f || l.book || isVirtualId(l.id) || !boomFresh(l)) return Infinity;
+function boomLeft(l, cfg, first) {
+  cfg = cfg || boomCfg();
+  if (!cfg.days || !l || l.book || isVirtualId(l.id)) return Infinity;
+  const f = (first || boomFirsts()).get(l.id);
+  if (!f || !boomFresh(l)) return Infinity;
   return Math.max(f, cfg.since) + cfg.days * 864e5 - Date.now();
 }
 
@@ -24161,6 +24175,7 @@ async function cleanRun() {
     if (at >= 0) x.home.cards.splice(at, 1);
   });
   pinyin.forEach(x => x.fix());
+  if (pinyin.length) wordDictIdx = null;
   [ ...new Set(notes.concat(empty, pinyin).map(x => x.home)) ].forEach(toolSave);
   if (cache) {
     const st = mtRead();
@@ -25856,7 +25871,7 @@ const TONE_RE = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/;
 function stripCopiedPinyin(text) {
   const t = text || "";
   if (!/[\u3400-\u9fff]/.test(t) || !TONE_RE.test(t)) return null;
-  const out = t.replace(/[A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüÜ'’,.;:!?\s-]{2,}/g, run => TONE_RE.test(run) ? "" : run).trim();
+  const out = t.replace(/[A-Za-zāáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜüÜ'’,.;:!?\s-]{2,}/g, run => TONE_RE.test(run) ? " " : run).replace(/\s*([—–])(?:\s*[—–])+\s*/g, " $1 ").replace(/\s{2,}/g, " ").trim();
   return out !== t && /[\u3400-\u9fff]/.test(out) ? out : null;
 }
 
@@ -32801,7 +32816,7 @@ function todayUpNextHtml(tasks) {
     const bits = (sd.c || sd.v ? [ sd.c ? `<em class="side-c">${sd.c} card${sd.c === 1 ? "" : "s"}</em>` : "", sd.v ? `<em class="side-v">${sd.v} word${sd.v === 1 ? "" : "s"}</em>` : "" ] : [ n.due ? `<em class="due">${n.due} to review</em>` : "", n.fresh ? `<em class="new">${n.fresh} new</em>` : "", !n.due && !n.fresh && again ? `<em class="due">${again} back to review</em>` : "" ]).filter(Boolean).join(" · ");
     return `<div class="up-row side-${side}" data-key="${escapeAttr(t.key)}">${thumb}<div class="up-body"><b>${escapeHtml(todayTaskName(t))}${boomTag(t.lesson, boom, firsts, "boom-chip")}</b><span>${bits}</span><div class="up-bar"><i style="width:${did + left ? Math.round(did / (did + left) * 100) : 0}%"></i></div></div><button class="up-go" aria-label="Start from this lesson" title="Start from this lesson">▶</button></div>`;
   };
-  return `${open.length ? open.map(row).join("") : '<p class="up-empty">Every lesson planned for today is studied.</p>'}`;
+  return open.length ? open.map(row).join("") : `<p class="up-empty">${modeLibrary().length ? "Every lesson planned for today is studied." : "No lessons yet: add cards and they show up here."}</p><button type="button" class="primary up-add">＋ Add cards</button>`;
 }
 
 function todayStatsHtml() {
@@ -33459,6 +33474,7 @@ document.getElementById("lessonList").addEventListener("keydown", e => {
 });
 
 document.getElementById("todayNext").addEventListener("click", e => {
+  if (e.target.closest(".up-add")) return createLesson();
   const row = e.target.closest(".up-row[data-key]");
   if (row) startDayRun(row.dataset.key);
 });
