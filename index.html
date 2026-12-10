@@ -22042,7 +22042,7 @@ function boomPaint() {
   const l = library.find(x => x.id === currentLessonId), base = boomCfg(), c = boomOf(l, base), left = l ? boomLeft(l, base) : Infinity;
   document.querySelectorAll("[data-boom-lesson]").forEach(b => {
     b.hidden = !l || !!l.book || isVirtualId(l.id);
-    const text = "💣" + (!c.days ? "" : " " + (left < Infinity ? Math.max(1, Math.ceil(left / 864e5)) : c.days));
+    const text = "💣" + (!c.days ? "" : " " + (left < Infinity ? boomLeftText(Math.max(0, left)) : c.days + "d"));
     if (b.textContent !== text) b.textContent = text;
     b.classList.toggle("off", !c.days);
     b.classList.toggle("soon", left <= 2 * 864e5);
@@ -22059,11 +22059,11 @@ function boomMenu(btn) {
   if (document.getElementById("boomMenu")) return boomMenuClose();
   const l = library.find(x => x.id === currentLessonId);
   if (!l) return;
-  const base = boomCfg(), own = l.boom && BOOM_DAYS.includes(l.boom.days) ? l.boom.days : null, menu = document.createElement("div"), b = btn.getBoundingClientRect();
+  const cur = boomOf(l).days, menu = document.createElement("div"), b = (btn.closest(".del-wrap") || btn).getBoundingClientRect();
   menu.id = "boomMenu";
   menu.className = "boom-menu";
   menu.setAttribute("role", "menu");
-  menu.innerHTML = [ [ "auto", `⚙️ ${base.days || "Off"}`, "Follow ⚙️ Settings" ] ].concat(BOOM_DAYS.map(d => [ String(d), d ? String(d) : "Off", d ? d + " days for this lesson" : "No self-destruct for this lesson" ])).map(([ k, t, tip ]) => `<button type="button" role="menuitemradio" data-boom-set="${k}" aria-checked="${k === "auto" ? own === null : own === Number(k)}" class="${(k === "auto" ? own === null : own === Number(k)) ? "on" : ""}" title="${tip}">${t}</button>`).join("");
+  menu.innerHTML = BOOM_DAYS.map(d => `<button type="button" role="menuitemradio" data-boom-set="${d}" aria-checked="${cur === d}" class="${cur === d ? "on" : ""}" title="${d ? d + " days for this lesson" : "No self-destruct for this lesson"}">${d || "Off"}</button>`).join("");
   document.body.appendChild(menu);
   menu.style.left = Math.round(Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, b.right - menu.offsetWidth))) + "px";
   menu.style.top = Math.round(b.bottom + menu.offsetHeight + 8 <= innerHeight - 8 ? b.bottom + 8 : b.top - menu.offsetHeight - 8) + "px";
@@ -22072,7 +22072,8 @@ function boomMenu(btn) {
 function boomSetLesson(v) {
   const l = library.find(x => x.id === currentLessonId);
   if (!l) return;
-  if (v === "auto") delete l.boom; else l.boom = {
+  if (boomOf(l).days === Number(v)) return;
+  l.boom = {
     days: Number(v),
     since: Date.now()
   };
@@ -22080,7 +22081,7 @@ function boomSetLesson(v) {
   boomPaint();
   renderLessonList();
   const c = boomOf(l);
-  showToast(v === "auto" ? `This lesson follows ⚙️ Settings: ${c.days ? c.days + " days" : "off"}` : c.days ? `💣 This lesson self-destructs ${c.days} days from now (or from its first study) unless every card has been studied once` : "No self-destruct for this lesson");
+  showToast(c.days ? `💣 This lesson self-destructs ${c.days} days from now (or from its first study) unless every card has been studied once` : "No self-destruct for this lesson");
 }
 
 document.addEventListener("click", e => {
