@@ -802,6 +802,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-58 | `e1cea5a` | Chế độ tự hủy 💣 trong ⚙️ (Tắt/7/14 ngày, cho mọi bài): tính từ ngày học bài lần đầu, hết hạn mà còn thẻ chưa học lần nào thì xoá hẳn bài; 2 ngày cuối có huy hiệu 💣 đỏ trên ô bài và thông báo mỗi ngày |
 | DATA-59 | `ca3f5e3` | Tự hủy thêm mốc 3/5/7/10/14/21/30 ngày (2 hàng 4 nút); huy hiệu 💣 cả ở Up next, ô Today ở thanh bên và khung Today |
 | DATA-60 | `e649f30` | Clean up: pinyin trong dòng từ điển bỏ gọn (còn 1 gạch), dòng tải lại từ từ điển cũng tự làm sạch nên không quay lại |
+| DATA-61 | `f9470d5` | ⚙️: hàng font mỗi ngôn ngữ luôn một dòng (co lại khi có thanh cuộn, không xuống dòng); tự hủy thành 1 hàng 8 số (Off 3 5 7 10 14 21 30) |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
