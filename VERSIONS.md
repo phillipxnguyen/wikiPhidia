@@ -1008,7 +1008,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-51 | `1b9e4e2` | Bật camera là có phụ đề luôn (bỏ nút 💬); mất mạng hiện dòng ⚡ vàng trên thanh phụ đề; sửa lỗi thanh phụ đề bị xoá (trùng tên class với hiệu ứng tia điện) và lỗi mất thanh khi theater vẽ lại |
 | FOCUS-52 | `01ea826` | Phụ đề camera ngoài theater rộng cố định 720px (như theater), không co thành cột hẹp |
 | FOCUS-53 | `d3f3a76` | Phụ đề camera: Auto nghe theo ngôn ngữ của từng thẻ (Anh → Hàn đổi ngay), câu nói dở giữ đúng thẻ của nó |
-| FOCUS-54 | (this commit) | Bong bóng camera thu nhỏ to hơn: 96px thay vì 64px, nhìn rõ mặt |
+| FOCUS-54 | `f094f99` | Bong bóng camera thu nhỏ to hơn: 96px thay vì 64px, nhìn rõ mặt |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
