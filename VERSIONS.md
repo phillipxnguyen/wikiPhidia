@@ -810,7 +810,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-66 | `b909e62` | Số Off/7/14/21/30 trong ⚙️ nhỏ lại 16px (luật CSS cũ bị đè) |
 | DATA-67 | `95ed54d` | Hover của Self-destruct trong ⚙️ phủ cả hàng số bên dưới |
 | DATA-68 | `128e83b` | Ô bài trong danh sách luôn có 💣 thời gian còn lại khi đang đếm (đỏ 2 ngày cuối); sửa lỗi danh sách khi chưa mở bài |
-| DATA-69 | (this commit) | 💣 trên ô bài chuyển sang góc trên phải (cạnh số từ mới nếu có) |
+| DATA-69 | `18883ec` | 💣 trên ô bài chuyển sang góc trên phải (cạnh số từ mới nếu có) |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
