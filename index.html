@@ -21966,7 +21966,10 @@ const BOOM_KEY = "flashcards.selfDestruct", BOOM_WARN_KEY = "flashcards.selfDest
 
 function boomCfg() {
   const c = readLocal(BOOM_KEY);
-  return c && BOOM_DAYS.includes(c.days) && c.days ? c : {
+  return c && BOOM_DAYS.includes(c.days) ? {
+    days: c.days,
+    since: c.since || 0
+  } : {
     days: 0,
     since: 0
   };
@@ -22078,11 +22081,11 @@ function boomMenu(btn) {
   if (document.getElementById("boomMenu")) return boomMenuClose();
   const l = library.find(x => x.id === currentLessonId);
   if (!l) return;
-  const cur = boomOf(l).days, menu = document.createElement("div"), b = (btn.closest(".del-wrap") || btn).getBoundingClientRect();
+  const cur = boomOf(l).days, f = boomFresh(l) && boomFirsts().get(l.id), gone = f ? Date.now() - Math.max(f, l.boom && l.boom.since || boomCfg().since || Date.now()) : 0, menu = document.createElement("div"), b = (btn.closest(".del-wrap") || btn).getBoundingClientRect();
   menu.id = "boomMenu";
   menu.className = "boom-menu";
   menu.setAttribute("role", "menu");
-  menu.innerHTML = BOOM_DAYS.map(d => `<button type="button" role="menuitemradio" data-boom-set="${d}" aria-checked="${cur === d}" class="${cur === d ? "on" : ""}" title="${d ? d + " days for this lesson" : "No self-destruct for this lesson"}">${d || "Off"}</button>`).join("");
+  menu.innerHTML = BOOM_DAYS.filter(d => !d || d === cur || d * 864e5 > gone).map(d => `<button type="button" role="menuitemradio" data-boom-set="${d}" aria-checked="${cur === d}" class="${cur === d ? "on" : ""}" title="${d ? d + " days for this lesson" : "No self-destruct for this lesson"}">${d || "Off"}</button>`).join("");
   document.body.appendChild(menu);
   menu.style.left = Math.round(Math.max(8, Math.min(innerWidth - menu.offsetWidth - 8, b.right - menu.offsetWidth))) + "px";
   menu.style.top = Math.round(b.bottom + menu.offsetHeight + 8 <= innerHeight - 8 ? b.bottom + 8 : b.top - menu.offsetHeight - 8) + "px";
@@ -22091,16 +22094,18 @@ function boomMenu(btn) {
 function boomSetLesson(v) {
   const l = library.find(x => x.id === currentLessonId);
   if (!l) return;
-  if (boomOf(l).days === Number(v)) return;
-  l.boom = {
-    days: Number(v),
-    since: Date.now()
+  const days = Number(v);
+  if (boomOf(l).days === days) return;
+  const next = {
+    days: days,
+    since: l.boom && l.boom.since || boomCfg().since || Date.now()
   };
+  l.boom = next;
   if (l.id === currentLessonId) scheduleAutoSave(); else dbPut("lessons", l).catch(() => {});
   boomPaint();
   renderLessonList();
-  const c = boomOf(l);
-  showToast(c.days ? `💣 This lesson self-destructs ${c.days} days from now (or from its first study) unless every card has been studied once` : "No self-destruct for this lesson");
+  const left = boomLeft(l);
+  showToast(!days ? "No self-destruct for this lesson" : left < Infinity ? `💣 This lesson self-destructs in ${boomLeftText(Math.max(0, left))} unless every card has been studied once` : boomFresh(l) ? `💣 This lesson self-destructs ${days} days after its first study unless every card has been studied once` : "💣 Every card has been studied: this lesson is safe");
 }
 
 document.addEventListener("click", e => {
@@ -22114,12 +22119,13 @@ document.addEventListener("click", e => {
 });
 
 function boomSet(days) {
-  const was = boomCfg();
+  const was = boomCfg(), next = {
+    days: days,
+    since: was.since || (days ? Date.now() : 0)
+  }, first = days ? boomFirsts() : null, late = days ? library.filter(l => boomLeft(l, next, first) <= 0) : [];
+  if (late.length && !confirm(`${late.map(l => l.name || "Untitled lesson").join(", ")}: past the ${days}-day limit, ${late.length > 1 ? "these lessons self-destruct" : "this lesson self-destructs"} as soon as you leave ${late.length > 1 ? "them" : "it"}. Turn self-destruct on anyway?`)) return;
   try {
-    localStorage.setItem(BOOM_KEY, JSON.stringify({
-      days: days,
-      since: days ? was.days ? was.since : Date.now() : 0
-    }));
+    localStorage.setItem(BOOM_KEY, JSON.stringify(next));
   } catch (e) {}
   renderLessonList();
   boomPaint();
@@ -24406,8 +24412,9 @@ document.getElementById("settingsPop").addEventListener("click", e => {
   const boomBtn = e.target.closest("[data-boom]");
   if (boomBtn) {
     boomSet(Number(boomBtn.dataset.boom));
+    const now = boomCfg().days;
     document.querySelectorAll("#settingsPop [data-boom]").forEach(x => {
-      const on = x === boomBtn;
+      const on = Number(x.dataset.boom) === now;
       x.classList.toggle("active", on);
       x.setAttribute("aria-pressed", on);
     });
