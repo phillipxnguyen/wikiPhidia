@@ -800,6 +800,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-56 | `1a01d90` | Cờ phụ đề chỉ có ở bài có video YouTube; bài không video và Vocabulary giữ một cờ |
 | DATA-57 | `6f7de5b` | Bỏ cờ thứ 2 (DATA-55, 56): ngôn ngữ đọc chính tả chọn ở camera thay vì ở cờ bài |
 | DATA-58 | `e1cea5a` | Chế độ tự hủy 💣 trong ⚙️ (Tắt/7/14 ngày, cho mọi bài): tính từ ngày học bài lần đầu, hết hạn mà còn thẻ chưa học lần nào thì xoá hẳn bài; 2 ngày cuối có huy hiệu 💣 đỏ trên ô bài và thông báo mỗi ngày |
+| DATA-59 | `ca3f5e3` | Tự hủy thêm mốc 3/5/7/10/14/21/30 ngày (2 hàng 4 nút); huy hiệu 💣 cả ở Up next, ô Today ở thanh bên và khung Today |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
