@@ -807,7 +807,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-63 | `45dcf0b` | Nút 💣 trên đầu mỗi bài (Lessons + Vocabulary): tự hủy riêng cho từng bài |
 | DATA-64 | `0688e95` | 💣 thành huy hiệu nhỏ góc trên phải nút Delete, chỉ hiện số (không 'd'), menu ⚙️ cũng chỉ số |
 | DATA-65 | `cc33fb3` | Menu 💣 bỏ lựa chọn theo Cài đặt (Off · 7 · 14 · 21 · 30), huy hiệu dùng lại d/h, menu mở dưới nút Delete |
-| DATA-66 | (this commit) | Số Off/7/14/21/30 trong ⚙️ nhỏ lại 16px (luật CSS cũ bị đè) |
+| DATA-66 | `b909e62` | Số Off/7/14/21/30 trong ⚙️ nhỏ lại 16px (luật CSS cũ bị đè) |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
