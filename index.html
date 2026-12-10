@@ -883,6 +883,11 @@ window.onYouTubeIframeAPIReady = function(){
   .tile-new{position:absolute;top:-8px;right:-8px;z-index:2;box-sizing:border-box;min-width:24px;height:24px;padding:0 2px;border:2px solid var(--surface-2);border-radius:12px;background:var(--badge);color:#fff;font-size:12px;line-height:20px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px color-mix(in srgb, var(--badge) 35%, transparent);pointer-events:none;animation:tileNewIn .35s cubic-bezier(.3,1.6,.5,1);}
   @keyframes tileNewIn{from{transform:scale(0);}to{transform:scale(1);}}
   @media (prefers-reduced-motion: reduce){.tile-new{animation:none;}}
+  .tile-boom{position:absolute;top:-8px;left:-8px;z-index:2;box-sizing:border-box;height:24px;padding:0 8px;border:2px solid var(--surface-2);border-radius:12px;background:#d93a2b;color:#fff;font-size:12px;line-height:20px;font-weight:800;white-space:nowrap;animation:boomTick 1s steps(2) infinite;}
+  @keyframes boomTick{50%{background:#a8261a;}}
+  @media (prefers-reduced-motion: reduce){.tile-boom{animation:none;}}
+  .set-boom{margin:0 8px 8px;}
+  .set-boom button{font-size:14px;line-height:20px;font-weight:600;color:var(--text);}
   @media (hover:hover){.lesson-item.tile:hover{background:color-mix(in srgb, var(--accent) 6%, var(--surface));border-color:var(--border);}}
   .lesson-list .lesson-item.tile.active{background:var(--accent-soft);border-color:color-mix(in srgb, var(--accent) 35%, transparent);box-shadow:none;}
   .lesson-item.tile .lesson-item-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:32px;margin-top:2px;padding:0 2px;font-size:12px;line-height:16px;white-space:normal;overflow-wrap:anywhere;}
@@ -21917,6 +21922,87 @@ function resetLessonProgress() {
   showToast("All cards are New again");
 }
 
+const BOOM_KEY = "flashcards.selfDestruct", BOOM_WARN_KEY = "flashcards.selfDestructWarned", BOOM_DAYS = [ 0, 7, 14 ];
+
+function boomCfg() {
+  const c = readLocal(BOOM_KEY);
+  return c && BOOM_DAYS.includes(c.days) && c.days ? c : {
+    days: 0,
+    since: 0
+  };
+}
+
+function boomFirsts() {
+  const m = new Map;
+  reviewLog.forEach(e => e.lessonId && !m.has(e.lessonId) && m.set(e.lessonId, e.ts));
+  return m;
+}
+
+function boomFresh(l) {
+  return isVocabOnlyLesson(l) ? vocabCounts(lessonVocabItems(lessonCardsWithExtras(l))).fresh : lessonCounts(l).fresh;
+}
+
+function boomLeft(l, cfg = boomCfg(), first = boomFirsts()) {
+  const f = first.get(l.id);
+  if (!cfg.days || !f || l.book || isVirtualId(l.id) || !boomFresh(l)) return Infinity;
+  return Math.max(f, cfg.since) + cfg.days * 864e5 - Date.now();
+}
+
+function boomLeftText(ms) {
+  return ms >= 432e5 ? Math.ceil(ms / 864e5) + "d" : Math.max(1, Math.ceil(ms / 36e5)) + "h";
+}
+
+function boomTag(l, cfg, first) {
+  const left = boomLeft(l, cfg, first);
+  if (left > 2 * 864e5) return "";
+  return `<span class="tile-boom" title="Self-destructs in ${left >= 432e5 ? countOf(Math.ceil(left / 864e5), "day") : countOf(Math.max(1, Math.ceil(left / 36e5)), "hour")} unless every card has been studied once">💣 ${boomLeftText(left)}</span>`;
+}
+
+async function boomSweep() {
+  const cfg = boomCfg();
+  if (!cfg.days) return;
+  const first = boomFirsts(), busy = (currentView === "study" || currentView === "vocab") && currentLessonId;
+  const gone = library.filter(l => l.id !== busy && boomLeft(l, cfg, first) <= 0), say = [];
+  if (gone.length) {
+    const ids = new Set(gone.map(l => l.id));
+    library = library.filter(l => !ids.has(l.id));
+    for (const l of gone) {
+      await dbDelete("lessons", l.id);
+      dbDelete("pdfs", l.id);
+      forgetLesson(l.id);
+    }
+    if (currentLessonId && ids.has(currentLessonId)) {
+      resetStudyState();
+      currentLessonId = null;
+      rows = [];
+      await openDefaultLesson();
+    } else renderLessonList();
+    say.push(`💥 Self-destructed (not learned within ${cfg.days} days): ${gone.map(l => l.name || "Untitled lesson").join(", ")}`);
+  }
+  const soon = library.filter(l => boomLeft(l, cfg, first) <= 2 * 864e5), day = new Date().toDateString();
+  if (soon.length && readLocal(BOOM_WARN_KEY) !== day) {
+    try {
+      localStorage.setItem(BOOM_WARN_KEY, JSON.stringify(day));
+    } catch (e) {}
+    say.push(`💣 ${soon.map(l => `${l.name || "Untitled lesson"} (${boomLeftText(boomLeft(l, cfg, first))})`).join(", ")}: study every new card or it self-destructs`);
+  }
+  if (say.length) showToast(say.join(" · "));
+}
+
+function boomSet(days) {
+  const was = boomCfg();
+  try {
+    localStorage.setItem(BOOM_KEY, JSON.stringify({
+      days: days,
+      since: days ? was.days ? was.since : Date.now() : 0
+    }));
+  } catch (e) {}
+  renderLessonList();
+  showToast(days ? `💣 A lesson you have started self-destructs ${days} days after you first studied it, unless every card has been studied once` : "Self-destruct is off");
+}
+
+setInterval(() => boomSweep(), 36e5);
+
 async function deleteCurrentLesson() {
   const lesson = library.find(l => l.id === currentLessonId);
   if (!lesson) return;
@@ -22387,13 +22473,13 @@ function buildLessonList() {
     list.innerHTML = `<div class="lesson-group vocab words-side">${todayItemHtml()}${wordPadHtml()}</div>`;
     return;
   }
-  const items = modeLibrary();
+  const items = modeLibrary(), boom = boomCfg(), firsts = boom.days ? boomFirsts() : null;
   const itemHtml = l => {
     const active = l.id === currentLessonId && (currentView === "study" || currentView === "vocab");
     const name = l.name || "Untitled lesson";
     const c = lessonCountsFor(l);
     const tip = lessonTileTip(name, c);
-    return `<button class="lesson-item tile${active ? " active" : ""}" data-lesson-id="${escapeAttr(l.id)}" data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}>` + lessonThumbHtml(l) + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + lessonTileBar(c) + "</button>";
+    return `<button class="lesson-item tile${active ? " active" : ""}" data-lesson-id="${escapeAttr(l.id)}" data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}>` + lessonThumbHtml(l) + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + boomTag(l, boom, firsts) + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + lessonTileBar(c) + "</button>";
   };
   const fresh = items.filter(l => l.unseen && l.id !== currentLessonId).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   const recent = recentLessonIds().map(id => items.find(l => l.id === id)).filter(l => l && !fresh.includes(l));
@@ -23387,8 +23473,9 @@ function settingsPopHtml() {
   const pixel = document.documentElement.classList.contains("pixel");
   const px = `<label class="set-font set-switch"><span class="set-sample">👾</span><span class="set-meta"><b>Pixel look</b></span><input type="checkbox" data-pixel-on${pixel ? " checked" : ""} aria-label="Pixel look"></label>`;
   const camera = `<label class="set-font set-switch"><span class="set-sample">📷</span><span class="set-meta"><b>Camera</b></span><input type="checkbox" data-camera-on${readLocal(CAM_ON_KEY) === true ? " checked" : ""} aria-label="Camera in the study modes"></label>`;
+  const boomNow = boomCfg().days, boom = `<div class="set-font"><span class="set-sample">💣</span><span class="set-meta"><b>Self-destruct</b><span>Learn a started lesson in time</span></span></div><div class="set-theme set-boom" role="group" aria-label="Self-destruct">${BOOM_DAYS.map(d => `<button type="button" data-boom="${d}" class="${d === boomNow ? "active" : ""}" aria-pressed="${d === boomNow}">${d ? d + " days" : "Off"}</button>`).join("")}</div>`;
   const voice = `<label class="set-font set-switch"><span class="set-sample">🗣️</span><span class="set-meta"><b>Online voice</b></span><input type="checkbox" data-online-voice${readLocal(ONLINE_VOICE_KEY) === true ? " checked" : ""} aria-label="Online voice"></label>`;
-  return `<div class="set-theme" role="group" aria-label="Theme">${theme}</div><div class="set-fonts">${px}${voice}${camera}</div><div class="set-fonts">${fonts}</div><div class="set-fonts">${books}${lives}</div><div class="set-tools"><button type="button" data-tools="replace">🔁 Replace</button><button type="button" data-tools="clean">🧹 Clean up</button></div>`;
+  return `<div class="set-theme" role="group" aria-label="Theme">${theme}</div><div class="set-fonts">${px}${voice}${camera}</div><div class="set-fonts">${fonts}</div><div class="set-fonts">${books}${lives}${boom}</div><div class="set-tools"><button type="button" data-tools="replace">🔁 Replace</button><button type="button" data-tools="clean">🧹 Clean up</button></div>`;
 }
 
 function tidyTools() {
@@ -24189,6 +24276,16 @@ function paintSettingsPop() {
 document.getElementById("btnSettings").onclick = () => toggleSettingsPop();
 
 document.getElementById("settingsPop").addEventListener("click", e => {
+  const boomBtn = e.target.closest("[data-boom]");
+  if (boomBtn) {
+    boomSet(Number(boomBtn.dataset.boom));
+    document.querySelectorAll("#settingsPop [data-boom]").forEach(x => {
+      const on = x === boomBtn;
+      x.classList.toggle("active", on);
+      x.setAttribute("aria-pressed", on);
+    });
+    return;
+  }
   const b = e.target.closest("[data-theme-pick]");
   if (b) switchTheme(b.dataset.themePick, b);
   const pick = e.target.closest("[data-font-pick]");
@@ -25893,6 +25990,7 @@ async function initApp() {
     if (c.srs && (c.srs.Listen && c.srs.Listen.reps || c.srs.Write && c.srs.Write.reps)) c.srs = mergeModeSrs(normalizeSrs(c.srs));
   }));
   reviewLog = (await dbGetAll("reviews")).filter(e => e && isFinite(e.ts)).sort((a, b) => a.ts - b.ts);
+  await boomSweep();
   renderStreakChip();
   await cleanCopiedNotes();
   await fixCopiedPinyin();
