@@ -609,6 +609,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-235 | `26a93d8` | Mặt sau flashcard: chữ chính, nghĩa và câu cách đều nhau (nghĩa không còn dính chữ chính); dòng pinyin không còn tách chữ Latin thành từng chữ cái |
 | FLASH-236 | `26a93d8` | Undo/Redo dừng âm thanh đang phát và không tự phát thẻ được đưa về (cả theater) |
 | FLASH-237 | `45191d7` | Flashcard/Podcast: âm thanh mặt trước, mặt sau và clip chỉ phát một lượt khi 🔁 Loop tắt |
+| FLASH-238 | (this commit) | Vocabulary: tắt 🔁 Loop khi đang đọc thì dừng ngay sau lượt đó, không lặp tiếp |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
