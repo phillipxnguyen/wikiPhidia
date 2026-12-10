@@ -883,10 +883,10 @@ window.onYouTubeIframeAPIReady = function(){
   .tile-new{position:absolute;top:-8px;right:-8px;z-index:2;box-sizing:border-box;min-width:24px;height:24px;padding:0 2px;border:2px solid var(--surface-2);border-radius:12px;background:var(--badge);color:#fff;font-size:12px;line-height:20px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 2px 6px color-mix(in srgb, var(--badge) 35%, transparent);pointer-events:none;animation:tileNewIn .35s cubic-bezier(.3,1.6,.5,1);}
   @keyframes tileNewIn{from{transform:scale(0);}to{transform:scale(1);}}
   @media (prefers-reduced-motion: reduce){.tile-new{animation:none;}}
-  .tile-foot{display:flex;align-items:center;gap:6px;height:4px;margin-top:2px;}
-  .tile-foot .lesson-tile-bar{flex:1 1 0;min-width:0;margin-top:0;}
-  .tile-boom{flex:none;margin:-4px 0;color:var(--text-2);font-size:11px;line-height:12px;font-weight:700;white-space:nowrap;}
-  .tile-boom:not(.calm){color:#d93a2b;font-weight:800;animation:boomBlink 1s steps(2) infinite;}
+  .tile-foot{position:relative;display:flex;flex-direction:column;margin-top:2px;}
+  .tile-foot .lesson-tile-bar{margin-top:0;}
+  .tile-boom{position:absolute;top:0;width:12px;height:12px;margin:-6px 0 0 -6px;font-size:12px;line-height:12px;text-align:center;pointer-events:auto;}
+  .tile-boom.soon{animation:boomBlink 1s steps(2) infinite;}
   @keyframes boomBlink{50%{opacity:.45;}}
   @keyframes boomTick{50%{background:#a8261a;}}
   @media (prefers-reduced-motion: reduce){:is(.tile-boom, .boom-chip, .hero-boom){animation:none;}}
@@ -22007,10 +22007,17 @@ function boomLeftText(ms) {
   return ms >= 432e5 ? Math.ceil(ms / 864e5) + "d" : Math.max(1, Math.ceil(ms / 36e5)) + "h";
 }
 
-function boomTag(l, cfg, first, cls = "tile-boom", all = false) {
-  const left = l ? boomLeft(l, cfg, first) : Infinity, calm = left > 2 * 864e5;
-  if (left === Infinity || calm && !all) return "";
-  return `<span class="${cls}${calm ? " calm" : ""}" title="Self-destructs in ${left >= 432e5 ? countOf(Math.ceil(left / 864e5), "day") : countOf(Math.max(1, Math.ceil(left / 36e5)), "hour")} unless every card has been studied once">💣 ${boomLeftText(left)}</span>`;
+function boomTag(l, cfg, first, cls) {
+  const left = l ? boomLeft(l, cfg, first) : Infinity;
+  if (left > 2 * 864e5) return "";
+  return `<span class="${cls}" title="Self-destructs in ${left >= 432e5 ? countOf(Math.ceil(left / 864e5), "day") : countOf(Math.max(1, Math.ceil(left / 36e5)), "hour")} unless every card has been studied once">💣 ${boomLeftText(left)}</span>`;
+}
+
+function boomRide(l, cfg, first, bar) {
+  const left = boomLeft(l, cfg, first);
+  if (left === Infinity) return bar;
+  const total = boomOf(l, cfg).days * 864e5, f = Math.min(1, Math.max(0, 1 - left / total));
+  return `<span class="tile-foot">${bar}<span class="tile-boom${left > 2 * 864e5 ? "" : " soon"}" style="left:calc(6px + (100% - 12px) * ${f.toFixed(3)})" title="Self-destructs in ${left >= 432e5 ? countOf(Math.ceil(left / 864e5), "day") : countOf(Math.max(1, Math.ceil(left / 36e5)), "hour")} unless every card has been studied once">💣</span></span>`;
 }
 
 async function boomSweep() {
@@ -22593,7 +22600,7 @@ function buildLessonList() {
     const name = l.name || "Untitled lesson";
     const c = lessonCountsFor(l);
     const tip = lessonTileTip(name, c);
-    return `<button class="lesson-item tile${active ? " active" : ""}" data-lesson-id="${escapeAttr(l.id)}" data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}>` + lessonThumbHtml(l) + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + (bt => bt ? `<span class="tile-foot">${lessonTileBar(c)}${bt}</span>` : lessonTileBar(c))(boomTag(l, boom, firsts, "tile-boom", true)) + "</button>";
+    return `<button class="lesson-item tile${active ? " active" : ""}" data-lesson-id="${escapeAttr(l.id)}" data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}>` + lessonThumbHtml(l) + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + boomRide(l, boom, firsts, lessonTileBar(c)) + "</button>";
   };
   const fresh = items.filter(l => l.unseen && l.id !== currentLessonId).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   const recent = recentLessonIds().map(id => items.find(l => l.id === id)).filter(l => l && !fresh.includes(l));

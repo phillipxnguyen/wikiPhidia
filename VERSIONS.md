@@ -812,6 +812,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-68 | `128e83b` | Ô bài trong danh sách luôn có 💣 thời gian còn lại khi đang đếm (đỏ 2 ngày cuối); sửa lỗi danh sách khi chưa mở bài |
 | DATA-69 | `18883ec` | 💣 trên ô bài chuyển sang góc trên phải (cạnh số từ mới nếu có) |
 | DATA-70 | `9795f85` | 💣 trên ô bài gom vào cuối thanh tiến độ: chữ nhỏ xám, đỏ nhấp nháy 2 ngày cuối |
+| DATA-71 | (this commit) | 💣 không nền trượt trên thanh tiến độ của ô bài theo thời gian đã trôi, nhấp nháy 2 ngày cuối |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
