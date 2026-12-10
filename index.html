@@ -884,6 +884,7 @@ window.onYouTubeIframeAPIReady = function(){
   @keyframes tileNewIn{from{transform:scale(0);}to{transform:scale(1);}}
   @media (prefers-reduced-motion: reduce){.tile-new{animation:none;}}
   .tile-boom{position:absolute;top:-8px;left:-8px;z-index:2;box-sizing:border-box;height:24px;padding:0 8px;border:2px solid var(--surface-2);border-radius:12px;background:#d93a2b;color:#fff;font-size:12px;line-height:20px;font-weight:800;white-space:nowrap;animation:boomTick 1s steps(2) infinite;}
+  .tile-boom.calm{background:var(--surface);box-shadow:inset 0 0 0 1px var(--border);color:var(--text);animation:none;}
   @keyframes boomTick{50%{background:#a8261a;}}
   @media (prefers-reduced-motion: reduce){:is(.tile-boom, .boom-chip, .hero-boom){animation:none;}}
   .del-wrap{position:relative;display:inline-flex;}
@@ -22003,10 +22004,10 @@ function boomLeftText(ms) {
   return ms >= 432e5 ? Math.ceil(ms / 864e5) + "d" : Math.max(1, Math.ceil(ms / 36e5)) + "h";
 }
 
-function boomTag(l, cfg, first, cls = "tile-boom") {
-  const left = l ? boomLeft(l, cfg, first) : Infinity;
-  if (left > 2 * 864e5) return "";
-  return `<span class="${cls}" title="Self-destructs in ${left >= 432e5 ? countOf(Math.ceil(left / 864e5), "day") : countOf(Math.max(1, Math.ceil(left / 36e5)), "hour")} unless every card has been studied once">💣 ${boomLeftText(left)}</span>`;
+function boomTag(l, cfg, first, cls = "tile-boom", all = false) {
+  const left = l ? boomLeft(l, cfg, first) : Infinity, calm = left > 2 * 864e5;
+  if (left === Infinity || calm && !all) return "";
+  return `<span class="${cls}${calm ? " calm" : ""}" title="Self-destructs in ${left >= 432e5 ? countOf(Math.ceil(left / 864e5), "day") : countOf(Math.max(1, Math.ceil(left / 36e5)), "hour")} unless every card has been studied once">💣 ${boomLeftText(left)}</span>`;
 }
 
 async function boomSweep() {
@@ -22044,6 +22045,7 @@ function boomPaint() {
   const l = library.find(x => x.id === currentLessonId), base = boomCfg(), c = boomOf(l, base), left = l ? boomLeft(l, base) : Infinity;
   document.querySelectorAll("[data-boom-lesson]").forEach(b => {
     b.hidden = !l || !!l.book || isVirtualId(l.id);
+    if (b.hidden) return;
     const text = "💣" + (!c.days ? "" : " " + (left < Infinity ? boomLeftText(Math.max(0, left)) : c.days + "d"));
     if (b.textContent !== text) b.textContent = text;
     b.classList.toggle("off", !c.days);
@@ -22588,7 +22590,7 @@ function buildLessonList() {
     const name = l.name || "Untitled lesson";
     const c = lessonCountsFor(l);
     const tip = lessonTileTip(name, c);
-    return `<button class="lesson-item tile${active ? " active" : ""}" data-lesson-id="${escapeAttr(l.id)}" data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}>` + lessonThumbHtml(l) + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + boomTag(l, boom, firsts) + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + lessonTileBar(c) + "</button>";
+    return `<button class="lesson-item tile${active ? " active" : ""}" data-lesson-id="${escapeAttr(l.id)}" data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}>` + lessonThumbHtml(l) + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + boomTag(l, boom, firsts, "tile-boom", true) + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + lessonTileBar(c) + "</button>";
   };
   const fresh = items.filter(l => l.unseen && l.id !== currentLessonId).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   const recent = recentLessonIds().map(id => items.find(l => l.id === id)).filter(l => l && !fresh.includes(l));
