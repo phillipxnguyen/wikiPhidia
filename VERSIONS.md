@@ -804,7 +804,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-60 | `e649f30` | Clean up: pinyin trong dòng từ điển bỏ gọn (còn 1 gạch), dòng tải lại từ từ điển cũng tự làm sạch nên không quay lại |
 | DATA-61 | `f9470d5` | ⚙️: hàng font mỗi ngôn ngữ luôn một dòng (co lại khi có thanh cuộn, không xuống dòng); tự hủy thành 1 hàng 8 số (Off 3 5 7 10 14 21 30) |
 | DATA-62 | `bd21a9c` | Tự hủy chỉ còn Off · 7 · 14 · 21 · 30, hàng 5 nút rộng rãi |
-| DATA-63 | (this commit) | Nút 💣 trên đầu mỗi bài (Lessons + Vocabulary): tự hủy riêng cho từng bài |
+| DATA-63 | `45dcf0b` | Nút 💣 trên đầu mỗi bài (Lessons + Vocabulary): tự hủy riêng cho từng bài |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
