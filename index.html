@@ -908,6 +908,7 @@ window.onYouTubeIframeAPIReady = function(){
   @media (hover:hover){.set-boom-box:hover{background:color-mix(in srgb, var(--accent) 7%, transparent);}.set-boom-box .set-font:hover{background:none;}}
   .set-theme.set-boom{display:grid;grid-template-columns:repeat(5, minmax(0, 1fr));margin:0 8px 8px;}
   .boom-chip{display:inline-flex;align-items:center;flex:none;height:20px;margin-left:8px;padding:0 6px;border-radius:10px;background:#d93a2b;color:#fff;font-size:12px;line-height:16px;font-weight:800;white-space:nowrap;vertical-align:2px;text-shadow:none;animation:boomTick 1s steps(2) infinite;}
+  :is(.up-body, .pad-next) .boom-chip{color:#fff;}
   .pad-next span.boom-chip{flex:none;min-width:auto;overflow:visible;margin-left:0;font-family:system-ui, sans-serif;}
   .hero-plan.hero-boom{background:#d93a2b;color:#fff;text-shadow:none;animation:boomTick 1s steps(2) infinite;}
   .set-theme.set-boom button{font-size:16px;line-height:24px;font-weight:600;color:var(--text);white-space:nowrap;}
@@ -32334,11 +32335,22 @@ function todayTasks() {
     const p = plan.lessons[l.id];
     return !p || p.extra ? 9 : p.carry || p.overdue ? 0 : p.due ? 1 : 2;
   };
+  const boom = boomCfg(), firsts = boomOn(boom) ? boomFirsts() : null;
   library.filter(l => !isVirtualId(l.id) && !bookHidden(l)).sort((a, b) => rank(a) - rank(b)).forEach(l => {
     const key = "l:" + l.id;
     const p = plan.lessons[l.id];
     const left = leftBoth(l);
-    if (p && !p.extra) {
+    if (firsts && left.fresh && boomLeft(l, boom, firsts) <= 2 * 864e5) list.push({
+      key: key,
+      lesson: l,
+      left: left,
+      rescue: true,
+      remDue: left.due,
+      remFresh: left.fresh,
+      planned: left.due + left.fresh,
+      did: 0,
+      done: false
+    }); else if (p && !p.extra) {
       const c = counts[l.id] || {
         due: 0,
         fresh: 0
@@ -32390,7 +32402,7 @@ function todayTasks() {
   });
   const at = new Map(todayPlan.order.map((k, i) => [ k, i ]));
   saveToday();
-  return list.filter(t => !todayPlan.skipped.includes(t.key)).sort((a, b) => !!a.extra - !!b.extra || a.done - b.done || at.get(a.key) - at.get(b.key));
+  return list.filter(t => !todayPlan.skipped.includes(t.key)).sort((a, b) => !!a.extra - !!b.extra || a.done - b.done || !!b.rescue - !!a.rescue || at.get(a.key) - at.get(b.key));
 }
 
 function routeTasks(tasks) {
