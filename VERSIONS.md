@@ -900,7 +900,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-23 | `6dfac33` | Câu hỏi của ngày (Question generator) dưới ngày tháng: ~300 câu hỏi trò chuyện, đổi theo ngày, hỏi bằng ngôn ngữ cờ đang bật (cờ bấm để đổi), 🔊 nghe, 🎲 câu khác, bấm câu để xem nghĩa tiếng Việt
 | TODAY-24 | `1b9e4e2` | Câu hỏi của ngày luôn đúng ngôn ngữ của cờ: đang dịch hiện …, dịch lỗi thì chuyển cờ 🇬🇧 và câu tiếng Anh |
 | TODAY-25 | `e649f30` | Sửa Up next và thống kê bị trống (lỗi 💣 khi tự hủy đang tắt); Up next trống có nút ＋ Add cards |
-| TODAY-26 | (this commit) | Start và ▶ ở sidebar học trộn mọi bài còn lại trong một lượt (rải đều các bài, thẻ video vẫn vào theater của bài đó); ▶ từng bài ở Up next chỉ học bài đó |
+| TODAY-26 | `452b9c6` | Start và ▶ ở sidebar học trộn mọi bài còn lại trong một lượt (rải đều các bài, thẻ video vẫn vào theater của bài đó); ▶ từng bài ở Up next chỉ học bài đó |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -1023,7 +1023,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-56 | `2816bb9` | Thanh phụ đề camera có thanh cuộn mảnh bên phải như bảng lớn, tay cầm dài theo phần đang thấy |
 | FOCUS-57 | `c51288a` | Thanh cuộn của thanh phụ đề nằm sát mép phải như bảng lớn, cùng một kiểu |
 | FOCUS-58 | `4fc68de` | Phụ đề: bảng lớn cũng mờ mép trên khi cuộn; thanh cuộn trong/ngoài cách viền 8px; nói tiếp là tự về câu đang nói |
-| FOCUS-59 | (this commit) | Một kiểu nút tốc độ cho cả app (Lessons, Vocabulary, theater): icon đồng hồ, chữ liền sau icon căn theo 1.25x, bề rộng cố định nên 1x không co lại |
+| FOCUS-59 | `452b9c6` | Một kiểu nút tốc độ cho cả app (Lessons, Vocabulary, theater): icon đồng hồ, chữ liền sau icon căn theo 1.25x, bề rộng cố định nên 1x không co lại |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
