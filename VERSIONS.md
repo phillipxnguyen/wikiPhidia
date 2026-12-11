@@ -1032,7 +1032,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-61 | `383c0f1` | Dictate luôn theo cờ trên thanh trên cùng (bỏ ô chọn ngôn ngữ của camera); cờ trong theater đổi theo câu đang học; nhấp đúp (chạm hai lần) để thu nhỏ camera, chạm một lần vẫn chỉ di chuyển |
 | FOCUS-62 | `497f824` | Thanh phụ đề dictate kéo lên xuống được ở mọi mode như phụ đề theater (nắm mép trái/phải trên máy tính); theater: kéo cả khối, mode khác: nhớ vị trí |
 | FOCUS-63 | `826d0f2` | Trả lại nút chọn ngôn ngữ của camera: mặc định Auto theo cờ tổng, chọn tay khi tiếng bài một ngôn ngữ mà nói ngôn ngữ khác; nhớ theo từng bài thật (cả trong lượt Today trộn) |
-| FOCUS-64 | (this commit) | Camera: một luật cho cả hai cỡ — chạm/nhấp một lần (không kéo) là đổi cỡ (to ⇄ bong bóng), kéo chỉ di chuyển; bỏ nút ⤡ và nhấp đúp |
+| FOCUS-64 | `9f41a4e` | Camera: một luật cho cả hai cỡ — chạm/nhấp một lần (không kéo) là đổi cỡ (to ⇄ bong bóng), kéo chỉ di chuyển; bỏ nút ⤡ và nhấp đúp |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
