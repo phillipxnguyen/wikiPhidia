@@ -366,7 +366,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-257 | `5876fa1` | Gộp dòng: Medium 10 s, Hard 15 s (trước 15 s/30 s); bài đã gộp kiểu cũ tự gộp lại khi mở, giữ tiến độ |
 | THEATER-258 | `ab5196d` | Gộp dòng: Hard 20 s (Medium vẫn 10 s) |
 | THEATER-259 | `1bd44a9` | Gộp dòng chỉ còn 2 cấp: Normal (từng dòng) và Advanced (đoạn 10 s), bỏ Hard; máy tính hiện chữ, điện thoại 1 gạch/2 gạch; bài Medium/Hard cũ tự chuyển sang Advanced, giữ tiến độ |
-| THEATER-260 | (this commit) | Dọn code gộp dòng: một độ dài đoạn duy nhất (10 s), bỏ bảng độ dài theo cấp |
+| THEATER-260 | `917252a` | Dọn code gộp dòng: một độ dài đoạn duy nhất (10 s), bỏ bảng độ dài theo cấp |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
