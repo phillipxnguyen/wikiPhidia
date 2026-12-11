@@ -902,6 +902,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-25 | `e649f30` | Sửa Up next và thống kê bị trống (lỗi 💣 khi tự hủy đang tắt); Up next trống có nút ＋ Add cards |
 | TODAY-26 | `452b9c6` | Start và ▶ ở sidebar học trộn mọi bài còn lại trong một lượt (rải đều các bài, thẻ video vẫn vào theater của bài đó); ▶ từng bài ở Up next chỉ học bài đó |
 | TODAY-27 | `55e91c4` | Sửa theater trong task (Start/bài lẻ) mở ra mà không học được gì (bấm không hiện, không có tiếng): theater học đúng các câu task giao, không bị giới hạn thẻ mới cắt mất |
+| TODAY-28 | (this commit) | Ô Today ở sidebar ghi "N lessons mixed" thay cho tên một bài (còn một bài thì vẫn ghi tên bài), ▶ tô màu theo thẻ/từ trong lượt trộn |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
