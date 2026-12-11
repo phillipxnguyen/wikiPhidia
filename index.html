@@ -5511,7 +5511,7 @@ function paintWatch() {
 }
 
 function watchQueueSync() {
-  const now = Date.now(), ready = limitRows(watch.lines.filter(r => cardReady(r, "Listen", now))), ids = new Set(ready.map(r => r.id));
+  const now = Date.now(), held = taskRun && taskRun.theater && taskRun.theaterIds, open = watch.lines.filter(r => cardReady(r, "Listen", now)), ready = held ? open.filter(r => held.has(r.uid)) : limitRows(open), ids = new Set(ready.map(r => r.id));
   const before = (watch.queue || []).join(",");
   const timeOf = new Map(watch.lines.map(r => [ r.id, r.time ]));
   if (!watch.queue) watch.queue = ready.slice().sort(byVideoTime).map(r => r.id); else {
@@ -21481,10 +21481,11 @@ function centerIconSelects() {
     selMeasure = selMeasure || document.createElement("canvas").getContext("2d");
     selMeasure.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
     const tw = Math.ceil(Math.max(...[ ...sel.options ].map(o => selMeasure.measureText(o.textContent).width))), pl = edge + ic + gap, fit = Math.round(bl + br + pl + tw + edge);
+    const shift = Math.floor((tw - Math.ceil(selMeasure.measureText(text).width)) / 2);
     if (fit > w && !sel.id) return;
     sel.style.width = fit + "px";
-    sel.style.backgroundPositionX = edge + "px";
-    sel.style.paddingLeft = pl + "px";
+    sel.style.backgroundPositionX = edge + shift + "px";
+    sel.style.paddingLeft = pl + shift + "px";
     sel.style.paddingRight = "0";
     sel.style.textAlign = sel.style.textAlignLast = "left";
     sel.dataset.cs = text + "|" + sel.offsetWidth + "|" + theme;
@@ -33595,9 +33596,16 @@ function celebrateTaskDone(text) {
 
 function taskTheater(run) {
   run.theater = true;
-  run.queue = run.queue.filter(p => p.k !== "c" || !(rows.find(r => r.uid === p.id) || {}).time);
+  const timed = p => p.k === "c" && (rows.find(r => r.uid === p.id) || {}).time != null;
+  run.theaterIds = new Set([ run.current ].concat(run.queue).filter(p => p && timed(p)).map(p => p.id));
+  run.queue = run.queue.filter(p => !timed(p));
   theaterWanted = true;
   syncTheater();
+  if (watch && !watch.queue) watchQueueSync();
+  if (watch && !watch.queue.length) {
+    theaterWanted = false;
+    syncTheater();
+  }
   if (!watch) {
     run.theater = false;
     theaterWanted = false;

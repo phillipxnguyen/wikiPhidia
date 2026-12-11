@@ -901,6 +901,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-24 | `1b9e4e2` | Câu hỏi của ngày luôn đúng ngôn ngữ của cờ: đang dịch hiện …, dịch lỗi thì chuyển cờ 🇬🇧 và câu tiếng Anh |
 | TODAY-25 | `e649f30` | Sửa Up next và thống kê bị trống (lỗi 💣 khi tự hủy đang tắt); Up next trống có nút ＋ Add cards |
 | TODAY-26 | `452b9c6` | Start và ▶ ở sidebar học trộn mọi bài còn lại trong một lượt (rải đều các bài, thẻ video vẫn vào theater của bài đó); ▶ từng bài ở Up next chỉ học bài đó |
+| TODAY-27 | (this commit) | Sửa theater trong task (Start/bài lẻ) mở ra mà không học được gì (bấm không hiện, không có tiếng): theater học đúng các câu task giao, không bị giới hạn thẻ mới cắt mất |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -1024,6 +1025,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-57 | `c51288a` | Thanh cuộn của thanh phụ đề nằm sát mép phải như bảng lớn, cùng một kiểu |
 | FOCUS-58 | `4fc68de` | Phụ đề: bảng lớn cũng mờ mép trên khi cuộn; thanh cuộn trong/ngoài cách viền 8px; nói tiếp là tự về câu đang nói |
 | FOCUS-59 | `452b9c6` | Một kiểu nút tốc độ cho cả app (Lessons, Vocabulary, theater): icon đồng hồ, chữ liền sau icon căn theo 1.25x, bề rộng cố định nên 1x không co lại |
+| FOCUS-60 | (this commit) | Nút tốc độ: cụm icon + chữ căn giữa nút, cùng bề rộng theo 1.25x |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
