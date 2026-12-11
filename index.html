@@ -4005,8 +4005,7 @@ const CAM_ICONS = {
   screen: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="9" rx="1.5"/><path d="M5.5 14.5h5M8 11.5v3"/></svg>',
   stop: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.5" fill="currentColor"/></svg>',
   close: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>',
-  save: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13.5h10"/></svg>',
-  mini: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.5 6.5L13.5 2.5M9.5 6.5h3M9.5 6.5v-3M6.5 9.5l-4 4M6.5 9.5h-3M6.5 9.5v3"/></svg>'
+  save: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v8M4.5 6.5L8 10l3.5-3.5M3 13.5h10"/></svg>'
 };
 
 const cam = {
@@ -28268,8 +28267,8 @@ function camEl() {
   el.id = "camEgg";
   el.className = "cam-egg off";
   el.hidden = true;
-  el.title = "Your camera: drag to move, double-click to shrink, drag the corner or scroll to resize";
-  el.innerHTML = `<div class="cam-view"><video muted playsinline autoplay></video></div><button type="button" class="cam-wake" aria-label="Turn the camera on" title="Turn the camera on">${CAM_ICONS.cam}</button><span class="cam-time" hidden></span><div class="cam-ctl"><button type="button" data-cam="mic" aria-label="Record your voice" title="Record your voice">${CAM_ICONS.mic}</button><button type="button" data-cam="screen" aria-label="Record the screen" title="Record the screen with your voice">${CAM_ICONS.screen}</button><button type="button" class="cam-lang" aria-haspopup="menu" aria-label="The language you speak" title="The language you speak, for the captions"${camDictOk() ? "" : " hidden"}></button><button type="button" data-cam="mini" aria-label="Shrink to a small circle" title="Shrink to a small circle">${CAM_ICONS.mini}</button></div><button type="button" class="cam-x" data-cam="off" aria-label="Turn the camera off" title="Turn the camera off">${CAM_ICONS.close}</button><span class="cam-grip" aria-hidden="true"></span>`;
+  el.title = "Your camera: click to shrink it, drag to move, drag the corner or scroll to resize";
+  el.innerHTML = `<div class="cam-view"><video muted playsinline autoplay></video></div><button type="button" class="cam-wake" aria-label="Turn the camera on" title="Turn the camera on">${CAM_ICONS.cam}</button><span class="cam-time" hidden></span><div class="cam-ctl"><button type="button" data-cam="mic" aria-label="Record your voice" title="Record your voice">${CAM_ICONS.mic}</button><button type="button" data-cam="screen" aria-label="Record the screen" title="Record the screen with your voice">${CAM_ICONS.screen}</button><button type="button" class="cam-lang" aria-haspopup="menu" aria-label="The language you speak" title="The language you speak, for the captions"${camDictOk() ? "" : " hidden"}></button></div><button type="button" class="cam-x" data-cam="off" aria-label="Turn the camera off" title="Turn the camera off">${CAM_ICONS.close}</button><span class="cam-grip" aria-hidden="true"></span>`;
   el.querySelector('[data-cam="screen"]').hidden = !(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia) || isTouch();
   document.body.appendChild(el);
   let drag = null;
@@ -28334,23 +28333,11 @@ function camEl() {
     if (!d.moved) {
       if (e.type !== "pointerup") return;
       if (el.classList.contains("off")) return e.target.closest(".cam-grip") ? null : camStart();
-      const now = performance.now(), twice = now - (cam.tapAt || 0) < 350;
-      cam.tapAt = now;
-      if (el.classList.contains("mini")) {
-        cam.tapAt = 0;
-        camSave({
-          mini: false
-        });
-        return camPaint();
-      }
-      if (twice && !e.target.closest(".cam-ctl, .cam-x, .cam-grip")) {
-        cam.tapAt = 0;
-        camSave({
-          mini: true
-        });
-        camPaint();
-      }
-      return;
+      if (e.target.closest(".cam-ctl, .cam-x, .cam-grip")) return;
+      camSave({
+        mini: !el.classList.contains("mini")
+      });
+      return camPaint();
     }
     camPlace(camSave(camSpotOf()));
   };
@@ -28371,12 +28358,6 @@ function camEl() {
     if (b.dataset.cam === "off") return camStop(true);
     if (b.dataset.cam === "mic") return cam.mic ? cam.mic.rec.stop() : camRecMic();
     if (b.dataset.cam === "screen") return cam.screen ? cam.screen.rec.stop() : camRecScreen();
-    if (b.dataset.cam === "mini") {
-      camSave({
-        mini: true
-      });
-      return camPaint();
-    }
   });
   addEventListener("resize", () => cam.el && camPlace(camSpot()));
   return el;
