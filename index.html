@@ -6283,9 +6283,32 @@ function syncFocus() {
   if (on === root.classList.contains("focus-on")) return;
   if (on) pickFocusScene();
   root.classList.toggle("focus-on", on);
+  syncFullscreen(on);
   updateTouchBar();
   fitVocabCards();
   syncCam();
+}
+
+const FULL_KEY = "flashcards.focusFull";
+
+let fullByFocus = false;
+
+function fullCan() {
+  return !!document.documentElement.requestFullscreen && !!document.fullscreenEnabled;
+}
+
+function syncFullscreen(on) {
+  const fs = document.fullscreenElement;
+  if (on && fullCan() && readLocal(FULL_KEY) !== false && !fs) {
+    fullByFocus = true;
+    document.documentElement.requestFullscreen({
+      navigationUI: "hide"
+    }).catch(() => fullByFocus = false);
+  } else if (!on && fullByFocus) setTimeout(() => {
+    if (document.documentElement.classList.contains("focus-on") || !fullByFocus) return;
+    fullByFocus = false;
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }, 400);
 }
 
 function snapFocusCentre() {
@@ -23653,8 +23676,9 @@ function settingsPopHtml() {
   const px = `<label class="set-font set-switch"><span class="set-sample">👾</span><span class="set-meta"><b>Pixel look</b></span><input type="checkbox" data-pixel-on${pixel ? " checked" : ""} aria-label="Pixel look"></label>`;
   const camera = `<label class="set-font set-switch"><span class="set-sample">📷</span><span class="set-meta"><b>Camera</b></span><input type="checkbox" data-camera-on${readLocal(CAM_ON_KEY) === true ? " checked" : ""} aria-label="Camera in the study modes"></label>`;
   const boomNow = boomCfg().days, boom = `<div class="set-boom-box"><div class="set-font"><span class="set-sample">💣</span><span class="set-meta"><b>Self-destruct</b><span>Days to learn a started lesson</span></span></div><div class="set-theme set-boom" role="group" aria-label="Self-destruct">${BOOM_DAYS.map(d => `<button type="button" data-boom="${d}" class="${d === boomNow ? "active" : ""}" aria-pressed="${d === boomNow}" title="${d ? d + " days" : "Off"}">${d || "Off"}</button>`).join("")}</div></div>`;
+  const full = fullCan() ? `<label class="set-font set-switch"><span class="set-sample">⛶</span><span class="set-meta"><b>Full screen</b></span><input type="checkbox" data-full-on${readLocal(FULL_KEY) !== false ? " checked" : ""} aria-label="Full screen while you study"></label>` : "";
   const voice = `<label class="set-font set-switch"><span class="set-sample">🗣️</span><span class="set-meta"><b>Online voice</b></span><input type="checkbox" data-online-voice${readLocal(ONLINE_VOICE_KEY) === true ? " checked" : ""} aria-label="Online voice"></label>`;
-  return `<div class="set-theme" role="group" aria-label="Theme">${theme}</div><div class="set-fonts">${px}${voice}${camera}</div><div class="set-fonts">${fonts}</div><div class="set-fonts">${books}${lives}${boom}</div><div class="set-tools"><button type="button" data-tools="replace">🔁 Replace</button><button type="button" data-tools="clean">🧹 Clean up</button></div>`;
+  return `<div class="set-theme" role="group" aria-label="Theme">${theme}</div><div class="set-fonts">${px}${voice}${camera}${full}</div><div class="set-fonts">${fonts}</div><div class="set-fonts">${books}${lives}${boom}</div><div class="set-tools"><button type="button" data-tools="replace">🔁 Replace</button><button type="button" data-tools="clean">🧹 Clean up</button></div>`;
 }
 
 function tidyTools() {
@@ -24520,6 +24544,16 @@ document.getElementById("settingsPop").addEventListener("change", e => {
       localStorage.setItem("flashcards.pixel", JSON.stringify(e.target.checked));
     } catch (err) {}
     placeSettingsPop();
+    return;
+  }
+  if (e.target.matches("[data-full-on]")) {
+    try {
+      localStorage.setItem(FULL_KEY, JSON.stringify(e.target.checked));
+    } catch (err) {}
+    if (e.target.checked) syncFullscreen(document.documentElement.classList.contains("focus-on")); else if (fullByFocus) {
+      fullByFocus = false;
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
     return;
   }
   if (e.target.matches("[data-camera-on]")) {
