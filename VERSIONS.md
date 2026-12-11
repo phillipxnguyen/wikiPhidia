@@ -904,6 +904,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-27 | `55e91c4` | Sửa theater trong task (Start/bài lẻ) mở ra mà không học được gì (bấm không hiện, không có tiếng): theater học đúng các câu task giao, không bị giới hạn thẻ mới cắt mất |
 | TODAY-28 | `db731e4` | Ô Today ở sidebar ghi "N lessons mixed" thay cho tên một bài (còn một bài thì vẫn ghi tên bài), ▶ tô màu theo thẻ/từ trong lượt trộn |
 | TODAY-29 | `6ca22ea` | Ô Today ở sidebar: chân ô là nút ▶ Start nhỏ giống nút Start lớn, bỏ tên bài/số bài |
+| TODAY-30 | (this commit) | Ô Today ở sidebar: nút ▶ tròn gọn nằm cùng hàng với vòng số và cờ, bỏ thanh Start riêng |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -1028,6 +1029,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-58 | `4fc68de` | Phụ đề: bảng lớn cũng mờ mép trên khi cuộn; thanh cuộn trong/ngoài cách viền 8px; nói tiếp là tự về câu đang nói |
 | FOCUS-59 | `452b9c6` | Một kiểu nút tốc độ cho cả app (Lessons, Vocabulary, theater): icon đồng hồ, chữ liền sau icon căn theo 1.25x, bề rộng cố định nên 1x không co lại |
 | FOCUS-60 | `55e91c4` | Nút tốc độ: cụm icon + chữ căn giữa nút, cùng bề rộng theo 1.25x |
+| FOCUS-61 | (this commit) | Dictate luôn theo cờ trên thanh trên cùng (bỏ ô chọn ngôn ngữ của camera); cờ trong theater đổi theo câu đang học; nhấp đúp (chạm hai lần) để thu nhỏ camera, chạm một lần vẫn chỉ di chuyển |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
