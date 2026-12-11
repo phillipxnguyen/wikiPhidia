@@ -3985,9 +3985,7 @@ window.onYouTubeIframeAPIReady = function(){
 <script>
 let rows = [];
 
-const JOIN_LEVELS = [ 0, 15 ], JOIN_SPAN = {
-  15: 10
-};
+const JOIN_LEVELS = [ 0, 15 ], JOIN_STRETCH = 10;
 
 function joinLevelOf(v) {
   return Number(v) > 0 ? 15 : 0;
@@ -20191,8 +20189,8 @@ function normalizeCard(c) {
     ...(c.join ? {
       join: Number(c.join) || 0
     } : {}),
-    ...(Array.isArray(c.out) && c.out.some(n => Number(n) >= 0) ? {
-      out: [ ...new Set(c.out.map(n => n > 0 ? joinLevelOf(n) : Number(n)).filter(n => JOIN_LEVELS.includes(n))) ].sort((x, y) => x - y)
+    ...(Array.isArray(c.out) && c.out.length ? {
+      out: [ ...new Set(c.out.map(joinLevelOf)) ].sort((x, y) => x - y)
     } : {}),
     ...(c.jsrs && typeof c.jsrs === "object" ? {
       jsrs: c.jsrs
@@ -20358,7 +20356,7 @@ function joinedSeconds() {
 }
 
 function joinStale() {
-  return rows.some(r => r.time != null && r.parts && r.parts.length > 1 && (!JOIN_SPAN[r.join] || r.parts[r.parts.length - 1].t - r.parts[0].t >= JOIN_SPAN[r.join]));
+  return rows.some(r => r.time != null && r.parts && r.parts.length > 1 && (r.join !== 15 || r.parts[r.parts.length - 1].t - r.parts[0].t >= JOIN_STRETCH));
 }
 
 function outOf(c) {
@@ -20673,7 +20671,7 @@ function joinLessonLines(sec) {
     const timed = list.filter(c => c.time != null && (c.srcLessonId || "") === src).sort((x, y) => x.time - y.time);
     for (let i = 0; i < timed.length; ) {
       let n = 1;
-      while (i + n < timed.length && timed[i + n].time - timed[i].time < (JOIN_SPAN[sec] || sec)) n++;
+      while (i + n < timed.length && timed[i + n].time - timed[i].time < JOIN_STRETCH) n++;
       const group = timed.slice(i, i + n);
       i += n;
       const uid = mergedCard(group).uid, kept = keptJoinSrs(group, uid, sec) || keptJoinSrs(group, uid, 30), m = Object.assign(newRow("", "", group[0].time), mergedCard(group), {
