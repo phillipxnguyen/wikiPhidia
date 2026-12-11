@@ -1030,6 +1030,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-59 | `452b9c6` | Một kiểu nút tốc độ cho cả app (Lessons, Vocabulary, theater): icon đồng hồ, chữ liền sau icon căn theo 1.25x, bề rộng cố định nên 1x không co lại |
 | FOCUS-60 | `55e91c4` | Nút tốc độ: cụm icon + chữ căn giữa nút, cùng bề rộng theo 1.25x |
 | FOCUS-61 | `383c0f1` | Dictate luôn theo cờ trên thanh trên cùng (bỏ ô chọn ngôn ngữ của camera); cờ trong theater đổi theo câu đang học; nhấp đúp (chạm hai lần) để thu nhỏ camera, chạm một lần vẫn chỉ di chuyển |
+| FOCUS-62 | (this commit) | Thanh phụ đề dictate kéo lên xuống được ở mọi mode như phụ đề theater (nắm mép trái/phải trên máy tính); theater: kéo cả khối, mode khác: nhớ vị trí |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 

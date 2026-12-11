@@ -1541,6 +1541,7 @@ window.onYouTubeIframeAPIReady = function(){
   .cam-egg .cam-time[hidden]{display:none;}
   .cam-cap{position:fixed;z-index:965;left:0;right:0;bottom:var(--cap-b, 96px);box-sizing:border-box;width:min(720px, calc(100vw - 32px));margin:0 auto;padding:8px 16px;border-radius:12px;background:rgba(20, 22, 26, .86);box-shadow:0 8px 24px rgba(0, 0, 0, .28);color:#fff;font-size:20px;line-height:28px;text-align:left;cursor:pointer;}
   .cam-cap[hidden]{display:none;}
+  .cam-cap.cap-edge, .cam-cap.cap-edge *{cursor:ns-resize;}
   .cam-cap-in{max-height:3lh;overflow-y:auto;overscroll-behavior:contain;margin-right:-8px;padding-right:8px;scrollbar-width:thin;scrollbar-color:rgba(255, 255, 255, .3) transparent;-webkit-user-select:text;user-select:text;}
   .cam-cap-in.cut{-webkit-mask-image:linear-gradient(transparent, #000 12px);mask-image:linear-gradient(transparent, #000 12px);}
   .cam-log-list.cut{-webkit-mask-image:linear-gradient(transparent 8px, #000 20px);mask-image:linear-gradient(transparent 8px, #000 20px);}
@@ -2776,7 +2777,7 @@ window.onYouTubeIframeAPIReady = function(){
   #watchSwipeMark.good{color:var(--a-label);}
   #watchSwipeMark.again{color:var(--danger);}
   .w-main[data-swipe="again"] :is(.w-text, .w-tr){color:#ff7b7b;}
-  .w-stage.w-edge .w-cap .w-capline:not(:has(> .w-tr)), .w-stage.w-edge .w-cap .w-capline:has(> .w-tr) > *{background-image:linear-gradient(90deg, rgba(255,255,255,.24), transparent 48px, transparent calc(100% - 48px), rgba(255,255,255,.24));}
+  .w-stage.w-edge .w-cap .w-capline:not(:has(> .w-tr)), .w-stage.w-edge .w-cap .w-capline:has(> .w-tr) > *, .w-stage.w-edge .w-cap > .cam-cap, .cam-cap.cap-edge{background-image:linear-gradient(90deg, rgba(255,255,255,.24), transparent 48px, transparent calc(100% - 48px), rgba(255,255,255,.24));}
   @media (min-width:821px), (hover:hover){.watch-pop{padding-bottom:0;}.watch-pop .w-main{gap:0;}.watch-pop .w-ctl{height:72px;}}
   .w-capline{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:900px;}
   .w-capline[hidden]{display:none;}
@@ -5987,9 +5988,11 @@ window.addEventListener("resize", () => watch && placeWatchCap());
 function watchEdgeAt(e) {
   const line = watch && document.querySelector("#watchPop .w-cap .w-capline:not([hidden])");
   if (!line || e.pointerType === "touch" || watchPhone()) return null;
-  const r = line.getBoundingClientRect(), x = e.clientX;
-  if (e.clientY < r.top || e.clientY > r.bottom) return null;
-  return x >= r.left - 24 && x <= r.left + 20 || x >= r.right - 20 && x <= r.right + 24 ? line.closest(".w-stage") : null;
+  const bar = document.querySelector("#watchPop .w-cap > .cam-cap:not([hidden])"), x = e.clientX;
+  return [ line, bar ].some(el => {
+    const r = el && el.getBoundingClientRect();
+    return !!r && e.clientY >= r.top && e.clientY <= r.bottom && (x >= r.left - 24 && x <= r.left + 20 || x >= r.right - 20 && x <= r.right + 24);
+  }) ? line.closest(".w-stage") : null;
 }
 
 document.getElementById("watchPop").addEventListener("pointerdown", e => {
@@ -11782,7 +11785,7 @@ function speakFit() {
     }
   });
   const cap = document.getElementById("camCap");
-  if (cap && !cap.hidden && cap.getClientRects().length) b = Math.min(b, cap.getBoundingClientRect().top - 4);
+  if (cap && !cap.hidden && cap.getClientRects().length && cap.getBoundingClientRect().top > innerHeight / 2) b = Math.min(b, cap.getBoundingClientRect().top - 4);
   b = Math.round(innerHeight - b + 8);
   const phone = innerWidth <= 820, ch = Math.round(Math.min(innerHeight * (phone ? .5 : .7), innerWidth * (phone ? .5 : .36) * 17 / 12)), cw = Math.round(ch * 12 / 17);
   const st = document.documentElement.style;
@@ -28541,10 +28544,69 @@ function camCapEl() {
   });
   box.addEventListener("click", e => {
     e.stopPropagation();
-    if (!String(getSelection() || "")) camLogOpen();
+    if (!String(getSelection() || "") && !cam.capMoved && !(watch && watch.capMoved)) camLogOpen();
   });
-  box.addEventListener("pointerdown", e => e.stopPropagation());
+  box.addEventListener("pointerdown", e => {
+    if (box.classList.contains("in-stack")) {
+      if (!watchEdgeAt(e)) e.stopPropagation();
+      return;
+    }
+    e.stopPropagation();
+    if (e.button !== 0 || !camCapEdge(e)) return;
+    const r = box.getBoundingClientRect();
+    cam.capDrag = {
+      id: e.pointerId,
+      y: e.clientY,
+      top: r.top,
+      moved: false
+    };
+    box.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  box.addEventListener("pointermove", e => {
+    const d = cam.capDrag;
+    if (!d) return box.classList.toggle("cap-edge", !box.classList.contains("in-stack") && camCapEdge(e));
+    if (d.id !== e.pointerId || !d.moved && Math.abs(e.clientY - d.y) < 4) return;
+    d.moved = true;
+    const [ lo, hi ] = camCapRange(box);
+    box.style.bottom = "auto";
+    box.style.top = Math.round(Math.max(lo, Math.min(hi, d.top + e.clientY - d.y))) + "px";
+  });
+  box.addEventListener("pointerleave", () => !cam.capDrag && box.classList.remove("cap-edge"));
+  [ "pointerup", "pointercancel" ].forEach(ev => box.addEventListener(ev, e => {
+    const d = cam.capDrag;
+    if (!d || d.id !== e.pointerId) return;
+    cam.capDrag = null;
+    if (!d.moved) return;
+    cam.capMoved = true;
+    setTimeout(() => cam.capMoved = false, 0);
+    try {
+      localStorage.setItem(CAM_CAP_KEY, String(Math.round(box.getBoundingClientRect().top / innerHeight * 1000) / 1000));
+    } catch (err) {}
+    camCapPlace();
+  }));
   return box;
+}
+
+const CAM_CAP_KEY = "flashcards.camCapY";
+
+function camCapEdge(e) {
+  if (e.pointerType === "touch" || matchMedia("(hover:none)").matches) return false;
+  const r = cam.capBox.getBoundingClientRect();
+  return e.clientX <= r.left + 20 || e.clientX >= r.right - 20;
+}
+
+function camCapRange(box) {
+  return [ 72, Math.max(72, innerHeight - camCapLow() - box.offsetHeight) ];
+}
+
+function camCapLow() {
+  let low = innerHeight - 16;
+  [ "#touchBar:not([hidden]) > :not([hidden])", "#selBar:not([hidden]) .segmented", "#watchPop .w-ctl" ].forEach(q => document.querySelectorAll(q).forEach(el => {
+    const r = el.getBoundingClientRect();
+    if (r.height && r.top > innerHeight / 2) low = Math.min(low, r.top - 12);
+  }));
+  return Math.round(innerHeight - low);
 }
 
 function camCapPlace() {
@@ -28557,6 +28619,7 @@ function camCapPlace() {
   box.classList.toggle("in-stack", inStack);
   if (!on) return;
   if (inStack) {
+    if (box.style.top) box.style.top = box.style.bottom = "";
     const line = wc.querySelector(".w-capline"), lw = line && !line.hidden && line.getClientRects().length ? Math.round(line.getBoundingClientRect().width) : 0;
     const w = lw > 120 ? lw + "px" : "";
     if (box.style.width !== w) box.style.width = w;
@@ -28572,13 +28635,13 @@ function camCapPlace() {
   const vid = watch && document.querySelector("#watchPop .w-video"), vr = vid && vid.getClientRects().length ? vid.getBoundingClientRect() : null, side = vr && vr.width > 200 ? [ Math.round(vr.left), Math.round(innerWidth - vr.right) ] : [ 0, 0 ];
   if (box.style.left !== side[0] + "px") box.style.left = side[0] + "px";
   if (box.style.right !== side[1] + "px") box.style.right = side[1] + "px";
-  let low = innerHeight - 16;
-  [ "#touchBar:not([hidden]) > :not([hidden])", "#selBar:not([hidden]) .segmented", "#watchPop .w-ctl" ].forEach(q => document.querySelectorAll(q).forEach(el => {
-    const r = el.getBoundingClientRect();
-    if (r.height && r.top > innerHeight / 2) low = Math.min(low, r.top - 12);
-  }));
-  const b = Math.round(innerHeight - low);
+  const b = camCapLow();
   if (html.style.getPropertyValue("--cap-b") !== b + "px") html.style.setProperty("--cap-b", b + "px");
+  if (!cam.capDrag) {
+    const y = parseFloat(readLocal(CAM_CAP_KEY)), [ lo, hi ] = camCapRange(box), top = isNaN(y) || matchMedia("(hover:none)").matches ? "" : Math.round(Math.max(lo, Math.min(hi, y * innerHeight))) + "px";
+    if (box.style.top !== top) box.style.top = top;
+    if (box.style.bottom !== (top ? "auto" : "")) box.style.bottom = top ? "auto" : "";
+  }
   if (document.querySelector(".sp-role")) speakFit();
 }
 
