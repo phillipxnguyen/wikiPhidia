@@ -363,7 +363,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-254 | `b8ad565` | Hàng 🆕⏳✅ cao 40px, cách 8px như Speaking; trên điện thoại nằm giữa thay vì dồn phải |
 | THEATER-255 | `ba6026e` | Chấm đầu dòng trong Notes ở danh sách câu theater nằm giữa chữ thường của dòng, mọi cỡ chữ (100/125/150%) |
 | THEATER-256 | `d2a5cc5` | Theater không còn lỗi khi bài không có dòng video nào (chặn an toàn) |
-| THEATER-257 | (this commit) | Gộp dòng: Medium 10 s, Hard 15 s (trước 15 s/30 s); bài đã gộp kiểu cũ tự gộp lại khi mở, giữ tiến độ |
+| THEATER-257 | `5876fa1` | Gộp dòng: Medium 10 s, Hard 15 s (trước 15 s/30 s); bài đã gộp kiểu cũ tự gộp lại khi mở, giữ tiến độ |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
