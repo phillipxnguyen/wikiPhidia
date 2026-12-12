@@ -966,6 +966,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-51 | `be9b6e2` | Import YouTube: cờ của bài luôn hiện, cán ngang trượt vào từ trái, bấm để chọn ngôn ngữ bất kỳ (vd học Trung với phụ đề Anh) |
 | LAYOUT-52 | `d99dbde` | Import YouTube: bỏ nút cờ nhỏ, dùng cờ to (như cờ chạy vào khi học) ở mép trái màn hình, bấm vào cờ để chọn ngôn ngữ |
 | LAYOUT-53 | `6628996` | Thư mục bài ở sidebar chứa nước thay cho thanh màu: còn nhiều thẻ phải học thì đầy, học hết thì cạn; bom chạy trên dây cháy riêng, hết chồng chéo; hàng ngôn ngữ ở Vocabulary cũng có nước |
+| LAYOUT-54 | (this commit) | Dây cháy chậm của bom tự huỷ trở lại màu xanh (màu chủ đạo của app) |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
@@ -1280,6 +1281,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-141 | `425b33c` | Ô Translation trống (lúc bản dịch tới khi đang gõ, hay vừa xoá chữ) hiện bản dịch máy nhạt trong ô, không còn chỉ Translation…; cả câu trong editor Vocabulary |
 | LOOKUP-142 | `cf23bbd` | Câu + bản dịch trong popup/editor là một khối: cùng giãn dòng 26px, không khoảng thừa giữa câu và bản dịch |
 | LOOKUP-143 | `72a1a3b` | Popup: từ của sách có ✓ đỏ, chỉ vào thấy tên sách · bài; bấm xoá thì từ vào thùng rác của phần sách đó (Restore được); sửa lỗi xoá từ trong bài chỉ-từ-vựng từ popup không được lưu |
+| LOOKUP-144 | (this commit) | Popup: mọi khoảng cách đều 8px (dòng gõ nghĩa → pills, pills trong một nhóm, nhóm → nhóm, nhóm cuối → ô câu); bỏ kéo sát -8px ở dòng gõ |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
