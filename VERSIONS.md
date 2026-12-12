@@ -1039,7 +1039,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-67 | `e3876ff` | Bong bóng camera nhỏ có nút ✕ nhỏ trên viền góc phải để tắt camera |
 | FOCUS-68 | `cd8f7d8` | Cờ là ngôn ngữ của tiếng: khi học, cờ trên cùng (và Auto của chính tả camera) theo cờ bài, không theo chữ phụ đề; bài để Auto vẫn đọc theo chữ của câu |
 | FOCUS-69 | `0df322b` | Ngôn ngữ theo thẻ đang hiện: cờ, bể nước, chính tả camera đọc từ một chỗ (thẻ không video và từ vựng theo chữ, dòng video theo cờ bài); mặt trước chỉ tô nghĩa khớp nguyên từ, không tô chữ lẻ như "Tôi"; cờ vẫy từ trái to hơn (136×102) |
-| FOCUS-70 | (this commit) | Ghi chú ở Speaking thành bong bóng suy nghĩ nhỏ cạnh đầu người kia (chữ nhỏ, tối đa 2 dòng trọn), rê vào mở to; dòng gõ nghĩa trong popup từ sát hàng nghĩa như các hàng khác |
+| FOCUS-70 | `383038a` | Ghi chú ở Speaking thành bong bóng suy nghĩ nhỏ cạnh đầu người kia (chữ nhỏ, tối đa 2 dòng trọn), rê vào mở to; dòng gõ nghĩa trong popup từ sát hàng nghĩa như các hàng khác |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
