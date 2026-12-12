@@ -1035,7 +1035,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-64 | `9f41a4e` | Camera: một luật cho cả hai cỡ — chạm/nhấp một lần (không kéo) là đổi cỡ (to ⇄ bong bóng), kéo chỉ di chuyển; bỏ nút ⤡ và nhấp đúp |
 | FOCUS-65 | `77529af` | Toàn màn hình khi vào focus (công tắc ⛶ Full screen trong ⚙️, mặc định bật): chỉ thấy app, ra khỏi học thì thoát; đổi thẻ/từ/bài/theater trong lượt vẫn giữ |
 | FOCUS-66 | `3efb6b0` | Menu cờ ngôn ngữ của camera không còn treo: tự đóng khi chạm ra ngoài (kể cả camera), Esc, camera thu nhỏ/tắt, hay sang thẻ khác |
-| FOCUS-67 | (this commit) | Bong bóng camera nhỏ có nút ✕ nhỏ trên viền góc phải để tắt camera |
+| FOCUS-67 | `e3876ff` | Bong bóng camera nhỏ có nút ✕ nhỏ trên viền góc phải để tắt camera |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
