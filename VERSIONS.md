@@ -369,7 +369,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-260 | `917252a` | Dọn code gộp dòng: một độ dài đoạn duy nhất (10 s), bỏ bảng độ dài theo cấp |
 | THEATER-261 | `082a053` | Ô Normal/Advanced thành nút vuông chỉ có biểu tượng (1 gạch / 2 gạch) ở mọi nơi, máy tính như điện thoại; hết mất chữ |
 | THEATER-262 | `adde695` | Extension 1.6.92: video có transcript không còn báo không có phụ đề: đọc khung Transcript (cả kiểu mới "In this video"); ngôn ngữ video không bị nhận nhầm thành Arabic khi tiêu đề là chữ Latin |
-| THEATER-263 | (this commit) | Extension 1.6.93: lấy phụ đề xong và app đã nhận thì tab YouTube tự đóng; trên điện thoại chạm vào dòng phụ đề theater rồi vuốt lên xuống để dời (lên được cả trên video) |
+| THEATER-263 | `9cef38c` | Extension 1.6.93: lấy phụ đề xong và app đã nhận thì tab YouTube tự đóng; trên điện thoại chạm vào dòng phụ đề theater rồi vuốt lên xuống để dời (lên được cả trên video) |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -969,7 +969,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-52 | `d99dbde` | Import YouTube: bỏ nút cờ nhỏ, dùng cờ to (như cờ chạy vào khi học) ở mép trái màn hình, bấm vào cờ để chọn ngôn ngữ |
 | LAYOUT-53 | `6628996` | Thư mục bài ở sidebar chứa nước thay cho thanh màu: còn nhiều thẻ phải học thì đầy, học hết thì cạn; bom chạy trên dây cháy riêng, hết chồng chéo; hàng ngôn ngữ ở Vocabulary cũng có nước |
 | LAYOUT-54 | `2061b96` | Dây cháy chậm của bom tự huỷ trở lại màu xanh (màu chủ đạo của app) |
-| LAYOUT-55 | (this commit) | Dây cháy của bom ở thư mục sidebar thật sự xanh (trước bị một quy tắc khác đè thành xám), đoạn đã qua nhạt đi |
+| LAYOUT-55 | `9cef38c` | Dây cháy của bom ở thư mục sidebar thật sự xanh (trước bị một quy tắc khác đè thành xám), đoạn đã qua nhạt đi |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
@@ -1047,7 +1047,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-69 | `0df322b` | Ngôn ngữ theo thẻ đang hiện: cờ, bể nước, chính tả camera đọc từ một chỗ (thẻ không video và từ vựng theo chữ, dòng video theo cờ bài); mặt trước chỉ tô nghĩa khớp nguyên từ, không tô chữ lẻ như "Tôi"; cờ vẫy từ trái to hơn (136×102) |
 | FOCUS-70 | `383038a` | Ghi chú ở Speaking thành bong bóng suy nghĩ nhỏ cạnh đầu người kia (chữ nhỏ, tối đa 2 dòng trọn), rê vào mở to; dòng gõ nghĩa trong popup từ sát hàng nghĩa như các hàng khác |
 | FOCUS-71 | `adde695` | Cờ đổi ngay tại chỗ: cờ mới quét qua cờ cũ từ phía cán, mép mờ mềm (cờ to bên trái, cờ nhỏ ở trên, cờ cửa sổ YouTube), không chạy ra rồi chạy vào; bỏ viền quanh cờ khi chọn |
-| FOCUS-72 | (this commit) | Trên điện thoại chạm thanh phụ đề dictate rồi vuốt lên xuống để dời (vị trí được nhớ); quả trứng tự né thanh phụ đề, không đè lên nữa |
+| FOCUS-72 | `9cef38c` | Trên điện thoại chạm thanh phụ đề dictate rồi vuốt lên xuống để dời (vị trí được nhớ); quả trứng tự né thanh phụ đề, không đè lên nữa |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
@@ -1287,7 +1287,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-142 | `cf23bbd` | Câu + bản dịch trong popup/editor là một khối: cùng giãn dòng 26px, không khoảng thừa giữa câu và bản dịch |
 | LOOKUP-143 | `72a1a3b` | Popup: từ của sách có ✓ đỏ, chỉ vào thấy tên sách · bài; bấm xoá thì từ vào thùng rác của phần sách đó (Restore được); sửa lỗi xoá từ trong bài chỉ-từ-vựng từ popup không được lưu |
 | LOOKUP-144 | `2061b96` | Popup: mọi khoảng cách đều 8px (dòng gõ nghĩa → pills, pills trong một nhóm, nhóm → nhóm, nhóm cuối → ô câu); bỏ kéo sát -8px ở dòng gõ |
-| LOOKUP-145 | (this commit) | Ô câu trong popup/editor: pinyin, câu và bản dịch cách nhau đều 8px trên chữ (trước 10–12px) |
+| LOOKUP-145 | `9cef38c` | Ô câu trong popup/editor: pinyin, câu và bản dịch cách nhau đều 8px trên chữ (trước 10–12px) |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
