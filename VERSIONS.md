@@ -372,6 +372,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-263 | `9cef38c` | Extension 1.6.93: lấy phụ đề xong và app đã nhận thì tab YouTube tự đóng; trên điện thoại chạm vào dòng phụ đề theater rồi vuốt lên xuống để dời (lên được cả trên video) |
 | THEATER-264 | `6a624d5` | Kéo phụ đề bằng tay trên điện thoại chỉ nghe vuốt khi đang chạm vào phụ đề, danh sách dòng trong theater cuộn mượt như trước |
 | THEATER-265 | `2ce5583` | Sub luôn cách mép video 8 px (bằng khoảng giữa các ô sub) khi kéo sát trên/dưới; kéo không còn nhảy lúc bắt đầu; điện thoại kéo trong vùng dưới video, không bị khuất sau video. Auto ở cờ bài YouTube mới hiện cờ đoán được thay vì quả địa cầu |
+| THEATER-266 | (this commit) | Câu cuối của bài (khi chỉ import một phần video) dừng ở cuối câu thay vì phát mãi, ▶ phát lại câu đó; xong bài vẫn giữ thanh công cụ (chọn mode, 🌐…) ở Lessons và Vocabulary; ⏳/🎉 căn giữa đều trên dưới |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
