@@ -5165,6 +5165,7 @@ function watchTick() {
     updateTouchBar();
   }
   const t = watchTime(), L = watch.lines;
+  if (watch.cutting) return;
   if (watch.arm) {
     if (!clipArm(t, watch.arm.start, watch.arm.end) && performance.now() < watch.arm.until) return;
     watch.arm = null;
@@ -5260,6 +5261,7 @@ function watchDelete(r) {
   if (!reducedMotion() && watch.prefs.cabin) playCut(theaterCutLayer(), "cut", "");
   const top = undoStack[undoStack.length - 1], q = watch.queue || [], pos = q.indexOf(r.id), after = watch.lines.slice(watch.lines.indexOf(r) + 1).find(x => q.includes(x.id));
   const nextId = pos >= 0 && q[pos + 1] != null ? q[pos + 1] : after ? after.id : q.find(id => id !== r.id);
+  if (current) watch.cutting = true;
   deleteRow(r.id);
   if (undoStack[undoStack.length - 1] !== top) undoStack[undoStack.length - 1].watchAt = r.id;
   if (!current || !watch) return;
@@ -5268,8 +5270,17 @@ function watchDelete(r) {
     const ni = nextId != null ? watch.lines.findIndex(x => x.id === nextId) : -1;
     if (ni >= 0) watchSeek(ni); else if (watch.lines.length) watchSeek(Math.min(watch.at, watch.lines.length - 1));
   };
-  go();
-  setTimeout(go, 60);
+  const job = swipeLater, both = () => {
+    if (watch) watch.cutting = false;
+    go();
+    setTimeout(go, 60);
+  };
+  if (!job) return both();
+  const run = job.run;
+  job.run = () => {
+    run();
+    both();
+  };
 }
 
 function watchRestoreAt(id, back) {
@@ -5893,11 +5904,6 @@ document.getElementById("watchPop").addEventListener("mouseleave", () => {
   hoveredRowId = null;
 });
 
-function watchPointed() {
-  const id = pickedRowId();
-  return watch && watch.lines.find(r => r.id === id) || null;
-}
-
 let watchSwipe = null;
 
 document.getElementById("watchPop").addEventListener("touchstart", e => {
@@ -6365,7 +6371,7 @@ window.addEventListener("keydown", e => {
   if (!watch || !document.getElementById("editPopup").hidden || wordsOpen() || ownDictFloat) return;
   if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
   if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.code === "KeyC" && getSelection().isCollapsed) {
-    const r = watchPointed() || watch.lines[watch.at];
+    const r = watch.lines[watch.at];
     if (!r) return;
     e.preventDefault();
     e.stopImmediatePropagation();
@@ -6378,9 +6384,9 @@ window.addEventListener("keydown", e => {
     e.stopImmediatePropagation();
     return leaveTheater();
   }
-  const g = gradeKey(e), pointed = watchPointed();
-  if (k === " ") watchToggle(); else if (g) e.repeat || watchGrade(g === "again"); else if (e.code === "KeyE" && !e.shiftKey && (pointed || watch.lines[watch.at])) openEditPopup(pointed || watch.lines[watch.at]); else if (e.code === "KeyW" && !e.shiftKey) showToast("A video sentence stays in its lesson"); else if ((k === "Delete" || k === "Backspace") && (pointed || watch.lines[watch.at]) && !e.repeat) {
-    watchDelete(pointed || watch.lines[watch.at]);
+  const g = gradeKey(e), pointed = watch.lines[watch.at];
+  if (k === " ") watchToggle(); else if (g) e.repeat || watchGrade(g === "again"); else if (e.code === "KeyE" && !e.shiftKey && pointed) openEditPopup(pointed); else if (e.code === "KeyW" && !e.shiftKey) showToast("A video sentence stays in its lesson"); else if ((k === "Delete" || k === "Backspace") && pointed && !e.repeat) {
+    watchDelete(pointed);
   } else if (e.code === "KeyV" && watch.prefs.cabin) cabinReveal(); else if ((e.code === "KeyA" || e.code === "KeyD") && !e.shiftKey && watch.prefs.cabin) e.repeat || watchGrade(e.code === "KeyA"); else if (e.code === "KeyA") watchSeek(Math.max(0, watch.at - 1)); else if (e.code === "KeyD") watchSeek(Math.min(watch.lines.length - 1, watch.at + 1)); else if (e.code === "KeyR") watchHearAgain(); else if (e.code === "KeyS") watchToggle(); else return;
   e.preventDefault();
   e.stopImmediatePropagation();
@@ -9828,6 +9834,7 @@ function deleteRow(id) {
 }
 
 function pickedRowId() {
+  if (watch && !watch.leaving) return watch.lines[watch.at] ? watch.lines[watch.at].id : null;
   return selectedRowId !== null ? selectedRowId : isTouch() ? null : hoveredRowId;
 }
 
@@ -25951,6 +25958,9 @@ async function importFromYouTube(d, translate) {
     cards.forEach((c, i) => c.q = (out[i] || "").trim() || c.q);
   }
   if (!translate) cards.forEach(c => c.a = "");
+  cards.forEach(c => {
+    if (c.a && !trFits(c.q, c.a)) c.a = "";
+  });
   const missing = translate ? cards.filter(c => !c.a) : [];
   if (missing.length) {
     const target = d.target === "vi" || d.target === "en" ? d.target : /^[\x00-\x7F]+$/.test(missing.map(c => c.q).join("")) ? "vi" : "en";
@@ -26380,7 +26390,35 @@ function pinyinJobs(homes) {
   return jobs;
 }
 
-const LIST_NUM_FIX_KEY = "flashcards.listNumFix1";
+const LIST_NUM_FIX_KEY = "flashcards.listNumFix1", TRACK_SCRAP_KEY = "flashcards.trackScrap1";
+
+function trackScrap(c) {
+  if (c.time == null || (c.a || "").trim() || /<(ul|ol|li|b|strong)\b/i.test(c.notesHtml || "")) return false;
+  const t = plainTextOf(c.notesHtml || escapeHtml(c.notes || ""), "\n").trim();
+  if (!t || t.includes("\n") || /[:：]/.test(t)) return false;
+  const other = !/\p{L}/u.test(t) || detectLang(t).split("-")[0] !== detectLang(c.q || "").split("-")[0];
+  return other && !trFits(c.q, t);
+}
+
+async function fixTrackScraps() {
+  if (readLocal(TRACK_SCRAP_KEY)) return;
+  let n = 0;
+  for (const l of library) {
+    const hit = l.cards.filter(trackScrap);
+    if (!hit.length) continue;
+    hit.forEach(c => {
+      c.notes = "";
+      c.notesHtml = "";
+    });
+    n += hit.length;
+    l.updatedAt = Date.now();
+    await dbPut("lessons", l).catch(() => {});
+  }
+  if (n) showToast("Cleared leftover subtitle bits from the notes of " + countOf(n, "line"));
+  try {
+    localStorage.setItem(TRACK_SCRAP_KEY, "true");
+  } catch (e) {}
+}
 
 async function fixListNumbers() {
   if (readLocal(LIST_NUM_FIX_KEY)) return;
@@ -26503,6 +26541,7 @@ async function initApp() {
   await cleanCopiedNotes();
   await fixCopiedPinyin();
   await fixListNumbers();
+  await fixTrackScraps();
   await openDefaultLesson();
   startReaderBridge();
   setTimeout(refreshReadCounts);
