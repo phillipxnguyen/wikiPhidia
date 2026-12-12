@@ -6008,10 +6008,23 @@ function placeWatchCap() {
   cap.style.top = Math.round(Math.max(lo, Math.min(hi, y * stage.clientHeight))) + "px";
 }
 
+function watchCapBox(cap) {
+  const ks = [ ...cap.children ].filter(k => !k.hidden && k.getClientRects().length).map(k => k.getBoundingClientRect()), st = cap.parentElement.getBoundingClientRect();
+  if (!ks.length) return {
+    top: cap.offsetTop,
+    h: cap.offsetHeight
+  };
+  const t = Math.min(...ks.map(r => r.top));
+  return {
+    top: Math.round(t - st.top - cap.parentElement.clientTop),
+    h: Math.round(Math.max(...ks.map(r => r.bottom)) - t)
+  };
+}
+
 function watchCapRange(stage, cap) {
-  const ctl = document.querySelector("#watchPop.cabin .w-ctl"), max = stage.clientHeight - cap.offsetHeight;
-  if (!ctl || watchPhone()) return [ 0, max ];
-  return [ 72, Math.max(72, ctl.offsetTop - 16 - cap.offsetHeight) ];
+  const ctl = document.querySelector("#watchPop.cabin .w-ctl"), h = watchCapBox(cap).h, max = stage.clientHeight - h;
+  if (!ctl || watchPhone()) return [ 8, Math.max(8, max - 8) ];
+  return [ 72, Math.max(72, ctl.offsetTop - 16 - h) ];
 }
 
 window.addEventListener("resize", () => watch && placeWatchCap());
@@ -6033,7 +6046,7 @@ document.getElementById("watchPop").addEventListener("pointerdown", e => {
   watch.capDrag = {
     id: e.pointerId,
     y: e.clientY,
-    top: cap.offsetTop,
+    top: watchCapBox(cap).top,
     min: lo,
     max: hi,
     cap: cap,
@@ -6128,14 +6141,14 @@ capTouchDrag(document.getElementById("watchPop"), target => {
   const hit = watch && target.closest && target.closest(".w-cap .w-capline:not([hidden]), .w-cap > .cam-cap"), cap = hit && hit.closest(".w-cap");
   if (!cap) return null;
   if (watchPhone()) {
-    const st = cap.parentElement.getBoundingClientRect(), rs = [ ...cap.children ].filter(k => !k.hidden && k.getClientRects().length).map(k => k.getBoundingClientRect()), dy = watch.capDy || 0;
+    const st = cap.getBoundingClientRect(), rs = [ ...cap.children ].filter(k => !k.hidden && k.getClientRects().length).map(k => k.getBoundingClientRect()), dy = watch.capDy || 0;
     if (!rs.length) return null;
     const top = Math.min(...rs.map(r => r.top)) - dy, bottom = Math.max(...rs.map(r => r.bottom)) - dy;
     return {
       el: cap,
       top: dy,
-      min: Math.round(Math.min(0, st.top - top)),
-      max: Math.round(Math.max(0, st.bottom - bottom)),
+      min: Math.round(Math.min(0, st.top + 8 - top)),
+      max: Math.round(Math.max(0, st.bottom - 8 - bottom)),
       hold: on => watch && (watch.capDrag = on ? {
         id: "touch"
       } : null),
@@ -6153,7 +6166,7 @@ capTouchDrag(document.getElementById("watchPop"), target => {
   const [ lo, hi ] = watchCapRange(cap.parentElement, cap);
   return {
     el: cap,
-    top: cap.offsetTop,
+    top: watchCapBox(cap).top,
     min: lo,
     max: hi,
     hold: on => watch && (watch.capDrag = on ? {
@@ -25805,17 +25818,17 @@ function syncYouTubeTrackNote() {
 }
 
 function ytFlagPaint(own, zh) {
-  const flag = document.getElementById("ytFlag"), pick = document.getElementById("ytFlagPick"), cur = ytImport.flag === "auto" ? "" : ytImport.flag || (zh ? ytImport.zh : own), vl = ytVideoLang(ytImport.data), name = l => (pick.querySelector(`option[value="${l}"]`) || {}).textContent;
-  const was = flag.dataset.cur;
-  flag.dataset.cur = cur;
+  const flag = document.getElementById("ytFlag"), pick = document.getElementById("ytFlagPick"), auto = ytImport.flag === "auto", cur = auto ? "" : ytImport.flag || (zh ? ytImport.zh : own), vl = ytVideoLang(ytImport.data), name = l => (pick.querySelector(`option[value="${l}"]`) || {}).textContent;
+  const seen = cur || (auto ? (zh ? ytImport.zh : own) || vl : ""), was = flag.dataset.cur;
+  flag.dataset.cur = seen;
   pick.value = cur;
-  const cloth = flag.querySelector(".fp-cloth"), url = cur ? flagUrl(LANG_COUNTRY[cur]) : "none";
-  if (flag.dataset.shown && was !== cur) morphCloth(cloth, url); else {
+  const cloth = flag.querySelector(".fp-cloth"), url = seen && LANG_COUNTRY[seen] ? flagUrl(LANG_COUNTRY[seen]) : "none";
+  if (flag.dataset.shown && was !== seen) morphCloth(cloth, url); else {
     cloth.querySelectorAll(".fp-morph").forEach(m => m.remove());
     cloth.style.setProperty("--flag", url);
-    cloth.classList.toggle("fp-none", !cur);
+    cloth.classList.toggle("fp-none", url === "none");
   }
-  flag.title = `The lesson's flag: ${cur ? name(cur) : "auto-detected"}. Click to pick another language (say, Chinese lines with English subtitles to practise translating)` + (vl && vl !== cur ? `. The video seems to be in ${name(vl)}` : "");
+  flag.title = `The lesson's flag: ${cur ? name(cur) : seen ? "Auto, found " + camLangName(seen) : "auto-detected"}. Click to pick another language (say, Chinese lines with English subtitles to practise translating)` + (vl && vl !== cur ? `. The video seems to be in ${name(vl)}` : "");
   if (!flag.dataset.shown) {
     flag.dataset.shown = "1";
     flag.classList.remove("in");

@@ -371,6 +371,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-262 | `adde695` | Extension 1.6.92: video có transcript không còn báo không có phụ đề: đọc khung Transcript (cả kiểu mới "In this video"); ngôn ngữ video không bị nhận nhầm thành Arabic khi tiêu đề là chữ Latin |
 | THEATER-263 | `9cef38c` | Extension 1.6.93: lấy phụ đề xong và app đã nhận thì tab YouTube tự đóng; trên điện thoại chạm vào dòng phụ đề theater rồi vuốt lên xuống để dời (lên được cả trên video) |
 | THEATER-264 | `6a624d5` | Kéo phụ đề bằng tay trên điện thoại chỉ nghe vuốt khi đang chạm vào phụ đề, danh sách dòng trong theater cuộn mượt như trước |
+| THEATER-265 | (this commit) | Sub luôn cách mép video 8 px (bằng khoảng giữa các ô sub) khi kéo sát trên/dưới; kéo không còn nhảy lúc bắt đầu; điện thoại kéo trong vùng dưới video, không bị khuất sau video. Auto ở cờ bài YouTube mới hiện cờ đoán được thay vì quả địa cầu |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
