@@ -19456,8 +19456,15 @@ function extractMediaUrl(text) {
   };
 }
 
+const LIST_NUM_RE = /^(\s*)\d{1,3}\s+(?=\p{Lu}|[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}])/u;
+
+function stripListNumbers(text) {
+  const lines = String(text).split(/\r?\n/);
+  return lines.filter(l => LIST_NUM_RE.test(l)).length < 2 ? text : lines.map(l => l.replace(LIST_NUM_RE, "$1")).join("\n");
+}
+
 function takeHeaderLines(raw) {
-  const media = extractMediaUrl(raw);
+  const media = extractMediaUrl(stripListNumbers(raw));
   const delim = pickDelim(media.text);
   let lines = media.text.split(/\r?\n/);
   let title = "";
@@ -26186,6 +26193,29 @@ function pinyinJobs(homes) {
   return jobs;
 }
 
+const LIST_NUM_FIX_KEY = "flashcards.listNumFix1";
+
+async function fixListNumbers() {
+  if (readLocal(LIST_NUM_FIX_KEY)) return;
+  let n = 0;
+  for (const l of library) {
+    const hit = l.cards.filter(c => LIST_NUM_RE.test(c.q || ""));
+    if (hit.length < 2) continue;
+    hit.forEach(c => {
+      const num = c.q.match(LIST_NUM_RE)[0].trim();
+      c.q = c.q.replace(LIST_NUM_RE, "$1");
+      if (c.qHtml) c.qHtml = dropLeadingText(c.qHtml, num) || textHtml(c.q);
+    });
+    n += hit.length;
+    l.updatedAt = Date.now();
+    await dbPut("lessons", l).catch(() => {});
+  }
+  if (n) showToast("Took the list numbers off the start of " + countOf(n, "sentence"));
+  try {
+    localStorage.setItem(LIST_NUM_FIX_KEY, "true");
+  } catch (e) {}
+}
+
 async function fixCopiedPinyin() {
   if (readLocal(PINYIN_FIX_KEY)) return;
   const jobs = pinyinJobs(library.map(l => ({
@@ -26285,6 +26315,7 @@ async function initApp() {
   renderStreakChip();
   await cleanCopiedNotes();
   await fixCopiedPinyin();
+  await fixListNumbers();
   await openDefaultLesson();
   startReaderBridge();
   setTimeout(refreshReadCounts);
