@@ -100,7 +100,10 @@ async function grabTracks() {
   };
   const spoken = tracks.find(t => t.kind === "asr");
   const audio = tracks.length && resp.captions.playerCaptionsTracklistRenderer.audioTracks;
-  const guess = script && inLang(script) || spoken && inLang(base(spoken)) || audio && audio[0] && tracks[audio[0].defaultCaptionTrackIndex] || tracks[0];
+  const latinTitle = !/[^\u0000-\u024f\u1e00-\u1eff\u2000-\u206f\u20a0-\u20cf\u2100-\u214f]/.test(title.replace(/\p{Extended_Pictographic}|\ufe0f/gu, ""));
+  const fits = t => t && (!latinTitle || !/^(ar|fa|ur|he|ru|uk|bg|sr|el|hi|bn|ta|th|zh|ja|ko|ka|hy|am)$/.test(base(t)));
+  const byDefault = audio && audio[0] && tracks[audio[0].defaultCaptionTrackIndex];
+  const guess = script && inLang(script) || [ spoken && inLang(base(spoken)), byDefault, latinTitle && inLang("en") ].find(fits) || spoken && inLang(base(spoken)) || byDefault || tracks[0];
   const load = async url => {
     try {
       const j = await (await fetch(url + "&fmt=json3")).json();
@@ -112,7 +115,7 @@ async function grabTracks() {
       return [];
     }
   };
-  const signed = () => performance.getEntriesByType("resource").map(e => e.name).reverse().find(u => u.includes("/api/timedtext") && u.includes("pot="));
+  const signed = () => performance.getEntriesByType("resource").map(e => e.name).reverse().find(u => u.includes("/api/timedtext") && u.includes("pot=") && u.includes("v=" + id));
   let extra = "";
   const loadAll = () => Promise.all(tracks.map(async t => ({
     name: t.name && (t.name.simpleText || (t.name.runs || []).map(r => r.text).join("")) || t.languageCode,
@@ -123,7 +126,7 @@ async function grabTracks() {
     track: t
   })));
   let found = (await loadAll()).filter(t => t.lines.length);
-  if (!found.length && tracks.length) {
+  if ((!found.length || guess && !found.some(t => t.guess)) && tracks.length) {
     let url = signed();
     if (!url && player && player.setOption) {
       const was = player.getOption ? player.getOption("captions", "track") : null;
@@ -142,30 +145,50 @@ async function grabTracks() {
     if (url) {
       const q = new URL(url, location.href).searchParams;
       extra = [ "pot", "potc", "c", "cver" ].filter(k => q.has(k)).map(k => "&" + k + "=" + encodeURIComponent(q.get(k))).join("");
-      found = (await loadAll()).filter(t => t.lines.length);
+      const again = (await loadAll()).filter(t => t.lines.length);
+      if (again.length >= found.length) found = again;
     }
   }
   const best = found.find(t => t.guess) || found[0];
   if (best && base(best.track) !== best.target) best.translated = await load(best.track.baseUrl + extra + "&tlang=" + best.target);
-  if (!found.length) {
-    const find = () => document.querySelectorAll("ytd-transcript-segment-renderer");
-    if (!find().length) {
-      const open = document.querySelector("ytd-video-description-transcript-section-renderer button");
+  const spokenLang = guess && base(guess);
+  if (!found.length || spokenLang && !found.some(t => base(t.track) === spokenLang)) {
+    const stamp = /^\d{1,2}(:\d{2}){1,2}$/;
+    const rows = () => {
+      const old = [ ...document.querySelectorAll("ytd-transcript-segment-renderer") ];
+      if (old.length) return old.map(el => [ (el.querySelector(".segment-timestamp") || {}).textContent || "", (el.querySelector(".segment-text") || {}).textContent || "" ]);
+      const out = [];
+      document.querySelectorAll("ytd-engagement-panel-section-list-renderer *, [target-id*=transcript i] *").forEach(el => {
+        if (el.children.length || !stamp.test(el.textContent.trim()) || el.getBoundingClientRect().width <= 1) return;
+        const said = row => [ ...row.querySelectorAll("*") ].filter(x => !x.children.length && x !== el && !stamp.test(x.textContent.trim()) && x.getBoundingClientRect().width > 1).map(x => x.textContent).join(" ").trim();
+        let row = el.parentElement;
+        while (row && row.parentElement && !said(row)) row = row.parentElement;
+        if (row) out.push([ el.textContent, said(row) ]);
+      });
+      return out;
+    };
+    if (!rows().length) {
+      const open = document.querySelector("ytd-video-description-transcript-section-renderer button") || [ ...document.querySelectorAll("button") ].find(x => /transcript|bản chép lời/i.test(x.getAttribute("aria-label") || x.textContent || ""));
       if (open) open.click();
-      for (let n = 0; n < 40 && !find().length; n++) await new Promise(r => setTimeout(r, 200));
+      for (let n = 0; n < 40 && !rows().length; n++) await new Promise(r => setTimeout(r, 200));
     }
-    const lines = [ ...find() ].map(el => ({
-      t: ((el.querySelector(".segment-timestamp") || {}).textContent || "").trim().split(":").map(Number).reduce((a, b) => a * 60 + b, 0),
-      s: ((el.querySelector(".segment-text") || {}).textContent || "").replace(/\s+/g, " ").trim()
-    })).filter(e => e.s);
-    if (lines.length) found.push({ name: "Transcript panel", lang: "", lines: lines });
+    const seen = new Set();
+    const lines = rows().map(([t, s]) => ({
+      t: t.trim().split(":").map(Number).reduce((a, b) => a * 60 + b, 0),
+      s: s.replace(/\s+/g, " ").trim()
+    })).filter(e => e.s && !seen.has(e.t + "|" + e.s) && seen.add(e.t + "|" + e.s));
+    if (lines.length) {
+      const lang = guess ? guess.languageCode : "";
+      found.push({ name: "Transcript panel", lang: lang, lines: lines, target: /^en/.test(lang) ? "vi" : "en", guess: !!guess, track: { languageCode: lang } });
+    }
   }
+  const pick = found.find(t => t.guess && t.name === "Transcript panel") || found.find(t => t.guess) || found[0];
   if (!found.length) return { error: "This video has no subtitles to use" };
   return {
     id: id,
     title: title,
     videoLang: script || (titleVi ? "vi" : spoken ? base(spoken) : ""),
-    best: found.indexOf(best),
+    best: found.indexOf(pick),
     tracks: found.map(t => ({
       name: t.name,
       lang: t.lang,

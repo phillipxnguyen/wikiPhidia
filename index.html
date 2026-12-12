@@ -1421,6 +1421,11 @@ window.onYouTubeIframeAPIReady = function(){
   .fp-cloth::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg, rgba(0,0,0,.18), rgba(255,255,255,.22), rgba(0,0,0,.18), rgba(255,255,255,.22)) 0 0 / 200% 100%;animation:fpFold 900ms linear infinite;}
   @keyframes fpRun{0%{transform:translateX(-288px) rotate(16deg);}20%{transform:translateX(-12px) rotate(16deg);}80%{transform:translateX(-12px) rotate(16deg);}100%{transform:translateX(-288px) rotate(16deg);}}
   @keyframes fpWave{from{transform:skewX(-6deg) scaleY(.96);}to{transform:skewX(6deg) scaleY(1);}}
+  .fp-morph{position:absolute;inset:0;background:var(--flag) center / cover;-webkit-mask:linear-gradient(90deg, #000 40%, transparent 60%) 100% 0 / 250% 100% no-repeat;mask:linear-gradient(90deg, #000 40%, transparent 60%) 100% 0 / 250% 100% no-repeat;animation:fpMorph 700ms ease-in-out forwards;}
+  .flag-cloth > .fp-morph{background-size:100% 100%;}
+  .fp-morph.fp-none, .fp-cloth.fp-none{background:var(--surface-3);}
+  .fp-morph.fp-none::before, .fp-cloth.fp-none::before{content:"🌐";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;}
+  @keyframes fpMorph{0%{-webkit-mask-position:100% 0;mask-position:100% 0;filter:blur(6px) brightness(1.5);}100%{-webkit-mask-position:0 0;mask-position:0 0;filter:none;}}
   @keyframes fpFold{from{background-position:0 0;}to{background-position:-200% 0;}}
   .hover-tooltip.lookup-tip small{display:block;margin-top:6px;font-size:12px;line-height:16px;font-style:italic;font-weight:400;color:var(--tip-muted);}
   #addForm{padding:16px;}
@@ -2171,9 +2176,6 @@ window.onYouTubeIframeAPIReady = function(){
   .yt-big-flag.in{animation:ytBigIn 900ms cubic-bezier(.3, 0, .3, 1) both;}
   .yt-big-flag select{position:absolute;left:128px;top:18px;width:136px;height:102px;opacity:0;cursor:pointer;}
   @media (hover:hover){.yt-big-flag:hover .fp-cloth{filter:brightness(1.08);}}
-  .yt-big-flag:focus-within .fp-cloth{outline:2px solid var(--accent);outline-offset:2px;}
-  .yt-big-flag.none .fp-cloth{background:var(--surface-3);}
-  .yt-big-flag.none .fp-cloth::before{content:"🌐";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:32px;}
   @keyframes ytBigIn{0%{transform:translateX(-288px) rotate(16deg);}70%{transform:translateX(0) rotate(16deg);}100%{transform:translateX(-12px) rotate(16deg);}}
   @media (max-width: 700px){.yt-big-flag{top:16px;}}
   @media (prefers-reduced-motion: reduce){.yt-big-flag.in{animation:none;}}
@@ -12321,8 +12323,35 @@ function flagUrl(cc) {
   return `url("data:image/svg+xml,${encodeURIComponent(FLAG_SVGS[cc])}")`;
 }
 
+function morphCloth(cloth, url) {
+  const none = url === "none", m = document.createElement("i");
+  cloth.querySelectorAll(".fp-morph").forEach(m => m.remove());
+  const set = () => {
+    cloth.style.setProperty("--flag", url);
+    cloth.classList.toggle("fp-none", none);
+    m.remove();
+  };
+  if (reducedMotion() || !cloth.getClientRects().length) {
+    cloth.style.setProperty("--flag", url);
+    cloth.classList.toggle("fp-none", none);
+    return;
+  }
+  m.className = "fp-morph" + (none ? " fp-none" : "");
+  m.style.setProperty("--flag", url);
+  cloth.appendChild(m);
+  m.addEventListener("animationend", set);
+  setTimeout(set, 800);
+}
+
 function flagPeek(cc) {
   if (reducedMotion() || !FLAG_SVGS[cc]) return;
+  const old = document.querySelector(".flag-peek"), run = old && old.getAnimations().find(a => a.animationName === "fpRun");
+  if (run) {
+    const t = Number(run.currentTime) || 0;
+    run.currentTime = t < 480 ? t : t <= 1920 ? 480 : 2400 - t;
+    morphCloth(old.querySelector(".fp-cloth"), flagUrl(cc));
+    return;
+  }
   document.querySelectorAll(".flag-peek").forEach(el => el.remove());
   const el = document.createElement("div");
   el.className = "flag-peek";
@@ -12340,6 +12369,11 @@ function showFlags(langs) {
   if (shownFlags === key) return;
   if (ccs.length === 1 && shownFlags && !shownFlags.includes(",") && (groupState || taskRun || watch || currentView === "vocab" && vocabSession)) flagPeek(ccs[0]);
   shownFlags = key;
+  const was = document.querySelectorAll(".flag-set .flag-unit:not(.on-rope) > .flag-cloth");
+  if (ccs.length === 1 && was.length && [ ...was ].every(c => c.parentElement.children.length === 1)) {
+    was.forEach(c => morphCloth(c, flagUrl(ccs[0])));
+    return;
+  }
   const n = ccs.length, SLOPE = Math.tan(10 * Math.PI / 180), H = 24, STEP = n > 3 ? 22 : 36;
   const ropeY = x => 3 + (x - 3) * SLOPE;
   const at = k => {
@@ -25652,12 +25686,17 @@ function syncYouTubeTrackNote() {
 
 function ytFlagPaint(own, zh) {
   const flag = document.getElementById("ytFlag"), pick = document.getElementById("ytFlagPick"), cur = ytImport.flag === "auto" ? "" : ytImport.flag || (zh ? ytImport.zh : own), vl = ytVideoLang(ytImport.data), name = l => (pick.querySelector(`option[value="${l}"]`) || {}).textContent;
-  const was = pick.value;
+  const was = flag.dataset.cur;
+  flag.dataset.cur = cur;
   pick.value = cur;
-  flag.classList.toggle("none", !cur);
-  flag.querySelector(".fp-cloth").style.setProperty("--flag", cur ? flagUrl(LANG_COUNTRY[cur]) : "none");
+  const cloth = flag.querySelector(".fp-cloth"), url = cur ? flagUrl(LANG_COUNTRY[cur]) : "none";
+  if (flag.dataset.shown && was !== cur) morphCloth(cloth, url); else {
+    cloth.querySelectorAll(".fp-morph").forEach(m => m.remove());
+    cloth.style.setProperty("--flag", url);
+    cloth.classList.toggle("fp-none", !cur);
+  }
   flag.title = `The lesson's flag: ${cur ? name(cur) : "auto-detected"}. Click to pick another language (say, Chinese lines with English subtitles to practise translating)` + (vl && vl !== cur ? `. The video seems to be in ${name(vl)}` : "");
-  if (was !== cur || !flag.dataset.shown) {
+  if (!flag.dataset.shown) {
     flag.dataset.shown = "1";
     flag.classList.remove("in");
     void flag.offsetWidth;
