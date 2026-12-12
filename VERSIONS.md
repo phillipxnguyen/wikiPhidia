@@ -906,6 +906,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-28 | `db731e4` | Ô Today ở sidebar ghi "N lessons mixed" thay cho tên một bài (còn một bài thì vẫn ghi tên bài), ▶ tô màu theo thẻ/từ trong lượt trộn |
 | TODAY-29 | `6ca22ea` | Ô Today ở sidebar: chân ô là nút ▶ Start nhỏ giống nút Start lớn, bỏ tên bài/số bài |
 | TODAY-30 | `383c0f1` | Ô Today ở sidebar: nút ▶ tròn gọn nằm cùng hàng với vòng số và cờ, bỏ thanh Start riêng |
+| TODAY-31 | (this commit) | Bài chỉ có từ (bài của Vocabulary, như trang lưu từ web) chỉ góp từ vào Today và task, không còn đem câu của nó ra học như thẻ Lessons |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
