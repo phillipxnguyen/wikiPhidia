@@ -1038,7 +1038,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-66 | `3efb6b0` | Menu cờ ngôn ngữ của camera không còn treo: tự đóng khi chạm ra ngoài (kể cả camera), Esc, camera thu nhỏ/tắt, hay sang thẻ khác |
 | FOCUS-67 | `e3876ff` | Bong bóng camera nhỏ có nút ✕ nhỏ trên viền góc phải để tắt camera |
 | FOCUS-68 | `cd8f7d8` | Cờ là ngôn ngữ của tiếng: khi học, cờ trên cùng (và Auto của chính tả camera) theo cờ bài, không theo chữ phụ đề; bài để Auto vẫn đọc theo chữ của câu |
-| FOCUS-69 | (this commit) | Ngôn ngữ theo thẻ đang hiện: cờ, bể nước, chính tả camera đọc từ một chỗ (thẻ không video và từ vựng theo chữ, dòng video theo cờ bài); mặt trước chỉ tô nghĩa khớp nguyên từ, không tô chữ lẻ như "Tôi"; cờ vẫy từ trái to hơn (136×102) |
+| FOCUS-69 | `0df322b` | Ngôn ngữ theo thẻ đang hiện: cờ, bể nước, chính tả camera đọc từ một chỗ (thẻ không video và từ vựng theo chữ, dòng video theo cờ bài); mặt trước chỉ tô nghĩa khớp nguyên từ, không tô chữ lẻ như "Tôi"; cờ vẫy từ trái to hơn (136×102) |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
