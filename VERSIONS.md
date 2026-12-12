@@ -1049,7 +1049,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-70 | `383038a` | Ghi chú ở Speaking thành bong bóng suy nghĩ nhỏ cạnh đầu người kia (chữ nhỏ, tối đa 2 dòng trọn), rê vào mở to; dòng gõ nghĩa trong popup từ sát hàng nghĩa như các hàng khác |
 | FOCUS-71 | `adde695` | Cờ đổi ngay tại chỗ: cờ mới quét qua cờ cũ từ phía cán, mép mờ mềm (cờ to bên trái, cờ nhỏ ở trên, cờ cửa sổ YouTube), không chạy ra rồi chạy vào; bỏ viền quanh cờ khi chọn |
 | FOCUS-72 | `9cef38c` | Trên điện thoại chạm thanh phụ đề dictate rồi vuốt lên xuống để dời (vị trí được nhớ); quả trứng tự né thanh phụ đề, không đè lên nữa |
-| FOCUS-73 | (this commit) | Thẻ trộn ngôn ngữ (câu hỏi tiếng Anh, lời tiếng Hàn): ngôn ngữ thẻ là ngôn ngữ của đa số dòng (hỏi + đáp), cờ và dictate theo đó; mỗi dòng vẫn đọc bằng ngôn ngữ của nó |
+| FOCUS-73 | `2f56e6d` | Thẻ trộn ngôn ngữ (câu hỏi tiếng Anh, lời tiếng Hàn): ngôn ngữ thẻ là ngôn ngữ của đa số dòng (hỏi + đáp), cờ và dictate theo đó; mỗi dòng vẫn đọc bằng ngôn ngữ của nó |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
