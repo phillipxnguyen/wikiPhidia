@@ -23886,11 +23886,12 @@ function settingsPopHtml() {
   const lives = `<label class="set-font set-switch"><span class="set-sample">🎭</span><span class="set-meta"><b>Many Lives</b></span><input type="checkbox" data-lives-on${readLocal(LIVES_ON_KEY) === true ? " checked" : ""} aria-label="Show Many Lives"></label>`;
   const pixel = document.documentElement.classList.contains("pixel");
   const px = `<label class="set-font set-switch"><span class="set-sample">👾</span><span class="set-meta"><b>Pixel look</b></span><input type="checkbox" data-pixel-on${pixel ? " checked" : ""} aria-label="Pixel look"></label>`;
+  const goalNow = dayGoal(), goal = `<div class="set-boom-box"><div class="set-font"><span class="set-sample">🎯</span><span class="set-meta"><b>Cards a day</b><span>Today's goal</span></span></div><div class="set-theme set-boom" role="group" aria-label="Cards a day">${DAY_GOALS.map(d => `<button type="button" data-day-goal="${d}" class="${d === goalNow ? "active" : ""}" aria-pressed="${d === goalNow}" title="${d} cards a day">${d}</button>`).join("")}</div></div>`;
   const camera = `<label class="set-font set-switch"><span class="set-sample">📷</span><span class="set-meta"><b>Camera</b></span><input type="checkbox" data-camera-on${readLocal(CAM_ON_KEY) === true ? " checked" : ""} aria-label="Camera in the study modes"></label>`;
   const boomNow = boomCfg().days, boom = `<div class="set-boom-box"><div class="set-font"><span class="set-sample">💣</span><span class="set-meta"><b>Self-destruct</b><span>Days to learn a started lesson</span></span></div><div class="set-theme set-boom" role="group" aria-label="Self-destruct">${BOOM_DAYS.map(d => `<button type="button" data-boom="${d}" class="${d === boomNow ? "active" : ""}" aria-pressed="${d === boomNow}" title="${d ? d + " days" : "Off"}">${d || "Off"}</button>`).join("")}</div></div>`;
   const full = fullCan() ? `<label class="set-font set-switch"><span class="set-sample">⛶</span><span class="set-meta"><b>Full screen</b></span><input type="checkbox" data-full-on${readLocal(FULL_KEY) !== false ? " checked" : ""} aria-label="Full screen while you study"></label>` : "";
   const voice = `<label class="set-font set-switch"><span class="set-sample">🗣️</span><span class="set-meta"><b>Online voice</b></span><input type="checkbox" data-online-voice${readLocal(ONLINE_VOICE_KEY) === true ? " checked" : ""} aria-label="Online voice"></label>`;
-  return `<div class="set-theme" role="group" aria-label="Theme">${theme}</div><div class="set-fonts">${px}${voice}${camera}${full}</div><div class="set-fonts">${fonts}</div><div class="set-fonts">${books}${lives}${boom}</div><div class="set-tools"><button type="button" data-tools="replace">🔁 Replace</button><button type="button" data-tools="clean">🧹 Clean up</button></div>`;
+  return `<div class="set-theme" role="group" aria-label="Theme">${theme}</div><div class="set-fonts">${px}${voice}${camera}${full}</div><div class="set-fonts">${fonts}</div><div class="set-fonts">${goal}${books}${lives}${boom}</div><div class="set-tools"><button type="button" data-tools="replace">🔁 Replace</button><button type="button" data-tools="clean">🧹 Clean up</button></div>`;
 }
 
 function tidyTools() {
@@ -24718,6 +24719,20 @@ function paintSettingsPop() {
 document.getElementById("btnSettings").onclick = () => toggleSettingsPop();
 
 document.getElementById("settingsPop").addEventListener("click", e => {
+  const goalBtn = e.target.closest("[data-day-goal]");
+  if (goalBtn) {
+    try {
+      localStorage.setItem(DAY_GOAL_KEY, JSON.stringify(Number(goalBtn.dataset.dayGoal)));
+    } catch (err) {}
+    document.querySelectorAll("#settingsPop [data-day-goal]").forEach(x => {
+      const on = x === goalBtn;
+      x.classList.toggle("active", on);
+      x.setAttribute("aria-pressed", on);
+    });
+    renderLessonList();
+    if (currentView === "today") renderToday();
+    return;
+  }
   const boomBtn = e.target.closest("[data-boom]");
   if (boomBtn) {
     boomSet(Number(boomBtn.dataset.boom));
@@ -32966,7 +32981,12 @@ const LANG_NAMES = {
   vi: "Vietnamese"
 };
 
-const MIN_NEW = .5, MIN_DUE = .25, DAY_NEW = 20, DAY_DUE_FULL = 100, DAY_DUE_MAX = 150;
+const MIN_NEW = .5, MIN_DUE = .25, DAY_GOAL_KEY = "flashcards.dayGoal", DAY_GOALS = [ 30, 50, 100, 150, 200 ];
+
+function dayGoal() {
+  const v = Number(readLocal(DAY_GOAL_KEY));
+  return DAY_GOALS.includes(v) ? v : 50;
+}
 
 function todayMore() {
   return todayPlan.moreDay === todayPlan.day ? todayPlan.more || 0 : 0;
@@ -33033,7 +33053,7 @@ const NO_LEFT = {
 
 function buildPlan() {
   const langs = planLangs(), more = todayMore(), P = activePreset();
-  const sig = "d" + more + ":" + langs.join(",") + ":" + JSON.stringify([ P.listen, P.speak, P.vocab, P.lessons ]);
+  const goal = dayGoal(), sig = "d" + more + ":g" + goal + ":" + langs.join(",") + ":" + JSON.stringify([ P.listen, P.speak, P.vocab, P.lessons ]);
   const old = todayPlan.route;
   if (old && old.v === 6 && old.sig === sig && old.day === todayPlan.day) return old;
   const carry = todayPlan.carry && todayPlan.carry.day === todayPlan.day ? todayPlan.carry : {
@@ -33076,7 +33096,7 @@ function buildPlan() {
     overdueN += lc.overdue + lv.overdue;
     carryN += cf;
   });
-  const want0 = reviewN >= DAY_DUE_FULL ? 0 : Math.round(DAY_NEW * (1 - reviewN / DAY_DUE_FULL)), wantAll = want0 + more;
+  const want0 = Math.max(0, goal - reviewN), wantAll = want0 + more;
   if (carryN > wantAll) {
     const scale = wantAll / carryN;
     carryN = 0;
@@ -33085,8 +33105,8 @@ function buildPlan() {
       carryN += x.carry;
     });
   }
-  const want = Math.max(0, wantAll - carryN), heavy = reviewN >= DAY_DUE_FULL;
-  let dueLeft = DAY_DUE_MAX;
+  const want = Math.max(0, wantAll - carryN);
+  let dueLeft = goal;
   Object.values(lessons).sort((a, b) => b.overdue - a.overdue || b.due - a.due).forEach(x => {
     x.cutC = x.dueC > dueLeft;
     x.dueC = Math.min(x.dueC, dueLeft);
@@ -33096,7 +33116,7 @@ function buildPlan() {
     dueLeft -= x.dueV;
     x.due = x.dueC + x.dueV;
   });
-  reviewN = Math.min(reviewN, DAY_DUE_MAX);
+  reviewN = Math.min(reviewN, goal);
   const debt = Math.round(overdueN * MIN_DUE + carryN * MIN_NEW), aheadMins = 0, B = 0, appRoom = 0;
   const last = {};
   reviewLog.forEach(e => last[e.lessonId] = Math.max(last[e.lessonId] || 0, e.ts));
@@ -33110,19 +33130,26 @@ function buildPlan() {
     x.carryV = x.carry - x.carryC;
     x.shareC = x.shareV = 0;
   });
-  let given = 0;
-  ranked.slice(0, Math.max(0, P.lessons == null ? 3 : Number(P.lessons) || 0)).forEach(id => {
-    const x = lessons[id];
-    const c = Math.max(0, Math.min(x.availC - x.carryC, caps[x.kind], want - given));
-    caps[x.kind] -= c;
-    given += c;
-    const v = Math.max(0, Math.min(x.availV - x.carryV, caps.vocab, want - given));
-    caps.vocab -= v;
-    given += v;
-    x.shareC = c;
-    x.shareV = v;
-    x.share = c + v;
-  });
+  let given = 0, moved = true;
+  const top = ranked.slice(0, Math.max(0, P.lessons == null ? 3 : Number(P.lessons) || 0)).map(id => lessons[id]);
+  while (given < want && moved) {
+    moved = false;
+    top.forEach(x => {
+      if (given >= want) return;
+      const c = x.shareC < x.availC - x.carryC && caps[x.kind] > 0, v = !c && x.shareV < x.availV - x.carryV && caps.vocab > 0;
+      if (!c && !v) return;
+      if (c) {
+        x.shareC++;
+        caps[x.kind]--;
+      } else {
+        x.shareV++;
+        caps.vocab--;
+      }
+      given++;
+      moved = true;
+    });
+  }
+  top.forEach(x => x.share = x.shareC + x.shareV);
   Object.values(lessons).forEach(x => {
     x.freshC = x.carryC + x.shareC;
     x.freshV = x.carryV + x.shareV;
@@ -33145,7 +33172,7 @@ function buildPlan() {
     carryFrom: carry.from || "",
     newN: given,
     debt: debt,
-    heavy: heavy,
+    heavy: reviewN >= goal,
     aheadMins: aheadMins,
     appMins: appMins
   };
@@ -33326,8 +33353,8 @@ function todayInfo(tasks) {
     mins: Math.max(1, Math.round(sum.due * MIN_DUE + sum.fresh * MIN_NEW)),
     pct: sum.did + left ? Math.round(sum.did / (sum.did + left) * 100) : 0,
     byLang: byLang,
-    waiting: waiting,
-    done: !left && !open.length && !waiting && sum.did > 0,
+    waiting: waiting && sum.did < dayGoal(),
+    done: sum.did > 0 && (sum.did >= dayGoal() || !left && !open.length),
     streak: streakInfo().current
   };
 }
@@ -33453,7 +33480,7 @@ function todayGoalHtml(tasks) {
     const on = x.planned.includes(l), n = todayLangCount(x, l);
     return `<button class="hero-lang${on ? " on" : ""}" data-lang="${l}" title="${LANG_NAMES[l]}" aria-pressed="${on}">${flagChip(l)}${on && n ? `<b>${n}</b>` : ""}</button>`;
   }).join("")}</div>`;
-  const plan2 = x.sum.due + x.sum.fresh ? `<span class="hero-plan" title="Today's plan, set by the app: every review due (150 at most) and up to ${DAY_NEW} new cards, fewer the more reviews there are">${[ x.sum.due ? x.sum.due + " to review" : "", x.sum.fresh ? x.sum.fresh + " new" : "" ].filter(Boolean).join(" · ")}</span>` : "";
+  const plan2 = x.sum.due + x.sum.fresh ? `<span class="hero-plan" title="Today's plan: ${dayGoal()} cards a day (set in ⚙️), the reviews due first and new cards for the rest, mixed from every lesson">${[ x.sum.due ? x.sum.due + " to review" : "", x.sum.fresh ? x.sum.fresh + " new" : "" ].filter(Boolean).join(" · ")}</span>` : "";
   const boom = boomCfg(), firsts = boomOn(boom) ? boomFirsts() : null, booms = firsts ? library.filter(l => boomLeft(l, boom, firsts) <= 2 * 864e5).map(l => `<span class="hero-plan hero-boom" title="Study every new card of ${escapeAttr(l.name || "Untitled lesson")} or it self-destructs">💣 ${escapeHtml(l.name || "Untitled lesson")} · ${boomLeftText(boomLeft(l, boom, firsts))}</span>`).join("") : "";
   const chips = plan2 || booms || !x.open.length && spare && x.planned.length ? `<div class="hero-limits">${plan2}${booms}${!x.open.length && spare && x.planned.length ? `<button class="hero-limit on hero-more" title="Ten more new cards for today only">＋ ${Math.min(10, spare)} more</button>` : ""}</div>` : "";
   const full = x.done;
@@ -33761,9 +33788,18 @@ function taskLists(l, part) {
 function taskQueue(run) {
   const maps = taskMaps(), keyOf = taskKeyOf(maps);
   const lists = taskParts(run).map(p => (m => m && taskLists(m.l, p))(maps(p.lessonId))).filter(Boolean);
-  const join = k => spreadSameSentence(lists.reduce((a, x) => interleave(a, x[k]), []), keyOf);
+  const join = k => spreadSameSentence(run.mix ? mixShuffle(lists.flatMap(x => x[k])) : lists.reduce((a, x) => interleave(a, x[k]), []), keyOf);
   const due = join("due"), fresh = join("fresh");
   return studyRules.order === "new" ? fresh.concat(due) : studyRules.order === "mixed" ? interleave(due, fresh) : due.concat(fresh);
+}
+
+function mixShuffle(picks) {
+  const day = todayPlan.day || "", rank = p => {
+    let h = 2166136261;
+    for (const ch of day + p.l + p.k + p.id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+    return h >>> 0;
+  };
+  return picks.map(p => [ rank(p), p ]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
 }
 
 function interleave(c, v) {
@@ -33825,7 +33861,7 @@ async function taskAdvance() {
     const reviewed = p => !!(taskStateOf(p, maps) || {}).reps;
     run.queue = spreadSameSentence(shuffleReviewSlots(run.queue, p => p.tries === 0 && reviewed(p)), keyOf, [ keyOf(run.current) ]);
   }
-  let next = run.queue.findIndex(taskShowable);
+  let next = run.mix && todaySum(routeTasks(todayTasks())).did >= dayGoal() ? -1 : run.queue.findIndex(taskShowable);
   run.current = next < 0 ? null : run.queue.splice(next, 1)[0];
   if (!run.current && taskRefillDue(run)) {
     run.opening = false;
