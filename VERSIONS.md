@@ -368,7 +368,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-259 | `1bd44a9` | Gộp dòng chỉ còn 2 cấp: Normal (từng dòng) và Advanced (đoạn 10 s), bỏ Hard; máy tính hiện chữ, điện thoại 1 gạch/2 gạch; bài Medium/Hard cũ tự chuyển sang Advanced, giữ tiến độ |
 | THEATER-260 | `917252a` | Dọn code gộp dòng: một độ dài đoạn duy nhất (10 s), bỏ bảng độ dài theo cấp |
 | THEATER-261 | `082a053` | Ô Normal/Advanced thành nút vuông chỉ có biểu tượng (1 gạch / 2 gạch) ở mọi nơi, máy tính như điện thoại; hết mất chữ |
-| THEATER-262 | (this commit) | Extension 1.6.92: video có transcript không còn báo không có phụ đề: đọc khung Transcript (cả kiểu mới "In this video"); ngôn ngữ video không bị nhận nhầm thành Arabic khi tiêu đề là chữ Latin |
+| THEATER-262 | `adde695` | Extension 1.6.92: video có transcript không còn báo không có phụ đề: đọc khung Transcript (cả kiểu mới "In this video"); ngôn ngữ video không bị nhận nhầm thành Arabic khi tiêu đề là chữ Latin |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -1044,7 +1044,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-68 | `cd8f7d8` | Cờ là ngôn ngữ của tiếng: khi học, cờ trên cùng (và Auto của chính tả camera) theo cờ bài, không theo chữ phụ đề; bài để Auto vẫn đọc theo chữ của câu |
 | FOCUS-69 | `0df322b` | Ngôn ngữ theo thẻ đang hiện: cờ, bể nước, chính tả camera đọc từ một chỗ (thẻ không video và từ vựng theo chữ, dòng video theo cờ bài); mặt trước chỉ tô nghĩa khớp nguyên từ, không tô chữ lẻ như "Tôi"; cờ vẫy từ trái to hơn (136×102) |
 | FOCUS-70 | `383038a` | Ghi chú ở Speaking thành bong bóng suy nghĩ nhỏ cạnh đầu người kia (chữ nhỏ, tối đa 2 dòng trọn), rê vào mở to; dòng gõ nghĩa trong popup từ sát hàng nghĩa như các hàng khác |
-| FOCUS-71 | (this commit) | Cờ đổi ngay tại chỗ: cờ mới quét qua cờ cũ từ phía cán, mép mờ mềm (cờ to bên trái, cờ nhỏ ở trên, cờ cửa sổ YouTube), không chạy ra rồi chạy vào; bỏ viền quanh cờ khi chọn |
+| FOCUS-71 | `adde695` | Cờ đổi ngay tại chỗ: cờ mới quét qua cờ cũ từ phía cán, mép mờ mềm (cờ to bên trái, cờ nhỏ ở trên, cờ cửa sổ YouTube), không chạy ra rồi chạy vào; bỏ viền quanh cờ khi chọn |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
