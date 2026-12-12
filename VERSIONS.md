@@ -1293,6 +1293,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-146 | `147ac1c` | Popup: Notes cách ô câu 8px trên chữ (trước 16px), thanh xanh của Notes cao đúng bằng chữ, danh sách trong Notes không thừa lề |
 | LOOKUP-147 | `13a4797` | Sửa lỗi LOOKUP-146: thanh xanh của Notes co lại còn mẩu ngắn khi gõ; giờ thanh cao đủ dòng chữ (26px mỗi dòng), vẫn cách ô câu 8px |
 | LOOKUP-148 | `764a00f` | Mọi khoảng cách giữa các phần trong popup từ và mọi editor (thẻ Lessons, thẻ định nghĩa/ví dụ Vocabulary, ô ＋) là 10px đo trên chữ (popup trước 8px, editor 16px); luật 7.2 đổi theo |
+| LOOKUP-149 | (this commit) | Pinyin trong ô câu (popup và editor) cách câu 10px tính từ chân chữ pinyin (trước 12,5px) |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
