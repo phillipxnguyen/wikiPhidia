@@ -1289,6 +1289,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-144 | `2061b96` | Popup: mọi khoảng cách đều 8px (dòng gõ nghĩa → pills, pills trong một nhóm, nhóm → nhóm, nhóm cuối → ô câu); bỏ kéo sát -8px ở dòng gõ |
 | LOOKUP-145 | `9cef38c` | Ô câu trong popup/editor: pinyin, câu và bản dịch cách nhau đều 8px trên chữ (trước 10–12px) |
 | LOOKUP-146 | `147ac1c` | Popup: Notes cách ô câu 8px trên chữ (trước 16px), thanh xanh của Notes cao đúng bằng chữ, danh sách trong Notes không thừa lề |
+| LOOKUP-147 | (this commit) | Sửa lỗi LOOKUP-146: thanh xanh của Notes co lại còn mẩu ngắn khi gõ; giờ thanh cao đủ dòng chữ (26px mỗi dòng), vẫn cách ô câu 8px |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
