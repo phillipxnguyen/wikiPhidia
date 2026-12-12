@@ -1288,6 +1288,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-143 | `72a1a3b` | Popup: từ của sách có ✓ đỏ, chỉ vào thấy tên sách · bài; bấm xoá thì từ vào thùng rác của phần sách đó (Restore được); sửa lỗi xoá từ trong bài chỉ-từ-vựng từ popup không được lưu |
 | LOOKUP-144 | `2061b96` | Popup: mọi khoảng cách đều 8px (dòng gõ nghĩa → pills, pills trong một nhóm, nhóm → nhóm, nhóm cuối → ô câu); bỏ kéo sát -8px ở dòng gõ |
 | LOOKUP-145 | `9cef38c` | Ô câu trong popup/editor: pinyin, câu và bản dịch cách nhau đều 8px trên chữ (trước 10–12px) |
+| LOOKUP-146 | (this commit) | Popup: Notes cách ô câu 8px trên chữ (trước 16px), thanh xanh của Notes cao đúng bằng chữ, danh sách trong Notes không thừa lề |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
