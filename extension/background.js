@@ -199,6 +199,18 @@ async function grabTracks() {
   };
 }
 
+chrome.storage.onChanged.addListener(async (changes, area) => {
+  const taken = area === "local" && changes.ytPending && !changes.ytPending.newValue && changes.ytPending.oldValue;
+  if (!taken) return;
+  const { ytTab } = await chrome.storage.local.get("ytTab");
+  if (!ytTab || ytTab.id !== taken.id) return;
+  chrome.storage.local.remove("ytTab");
+  try {
+    const tab = await chrome.tabs.get(ytTab.tabId);
+    if (tab && String(tab.url || "").includes(ytTab.id)) await chrome.tabs.remove(ytTab.tabId);
+  } catch {}
+});
+
 async function importYouTube(tabId) {
   const say = text => chrome.tabs.sendMessage(tabId, { type: "toast", text: text }).catch(() => {});
   const fail = text => chrome.tabs.sendMessage(tabId, { type: "ytFail", text: text }).catch(() => {});
@@ -233,7 +245,7 @@ async function importYouTube(tabId) {
     if (!result.tracks.length) return fail("No subtitles in the first " + minutes + " minutes of this video");
     result.best = Math.max(0, result.tracks.indexOf(bestTrack));
   }
-  await chrome.storage.local.set({ ytPending: Object.assign({ at: Date.now() }, result) });
+  await chrome.storage.local.set({ ytPending: Object.assign({ at: Date.now() }, result), ytTab: { id: result.id, tabId: tabId } });
   say("Opening wikiPhidia…");
   await openApp();
 }
