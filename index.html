@@ -6080,39 +6080,44 @@ function capTouchDrag(root, find) {
     for (; el && el !== stop; el = el.parentElement) if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return true;
     return false;
   };
-  root.addEventListener("touchstart", e => {
-    const t = e.touches[0], g = e.touches.length === 1 ? find(e.target) : null;
-    d = g && !scrolls(e.target, g.el) ? Object.assign(g, {
-      x: t.clientX,
-      y: t.clientY,
-      on: false
-    }) : null;
-  }, {
-    passive: true
-  });
-  root.addEventListener("touchmove", e => {
+  const move = e => {
     if (!d) return;
     const t = e.touches[0], dy = t.clientY - d.y;
     if (!d.on) {
       if (Math.abs(dy) < 8 && Math.abs(t.clientX - d.x) < 8) return;
-      if (Math.abs(t.clientX - d.x) > Math.abs(dy)) return d = null;
+      if (Math.abs(t.clientX - d.x) > Math.abs(dy)) return stop();
       d.on = true;
       d.el.classList.add("cap-touch");
       d.hold(true);
     }
     e.preventDefault();
     d.move(Math.round(Math.max(d.min, Math.min(d.max, d.top + dy))));
-  }, {
-    passive: false
-  });
-  [ "touchend", "touchcancel" ].forEach(ev => root.addEventListener(ev, () => {
+  };
+  const stop = () => {
     if (d && d.on) {
       d.el.classList.remove("cap-touch");
       d.hold(false);
       d.end();
     }
     d = null;
-  }));
+    root.removeEventListener("touchmove", move);
+  };
+  root.addEventListener("touchstart", e => {
+    const t = e.touches[0], g = e.touches.length === 1 ? find(e.target) : null;
+    stop();
+    if (!g || scrolls(e.target, g.el)) return;
+    d = Object.assign(g, {
+      x: t.clientX,
+      y: t.clientY,
+      on: false
+    });
+    root.addEventListener("touchmove", move, {
+      passive: false
+    });
+  }, {
+    passive: true
+  });
+  [ "touchend", "touchcancel" ].forEach(ev => root.addEventListener(ev, stop));
 }
 
 capTouchDrag(document.getElementById("watchPop"), target => {
