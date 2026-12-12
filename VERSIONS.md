@@ -1036,6 +1036,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-65 | `77529af` | Toàn màn hình khi vào focus (công tắc ⛶ Full screen trong ⚙️, mặc định bật): chỉ thấy app, ra khỏi học thì thoát; đổi thẻ/từ/bài/theater trong lượt vẫn giữ |
 | FOCUS-66 | `3efb6b0` | Menu cờ ngôn ngữ của camera không còn treo: tự đóng khi chạm ra ngoài (kể cả camera), Esc, camera thu nhỏ/tắt, hay sang thẻ khác |
 | FOCUS-67 | `e3876ff` | Bong bóng camera nhỏ có nút ✕ nhỏ trên viền góc phải để tắt camera |
+| FOCUS-68 | (this commit) | Cờ là ngôn ngữ của tiếng: khi học, cờ trên cùng (và Auto của chính tả camera) theo cờ bài, không theo chữ phụ đề; bài để Auto vẫn đọc theo chữ của câu |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
