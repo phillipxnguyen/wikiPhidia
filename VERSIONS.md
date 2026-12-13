@@ -393,7 +393,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-284 | `e6f1fec` | Bỏ Normal/Advanced: một cách học duy nhất, mỗi thẻ tự gộp thành đoạn 5–10 s tùy độ dài câu; gỡ ô chọn cấp và mọi code theo cấp |
 | THEATER-285 | `3067ff3` | Viền sáng hai bên khi kéo sub lên xuống phủ cả khung, không còn từng khối riêng |
 | THEATER-286 | `c9e3e28` | Interpreter máy tính: video hiện trọn, không cắt (kể cả sub cứng ở đáy), thừa chỗ thì viền đen |
-| THEATER-287 | (this commit) | Interpreter máy tính: không có dải sub thì video lại phủ kín màn hình; chỉ khi có dải mới hiện trọn hình, đổi mượt theo dải |
+| THEATER-287 | `4b79180` | Interpreter máy tính: không có dải sub thì video lại phủ kín màn hình; chỉ khi có dải mới hiện trọn hình, đổi mượt theo dải |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
