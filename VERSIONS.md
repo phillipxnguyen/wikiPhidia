@@ -391,7 +391,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-282 | `622afe0` | Phụ đề về một khung tối chung (đen 72%, góc 12px): nghĩa và câu chữ trắng viền đen, chữ chính tả chữ trắng thường; lề trên/dưới 12px, hai bên 16px, giữa các phần 8px; thanh chữ camera các chế độ khác cũng tối, lề 12px |
 | THEATER-283 | `4297326` | Bản dịch luôn theo cờ dịch: bản lưu sẵn (gõ tay hoặc phụ đề import) chỉ hiện khi đúng ngôn ngữ cờ, khác thì dùng dịch máy sang ngôn ngữ đó; bài chưa chọn cờ dịch tự lấy ngôn ngữ của phần lớn bản dịch đã có |
 | THEATER-284 | `e6f1fec` | Bỏ Normal/Advanced: một cách học duy nhất, mỗi thẻ tự gộp thành đoạn 5–10 s tùy độ dài câu; gỡ ô chọn cấp và mọi code theo cấp |
-| THEATER-285 | (this commit) | Viền sáng hai bên khi kéo sub lên xuống phủ cả khung, không còn từng khối riêng |
+| THEATER-285 | `3067ff3` | Viền sáng hai bên khi kéo sub lên xuống phủ cả khung, không còn từng khối riêng |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -642,7 +642,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-238 | `24e114f` | Vocabulary: tắt 🔁 Loop khi đang đọc thì dừng ngay sau lượt đó, không lặp tiếp |
 | FLASH-239 | `f152e44` | Mặt trước thẻ ví dụ/định nghĩa từ điển luôn là bản dịch của chính câu đó, không còn lặp nghĩa từ; nghĩa có dấu chấm cuối vẫn tìm thấy trong bản dịch |
 | FLASH-240 | `33a9dff` | Thẻ cùng một từ (từ, định nghĩa, ví dụ) luôn cách nhau ≥10 thẻ, không đủ thì rải đều cả lượt, không dồn cuối (Vocabulary và task) |
-| FLASH-241 | (this commit) | Nghĩa từ tiếng Trung không lặp pinyin: “bǐ – so với” hiện “so với” trên thẻ |
+| FLASH-241 | `3067ff3` | Nghĩa từ tiếng Trung không lặp pinyin: “bǐ – so với” hiện “so với” trên thẻ |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1081,7 +1081,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-75 | `eda9aa1` | Cờ đổi tại chỗ: bỏ nhoè và loé sáng khi quét, cờ mới và cờ cũ to bằng nhau nên không còn thấy viền cờ cũ bọc quanh cờ mới |
 | FOCUS-76 | `488db2f` | Camera tròn nhỏ: nút cờ nằm giữa dưới, bên trong vòng tròn, cách mép 12px như camera to |
 | FOCUS-77 | `f02bd83` | Chữ chính tả camera thành bong bóng chat có đuôi chỉ vào camera, tự nằm bên trái/phải (hoặc trên/dưới khi chật) và đi theo camera khi kéo; không còn nằm trong khung phụ đề theater hay thanh dưới màn hình |
-| FOCUS-78 | (this commit) | Camera nhỏ thành thanh sóng âm (cờ + 7 vạch nhảy khi nghe), chữ đi kèm sub (theater: dưới sub; nơi khác: thanh dưới đáy); camera to: bong bóng trên/dưới, rộng bằng camera, căn giữa |
+| FOCUS-78 | `3067ff3` | Camera nhỏ thành thanh sóng âm (cờ + 7 vạch nhảy khi nghe), chữ đi kèm sub (theater: dưới sub; nơi khác: thanh dưới đáy); camera to: bong bóng trên/dưới, rộng bằng camera, căn giữa |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
