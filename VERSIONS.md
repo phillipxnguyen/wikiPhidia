@@ -848,6 +848,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-79 | `c9acb31` | Bài quá hạn nổ ngay khi rời bài hay đổi màn hình (không chờ mỗi giờ); bật ở ⚙️ làm bài quá hạn thì nổ ngay sau khi đồng ý |
 | DATA-80 | `ca9cb2e` | Clean up: nút Keep one of each giữ một bản cho mọi nhóm trùng cùng lúc, một lần Undo (Lessons + Vocabulary) |
 | DATA-81 | `57dc164` | Dán danh sách đánh số (1 What…, 2 How…): bỏ số đầu dòng khi ít nhất hai dòng có số; thẻ cũ được sửa một lần |
+| DATA-82 | `0fc22e4` | Cờ thống nhất: bài thường chốt 1 cờ cho cả bài (theo chữ viết của đa số câu, chốt khi có thẻ đầu tiên hoặc lần mở đầu của bài Auto cũ) và mọi thẻ theo cờ đó; YouTube giữ cờ tiếng + cờ phụ đề chọn lúc nhập; nhận tiếng Việt chuẩn hơn (café không còn thành tiếng Việt) |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
@@ -1378,4 +1379,3 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 - **Trộn:** "POD-12 nhưng mặt sau như POD-8".
 - **Chỉ xem:** "cho xem THEATER-10". Tôi mô tả lại hoặc chụp ảnh đúng phiên bản đó, không sửa gì.
 - Mỗi lần sửa xong một phần, tôi thêm một dòng mới vào bảng của phần đó, kèm commit, để mã luôn chỉ đúng chỗ.
-
