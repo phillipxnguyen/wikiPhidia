@@ -981,6 +981,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-53 | `6628996` | Thư mục bài ở sidebar chứa nước thay cho thanh màu: còn nhiều thẻ phải học thì đầy, học hết thì cạn; bom chạy trên dây cháy riêng, hết chồng chéo; hàng ngôn ngữ ở Vocabulary cũng có nước |
 | LAYOUT-54 | `2061b96` | Dây cháy chậm của bom tự huỷ trở lại màu xanh (màu chủ đạo của app) |
 | LAYOUT-55 | `9cef38c` | Dây cháy của bom ở thư mục sidebar thật sự xanh (trước bị một quy tắc khác đè thành xám), đoạn đã qua nhạt đi |
+| LAYOUT-56 | (this commit) | Máy cảm ứng (điện thoại, iPad) luôn dùng giao diện điện thoại ở cả app, dọc hay ngang như nhau: sidebar dạng ngăn kéo, thanh dưới, popup từ, Today/Library một cột; máy tính giữ giao diện máy tính từ 821px |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
