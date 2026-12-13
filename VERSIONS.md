@@ -1306,7 +1306,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-150 | `488db2f` | Popup tra từ: từ (tiêu đề) cách phần dưới 16px để không dính sát; dòng gõ nghĩa cách hàng pill dưới 10px tính từ chữ (trước 17px) |
 | LOOKUP-151 | `b64abb6` | Từ lồng trong cụm (desolate trong project desolate): chỗ chữ thuộc cả hai cho từ ngắn, phần còn lại cho cụm, khi trỏ chuột và khi bấm, ở Lessons và Vocabulary |
 | LOOKUP-152 | `641371e` | Popup nhỏ của Vocabulary (thẻ định nghĩa/ví dụ): từ cách nghĩa xanh và dòng định nghĩa 16px như popup tra từ, không còn dính sát |
-| LOOKUP-153 | (this commit) | Thẻ định nghĩa/ví dụ của Vocabulary mở đúng popup tra từ của từ đó (pill nghĩa, kính lúp, Notes), ô câu thay bằng định nghĩa/ví dụ của thẻ và nghĩa của nó, sửa và lưu được; chỉ còn 2 loại popup |
+| LOOKUP-153 | `cf78411` | Thẻ định nghĩa/ví dụ của Vocabulary mở đúng popup tra từ của từ đó (pill nghĩa, kính lúp, Notes), ô câu thay bằng định nghĩa/ví dụ của thẻ và nghĩa của nó, sửa và lưu được; chỉ còn 2 loại popup |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
