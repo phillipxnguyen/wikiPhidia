@@ -1511,8 +1511,8 @@ window.onYouTubeIframeAPIReady = function(){
   .toolbar-counts{flex:none;margin:0 auto;font-size:14px;color:var(--text);pointer-events:auto;}
   .toolbar-counts[hidden]{display:none;}
   .toolbar-counts:empty{display:none;}
-  .toolbar:has(> .toolbar-counts:not(:empty):not([hidden]):not([style*="none"])) > .toolbar-right{order:1;margin-left:0;}
-  .toolbar:has(> .toolbar-counts:not(:empty):not([hidden]):not([style*="none"])) > .toolbar-flag:not(#vocabFlag):not(:has(+ #vocabFlag)){margin-right:0;}
+  .toolbar:has(> .toolbar-counts:not(:empty):not([hidden])) > .toolbar-right{order:1;margin-left:0;}
+  .toolbar:has(> .toolbar-counts:not(:empty):not([hidden])) > .toolbar-flag:not(#vocabFlag):not(:has(+ #vocabFlag)){margin-right:0;}
   .toolbar-right.idle > *{display:none;}
   .progress-badge i{font-style:normal;}
   .egg-bubble{position:fixed;z-index:980;width:56px;height:56px;padding:0;border:0;border-radius:28px;background:#fff4d6;box-shadow:0 4px 16px rgba(43,38,34,.24), 0 0 0 2px #f2c94c inset;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;transition:left .25s cubic-bezier(.3, 1.4, .5, 1), top .25s ease-out, transform .15s;}
@@ -3968,7 +3968,7 @@ window.onYouTubeIframeAPIReady = function(){
         <option value="2">2x</option>
       </select>
     </div>
-    <div id="tableProgress" class="single-card-progress toolbar-counts" style="display:none;"></div>
+    <div id="tableProgress" class="single-card-progress toolbar-counts" hidden></div>
     <div id="singleCardProgress" class="single-card-progress toolbar-counts" hidden></div>
   </div>
   </div>
@@ -5128,7 +5128,7 @@ function paintWatchSound(state) {
   const cap = document.querySelector("#watchPop .w-capline"), hidden = watch.prefs.cabin && cap && !cap.classList.contains("reveal") && !watchVi() && !watch.frontClip;
   const L = watch.lines, r = L[watch.at], next = L[watch.at + 1];
   let p = hidden ? speechProgress() : null;
-  if (p != null || state === 1) document.documentElement.classList.add("zap-spent");
+  if ((p != null || state === 1) && !document.documentElement.classList.contains("zap-spent")) document.documentElement.classList.add("zap-spent");
   if (watch.waitSince && (hidden ? p != null : state === 1)) watch.waitSince = 0;
   const wait = !!watch.waitSince || !hidden && state === 3;
   if (watch.wantPlay && watch.waitSince && !hidden && state !== 1 && state !== 3 && performance.now() - watch.waitSince > 600 && performance.now() - (watch.kickAt || 0) > 600) {
@@ -6487,8 +6487,9 @@ if (window.ResizeObserver) {
 
 window.addEventListener("resize", snapFocusSoon);
 
-new MutationObserver(snapFocusSoon).observe(document.documentElement, {
+new MutationObserver(records => records.some(r => r.oldValue !== r.target.className) && snapFocusSoon()).observe(document.documentElement, {
   attributes: true,
+  attributeOldValue: true,
   attributeFilter: [ "class" ]
 });
 
@@ -7461,17 +7462,24 @@ function mediaPlayerReady() {
   return !!ytPlayer && ytReady && !ytHasError && typeof ytPlayer.getCurrentTime === "function";
 }
 
+function setText(el, v) {
+  if (el && el.textContent !== v) el.textContent = v;
+}
+
 function updateMediaBar() {
+  if (document.hidden) return;
+  const seek = document.getElementById("mbSeek");
   if (!ytHasVideo && !pendingVideoId) {
-    document.getElementById("mbCur").textContent = document.getElementById("mbDur").textContent = formatTime(0);
-    if (!mbSeeking) document.getElementById("mbSeek").value = 0;
+    setText(document.getElementById("mbCur"), formatTime(0));
+    setText(document.getElementById("mbDur"), formatTime(0));
+    if (!mbSeeking && seek.value !== "0") seek.value = 0;
     return;
   }
   if (!mediaPlayerReady() || mediaBox().style.display !== "flex") return;
   const cur = ytPlayer.getCurrentTime() || 0, dur = ytPlayer.getDuration() || 0;
-  document.getElementById("mbCur").textContent = formatTime(cur);
-  document.getElementById("mbDur").textContent = formatTime(dur);
-  if (!mbSeeking) document.getElementById("mbSeek").value = dur ? Math.round(cur / dur * 1e3) : 0;
+  setText(document.getElementById("mbCur"), formatTime(cur));
+  setText(document.getElementById("mbDur"), formatTime(dur));
+  if (!mbSeeking) seek.value = dur ? Math.round(cur / dur * 1e3) : 0;
 }
 
 setInterval(updateMediaBar, 500);
@@ -11314,7 +11322,7 @@ function renderStudy() {
     document.getElementById("viewStudy").classList.remove("focus-study");
     toolbar.style.display = "none";
     table.style.display = "none";
-    document.getElementById("tableProgress").style.display = "none";
+    document.getElementById("tableProgress").hidden = true;
     showSingleCard(false);
     hideSessionCompletePanel();
     if (currentView !== "add") placeAddForm("lesson");
@@ -11332,7 +11340,7 @@ function renderStudy() {
     if (!focus) {
       mixFocusId = null;
       table.style.display = "none";
-      document.getElementById("tableProgress").style.display = "none";
+      document.getElementById("tableProgress").hidden = true;
       showSingleCard(false);
       refreshBadges();
       showSessionCompletePanel();
@@ -11357,7 +11365,7 @@ function renderStudy() {
     const progress = document.getElementById("tableProgress");
     const mode = countMode(rows);
     const counts = !caughtUp && modeScopeRows(mode).length > 0;
-    progress.style.display = counts ? "" : "none";
+    progress.hidden = !counts;
     progress.innerHTML = counts ? (n => badgesHtml(n.new, n.due, n.done, { new: n.new > 0, due: n.due > 0, done: n.done > 0 }))(readyCounts(dueRows(mode), r => srsOf(r, mode))) : "";
   }
   const visibleRows = getVisibleRows();
@@ -16334,7 +16342,11 @@ function qMirrorSync(el) {
 }, true));
 
 setInterval(() => {
+  if (document.hidden) return;
   document.querySelectorAll(Q_BOXES).forEach(el => {
+    const on = !!el.offsetParent;
+    if (!on && el.qOff) return;
+    el.qOff = !on;
     const sig = (el.tagName === "TEXTAREA" ? el.value : el.innerHTML) + "|" + el.offsetWidth + "x" + el.offsetHeight + "|" + !!el.offsetParent;
     if (el.qSig === sig) return;
     el.qSig = sig;
@@ -16353,17 +16365,24 @@ function preloadCardDict(row) {
   dictLoad(dictUrlFor(text, row));
 }
 
+const dictInView = new Set;
+
+let dictSettle = 0;
+
 const dictPreloadObserver = new IntersectionObserver(entries => {
-  entries.forEach(entry => {
-    if (!entry.isIntersecting) return;
-    dictPreloadObserver.unobserve(entry.target);
-    const row = rows.find(r => r.id === Number(entry.target.dataset.id));
-    const shown = entry.target.id === "singleCardBody" ? currentCardRows() : [];
-    const near = shown.length ? shown.concat(singleCardQueue().filter(r => !shown.includes(r)).slice(0, shown.length)) : [ row ];
-    near.forEach(preloadCardDict);
-  });
-}, {
-  rootMargin: "400px 0px"
+  entries.forEach(entry => entry.isIntersecting ? dictInView.add(entry.target) : dictInView.delete(entry.target));
+  clearTimeout(dictSettle);
+  dictSettle = setTimeout(() => {
+    const seen = [ ...dictInView ].filter(el => el.isConnected).sort((x, y) => x.compareDocumentPosition(y) & 4 ? -1 : 1).slice(0, 6);
+    dictInView.clear();
+    seen.forEach(el => {
+      dictPreloadObserver.unobserve(el);
+      const row = rows.find(r => r.id === Number(el.dataset.id));
+      const shown = el.id === "singleCardBody" ? currentCardRows() : [];
+      const near = shown.length ? shown.concat(singleCardQueue().filter(r => !shown.includes(r)).slice(0, shown.length)) : [ row ];
+      near.forEach(preloadCardDict);
+    });
+  }, 500);
 });
 
 const dictFrames = new Map;
@@ -17714,7 +17733,7 @@ function updateGroupUI() {
     stopTts();
   }
   if (groupState) {
-    tableProgress.style.display = "none";
+    tableProgress.hidden = true;
     tableProgress.innerHTML = "";
   }
   applyColumnLayout();

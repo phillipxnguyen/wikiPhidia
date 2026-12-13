@@ -769,6 +769,7 @@ Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`,
 |---|---|---|
 | DICTLOAD-1 | `7b097cc` | Trang từ điển của thẻ đang hiện và thẻ kế tiếp (Lessons, flashcard, theater) tải sẵn trong ô sửa ẩn, đúng kích thước; mở ô sửa dùng lại trang đã tải, không tải lại |
 | DICTLOAD-2 | `8d03895` | Từ điển (tải trước và trong ô sửa) nhận mọi câu đang hiện trên thẻ + ghi chú cùng ngôn ngữ |
+| DICTLOAD-3 | (this commit) | Bảng: chỉ tải trước từ điển của các hàng đang thấy khi ngừng cuộn (tối đa 6), không tải hàng loạt lúc cuộn |
 
 Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay`, `preloadCardDict`, `preloadVocabDict`, `rowDictText`, `dictPreloadObserver`.
 
@@ -994,6 +995,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-54 | `2061b96` | Dây cháy chậm của bom tự huỷ trở lại màu xanh (màu chủ đạo của app) |
 | LAYOUT-55 | `9cef38c` | Dây cháy của bom ở thư mục sidebar thật sự xanh (trước bị một quy tắc khác đè thành xám), đoạn đã qua nhạt đi |
 | LAYOUT-56 | `e4654b7` | Máy cảm ứng (điện thoại, iPad) luôn dùng giao diện điện thoại ở cả app, dọc hay ngang như nhau: sidebar dạng ngăn kéo, thanh dưới, popup từ, Today/Library một cột; máy tính giữ giao diện máy tính từ 821px |
+| LAYOUT-57 | (this commit) | Tối ưu tốc độ: bỏ selector [style*=none] trong :has (mỗi lần đổi style tính lại cả trang ~15 ms → 0,04 ms; theater đang phát nhẹ hơn ~10 lần), không ghi DOM khi đứng yên (thanh media, zap-spent, snapFocus), poll ô sửa bỏ qua khi ẩn |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
