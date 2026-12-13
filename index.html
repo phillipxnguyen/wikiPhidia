@@ -8821,12 +8821,7 @@ function soundGesture(e) {
       if (st !== 1 && st !== 3) watch.player.playVideo();
     } catch (err) {}
   }
-  if (!speechUnlocked && !speechSynthesis.speaking && !speechSynthesis.pending) {
-    speechUnlocked = true;
-    const hush = new SpeechSynthesisUtterance(" ");
-    hush.volume = 0;
-    speechSynthesis.speak(hush);
-  }
+  unlockSpeech();
   if (!soundBlocked) return;
   soundBlocked = false;
   if (e.target.closest && e.target.closest("#btnPlaySequence, #vocabSpeak, .loop-time")) return;
@@ -8836,6 +8831,31 @@ function soundGesture(e) {
 }
 
 [ "pointerup", "keydown" ].forEach(t => addEventListener(t, soundGesture, true));
+
+function unlockSpeech() {
+  if (speechUnlocked || speechSynthesis.speaking || speechSynthesis.pending) return;
+  const hush = new SpeechSynthesisUtterance(".");
+  hush.volume = 0;
+  hush.rate = 2;
+  hush.onstart = hush.onend = () => speechUnlocked = true;
+  speechSynthesis.speak(hush);
+}
+
+[ "touchend", "click" ].forEach(t => addEventListener(t, () => {
+  unlockVoiceEls();
+  unlockSpeech();
+}, true));
+
+function kickWantedVideo() {
+  const p = watch && watch.player && watch.wantPlay && watch.waitSince ? watch.player : !watch && ytPlayer && ytReady && ytHasVideo && !ttsPlaying && (loopingRowId !== null || isSequencePlaying) && !soundHeard ? ytPlayer : null;
+  if (!p) return;
+  try {
+    const st = p.getPlayerState();
+    if (st !== 1 && st !== 3) p.playVideo();
+  } catch (err) {}
+}
+
+[ "touchend", "click" ].forEach(t => document.addEventListener(t, kickWantedVideo));
 
 function watchStall() {
   clearTimeout(stallTimer);
