@@ -376,6 +376,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-267 | `92b206b` | Theater: mọi phím (Good/Again/E/Delete/⌘C…) chỉ tác dụng lên câu đang học, không theo chuột; xoá chạy hết hiệu ứng rồi mới sang câu sau, danh sách đứng yên; import YouTube bỏ mẩu sub thừa ("Yang,", ".") khỏi notes, dọn 1 lần cho bài cũ |
 | THEATER-268 | `b64abb6` | Phụ đề: bản dịch luôn nằm trong hộp riêng, cách câu 8px, ở cả Interpreter lẫn YouTube, máy tính và điện thoại (YouTube trên máy tính trước gộp chung một hộp) |
 | THEATER-269 | `edf2294` | Import YouTube kèm phụ đề thứ hai: câu dịch trùm hai dòng được chia ở dấu phẩy/chấm gần chỗ chuyển dòng (không cắt giữa cụm), dòng sau không còn trống trong khi dòng trước ôm cả hai |
+| THEATER-270 | (this commit) | Điện thoại xoay ngang: video bên trái, phụ đề bên phải, nút nằm đáy video nên hiện đủ; thanh phụ đề (câu, dịch, pinyin) rộng cố định bằng vùng phụ đề (tối đa 900px) ở máy tính và điện thoại, không co giãn theo chữ |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -1148,6 +1149,7 @@ Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 | RING-20 | `354c04c` | Điện giật trên nút âm thanh giữ tới khi tiếng thật sự phát (bỏ hẹn giờ 6–8 giây); giọng đọc bị trình duyệt nuốt thì thử lại mỗi 3 giây, xen kẽ giọng khác, tới khi phát được; video theater chưa chạy thì nhắc phát lại mỗi 0,6 giây |
 | RING-21 | `3585ec5` | Đọc to chạy được ở mọi trình duyệt: giọng online của Google chỉ dùng trên Chrome, của Microsoft chỉ trên Edge (Cốc Cốc, Brave… dùng giọng có sẵn của máy); giọng lỗi một lần thì không chọn lại; thiếu giọng cho ngôn ngữ thì báo một lần |
 | RING-22 | `479cbeb` | Giọng online (Youdao/Google) đọc thay khi giọng trình duyệt lỗi, im hoặc kết thúc ngay (Cốc Cốc); công tắc ⚙️ Online voice |
+| RING-23 | (this commit) | Video bài mới (chuyển bài, task) còn đang tải: nút âm thanh và pill của câu hiện tia sét chờ, video sẵn sàng thì phát đúng câu đã bấm (trước phát cả bài); bấm lại để huỷ; nếu YouTube không báo CUED thì 5 giây sau vẫn phát; theater mở khi API YouTube chưa tải thì tạo player khi tải xong |
 
 Hàm chính: `paintRing`, `dropRing`, `setDash`.
 
