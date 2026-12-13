@@ -383,7 +383,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-274 | `502ec7a` | Pinyin trên từ được tô (xanh lá/xanh dương) trong phụ đề và danh sách dòng của theater cùng màu với từ đó |
 | THEATER-275 | `641cd1a` | Phụ đề YouTube trên máy tính cũng để nghĩa lên trên như Interpreter (một kiểu duy nhất); đổi Interpreter ↔ YouTube dừng hẳn tiếng, không tự phát; xong bài (All caught up) bấm màn hình không phát gì nữa; chữ đọc chính tả bằng cỡ dòng nghĩa |
 | THEATER-276 | `6c146c7` | Đổi Normal ↔ Advanced: dừng tiếng, không tự đọc/phát, nhảy tới thẻ đầu hàng đợi riêng của mức đó; trong task các dòng của task được học thành các đoạn của Advanced |
-| THEATER-277 | (this commit) | Phụ đề không khung: chữ trắng viền đen, nghĩa nhỏ trên, câu to dưới; chữ đọc chính tả nằm dưới video (máy tính); Normal = đoạn 5 s (Advanced 10 s); bài tiếng Nhật hiện cách đọc kana (あ) thay pinyin; import YouTube dịch thêm sang Trung/Nhật/Hàn |
+| THEATER-277 | `8f8f873` | Phụ đề không khung: chữ trắng viền đen, nghĩa nhỏ trên, câu to dưới; chữ đọc chính tả nằm dưới video (máy tính); Normal = đoạn 5 s (Advanced 10 s); bài tiếng Nhật hiện cách đọc kana (あ) thay pinyin; import YouTube dịch thêm sang Trung/Nhật/Hàn |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
