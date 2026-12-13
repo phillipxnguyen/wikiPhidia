@@ -374,6 +374,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-265 | `2ce5583` | Sub luôn cách mép video 8 px (bằng khoảng giữa các ô sub) khi kéo sát trên/dưới; kéo không còn nhảy lúc bắt đầu; điện thoại kéo trong vùng dưới video, không bị khuất sau video. Auto ở cờ bài YouTube mới hiện cờ đoán được thay vì quả địa cầu |
 | THEATER-266 | `563a13c` | Câu cuối của bài (khi chỉ import một phần video) dừng ở cuối câu thay vì phát mãi, ▶ phát lại câu đó; xong bài vẫn giữ thanh công cụ (chọn mode, 🌐…) ở Lessons và Vocabulary; ⏳/🎉 căn giữa đều trên dưới |
 | THEATER-267 | `92b206b` | Theater: mọi phím (Good/Again/E/Delete/⌘C…) chỉ tác dụng lên câu đang học, không theo chuột; xoá chạy hết hiệu ứng rồi mới sang câu sau, danh sách đứng yên; import YouTube bỏ mẩu sub thừa ("Yang,", ".") khỏi notes, dọn 1 lần cho bài cũ |
+| THEATER-268 | (this commit) | Phụ đề: bản dịch luôn nằm trong hộp riêng, cách câu 8px, ở cả Interpreter lẫn YouTube, máy tính và điện thoại (YouTube trên máy tính trước gộp chung một hộp) |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -1302,6 +1303,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-148 | `764a00f` | Mọi khoảng cách giữa các phần trong popup từ và mọi editor (thẻ Lessons, thẻ định nghĩa/ví dụ Vocabulary, ô ＋) là 10px đo trên chữ (popup trước 8px, editor 16px); luật 7.2 đổi theo |
 | LOOKUP-149 | `1e4237e` | Pinyin trong ô câu (popup và editor) cách câu 10px tính từ chân chữ pinyin (trước 12,5px) |
 | LOOKUP-150 | `488db2f` | Popup tra từ: từ (tiêu đề) cách phần dưới 16px để không dính sát; dòng gõ nghĩa cách hàng pill dưới 10px tính từ chữ (trước 17px) |
+| LOOKUP-151 | (this commit) | Từ lồng trong cụm (desolate trong project desolate): chỗ chữ thuộc cả hai cho từ ngắn, phần còn lại cho cụm, khi trỏ chuột và khi bấm, ở Lessons và Vocabulary |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
