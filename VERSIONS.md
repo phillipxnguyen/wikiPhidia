@@ -377,6 +377,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-268 | `b64abb6` | Phụ đề: bản dịch luôn nằm trong hộp riêng, cách câu 8px, ở cả Interpreter lẫn YouTube, máy tính và điện thoại (YouTube trên máy tính trước gộp chung một hộp) |
 | THEATER-269 | `edf2294` | Import YouTube kèm phụ đề thứ hai: câu dịch trùm hai dòng được chia ở dấu phẩy/chấm gần chỗ chuyển dòng (không cắt giữa cụm), dòng sau không còn trống trong khi dòng trước ôm cả hai |
 | THEATER-270 | `7d6e9ba` | Điện thoại xoay ngang: video bên trái, phụ đề bên phải, nút nằm đáy video nên hiện đủ; thanh phụ đề (câu, dịch, pinyin) rộng cố định bằng vùng phụ đề (tối đa 900px) ở máy tính và điện thoại, không co giãn theo chữ |
+| THEATER-271 | (this commit) | Điện thoại: phụ đề (câu, dịch, pinyin, chữ camera) nằm ngay dưới video, cách 16px, không bị đẩy xuống đáy màn hình; xoay ngang thì nằm giữa theo chiều cao video |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
