@@ -375,7 +375,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-266 | `563a13c` | Câu cuối của bài (khi chỉ import một phần video) dừng ở cuối câu thay vì phát mãi, ▶ phát lại câu đó; xong bài vẫn giữ thanh công cụ (chọn mode, 🌐…) ở Lessons và Vocabulary; ⏳/🎉 căn giữa đều trên dưới |
 | THEATER-267 | `92b206b` | Theater: mọi phím (Good/Again/E/Delete/⌘C…) chỉ tác dụng lên câu đang học, không theo chuột; xoá chạy hết hiệu ứng rồi mới sang câu sau, danh sách đứng yên; import YouTube bỏ mẩu sub thừa ("Yang,", ".") khỏi notes, dọn 1 lần cho bài cũ |
 | THEATER-268 | `b64abb6` | Phụ đề: bản dịch luôn nằm trong hộp riêng, cách câu 8px, ở cả Interpreter lẫn YouTube, máy tính và điện thoại (YouTube trên máy tính trước gộp chung một hộp) |
-| THEATER-269 | (this commit) | Import YouTube kèm phụ đề thứ hai: câu dịch trùm hai dòng được chia ở dấu phẩy/chấm gần chỗ chuyển dòng (không cắt giữa cụm), dòng sau không còn trống trong khi dòng trước ôm cả hai |
+| THEATER-269 | `edf2294` | Import YouTube kèm phụ đề thứ hai: câu dịch trùm hai dòng được chia ở dấu phẩy/chấm gần chỗ chuyển dòng (không cắt giữa cụm), dòng sau không còn trống trong khi dòng trước ôm cả hai |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
