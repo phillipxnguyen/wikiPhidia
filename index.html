@@ -2117,6 +2117,12 @@ window.onYouTubeIframeAPIReady = function(){
   @media (hover:hover){.od-term:hover{color:var(--accent);border-color:var(--accent);}}
   .od-term[contenteditable="true"]{cursor:text;outline:none;}
   .od-ex{display:flex;flex-direction:column;gap:6px;}
+  .od-sub p:has(> .od-sub-p){display:grid;grid-template-columns:auto minmax(0, 1fr);column-gap:10px;align-items:baseline;}
+  .od-sub p > .od-sub-p{grid-row:1;justify-self:start;}
+  .od-sub p > :is(.od-sub-t, .od-sub-m){grid-column:2;}
+  .od-sub .od-sub-t{display:block;outline:none;}
+  .od-sub .od-sub-m{outline:none;}
+  .od-sub .od-sub-m:empty::before{content:attr(data-placeholder);color:var(--placeholder);}
   .od-ex p{margin:0;font-size:18px;line-height:26px;color:var(--text);}
   .od-ex mark{padding:0 2px;border-radius:4px;background:var(--word-mark);color:inherit;font-weight:700;}
   @media (prefers-reduced-motion: reduce){.od-card, .od-add{animation:none;transition:none;}}
@@ -15106,7 +15112,9 @@ function ownDictCardHtml(lang, w, ctx) {
   const one = own || seen[0] || pool[0] || dictSrcSentences(lang, w)[0] || "";
   const oneTr = !one ? "" : own && row.time != null && oneLine(row.q || "") === oneLine(own) ? lineTr(row) : machineTr(one) || machineTr(oneLine(one));
   if (one && !oneTr && navigator.onLine) mtFetch([ one ]).then(got => got && ownDictFloat && ownDictFloat.dataset.w === w && paintOwnDictFloat());
-  const exHtml = one ? `<div class="od-ex" data-was="${escapeAttr(one)}" data-tr="${escapeAttr(oneTr)}"><p><span class="od-ex-s" contenteditable="true" spellcheck="false" aria-label="The sentence">${vocabSentenceHtml(one, w, row).replace(/<span class="py-line"/g, '<span class="py-line" contenteditable="false"')}</span><span class="od-ex-tr" contenteditable="true" spellcheck="false" data-placeholder="Translation" aria-label="Its translation">${escapeHtml(oneTr)}</span></p></div>` : "";
+  const sub = ctx && ctx.sub && ctx.sub.sub, subMt = sub ? sub.mt || (sub.kind === "ex" ? sub.tr || "" : "") : "";
+  const subHtml = sub ? `<div class="od-ex od-sub"><p>${sub.kind === "def" && sub.p ? `<span class="ed-sub-pos od-sub-p" contenteditable="false">${escapeHtml(sub.p)}</span>` : ""}<span class="od-sub-t" contenteditable="true" spellcheck="false" aria-label="${sub.kind === "def" ? "The definition" : "The example"}">${escapeHtml(sub.t)}</span><span class="od-ex-tr od-sub-m" contenteditable="true" spellcheck="false" data-placeholder="${escapeAttr(subMt || "Its meaning")}" aria-label="Its meaning">${escapeHtml(sub.m || "")}</span></p></div>` : "";
+  const exHtml = sub ? subHtml : one ? `<div class="od-ex" data-was="${escapeAttr(one)}" data-tr="${escapeAttr(oneTr)}"><p><span class="od-ex-s" contenteditable="true" spellcheck="false" aria-label="The sentence">${vocabSentenceHtml(one, w, row).replace(/<span class="py-line"/g, '<span class="py-line" contenteditable="false"')}</span><span class="od-ex-tr" contenteditable="true" spellcheck="false" data-placeholder="Translation" aria-label="Its translation">${escapeHtml(oneTr)}</span></p></div>` : "";
   const say = `<button type="button" class="od-say" data-say="${escapeAttr(w)}" aria-label="Listen" title="Listen">${OD_SPEAK}</button>`;
   const top = odLong(w) ? `${act}<div class="od-word">${say}<b>${escapeHtml(w)}</b></div>` : `<div class="od-word${/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(w) ? " cjk" : ""}"><b>${escapeHtml(w)}</b></div><div class="od-right">${levelHtml(lang, w)}${say}${act}</div>`;
   return `<article class="od-card${odLong(w) ? " od-long" : ""}" data-w="${escapeAttr(w)}"><header class="od-top">${top}</header>${py ? `<div class="od-py">${py}</div>` : ""}<div class="od-body">${chips}</div>${exHtml}</article>`;
@@ -15298,11 +15306,18 @@ function paintOwnDictFloat() {
   }
   const w = pop.dataset.w, have = pop.dataset.mode === "have", found = have ? ownDictFindWord(w) : null;
   const was = pop.querySelector(".od-mean-in"), typed = was && was.dataset.dirty ? was.value : null, focused = was && document.activeElement === was, lensFocused = !!document.activeElement && !!document.activeElement.closest && !!document.activeElement.closest(".od-float .od-lens-in"), lensOpen = !!pop.querySelector(".od-lensrow.typing");
-  const wasNotes = pop.querySelector(".od-notes"), typedNotes = wasNotes && wasNotes.dataset.dirty ? wasNotes.innerHTML : null, wasEx = pop.querySelector(".od-ex[data-dirty]"), keepEx = wasEx && [ wasEx.dataset.was, wasEx.querySelector(".od-ex-s").innerHTML, wasEx.querySelector(".od-ex-tr").innerHTML, wasEx.dataset.tr ];
+  const wasNotes = pop.querySelector(".od-notes"), typedNotes = wasNotes && wasNotes.dataset.dirty ? wasNotes.innerHTML : null, wasEx = pop.querySelector(".od-ex[data-dirty]:not(.od-sub)"), keepEx = wasEx && [ wasEx.dataset.was, wasEx.querySelector(".od-ex-s").innerHTML, wasEx.querySelector(".od-ex-tr").innerHTML, wasEx.dataset.tr ];
   const item = found && found.item, noted = item ? noteSentence(item) : null, oldNotes = item ? noted ? noted.rest : wordNotesOf(item) : "";
   pop.notedLine = noted ? noted.lineHtml : "";
   const entry = ownDictEntry(shown.lang, w);
+  const wasSub = pop.querySelector(".od-sub[data-dirty]"), keepSub = wasSub && [ wasSub.querySelector(".od-sub-t").innerHTML, wasSub.querySelector(".od-sub-m").innerHTML ];
   pop.innerHTML = ownDictCardHtml(shown.lang, w, shown);
+  const subBox = keepSub && pop.querySelector(".od-sub");
+  if (subBox) {
+    subBox.querySelector(".od-sub-t").innerHTML = keepSub[0];
+    subBox.querySelector(".od-sub-m").innerHTML = keepSub[1];
+    subBox.dataset.dirty = "1";
+  }
   const ex = keepEx && pop.querySelector(".od-ex");
   if (ex && ex.dataset.was === keepEx[0]) {
     ex.querySelector(".od-ex-s").innerHTML = keepEx[1];
@@ -15416,7 +15431,16 @@ function openOwnDictFloat(el, mode, word, ctx) {
   if (!dictSrcOf(shown.lang, w)) dictSrcFetch(shown.lang, w).then(r => r && ownDictFloat === pop && paintOwnDictFloat());
 }
 
+function odSubSave(pop) {
+  const box = pop && pop.querySelector(".od-sub[data-dirty]"), item = box && pop.ctx && pop.ctx.sub;
+  if (!item) return;
+  box.removeAttribute("data-dirty");
+  saveSubEdit(item, typedText(box.querySelector(".od-sub-t")), typedText(box.querySelector(".od-sub-m")), item.sub.n || "");
+  if (appMode === "vocab") setTimeout(renderVocab, 0);
+}
+
 function odExSave(pop) {
+  odSubSave(pop);
   const ex = pop && pop.querySelector(".od-ex[data-dirty]"), sEl = ex && ex.querySelector(".od-ex-s"), tEl = ex && ex.querySelector(".od-ex-tr");
   if (!sEl || !tEl) return false;
   const was = ex.dataset.was, next = typedText(sEl).replace(/\s+/g, " ").trim(), tr = typedText(tEl).replace(/\s+/g, " ").trim();
@@ -15542,11 +15566,12 @@ function openPhraseFloat(rect, text, row, onAdd) {
   }, true);
 }
 
-function editOwnWord(row, item, rect) {
+function editOwnWord(row, item, rect, sub) {
   hideTooltip();
   openWordFloat(rect, item.term, {
     lang: detectLang(item.term).split("-")[0],
     row: row,
+    sub: sub || null,
     onAdd: (term, meaning) => addVocabToRow(row, term, meaning)
   });
 }
@@ -15641,11 +15666,11 @@ function editMeaningPill(chip, e) {
 }
 
 document.addEventListener("keydown", e => {
-  if (!e.target.closest || !e.target.closest(".od-mean-in, .od-notes, .od-word b, .od-ex-s, .od-ex-tr")) return;
+  if (!e.target.closest || !e.target.closest(".od-mean-in, .od-notes, .od-word b, .od-ex-s, .od-ex-tr, .od-sub-t")) return;
   e.stopPropagation();
   if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
   e.preventDefault();
-  if (e.target.closest(".od-ex-s, .od-ex-tr")) {
+  if (e.target.closest(".od-ex-s, .od-ex-tr, .od-sub-t")) {
     odExSave(ownDictFloat);
     return closeOwnDictFloat();
   }
@@ -31845,16 +31870,18 @@ document.addEventListener("click", e => {
 
 
 
-function openWordCard(item, inList) {
-  const row = inList && document.querySelector(`#vocabList .vocab-list-row[data-key="${CSS.escape(item.key)}"]`), spot = row ? row.querySelector(".vocab-list-term") || row : document.querySelector("#vocabCard .cloze-head .cloze-main") || document.querySelector("#vocabCard .vocab-back-main") || document.getElementById("vocabCard");
+function openWordCard(item, inList, sub) {
+  const row = inList && document.querySelector(`#vocabList .vocab-list-row[data-key="${CSS.escape((sub || item).key)}"]`), spot = row ? row.querySelector(".vocab-list-term") || row : document.querySelector("#vocabCard .cloze-head .cloze-main") || document.querySelector("#vocabCard .vocab-back-main") || document.getElementById("vocabCard");
   if (!holdPlayback()) stopVocabSound();
-  editOwnWord(item.card, item, spot ? spot.getBoundingClientRect() : new DOMRect(Math.round(innerWidth / 2), 96, 0, 0));
+  editOwnWord(item.card, item, spot ? spot.getBoundingClientRect() : new DOMRect(Math.round(innerWidth / 2), 96, 0, 0), sub);
 }
 
 function openVocabEditor(key, inList) {
   if (key && key.startsWith("g:")) key = key.slice(2);
   const word = key && lessonVocabItems(vocabSource()).find(i => i.key === key);
   if (word && word.card && !word.sub) return openWordCard(word, inList);
+  const parent = word && word.sub && subParentItem(word);
+  if (parent && parent.card) return openWordCard(parent, inList, word);
   commitVocabEdit();
   if (!holdPlayback()) stopVocabSound();
   vocabEditingKey = key;
