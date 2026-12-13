@@ -4388,16 +4388,20 @@ function listTr(r) {
   return r.time == null || hasAnswer(r) ? "" : lineTr(r);
 }
 
+function trIn(text, tl) {
+  return !tl || detectLang(text || "").split("-")[0] === tl.split("-")[0];
+}
+
 function lineTr(r) {
   if (!r || r.time == null) return "";
   const own = hasAnswer(r) ? oneLine(plainTextOf(r.aHtml || escapeHtml(r.a || ""), "\n")).trim() : "";
-  return own || lineMt(r);
+  return own && trIn(own, trTarget()) ? own : lineMt(r);
 }
 
 function lineMt(r) {
   if (!r || r.time == null) return "";
   const tl = viTrLang(), src = oneLine(r.q || ""), note = watchTranslation(r);
-  if (!tl) return note || rowMt(r);
+  if (!tl) return (note && trIn(note, trTarget()) ? note : "") || rowMt(r);
   if (viSame(tl, src)) return "";
   return (note && detectLang(note).split("-")[0] === tl.split("-")[0] ? note : "") || viTrOf(tl, src);
 }
@@ -12692,7 +12696,20 @@ function rowSoundLang(row) {
   return row.time == null ? rowTextLang(row) : langCode(row.q);
 }
 
+function settleTrLang() {
+  const l = currentLessonId && !isVirtualLesson() && library.find(x => x.id === currentLessonId);
+  if (!l || VI_TR_LANGS.includes(l.trLang) || lessonOwnLang() === "vi") return;
+  const n = {};
+  rows.filter(r => r.time != null && hasAnswer(r)).forEach(r => {
+    const c = detectLang(oneLine(r.a || "")).split("-")[0], k = c === "zh" ? "zh-CN" : c;
+    n[k] = (n[k] || 0) + 1;
+  });
+  const top = Object.keys(n).sort((x, y) => n[y] - n[x])[0];
+  if (top && VI_TR_LANGS.includes(top) && top !== lessonOwnLang()) l.trLang = top;
+}
+
 function settleLessonFlag() {
+  settleTrLang();
   if (studyLang !== "auto" || !currentLessonId || isVirtualLesson() || !rows.length) return;
   const l = autoDetectLangs(rows.map(r => r.q).filter(Boolean))[0];
   if (!LANG_COUNTRY[l]) return;
