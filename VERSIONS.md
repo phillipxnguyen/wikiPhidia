@@ -382,6 +382,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-273 | `c7264c5` | Điện thoại và iPad: nút sound trở lại thanh trên cạnh 1x như máy tính, bấm để nghe lại mặt trước (bản dịch khi câu còn ẩn, câu trong video khi đã hiện); thanh trên xếp cờ · số đếm · sound + 1x không đè nhau từ 320px |
 | THEATER-274 | `502ec7a` | Pinyin trên từ được tô (xanh lá/xanh dương) trong phụ đề và danh sách dòng của theater cùng màu với từ đó |
 | THEATER-275 | `641cd1a` | Phụ đề YouTube trên máy tính cũng để nghĩa lên trên như Interpreter (một kiểu duy nhất); đổi Interpreter ↔ YouTube dừng hẳn tiếng, không tự phát; xong bài (All caught up) bấm màn hình không phát gì nữa; chữ đọc chính tả bằng cỡ dòng nghĩa |
+| THEATER-276 | (this commit) | Đổi Normal ↔ Advanced: dừng tiếng, không tự đọc/phát, nhảy tới thẻ đầu hàng đợi riêng của mức đó; trong task các dòng của task được học thành các đoạn của Advanced |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -1130,6 +1131,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-47 | `f915b1e` | Xoá bài: thư mục ở sidebar loé sáng, co lại rồi nổ tung thành tia lửa với vòng sóng, đồng thời toàn bộ nội dung bài bên phải tan thành bụi; thêm bài (＋ New lesson, YouTube, mở file): bài mới bật ra kèm chớp sáng, vòng sóng và mưa tia sáng |
 | MOVE-48 | `90415ae` | Hiệu ứng xoá/thêm bài bỏ vòng sóng vàng, thay bằng mảnh vỡ xoay tròn cùng tia lửa |
 | MOVE-49 | `5e6c45b` | Tạo bài mới (＋, YouTube, mở file) có hiệu ứng cả bên phải: nội dung bài bật lên kèm chớp sáng và pháo tia lửa từ tên bài, như khi xoá |
+| MOVE-50 | (this commit) | Hiệu ứng bài mới chỉ nổ khi bài thật sự có thẻ/từ (không nổ khi mới bấm ＋); nội dung bên phải chỉ chớp sáng, không trồi từ dưới lên |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 

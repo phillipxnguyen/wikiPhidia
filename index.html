@@ -21084,6 +21084,8 @@ function foldJoinDupes(cards, ser) {
 }
 
 function joinLessonLines(sec) {
+  stopAllSound();
+  const partsOf = c => c.src && c.src.length ? c.src.map(x => x.uid) : [ c.uid ], heldParts = taskRun && taskRun.theater && taskRun.theaterIds ? new Set(rows.filter(r => taskRun.theaterIds.has(r.uid)).flatMap(partsOf)) : null;
   rows = foldJoinDupes(rows, serializeCard);
   let list = rows.flatMap(r => r.time != null ? splitJoinedCard(r).map(c => {
     if (r.srcLessonId) c.srcLessonId = r.srcLessonId;
@@ -21128,6 +21130,7 @@ function joinLessonLines(sec) {
   rows = list;
   heldLines = nextHeld;
   joinLevel = sec;
+  if (heldParts) taskRun.theaterIds = new Set(rows.filter(r => r.time != null && partsOf(r).some(u => heldParts.has(u))).map(r => r.uid));
   vocabLookupChecked = false;
   scheduleAutoSave();
   if (watch) {
@@ -21146,7 +21149,8 @@ function joinLessonLines(sec) {
     watch.lines.forEach((r, i) => {
       if (r.time <= t) at = i;
     });
-    watchSeek(at);
+    const ni = watch.queue && watch.queue.length ? watch.lines.findIndex(x => x.id === watch.queue[0]) : -1;
+    watchSeek(ni >= 0 ? ni : at, false, true);
   }
 }
 
@@ -21393,9 +21397,15 @@ function effectsRunning() {
   return document.getAnimations().some(a => a.playState === "running" && a.effect && a.effect.getTiming().iterations !== Infinity);
 }
 
+let freshLessonId = null;
+
 function scheduleAutoSave() {
   vocabItemsMemo = null;
   if (!currentLessonId || tabPaused) return;
+  if (freshLessonId && freshLessonId === currentLessonId && (rows.length || vocabExtras)) {
+    freshLessonId = null;
+    setTimeout(() => requestAnimationFrame(lessonBoomIn), 60);
+  }
   clearTimeout(autoSaveDebounceTimer);
   autoSaveDebounceTimer = setTimeout(() => {
     const t = autoSaveDebounceTimer, from = Date.now(), idle = window.requestIdleCallback || (f => setTimeout(f, 0));
@@ -21801,7 +21811,7 @@ async function createLesson() {
   openLesson(lesson);
   showView("study");
   focusLessonName();
-  requestAnimationFrame(lessonBoomIn);
+  freshLessonId = lesson.id;
 }
 
 function fairyTarget() {
@@ -22468,9 +22478,9 @@ function lessonBoomMain() {
   const inner = document.querySelector(".main-inner"), head = document.getElementById("lessonName");
   if (!inner || reducedMotion() || !onScreenBox(inner)) return;
   lessonBoom((onScreenBox(head) ? head : inner).getBoundingClientRect(), false);
-  inner.animate([ { opacity: 0, transform: "translateY(32px) scale(.94)", filter: "brightness(2)" }, { opacity: 1, transform: "translateY(-6px) scale(1.02)", filter: "brightness(1.4)", offset: .6 }, { opacity: 1, transform: "none", filter: "none" } ], {
-    duration: 680,
-    easing: "cubic-bezier(.2,.9,.3,1.15)"
+  inner.animate([ { opacity: .35, filter: "brightness(1.8)" }, { opacity: 1, filter: "brightness(1.35)", offset: .4 }, { opacity: 1, filter: "none" } ], {
+    duration: 700,
+    easing: "ease-out"
   });
 }
 
