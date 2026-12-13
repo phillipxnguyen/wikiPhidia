@@ -1056,7 +1056,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-73 | `2f56e6d` | Thẻ trộn ngôn ngữ (câu hỏi tiếng Anh, lời tiếng Hàn): ngôn ngữ thẻ là ngôn ngữ của đa số dòng (hỏi + đáp), cờ và dictate theo đó; mỗi dòng vẫn đọc bằng ngôn ngữ của nó |
 | FOCUS-74 | `192f4ac` | Nút cờ dictate trên camera tròn nhỏ (góc dưới trái, 28 px); Auto hiện thẳng cờ ngôn ngữ đoán được theo thẻ (không còn quả địa cầu), trong hàng chọn cờ đoán được có viền trắng |
 | FOCUS-75 | `eda9aa1` | Cờ đổi tại chỗ: bỏ nhoè và loé sáng khi quét, cờ mới và cờ cũ to bằng nhau nên không còn thấy viền cờ cũ bọc quanh cờ mới |
-| FOCUS-76 | (this commit) | Camera tròn nhỏ: nút cờ nằm giữa dưới, bên trong vòng tròn, cách mép 12px như camera to |
+| FOCUS-76 | `488db2f` | Camera tròn nhỏ: nút cờ nằm giữa dưới, bên trong vòng tròn, cách mép 12px như camera to |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
@@ -1301,7 +1301,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-147 | `13a4797` | Sửa lỗi LOOKUP-146: thanh xanh của Notes co lại còn mẩu ngắn khi gõ; giờ thanh cao đủ dòng chữ (26px mỗi dòng), vẫn cách ô câu 8px |
 | LOOKUP-148 | `764a00f` | Mọi khoảng cách giữa các phần trong popup từ và mọi editor (thẻ Lessons, thẻ định nghĩa/ví dụ Vocabulary, ô ＋) là 10px đo trên chữ (popup trước 8px, editor 16px); luật 7.2 đổi theo |
 | LOOKUP-149 | `1e4237e` | Pinyin trong ô câu (popup và editor) cách câu 10px tính từ chân chữ pinyin (trước 12,5px) |
-| LOOKUP-150 | (this commit) | Popup tra từ: từ (tiêu đề) cách phần dưới 16px để không dính sát; dòng gõ nghĩa cách hàng pill dưới 10px tính từ chữ (trước 17px) |
+| LOOKUP-150 | `488db2f` | Popup tra từ: từ (tiêu đề) cách phần dưới 16px để không dính sát; dòng gõ nghĩa cách hàng pill dưới 10px tính từ chữ (trước 17px) |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
