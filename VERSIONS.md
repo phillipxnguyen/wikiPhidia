@@ -1082,6 +1082,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-76 | `488db2f` | Camera tròn nhỏ: nút cờ nằm giữa dưới, bên trong vòng tròn, cách mép 12px như camera to |
 | FOCUS-77 | `f02bd83` | Chữ chính tả camera thành bong bóng chat có đuôi chỉ vào camera, tự nằm bên trái/phải (hoặc trên/dưới khi chật) và đi theo camera khi kéo; không còn nằm trong khung phụ đề theater hay thanh dưới màn hình |
 | FOCUS-78 | `3067ff3` | Camera nhỏ thành thanh sóng âm (cờ + 7 vạch nhảy khi nghe), chữ đi kèm sub (theater: dưới sub; nơi khác: thanh dưới đáy); camera to: bong bóng trên/dưới, rộng bằng camera, căn giữa |
+| FOCUS-79 | (this commit) | Camera về như trước FOCUS-77 (khung, dạng nhỏ là bong bóng tròn 96 px); chữ bạn nói ở dải tối dưới cùng kiểu Google Meet, cả màn hình học đẩy lên, đúng 3 dòng, lề trên dưới bằng nhau (116 px máy tính, 96 px điện thoại) |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
