@@ -999,7 +999,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-55 | `9cef38c` | Dây cháy của bom ở thư mục sidebar thật sự xanh (trước bị một quy tắc khác đè thành xám), đoạn đã qua nhạt đi |
 | LAYOUT-56 | `e4654b7` | Máy cảm ứng (điện thoại, iPad) luôn dùng giao diện điện thoại ở cả app, dọc hay ngang như nhau: sidebar dạng ngăn kéo, thanh dưới, popup từ, Today/Library một cột; máy tính giữ giao diện máy tính từ 821px |
 | LAYOUT-57 | `0d8421e` | Tối ưu tốc độ: bỏ selector [style*=none] trong :has (mỗi lần đổi style tính lại cả trang ~15 ms → 0,04 ms; theater đang phát nhẹ hơn ~10 lần), không ghi DOM khi đứng yên (thanh media, zap-spent, snapFocus), poll ô sửa bỏ qua khi ẩn |
-| LAYOUT-58 | (this commit) | Dọn code chết: 2 hàm không ai gọi, 2 keyframes và 13 biến CSS không ai đọc, 1 style thừa (~7,8 KB) |
+| LAYOUT-58 | `0788a41` | Dọn code chết: 2 hàm không ai gọi, 2 keyframes và 13 biến CSS không ai đọc, 1 style thừa (~7,8 KB) |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
