@@ -1085,7 +1085,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-78 | `3067ff3` | Camera nhỏ thành thanh sóng âm (cờ + 7 vạch nhảy khi nghe), chữ đi kèm sub (theater: dưới sub; nơi khác: thanh dưới đáy); camera to: bong bóng trên/dưới, rộng bằng camera, căn giữa |
 | FOCUS-79 | `cf5b049` | Camera về như trước FOCUS-77 (khung, dạng nhỏ là bong bóng tròn 96 px); chữ bạn nói ở dải tối dưới cùng kiểu Google Meet, cả màn hình học đẩy lên, đúng 3 dòng, lề trên dưới bằng nhau (116 px máy tính, 96 px điện thoại) |
 | FOCUS-80 | `c9e3e28` | Dải dictate trượt lên/xuống mượt, màn hình đẩy lên theo; bảng lớn mở ra từ dải không còn lộ nền sáng; dải trong theater cùng màu #0f0f0f, không còn ranh giới |
-| FOCUS-81 | (this commit) | Dải sub không còn màu riêng: lấy đúng nền trang phía trên (theater đen, đất của cảnh Speaking, nền flashcards/Vocabulary), chữ trắng trên nền tối, chữ đậm trên nền sáng |
+| FOCUS-81 | `976b07d` | Dải sub không còn màu riêng: lấy đúng nền trang phía trên (theater đen, đất của cảnh Speaking, nền flashcards/Vocabulary), chữ trắng trên nền tối, chữ đậm trên nền sáng |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
