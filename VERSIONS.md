@@ -389,7 +389,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-280 | `46c4e03` | Interpreter học bằng tai: mặt trước phát câu gốc từ video (video, câu, pinyin và nghĩa đều mờ), không đọc bản dịch nữa; Show hiện tất cả, tự chấm; YouTube và Vocabulary giữ nguyên |
 | THEATER-281 | `48e27ab` | Khung phụ đề sáng thành nền đặc một màu (#f4f5f7), bỏ làm mờ nên phần câu và phần chính tả liền nhau không lệch màu; dấu chờ của chính tả nằm giữa |
 | THEATER-282 | `622afe0` | Phụ đề về một khung tối chung (đen 72%, góc 12px): nghĩa và câu chữ trắng viền đen, chữ chính tả chữ trắng thường; lề trên/dưới 12px, hai bên 16px, giữa các phần 8px; thanh chữ camera các chế độ khác cũng tối, lề 12px |
-| THEATER-283 | (this commit) | Bản dịch luôn theo cờ dịch: bản lưu sẵn (gõ tay hoặc phụ đề import) chỉ hiện khi đúng ngôn ngữ cờ, khác thì dùng dịch máy sang ngôn ngữ đó; bài chưa chọn cờ dịch tự lấy ngôn ngữ của phần lớn bản dịch đã có |
+| THEATER-283 | `4297326` | Bản dịch luôn theo cờ dịch: bản lưu sẵn (gõ tay hoặc phụ đề import) chỉ hiện khi đúng ngôn ngữ cờ, khác thì dùng dịch máy sang ngôn ngữ đó; bài chưa chọn cờ dịch tự lấy ngôn ngữ của phần lớn bản dịch đã có |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
