@@ -1075,7 +1075,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-74 | `192f4ac` | Nút cờ dictate trên camera tròn nhỏ (góc dưới trái, 28 px); Auto hiện thẳng cờ ngôn ngữ đoán được theo thẻ (không còn quả địa cầu), trong hàng chọn cờ đoán được có viền trắng |
 | FOCUS-75 | `eda9aa1` | Cờ đổi tại chỗ: bỏ nhoè và loé sáng khi quét, cờ mới và cờ cũ to bằng nhau nên không còn thấy viền cờ cũ bọc quanh cờ mới |
 | FOCUS-76 | `488db2f` | Camera tròn nhỏ: nút cờ nằm giữa dưới, bên trong vòng tròn, cách mép 12px như camera to |
-| FOCUS-77 | (this commit) | Chữ chính tả camera thành bong bóng chat có đuôi chỉ vào camera, tự nằm bên trái/phải (hoặc trên/dưới khi chật) và đi theo camera khi kéo; không còn nằm trong khung phụ đề theater hay thanh dưới màn hình |
+| FOCUS-77 | `f02bd83` | Chữ chính tả camera thành bong bóng chat có đuôi chỉ vào camera, tự nằm bên trái/phải (hoặc trên/dưới khi chật) và đi theo camera khi kéo; không còn nằm trong khung phụ đề theater hay thanh dưới màn hình |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
