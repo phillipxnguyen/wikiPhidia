@@ -385,6 +385,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-276 | `6c146c7` | Đổi Normal ↔ Advanced: dừng tiếng, không tự đọc/phát, nhảy tới thẻ đầu hàng đợi riêng của mức đó; trong task các dòng của task được học thành các đoạn của Advanced |
 | THEATER-277 | `8f8f873` | Phụ đề không khung: chữ trắng viền đen, nghĩa nhỏ trên, câu to dưới; chữ đọc chính tả nằm dưới video (máy tính); Normal = đoạn 5 s (Advanced 10 s); bài tiếng Nhật hiện cách đọc kana (あ) thay pinyin; import YouTube dịch thêm sang Trung/Nhật/Hàn |
 | THEATER-278 | `ed807d2` | Phụ đề về một khung sáng chung (trắng mờ 86%, chữ tối) bọc nghĩa, câu, cách đọc và chữ chính tả; lề 12px, cách nhau 8px; chữ chính tả quay lại trong khung (không đẩy video nhỏ đi); thanh chữ camera ở mọi chế độ cũng nền sáng; kana tiếng Nhật không bị tách rời |
+| THEATER-279 | (this commit) | Khung phụ đề sáng dùng kính mờ như ô tìm kiếm/cài đặt (làm mờ 24px, tăng độ tươi, góc 16px, lề 20px), chữ xám xanh dịu; thanh chữ camera cùng kiểu |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
