@@ -1124,6 +1124,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-44 | `26a93d8` | Delete: nguyên nhân trước, kết quả sau — giấy nguyên vẹn đến lúc sét/thiên thạch/tia laser chạm tới (sét vẽ từ trên xuống, động đất rung trước), rồi mới nứt |
 | MOVE-45 | `7082165` | Phím tắt khi bật bộ gõ tiếng Việt (Telex/VNI): chữ bộ gõ đổi (á, đ, ư…) được hiểu là phím vừa bấm (s, d, w), không nhảy loạn thẻ, mọi mode |
 | MOVE-46 | `cfd76bb` | Phím tắt: chỉ chữ có dấu riêng của tiếng Việt mới bị coi là bộ gõ (é của bàn phím Pháp không bị đổi thành S); dọn biến và dòng code thừa |
+| MOVE-47 | (this commit) | Xoá bài: thư mục ở sidebar loé sáng, co lại rồi nổ tung thành tia lửa với vòng sóng, đồng thời toàn bộ nội dung bài bên phải tan thành bụi; thêm bài (＋ New lesson, YouTube, mở file): bài mới bật ra kèm chớp sáng, vòng sóng và mưa tia sáng |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
