@@ -1125,6 +1125,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-45 | `7082165` | Phím tắt khi bật bộ gõ tiếng Việt (Telex/VNI): chữ bộ gõ đổi (á, đ, ư…) được hiểu là phím vừa bấm (s, d, w), không nhảy loạn thẻ, mọi mode |
 | MOVE-46 | `cfd76bb` | Phím tắt: chỉ chữ có dấu riêng của tiếng Việt mới bị coi là bộ gõ (é của bàn phím Pháp không bị đổi thành S); dọn biến và dòng code thừa |
 | MOVE-47 | `f915b1e` | Xoá bài: thư mục ở sidebar loé sáng, co lại rồi nổ tung thành tia lửa với vòng sóng, đồng thời toàn bộ nội dung bài bên phải tan thành bụi; thêm bài (＋ New lesson, YouTube, mở file): bài mới bật ra kèm chớp sáng, vòng sóng và mưa tia sáng |
+| MOVE-48 | (this commit) | Hiệu ứng xoá/thêm bài bỏ vòng sóng vàng, thay bằng mảnh vỡ xoay tròn cùng tia lửa |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
@@ -1154,6 +1155,7 @@ Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 | RING-21 | `3585ec5` | Đọc to chạy được ở mọi trình duyệt: giọng online của Google chỉ dùng trên Chrome, của Microsoft chỉ trên Edge (Cốc Cốc, Brave… dùng giọng có sẵn của máy); giọng lỗi một lần thì không chọn lại; thiếu giọng cho ngôn ngữ thì báo một lần |
 | RING-22 | `479cbeb` | Giọng online (Youdao/Google) đọc thay khi giọng trình duyệt lỗi, im hoặc kết thúc ngay (Cốc Cốc); công tắc ⚙️ Online voice |
 | RING-23 | `7d6e9ba` | Video bài mới (chuyển bài, task) còn đang tải: nút âm thanh và pill của câu hiện tia sét chờ, video sẵn sàng thì phát đúng câu đã bấm (trước phát cả bài); bấm lại để huỷ; nếu YouTube không báo CUED thì 5 giây sau vẫn phát; theater mở khi API YouTube chưa tải thì tạo player khi tải xong |
+| RING-24 | (this commit) | Điện thoại/iPad: chạm lần đầu mở khoá âm thanh (giọng máy và trình phát giọng online dùng lại một phần tử đã mở khoá) để câu, thẻ, từ sau tự phát; tiếng bị trình duyệt chặn thì chờ (tia sét) và phát ở lần chạm kế tiếp thay vì bỏ; theater: chạm bất kỳ đâu cũng đẩy video đang chờ phát |
 
 Hàm chính: `paintRing`, `dropRing`, `setDash`.
 

@@ -8811,6 +8811,16 @@ let soundBlocked = false;
 let speechUnlocked = !(/iP(hone|ad|od)/.test(navigator.userAgent) || navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
 function soundGesture(e) {
+  unlockVoiceEls();
+  const waits = gestureWaits;
+  gestureWaits = [];
+  waits.forEach(fn => fn());
+  if (watch && watch.player && watch.wantPlay && watch.waitSince && !(e.target.closest && e.target.closest("#watchPop .w-sound, #watchPop .w-video"))) {
+    try {
+      const st = watch.player.getPlayerState();
+      if (st !== 1 && st !== 3) watch.player.playVideo();
+    } catch (err) {}
+  }
   if (!speechUnlocked && !speechSynthesis.speaking && !speechSynthesis.pending) {
     speechUnlocked = true;
     const hush = new SpeechSynthesisUtterance(" ");
@@ -9027,6 +9037,72 @@ const ONLINE_VOICE_KEY = "flashcards.onlineVoice";
 
 let speechAudio = null, speechGone = 0;
 
+const voiceEls = [ new Audio, new Audio ];
+
+let voiceUnlocked = false;
+
+const silentWav = (() => {
+  const n = 400, b = new Uint8Array(44 + n), v = new DataView(b.buffer), put = (at, t) => [ ...t ].forEach((c, i) => b[at + i] = c.charCodeAt(0));
+  put(0, "RIFF");
+  v.setUint32(4, 36 + n, true);
+  put(8, "WAVEfmt ");
+  v.setUint32(16, 16, true);
+  v.setUint16(20, 1, true);
+  v.setUint16(22, 1, true);
+  v.setUint32(24, 8e3, true);
+  v.setUint32(28, 8e3, true);
+  v.setUint16(32, 1, true);
+  v.setUint16(34, 8, true);
+  put(36, "data");
+  v.setUint32(40, n, true);
+  b.fill(128, 44);
+  return URL.createObjectURL(new Blob([ b ], {
+    type: "audio/wav"
+  }));
+})();
+
+function unlockVoiceEls() {
+  if (voiceUnlocked) return;
+  voiceUnlocked = true;
+  voiceEls.forEach(a => {
+    if (a === speechAudio || a === wordAudio) return;
+    a.use = (a.use || 0) + 1;
+    a.src = silentWav;
+    const p = a.play();
+    if (p && p.then) p.then(() => a.src === silentWav && a.pause(), () => voiceUnlocked = false);
+  });
+}
+
+function voiceEl(k) {
+  const a = voiceEls[k];
+  clearTimeout(a.giveUp);
+  a.onended = a.onerror = a.onplaying = null;
+  try {
+    a.pause();
+  } catch (e) {}
+  return a;
+}
+
+let gestureWaits = [];
+
+function onNextGesture(fn) {
+  gestureWaits.push(fn);
+}
+
+function playVoiceEl(a, fail, blocked) {
+  const use = a.use = (a.use || 0) + 1;
+  const p = a.play();
+  if (p && p.catch) p.catch(e => {
+    if (a.use !== use) return;
+    if (e && e.name === "AbortError") return;
+    if (e && e.name === "NotAllowedError") {
+      if (blocked) blocked();
+      return onNextGesture(() => a.use === use && playVoiceEl(a, fail, blocked));
+    }
+    fail();
+  });
+}
+
 function onlineVoiceOn() {
   return readLocal(ONLINE_VOICE_KEY) === true || speechGone >= 2 || !window.speechSynthesis;
 }
@@ -9066,7 +9142,7 @@ function speakOnline(root, began) {
       speechAudio = null;
       return fire("end");
     }
-    const a = new Audio, gone = () => {
+    const a = voiceEl(0), gone = () => {
       if (speechAudio !== a) return;
       speechAudio = null;
       fire("error", {
@@ -9092,8 +9168,7 @@ function speakOnline(root, began) {
     };
     a.onerror = gone;
     a.src = onlineSpeechUrl(parts[k], root.lang);
-    const p = a.play();
-    if (p && p.catch) p.catch(gone);
+    playVoiceEl(a, gone);
   };
   if (!parts.length) return setTimeout(() => fire("end"), 0);
   next();
@@ -16127,7 +16202,7 @@ function playWordAudio(w, lang, onEnd, onFail) {
   const url = wordAudioUrl(lang, w);
   if (!url) return false;
   stopWordAudio();
-  const a = new Audio;
+  const a = voiceEl(1);
   wordAudio = a;
   let started = false;
   const fail = () => {
@@ -16159,8 +16234,7 @@ function playWordAudio(w, lang, onEnd, onFail) {
   a.onerror = fail;
   a.giveUp = setTimeout(() => started || fail(), 3e3);
   a.src = url;
-  const p = a.play();
-  if (p && p.catch) p.catch(fail);
+  playVoiceEl(a, fail, () => clearTimeout(a.giveUp));
   return true;
 }
 
@@ -22300,7 +22374,10 @@ function lessonBoom(box, out) {
       r: 1 + Math.random() * 3,
       life: 700 + Math.random() * 700,
       c: colors[n % colors.length],
-      spark: Math.random() < .3
+      spark: Math.random() < .3,
+      shard: n < 26,
+      rot: Math.random() * 6,
+      spin: (Math.random() - .5) * .02
     });
   }
   const start = performance.now();
@@ -22311,12 +22388,6 @@ function lessonBoom(box, out) {
     ctx.clearRect(0, 0, w, h);
     if (t < 420) {
       const k = t / 420;
-      ctx.globalAlpha = (1 - k) * .9;
-      ctx.strokeStyle = out ? "#ffb347" : "#9be7ff";
-      ctx.lineWidth = 6 * (1 - k) + 1;
-      ctx.beginPath();
-      ctx.ellipse(cx, cy, box.width / 2 + reach * k, box.height / 2 + reach * k * .7, 0, 0, Math.PI * 2);
-      ctx.stroke();
       const flash = ctx.createRadialGradient(cx, cy, 0, cx, cy, reach * (.4 + k));
       flash.addColorStop(0, out ? "rgba(255,220,140,.55)" : "rgba(200,245,255,.55)");
       flash.addColorStop(1, "rgba(255,255,255,0)");
@@ -22335,7 +22406,14 @@ function lessonBoom(box, out) {
       b.y += b.vy * dt;
       ctx.globalAlpha = 1 - age * age;
       ctx.fillStyle = b.c;
-      if (b.spark) {
+      if (b.shard) {
+        b.rot += b.spin * dt;
+        ctx.save();
+        ctx.translate(b.x, b.y);
+        ctx.rotate(b.rot);
+        ctx.fillRect(-b.r * 2, -b.r, b.r * 4, b.r * 2);
+        ctx.restore();
+      } else if (b.spark) {
         ctx.strokeStyle = b.c;
         ctx.lineWidth = b.r * .8;
         ctx.beginPath();
