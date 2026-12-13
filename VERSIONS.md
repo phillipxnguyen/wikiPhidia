@@ -392,7 +392,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-283 | `4297326` | Bản dịch luôn theo cờ dịch: bản lưu sẵn (gõ tay hoặc phụ đề import) chỉ hiện khi đúng ngôn ngữ cờ, khác thì dùng dịch máy sang ngôn ngữ đó; bài chưa chọn cờ dịch tự lấy ngôn ngữ của phần lớn bản dịch đã có |
 | THEATER-284 | `e6f1fec` | Bỏ Normal/Advanced: một cách học duy nhất, mỗi thẻ tự gộp thành đoạn 5–10 s tùy độ dài câu; gỡ ô chọn cấp và mọi code theo cấp |
 | THEATER-285 | `3067ff3` | Viền sáng hai bên khi kéo sub lên xuống phủ cả khung, không còn từng khối riêng |
-| THEATER-286 | (this commit) | Interpreter máy tính: video hiện trọn, không cắt (kể cả sub cứng ở đáy), thừa chỗ thì viền đen |
+| THEATER-286 | `c9e3e28` | Interpreter máy tính: video hiện trọn, không cắt (kể cả sub cứng ở đáy), thừa chỗ thì viền đen |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -1084,7 +1084,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-77 | `f02bd83` | Chữ chính tả camera thành bong bóng chat có đuôi chỉ vào camera, tự nằm bên trái/phải (hoặc trên/dưới khi chật) và đi theo camera khi kéo; không còn nằm trong khung phụ đề theater hay thanh dưới màn hình |
 | FOCUS-78 | `3067ff3` | Camera nhỏ thành thanh sóng âm (cờ + 7 vạch nhảy khi nghe), chữ đi kèm sub (theater: dưới sub; nơi khác: thanh dưới đáy); camera to: bong bóng trên/dưới, rộng bằng camera, căn giữa |
 | FOCUS-79 | `cf5b049` | Camera về như trước FOCUS-77 (khung, dạng nhỏ là bong bóng tròn 96 px); chữ bạn nói ở dải tối dưới cùng kiểu Google Meet, cả màn hình học đẩy lên, đúng 3 dòng, lề trên dưới bằng nhau (116 px máy tính, 96 px điện thoại) |
-| FOCUS-80 | (this commit) | Dải dictate trượt lên/xuống mượt, màn hình đẩy lên theo; bảng lớn mở ra từ dải không còn lộ nền sáng; dải trong theater cùng màu #0f0f0f, không còn ranh giới |
+| FOCUS-80 | `c9e3e28` | Dải dictate trượt lên/xuống mượt, màn hình đẩy lên theo; bảng lớn mở ra từ dải không còn lộ nền sáng; dải trong theater cùng màu #0f0f0f, không còn ranh giới |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
