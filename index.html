@@ -2120,7 +2120,6 @@ window.onYouTubeIframeAPIReady = function(){
   .od-sub .od-sub-t{display:block;outline:none;}
   .od-sub .od-sub-m{outline:none;}
   .od-sub .od-sub-m:empty::before{content:attr(data-placeholder);color:var(--placeholder);}
-  .od-float .od-sub .od-sub-m[data-mt]:not([data-mt=""]):empty::before{content:attr(data-mt);font-family:inherit;font-weight:inherit;color:inherit;opacity:.6;}
   .od-ex p{margin:0;font-size:18px;line-height:26px;color:var(--text);}
   .od-ex mark{padding:0 2px;border-radius:4px;background:var(--word-mark);color:inherit;font-weight:700;}
   @media (prefers-reduced-motion: reduce){.od-card, .od-add{animation:none;transition:none;}}
@@ -12704,9 +12703,19 @@ function autoDetectLangs(texts) {
 }
 
 function rowSoundLang(row) {
-  if (row.time == null) return rowTextLang(row);
   const id = row.srcLessonId || currentLessonId, l = id === currentLessonId ? studyLang : (library.find(x => x.id === id) || {}).studyLang;
-  return LANG_COUNTRY[l] ? l : langCode(row.q);
+  if (LANG_COUNTRY[l]) return l;
+  return row.time == null ? rowTextLang(row) : langCode(row.q);
+}
+
+function settleLessonFlag() {
+  if (studyLang !== "auto" || !currentLessonId || isVirtualLesson() || !rows.length) return;
+  const l = autoDetectLangs(rows.map(r => r.q).filter(Boolean))[0];
+  if (!LANG_COUNTRY[l]) return;
+  studyLang = l;
+  document.getElementById("studyLang").value = studyLang;
+  transliterationCache.clear();
+  updateLessonFlag();
 }
 
 function rowTextLang(row) {
@@ -15263,8 +15272,9 @@ function ownDictCardHtml(lang, w, ctx) {
   const one = own || seen[0] || pool[0] || dictSrcSentences(lang, w)[0] || "";
   const oneTr = !one ? "" : own && row.time != null && oneLine(row.q || "") === oneLine(own) ? lineTr(row) : machineTr(one) || machineTr(oneLine(one));
   if (one && !oneTr && navigator.onLine) mtFetch([ one ]).then(got => got && ownDictFloat && ownDictFloat.dataset.w === w && paintOwnDictFloat());
-  const sub = ctx && ctx.sub && ctx.sub.sub, subMt = sub ? sub.mt || (sub.kind === "ex" ? sub.tr || "" : "") : "";
-  const subHtml = sub ? `<div class="od-ex od-sub"><p>${sub.kind === "def" && sub.p ? `<span class="ed-sub-pos od-sub-p" contenteditable="false">${escapeHtml(sub.p)}</span>` : ""}<span class="od-sub-t" contenteditable="true" spellcheck="false" aria-label="${sub.kind === "def" ? "The definition" : "The example"}">${escapeHtml(sub.t)}</span><span class="od-ex-tr od-sub-m" contenteditable="true" spellcheck="false" data-placeholder="Its meaning" data-mt="${escapeAttr(subMt)}" aria-label="Its meaning">${escapeHtml(sub.m || "")}</span></p></div>` : "";
+  const sub = ctx && ctx.sub && ctx.sub.sub, subMt = sub ? (sub.kind === "ex" ? sub.tr : "") || machineTr(sub.t) || machineTr(oneLine(sub.t)) || "" : "";
+  if (sub && !sub.m && !subMt && navigator.onLine) mtFetch([ sub.t ]).then(got => got && ownDictFloat && ownDictFloat.dataset.w === w && paintOwnDictFloat());
+  const subHtml = sub ? `<div class="od-ex od-sub"><p>${sub.kind === "def" && sub.p ? `<span class="ed-sub-pos od-sub-p" contenteditable="false">${escapeHtml(sub.p)}</span>` : ""}<span class="od-sub-t" contenteditable="true" spellcheck="false" aria-label="${sub.kind === "def" ? "The definition" : "The example"}">${escapeHtml(sub.t)}</span><span class="od-ex-tr od-sub-m" contenteditable="true" spellcheck="false" data-placeholder="Translation" data-was="${escapeAttr(sub.m ? "" : subMt)}" aria-label="Its translation">${escapeHtml(sub.m || subMt)}</span></p></div>` : "";
   const exHtml = sub ? subHtml : one ? `<div class="od-ex" data-was="${escapeAttr(one)}" data-tr="${escapeAttr(oneTr)}"><p><span class="od-ex-s" contenteditable="true" spellcheck="false" aria-label="The sentence">${vocabSentenceHtml(one, w, row).replace(/<span class="py-line"/g, '<span class="py-line" contenteditable="false"')}</span><span class="od-ex-tr" contenteditable="true" spellcheck="false" data-placeholder="Translation" aria-label="Its translation">${escapeHtml(oneTr)}</span></p></div>` : "";
   const say = `<button type="button" class="od-say" data-say="${escapeAttr(w)}" aria-label="Listen" title="Listen">${OD_SPEAK}</button>`;
   const top = odLong(w) ? `${act}<div class="od-word">${say}<b>${escapeHtml(w)}</b></div>` : `<div class="od-word${/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(w) ? " cjk" : ""}"><b>${escapeHtml(w)}</b></div><div class="od-right">${levelHtml(lang, w)}${say}${act}</div>`;
@@ -15586,7 +15596,8 @@ function odSubSave(pop) {
   const box = pop && pop.querySelector(".od-sub[data-dirty]"), item = box && pop.ctx && pop.ctx.sub;
   if (!item) return;
   box.removeAttribute("data-dirty");
-  saveSubEdit(item, typedText(box.querySelector(".od-sub-t")), typedText(box.querySelector(".od-sub-m")), item.sub.n || "");
+  const mBox = box.querySelector(".od-sub-m"), m = typedText(mBox);
+  saveSubEdit(item, typedText(box.querySelector(".od-sub-t")), m && m === mBox.dataset.was ? "" : m, item.sub.n || "");
   if (appMode === "vocab") setTimeout(renderVocab, 0);
 }
 
@@ -19152,11 +19163,13 @@ function cleanForSpeech(text) {
   return text.replace(/\.{2,}/g, ",").replace(/…/g, ",").trim();
 }
 
+const LOANWORDS = new Set([ "café", "cafés", "résumé", "resumé", "résumés", "déjà", "fiancé", "fiancée", "cliché", "clichés", "protégé", "entrée", "soufflé", "touché", "sauté", "rosé", "décor", "élan", "façade", "à", "crème", "brûlée", "matinée", "née", "exposé", "passé", "risqué", "attaché", "habitué", "piñata", "jalapeño", "señor", "señora", "olé", "pokémon", "beyoncé", "josé", "andré", "renée", "zoë", "chloé" ]);
+
 function detectLang(text) {
   if (/[\u3040-\u30FF]/.test(text)) return "ja-JP";
   if (/[\u4E00-\u9FFF]/.test(text)) return "zh-CN";
   if (/[\uAC00-\uD7A3]/.test(text)) return "ko-KR";
-  if (/[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(text)) return "vi-VN";
+  if (/[ạảấầẩẫậăằắặẳẵẹẻẽềếệểễỉịĩọỏốồổỗộơờớợởỡụủũưừứựửữỳỵỷỹđ]/i.test(text) || ((text || "").match(/[a-zàáâãèéêìíòóôõùúý]*[àáâãèéêìíòóôõùúý][a-zàáâãèéêìíòóôõùúý]*/gi) || []).some(w => !LOANWORDS.has(w.toLowerCase()))) return "vi-VN";
   return "en-US";
 }
 
@@ -21402,6 +21415,7 @@ let freshLessonId = null;
 function scheduleAutoSave() {
   vocabItemsMemo = null;
   if (!currentLessonId || tabPaused) return;
+  settleLessonFlag();
   if (freshLessonId && freshLessonId === currentLessonId && (rows.length || vocabExtras)) {
     freshLessonId = null;
     setTimeout(() => requestAnimationFrame(lessonBoomIn), 60);
@@ -21708,6 +21722,11 @@ function openLesson(lesson) {
   vocabExtras = lesson.extraWords ? normalizeExtras(lesson.extraWords) : null;
   studyLang = VALID_STUDY_LANGS.includes(lesson.studyLang) ? lesson.studyLang : "auto";
   document.getElementById("studyLang").value = studyLang;
+  if (studyLang === "auto" && rows.length && !isVirtualLesson()) queueMicrotask(() => {
+    if (currentLessonId !== lesson.id || studyLang !== "auto") return;
+    settleLessonFlag();
+    if (studyLang !== "auto") scheduleAutoSave();
+  });
   showAllCardsInFullMode();
   hideSessionCompletePanel();
   updateGroupUI();

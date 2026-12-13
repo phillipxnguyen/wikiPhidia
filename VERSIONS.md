@@ -1323,6 +1323,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-152 | `641371e` | Popup nhỏ của Vocabulary (thẻ định nghĩa/ví dụ): từ cách nghĩa xanh và dòng định nghĩa 16px như popup tra từ, không còn dính sát |
 | LOOKUP-153 | `cf78411` | Thẻ định nghĩa/ví dụ của Vocabulary mở đúng popup tra từ của từ đó (pill nghĩa, kính lúp, Notes), ô câu thay bằng định nghĩa/ví dụ của thẻ và nghĩa của nó, sửa và lưu được; chỉ còn 2 loại popup |
 | LOOKUP-154 | `260e33b` | Lưu nghĩa trên thẻ định nghĩa/ví dụ không còn nhảy sang thẻ từ; bản dịch máy của định nghĩa trong popup dùng font thường, pixel chỉ cho placeholder |
+| LOOKUP-155 | (this commit) | Popup thẻ định nghĩa/ví dụ: dòng dịch dưới câu dùng đúng mã dòng dịch câu thường (viết đầy đủ, gợi ý Translation), bỏ bản dịch bị cắt «…» và chữ «Its meaning» |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
@@ -1377,3 +1378,4 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 - **Trộn:** "POD-12 nhưng mặt sau như POD-8".
 - **Chỉ xem:** "cho xem THEATER-10". Tôi mô tả lại hoặc chụp ảnh đúng phiên bản đó, không sửa gì.
 - Mỗi lần sửa xong một phần, tôi thêm một dòng mới vào bảng của phần đó, kèm commit, để mã luôn chỉ đúng chỗ.
+
