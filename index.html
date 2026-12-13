@@ -25801,17 +25801,37 @@ function alignTrack(lines, other) {
   other.forEach((o, j) => {
     const a = o.t, b = Math.max(end(other, j), a + .5);
     while (from < lines.length - 1 && end(lines, from) <= a) from++;
-    let best = -1, most = 0;
+    const hits = [];
     for (let i = Math.max(0, from - 1); i < lines.length && lines[i].t < b; i++) {
       const over = Math.min(b, end(lines, i)) - Math.max(a, lines[i].t);
-      if (over > most) {
-        most = over;
-        best = i;
-      }
+      if (over > 0) hits.push([ i, over ]);
     }
-    if (best >= 0) out[best].push(o.s);
+    if (!hits.length) return;
+    const sum = hits.reduce((n, h) => n + h[1], 0), keep = hits.filter(h => h[1] >= sum * .2), top = hits.reduce((x, h) => h[1] > x[1] ? h : x);
+    const parts = top[1] >= sum * .75 || keep.length < 2 ? [ [ top[0], o.s ] ] : splitByShare(o.s, keep.map(h => h[1])).map((t, k) => [ keep[k][0], t ]);
+    parts.forEach(([ i, t ]) => t && out[i].push(t));
   });
   return out.map(x => x.join(" ").replace(/\s+/g, " ").trim());
+}
+
+function splitByShare(text, weights) {
+  const s = String(text || "").trim(), cjk = !/\s/.test(s) && /[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/.test(s);
+  const units = cjk ? [ ...s ] : s.split(/\s+/).filter(Boolean), n = units.length, total = weights.reduce((x, w) => x + w, 0);
+  if (n < weights.length * 3) return weights.map((w, k) => k === weights.indexOf(Math.max(...weights)) ? s : "");
+  const stop = m => /[,.;:!?，。；：！？…]["'”’)]?$/.test(units[m - 1]);
+  const cuts = [ 0 ];
+  let acc = 0;
+  weights.slice(0, -1).forEach((w, k) => {
+    acc += w;
+    const lo = cuts[k] + 2, hi = n - (weights.length - k - 1) * 2;
+    const c = Math.min(hi, Math.max(lo, Math.round(acc / total * n))), r = Math.max(3, Math.round(n * .3));
+    let at = -1;
+    for (let d = 0; d <= r && at < 0; d++) at = c - d >= lo && stop(c - d) ? c - d : c + d <= hi && stop(c + d) ? c + d : -1;
+    cuts.push(at);
+  });
+  if (cuts.includes(-1)) return weights.map((w, k) => k === weights.indexOf(Math.max(...weights)) ? s : "");
+  cuts.push(n);
+  return weights.map((w, k) => units.slice(cuts[k], cuts[k + 1]).join(cjk ? "" : " "));
 }
 
 function receiveYouTubeTracks(d) {
