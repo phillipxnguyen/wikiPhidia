@@ -1128,7 +1128,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-46 | `cfd76bb` | Phím tắt: chỉ chữ có dấu riêng của tiếng Việt mới bị coi là bộ gõ (é của bàn phím Pháp không bị đổi thành S); dọn biến và dòng code thừa |
 | MOVE-47 | `f915b1e` | Xoá bài: thư mục ở sidebar loé sáng, co lại rồi nổ tung thành tia lửa với vòng sóng, đồng thời toàn bộ nội dung bài bên phải tan thành bụi; thêm bài (＋ New lesson, YouTube, mở file): bài mới bật ra kèm chớp sáng, vòng sóng và mưa tia sáng |
 | MOVE-48 | `90415ae` | Hiệu ứng xoá/thêm bài bỏ vòng sóng vàng, thay bằng mảnh vỡ xoay tròn cùng tia lửa |
-| MOVE-49 | (this commit) | Tạo bài mới (＋, YouTube, mở file) có hiệu ứng cả bên phải: nội dung bài bật lên kèm chớp sáng và pháo tia lửa từ tên bài, như khi xoá |
+| MOVE-49 | `5e6c45b` | Tạo bài mới (＋, YouTube, mở file) có hiệu ứng cả bên phải: nội dung bài bật lên kèm chớp sáng và pháo tia lửa từ tên bài, như khi xoá |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
