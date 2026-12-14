@@ -83,6 +83,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-56 | `100e110` | Bể nghe Speaking: +1 cho mỗi lượt Q rồi A đọc liền, cộng khi câu A cuối đọc xong (trước đây cộng sau Q của lượt sau) |
 | SPEAK-57 | `f50790c` | Speaking: mở ô sửa/popup từ/tiếng từ chỉ tạm dừng, đóng hết thì đọc tiếp từ bong bóng đang đọc (luật của theater) |
 | SPEAK-58 | `45191d7` | Speaking: đã hiện đáp án thì đoạn hội thoại phát một lần; chỉ lặp khi bật 🔁 Loop |
+| SPEAK-59 | (this commit) | Bong bóng từ của Speaking: bóng tròn trắng chỉ có số từ (viền màu nhấn, bồng bềnh), đuôi nhọn chỉ xuống đầu thay 2 chấm; rê chuột/chạm mới mở danh sách |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
