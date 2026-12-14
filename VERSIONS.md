@@ -1372,7 +1372,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-158 | `5d9d19d` | Ô cách đọc trong popup bỏ gạch dưới, trông như chữ thường, bấm vào là sửa |
 | LOOKUP-159 | `0d7981d` | Cách đọc tự sửa: chỉ áp cho đúng từ đó (không lan vào kanji trong từ ghép như その他), bỏ thì theater về lại đúng; popup chỉ vẽ lại khi có cách đọc của chính nó |
 | LOOKUP-160 | `672cf42` | Đóng popup từ không còn báo “từ”: khi nghĩa không đổi (so nghĩa bỏ qua khoảng trắng); xoá hết nghĩa thì báo “no meaning” |
-| LOOKUP-161 | (this commit) | Popup từ tiếng Trung: sửa pinyin tại chỗ như cách đọc tiếng Nhật (dấu thanh hoặc số), dùng cho từ đó ở mọi nơi |
+| LOOKUP-161 | `45ae0d1` | Popup từ tiếng Trung: sửa pinyin tại chỗ như cách đọc tiếng Nhật (dấu thanh hoặc số), dùng cho từ đó ở mọi nơi |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
