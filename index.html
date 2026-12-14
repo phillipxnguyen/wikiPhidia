@@ -4800,9 +4800,21 @@ let viTrStore = null;
 
 const viTrPending = new Set;
 
+function watchSrcLangs() {
+  const r = watch && (watch.lines[watch.at] || watch.lines[0]), L = isVirtualLesson() && r && r.srcLessonId && library.find(x => x.id === r.srcLessonId);
+  return L ? {
+    study: VALID_STUDY_LANGS.includes(L.studyLang) ? L.studyLang : "auto",
+    voice: voiceOf(L.voiceLang)
+  } : {
+    study: studyLang,
+    voice: voiceLang
+  };
+}
+
 function watchVi() {
   if (!watch) return false;
-  if (studyLang !== "auto") return studyLang === "vi";
+  const sl = watchSrcLangs().study;
+  if (sl !== "auto") return sl === "vi";
   if (watch.viSig !== watch.sig) {
     watch.viSig = watch.sig;
     watch.viAuto = autoDetectLangs(watch.lines.map(r => r.q))[0] === "vi";
@@ -6487,7 +6499,7 @@ window.addEventListener("keydown", e => {
   const g = gradeKey(e), pointed = watch.lines[watch.at];
   if (k === " ") watchToggle(); else if (g) e.repeat || watchGrade(g === "again"); else if (e.code === "KeyE" && !e.shiftKey && pointed) openEditPopup(pointed); else if (e.code === "KeyW" && !e.shiftKey) showToast("A video sentence stays in its lesson"); else if ((k === "Delete" || k === "Backspace") && pointed && !e.repeat) {
     watchDelete(pointed);
-  } else if (e.code === "KeyV" && watch.prefs.cabin) cabinReveal(); else if ((e.code === "KeyA" || e.code === "KeyD") && !e.shiftKey && watch.prefs.cabin) e.repeat || watchGrade(e.code === "KeyA"); else if (e.code === "KeyA") watchSeek(Math.max(0, watch.at - 1)); else if (e.code === "KeyD") watchSeek(Math.min(watch.lines.length - 1, watch.at + 1)); else if (e.code === "KeyR") watchHearAgain(); else if (e.code === "KeyS") watchToggle(); else return;
+  } else if (e.code === "KeyV" && watch.prefs.cabin) cabinReveal(); else if ((e.code === "KeyA" || e.code === "KeyD") && !e.shiftKey && watch.prefs.cabin) e.repeat || watchGrade(e.code === "KeyA"); else if (e.code === "KeyA") watchSeek(Math.max(0, watch.at - 1)); else if (e.code === "KeyD") watchSeek(Math.min(watch.lines.length - 1, watch.at + 1)); else if (e.code === "KeyR") watchHearAgain(); else if (e.code === "KeyS" && !e.shiftKey) e.repeat || watchSoundBtn(); else return;
   e.preventDefault();
   e.stopImmediatePropagation();
 }, true);
@@ -12660,9 +12672,13 @@ function paintVoicePick() {
 }
 
 function voiceDiffers() {
-  if (!voiceLang) return false;
-  const own = studyLang !== "auto" ? studyLang : lessonOwnLang();
-  return !!own && voiceLang.split("-")[0] !== String(own).split("-")[0];
+  const {study: sl, voice: vl} = watch ? watchSrcLangs() : {
+    study: studyLang,
+    voice: voiceLang
+  };
+  if (!vl) return false;
+  const own = sl !== "auto" ? sl : lessonOwnLang();
+  return !!own && vl.split("-")[0] !== String(own).split("-")[0];
 }
 
 function watchOneView() {
