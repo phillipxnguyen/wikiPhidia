@@ -85,7 +85,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-58 | `45191d7` | Speaking: đã hiện đáp án thì đoạn hội thoại phát một lần; chỉ lặp khi bật 🔁 Loop |
 | SPEAK-59 | `7147c4b` | Bong bóng từ của Speaking: bóng tròn trắng chỉ có số từ (viền màu nhấn, bồng bềnh), đuôi nhọn chỉ xuống đầu thay 2 chấm; rê chuột/chạm mới mở danh sách |
 | SPEAK-60 | `700d88f` | Speaking words note: white thought cloud with three dots (no number, no tail) until opened |
-| SPEAK-61 | (this commit) | Đám mây từ trong Speaking gợn tròn khắp xung quanh như bóng truyện tranh, có đuôi nhọn chỉ xuống đầu |
+| SPEAK-61 | `be99b02` | Đám mây từ trong Speaking gợn tròn khắp xung quanh như bóng truyện tranh, có đuôi nhọn chỉ xuống đầu |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
