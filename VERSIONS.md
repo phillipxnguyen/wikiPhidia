@@ -395,7 +395,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-286 | `c9e3e28` | Interpreter máy tính: video hiện trọn, không cắt (kể cả sub cứng ở đáy), thừa chỗ thì viền đen |
 | THEATER-287 | `4b79180` | Interpreter máy tính: không có dải sub thì video lại phủ kín màn hình; chỉ khi có dải mới hiện trọn hình, đổi mượt theo dải |
 | THEATER-288 | `100f4bb` | Thanh sub: đệm trên 10 px, dưới 12 px để trên, giữa các phần và dưới đều khoảng 16 px tính trên nét chữ |
-| THEATER-289 | (this commit) | YouTube chỉ để nhẩm lại câu: hiện đủ mọi dòng, không 🆕 ⏳ ✅, không lịch học, không màn xong; Good đập vỡ pill thời gian, Again gắn lại |
+| THEATER-289 | `f638c6e` | YouTube chỉ để nhẩm lại câu: hiện đủ mọi dòng, không 🆕 ⏳ ✅, không lịch học, không màn xong; Good đập vỡ pill thời gian, Again gắn lại |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
