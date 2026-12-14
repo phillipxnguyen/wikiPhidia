@@ -453,7 +453,8 @@ window.onYouTubeIframeAPIReady = function(){
   .py-line{display:block;margin-bottom:4px;font-size:.6em;font-size:round(.6em, 1px);line-height:1.4;line-height:round(1.4em, 1px);font-weight:600;opacity:.7;-webkit-user-select:none;user-select:none;}
   .vocab-ctx.small{font-size:26px;line-height:32px;}
   .rd{position:relative;}
-  .rd::before{content:attr(data-rd);position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:.44em;font-size:round(.44em, 1px);line-height:1.2;line-height:round(1.2em, 1px);white-space:nowrap;pointer-events:none;-webkit-user-select:none;user-select:none;}
+  .rd-edit{position:fixed;z-index:30002;box-sizing:border-box;height:32px;padding:0 8px;border:2px solid #e8c46a;border-radius:8px;background:#1c1c1c;color:#ffffff;font:500 16px/28px system-ui, sans-serif;text-align:center;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.4);}
+  .rd::before{content:attr(data-rd);position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:.44em;font-size:round(.44em, 1px);line-height:1.2;line-height:round(1.2em, 1px);white-space:nowrap;pointer-events:auto;cursor:text;-webkit-user-select:none;user-select:none;}
   .vocab-ctx mark{display:inline-block;line-height:1.3;line-height:round(1.3em, 1px);padding:.1em .18em .08em;padding:round(.1em, 1px) round(.18em, 1px) round(.08em, 1px);margin:0 .06em;margin:0 round(.06em, 1px);border-radius:8px;background:none;color:inherit;vertical-align:baseline;}
   .vocab-ctx mark:not(.vocab-hit, .vocab-own){background:linear-gradient(transparent 10%, var(--word-mark) 10%, var(--word-mark) 96%, transparent 96%);border-radius:0 !important;color:var(--text);font-weight:400;font-size:1.25em;font-size:round(1.25em, 1px);text-decoration:none;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
   .vocab-ctx .vocab-word{font-weight:400;color:var(--text);}
@@ -2076,6 +2077,8 @@ window.onYouTubeIframeAPIReady = function(){
   .od-py{font-size:18px;line-height:26px;font-weight:600;letter-spacing:.02em;color:var(--py-ink);}
   :is(.od-ex, .ed-ctx-s) .py-line{margin-bottom:2px;line-height:18px;}
   .od-ex .od-ex-tr{display:block;margin-top:-2px;color:var(--tr-ink);font-size:16px;line-height:26px;}
+  .od-float .od-ex p:has(.rd), .ed-card .ed-ctx > .ed-ctx-s:has(.rd){line-height:36px;text-box:trim-end cap alphabetic;}
+  :is(.od-ex, .ed-ctx-s) .rd{white-space:nowrap;}
   .od-body{display:flex;flex-direction:column;gap:8px;}
   .od-main{align-self:flex-start;padding:0;border:0;background:none;color:var(--od-mean);font:inherit;font-size:18px;line-height:26px;font-weight:700;text-align:left;cursor:pointer;}
   .od-group{display:flex;align-items:flex-start;gap:10px;}
@@ -12854,25 +12857,32 @@ function japaneseWorkerMain(cfg) {
   self.importScripts(cfg.kuromoji, cfg.wanakana);
   const FIXES = {
     "一人": "ひとり",
-    "二人": "ふたり"
+    "二人": "ふたり",
+    "他": "ほか"
   };
+  let OWN = {}, VER = 0;
   const KANA = /[\u3040-\u30FF]/;
   const HAN = /[\u4e00-\u9fff\u3400-\u4dbf]/;
   let tokenizer = null;
   const queue = [];
+  const fix = k => Object.prototype.hasOwnProperty.call(OWN, k) ? OWN[k] : FIXES[k];
   function tokens(text) {
     const raw = tokenizer.tokenize(text);
     const out = [];
     for (let i = 0; i < raw.length; i++) {
-      const pair = i + 1 < raw.length ? raw[i].surface_form + raw[i + 1].surface_form : "";
-      if (FIXES[pair]) {
+      let n = Math.min(3, raw.length - i), run = "";
+      for (; n > 0; n--) {
+        run = raw.slice(i, i + n).map(t => t.surface_form).join("");
+        if (fix(run) && HAN.test(run)) break;
+      }
+      if (n > 0) {
         out.push({
-          surface: pair,
-          reading: FIXES[pair],
-          basic: pair,
-          pos: "名詞"
+          surface: run,
+          reading: wanakana.toHiragana(fix(run)),
+          basic: n > 1 ? run : raw[i].basic_form && raw[i].basic_form !== "*" ? raw[i].basic_form : run,
+          pos: raw[i].pos
         });
-        i++;
+        i += n - 1;
         continue;
       }
       const t = raw[i];
@@ -12883,36 +12893,46 @@ function japaneseWorkerMain(cfg) {
         pos: t.pos
       });
     }
+    out.forEach(t => {
+      const parts = split(t);
+      if (!parts.some(u => u.r && OWN[u.s])) return;
+      t.parts = parts.map(u => u.r && OWN[u.s] ? {
+        s: u.s,
+        r: wanakana.toHiragana(OWN[u.s])
+      } : u);
+      t.reading = t.parts.map(u => u.r || wanakana.toHiragana(u.s)).join("");
+    });
     return out;
   }
-  function units(list) {
+  function split(t) {
     const res = [];
     const plain = ch => res.push({
       s: ch,
       r: ""
     });
-    list.forEach(t => {
-      const chars = Array.from(t.surface);
-      if (!t.reading || !chars.some(ch => HAN.test(ch))) {
-        chars.forEach(plain);
-        return;
-      }
-      const reading = Array.from(t.reading);
-      const same = (a, b) => KANA.test(a) && wanakana.toHiragana(a) === b;
-      let pre = 0;
-      while (pre < chars.length && pre < reading.length && same(chars[pre], reading[pre])) pre++;
-      let suf = 0;
-      while (suf < chars.length - pre && suf < reading.length - pre && same(chars[chars.length - 1 - suf], reading[reading.length - 1 - suf])) suf++;
-      chars.slice(0, pre).forEach(plain);
-      const mid = chars.slice(pre, chars.length - suf).join("");
-      const midReading = reading.slice(pre, reading.length - suf).join("");
-      if (mid) res.push({
-        s: mid,
-        r: midReading !== mid ? midReading : ""
-      });
-      chars.slice(chars.length - suf).forEach(plain);
+    const chars = Array.from(t.surface);
+    if (!t.reading || !chars.some(ch => HAN.test(ch))) {
+      chars.forEach(plain);
+      return res;
+    }
+    const reading = Array.from(t.reading);
+    const same = (a, b) => KANA.test(a) && wanakana.toHiragana(a) === b;
+    let pre = 0;
+    while (pre < chars.length && pre < reading.length && same(chars[pre], reading[pre])) pre++;
+    let suf = 0;
+    while (suf < chars.length - pre && suf < reading.length - pre && same(chars[chars.length - 1 - suf], reading[reading.length - 1 - suf])) suf++;
+    chars.slice(0, pre).forEach(plain);
+    const mid = chars.slice(pre, chars.length - suf).join("");
+    const midReading = reading.slice(pre, reading.length - suf).join("");
+    if (mid) res.push({
+      s: mid,
+      r: midReading !== mid ? midReading : ""
     });
+    chars.slice(chars.length - suf).forEach(plain);
     return res;
+  }
+  function units(list) {
+    return list.flatMap(t => t.parts || split(t));
   }
   function readingText(list) {
     const spoken = t => HAN.test(t.surface) && t.reading ? t.reading : t.surface;
@@ -12947,6 +12967,7 @@ function japaneseWorkerMain(cfg) {
     const list = tokens(text);
     postMessage({
       text: text,
+      v: VER,
       units: units(list),
       reading: readingText(list),
       words: list.map(t => ({
@@ -12956,7 +12977,14 @@ function japaneseWorkerMain(cfg) {
       }))
     });
   }
-  onmessage = e => tokenizer ? handle(e.data) : queue.push(e.data);
+  onmessage = e => {
+    if (e.data && typeof e.data === "object") {
+      OWN = e.data.own || {};
+      VER = e.data.v || 0;
+      return;
+    }
+    if (tokenizer) handle(e.data); else queue.push(e.data);
+  };
   kuromoji.builder({
     dicPath: cfg.dict
   }).build((err, built) => {
@@ -13011,6 +13039,10 @@ function startJapaneseWorker() {
     return;
   }
   jaWorker.onerror = fail;
+  jaWorker.postMessage({
+    own: jaOwnReadings(),
+    v: jaOwnVer
+  });
   jaWatchdog = setTimeout(fail, JA_LOAD_TIMEOUT_MS);
   jaWorker.onmessage = e => {
     const d = e.data;
@@ -13025,9 +13057,149 @@ function startJapaneseWorker() {
   };
 }
 
+const JA_OWN_KEY = "flashcards.jaReadings";
+
+let jaOwn = null, jaOwnVer = 0;
+
+function jaOwnReadings() {
+  if (!jaOwn) jaOwn = readLocal(JA_OWN_KEY) || {};
+  return jaOwn;
+}
+
+function setJaReading(base, reading) {
+  const own = jaOwnReadings(), r = (reading || "").trim().replace(/[\u30a1-\u30f6]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 96)).replace(/\s+/g, "");
+  if (r) own[base] = r; else delete own[base];
+  try {
+    localStorage.setItem(JA_OWN_KEY, JSON.stringify(own));
+  } catch (e) {}
+  jaOwnVer++;
+  jaRequested.clear();
+  if (jaWorker) jaWorker.postMessage({
+    own: own,
+    v: jaOwnVer
+  });
+  const hosts = new Set;
+  document.querySelectorAll(".rd").forEach(el => {
+    if (el.textContent !== base || !r) return;
+    el.dataset.rd = r;
+    const host = el.closest(".vocab-ctx, .od-ex, .ed-ctx-s");
+    if (host && host.querySelector(".rd[data-fit]")) hosts.add(host);
+  });
+  hosts.forEach(host => {
+    host.querySelectorAll(".rd").forEach(el => el.removeAttribute("data-fit"));
+    fitReadings(host);
+  });
+  document.querySelectorAll("ruby").forEach(el => {
+    const rt = el.querySelector("rt");
+    if (rt && r && el.textContent.slice(0, -rt.textContent.length) === base) rt.textContent = r;
+  });
+  document.querySelectorAll("#watchPop .w-u").forEach(u => {
+    const b = u.querySelector(".w-b"), p = u.querySelector(".w-p");
+    if (b && p && p.textContent && b.textContent === base && r) p.textContent = r;
+  });
+  if (watch && watchJa()) watch.rowHtml = null;
+  return r;
+}
+
+function jaReadingTarget(e) {
+  const t = e.target;
+  if (!t || !t.closest) return null;
+  const p = t.closest("#watchPop .w-ruby .w-p");
+  if (p && p.textContent && watch && watchJa()) {
+    const b = p.parentElement.querySelector(".w-b");
+    return b && HAN_RE.test(b.textContent) ? {
+      base: b.textContent,
+      reading: p.textContent,
+      rect: p.getBoundingClientRect()
+    } : null;
+  }
+  const rt = t.closest("rt"), ruby = rt && rt.parentElement;
+  if (ruby && ruby.matches("ruby")) {
+    const base = ruby.textContent.slice(0, -rt.textContent.length);
+    return HAN_RE.test(base) ? {
+      base: base,
+      reading: rt.textContent,
+      rect: rt.getBoundingClientRect()
+    } : null;
+  }
+  const rd = t.closest(".rd");
+  if (!rd || !rd.dataset.rd) return null;
+  const r = rd.getBoundingClientRect();
+  if (e.clientY >= r.top) return null;
+  const h = Math.round(parseFloat(getComputedStyle(rd, "::before").lineHeight) || 10);
+  return {
+    base: rd.textContent,
+    reading: rd.dataset.rd,
+    rect: new DOMRect(r.left, r.top - h, r.width, h)
+  };
+}
+
+function jaReadingEdit(hit) {
+  document.querySelectorAll(".rd-edit").forEach(x => x.remove());
+  const input = document.createElement("input");
+  input.className = "rd-edit";
+  input.value = hit.reading;
+  input.spellcheck = false;
+  input.setAttribute("aria-label", "Reading of " + hit.base);
+  input.title = "Type how " + hit.base + " is read (kana); empty goes back to the automatic reading";
+  document.body.appendChild(input);
+  const w = Math.max(64, Math.round(hit.reading.length * 16 + 24));
+  input.style.width = w + "px";
+  input.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, hit.rect.left + hit.rect.width / 2 - w / 2))) + "px";
+  input.style.top = Math.round(Math.max(8, hit.rect.top + hit.rect.height / 2 - 16)) + "px";
+  let done = false;
+  const finish = save => {
+    if (done) return;
+    done = true;
+    input.remove();
+    if (save && input.value.trim() !== hit.reading) {
+      const r = setJaReading(hit.base, input.value);
+      showToast(r ? hit.base + " is read " + r + " everywhere" : hit.base + " is read automatically again");
+    }
+  };
+  input.addEventListener("keydown", ev => {
+    ev.stopPropagation();
+    if (ev.key === "Enter") {
+      ev.preventDefault();
+      finish(true);
+    } else if (ev.key === "Escape") {
+      ev.preventDefault();
+      finish(false);
+    }
+  });
+  input.addEventListener("blur", () => finish(true));
+  input.focus();
+  input.select();
+}
+
+document.addEventListener("pointerdown", e => {
+  if (e.button || e.target.closest && e.target.closest(".rd-edit")) return;
+  const hit = jaReadingTarget(e);
+  if (!hit) return;
+  e.preventDefault();
+  e.stopPropagation();
+  const stop = ev => {
+    ev.preventDefault();
+    ev.stopPropagation();
+  };
+  document.addEventListener("click", stop, {
+    capture: true,
+    once: true
+  });
+  setTimeout(() => document.removeEventListener("click", stop, true), 600);
+  jaReadingEdit(hit);
+}, true);
+
 function japaneseFor(text) {
   if (!text) return null;
-  if (jaResults.has(text)) return jaResults.get(text);
+  if (jaResults.has(text)) {
+    const d = jaResults.get(text);
+    if ((d.v || 0) !== jaOwnVer && jaWorker && !jaRequested.has(text)) {
+      jaRequested.add(text);
+      jaWorker.postMessage(text);
+    }
+    return d;
+  }
   if (jaFailed) return null;
   startJapaneseWorker();
   if (jaWorker && !jaRequested.has(text)) {
@@ -15766,6 +15938,9 @@ function meaningLines(text) {
 }
 
 function openWordFloat(rect, w, ctx, typeIn) {
+  if (ctx && ctx.row && /^zh/.test(ctx.lang || "") && !KANA_RE.test(w) && cjkScriptFor(w, ctx.row) === "ja") ctx = Object.assign({}, ctx, {
+    lang: "ja"
+  });
   const have = ownDictFindWord(w, ctx && ctx.lang);
   openOwnDictFloat(rectAnchor(rect), have ? "have" : "add", w, ctx);
   const lensIn = typeIn && ownDictFloat && ownDictFloat.querySelector(".od-lens-in");
