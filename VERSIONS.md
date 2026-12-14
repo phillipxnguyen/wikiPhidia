@@ -1106,7 +1106,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-80 | `c9e3e28` | Dải dictate trượt lên/xuống mượt, màn hình đẩy lên theo; bảng lớn mở ra từ dải không còn lộ nền sáng; dải trong theater cùng màu #0f0f0f, không còn ranh giới |
 | FOCUS-81 | `976b07d` | Dải sub không còn màu riêng: lấy đúng nền trang phía trên (theater đen, đất của cảnh Speaking, nền flashcards/Vocabulary), chữ trắng trên nền tối, chữ đậm trên nền sáng |
 | FOCUS-82 | `706208d` | Nền của trang (theater, cảnh Speaking, trang flashcards/Vocabulary, lớp tối sau popup) giữ nguyên phủ cả màn hình, dải sub trong suốt, chỉ nội dung co lên; đổi cảnh thì nền dưới dải đổi cùng lúc |
-| FOCUS-83 | (this commit) | Camera và bong bóng trứng kéo được khắp màn hình, cả lên dải phụ đề nói và phụ đề theater, nằm yên chỗ đã thả |
+| FOCUS-83 | `61fc622` | Camera và bong bóng trứng kéo được khắp màn hình, cả lên dải phụ đề nói và phụ đề theater, nằm yên chỗ đã thả |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
