@@ -453,8 +453,7 @@ window.onYouTubeIframeAPIReady = function(){
   .py-line{display:block;margin-bottom:4px;font-size:.6em;font-size:round(.6em, 1px);line-height:1.4;line-height:round(1.4em, 1px);font-weight:600;opacity:.7;-webkit-user-select:none;user-select:none;}
   .vocab-ctx.small{font-size:26px;line-height:32px;}
   .rd{position:relative;}
-  .rd-edit{position:fixed;z-index:30002;box-sizing:border-box;height:32px;padding:0 8px;border:2px solid #e8c46a;border-radius:8px;background:#1c1c1c;color:#ffffff;font:500 16px/28px system-ui, sans-serif;text-align:center;outline:none;box-shadow:0 8px 24px rgba(0,0,0,.4);}
-  .rd::before{content:attr(data-rd);position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:.44em;font-size:round(.44em, 1px);line-height:1.2;line-height:round(1.2em, 1px);white-space:nowrap;pointer-events:auto;cursor:text;-webkit-user-select:none;user-select:none;}
+  .rd::before{content:attr(data-rd);position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:.44em;font-size:round(.44em, 1px);line-height:1.2;line-height:round(1.2em, 1px);white-space:nowrap;pointer-events:none;-webkit-user-select:none;user-select:none;}
   .vocab-ctx mark{display:inline-block;line-height:1.3;line-height:round(1.3em, 1px);padding:.1em .18em .08em;padding:round(.1em, 1px) round(.18em, 1px) round(.08em, 1px);margin:0 .06em;margin:0 round(.06em, 1px);border-radius:8px;background:none;color:inherit;vertical-align:baseline;}
   .vocab-ctx mark:not(.vocab-hit, .vocab-own){background:linear-gradient(transparent 10%, var(--word-mark) 10%, var(--word-mark) 96%, transparent 96%);border-radius:0 !important;color:var(--text);font-weight:400;font-size:1.25em;font-size:round(1.25em, 1px);text-decoration:none;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
   .vocab-ctx .vocab-word{font-weight:400;color:var(--text);}
@@ -2075,6 +2074,10 @@ window.onYouTubeIframeAPIReady = function(){
   .od-add:active{transform:none;}
   .od-done{flex:none;font-size:13px;line-height:20px;font-weight:700;color:var(--a-label);}
   .od-py{font-size:18px;line-height:26px;font-weight:600;letter-spacing:.02em;color:var(--py-ink);}
+  .od-py .od-rd{outline:none;border-radius:4px;cursor:text;}
+  @media (hover:hover){.od-py .od-rd:hover{box-shadow:0 2px 0 0 color-mix(in srgb, var(--py-ink) 50%, transparent);}}
+  .od-py .od-rd:focus{box-shadow:0 2px 0 0 var(--py-ink);}
+  .od-py .od-rm{margin-left:12px;font-weight:500;color:var(--text-2);}
   :is(.od-ex, .ed-ctx-s) .py-line{margin-bottom:2px;line-height:18px;}
   .od-ex .od-ex-tr{display:block;margin-top:-2px;color:var(--tr-ink);font-size:16px;line-height:26px;}
   .od-float .od-ex p:has(.rd), .ed-card .ed-ctx > .ed-ctx-s:has(.rd){line-height:36px;text-box:trim-end cap alphabetic;}
@@ -13185,6 +13188,7 @@ function startJapaneseWorker() {
       return;
     }
     jaResults.set(d.text, d);
+    jaTick++;
     clearTimeout(jaRefreshTimer);
     jaRefreshTimer = setTimeout(refreshJapaneseReadings, 30);
   };
@@ -13192,7 +13196,7 @@ function startJapaneseWorker() {
 
 const JA_OWN_KEY = "flashcards.jaReadings";
 
-let jaOwn = null, jaOwnVer = 0;
+let jaOwn = null, jaOwnVer = 0, jaTick = 0;
 
 function jaOwnReadings() {
   if (!jaOwn) jaOwn = readLocal(JA_OWN_KEY) || {};
@@ -13234,95 +13238,6 @@ function setJaReading(base, reading) {
   return r;
 }
 
-function jaReadingTarget(e) {
-  const t = e.target;
-  if (!t || !t.closest) return null;
-  const p = t.closest("#watchPop .w-ruby .w-p");
-  if (p && p.textContent && watch && watchJa()) {
-    const b = p.parentElement.querySelector(".w-b");
-    return b && HAN_RE.test(b.textContent) ? {
-      base: b.textContent,
-      reading: p.textContent,
-      rect: p.getBoundingClientRect()
-    } : null;
-  }
-  const rt = t.closest("rt"), ruby = rt && rt.parentElement;
-  if (ruby && ruby.matches("ruby")) {
-    const base = ruby.textContent.slice(0, -rt.textContent.length);
-    return HAN_RE.test(base) ? {
-      base: base,
-      reading: rt.textContent,
-      rect: rt.getBoundingClientRect()
-    } : null;
-  }
-  const rd = t.closest(".rd");
-  if (!rd || !rd.dataset.rd) return null;
-  const r = rd.getBoundingClientRect();
-  if (e.clientY >= r.top) return null;
-  const h = Math.round(parseFloat(getComputedStyle(rd, "::before").lineHeight) || 10);
-  return {
-    base: rd.textContent,
-    reading: rd.dataset.rd,
-    rect: new DOMRect(r.left, r.top - h, r.width, h)
-  };
-}
-
-function jaReadingEdit(hit) {
-  document.querySelectorAll(".rd-edit").forEach(x => x.remove());
-  const input = document.createElement("input");
-  input.className = "rd-edit";
-  input.value = hit.reading;
-  input.spellcheck = false;
-  input.setAttribute("aria-label", "Reading of " + hit.base);
-  input.title = "Type how " + hit.base + " is read (kana); empty goes back to the automatic reading";
-  document.body.appendChild(input);
-  const w = Math.max(64, Math.round(hit.reading.length * 16 + 24));
-  input.style.width = w + "px";
-  input.style.left = Math.round(Math.max(8, Math.min(innerWidth - w - 8, hit.rect.left + hit.rect.width / 2 - w / 2))) + "px";
-  input.style.top = Math.round(Math.max(8, hit.rect.top + hit.rect.height / 2 - 16)) + "px";
-  let done = false;
-  const finish = save => {
-    if (done) return;
-    done = true;
-    input.remove();
-    if (save && input.value.trim() !== hit.reading) {
-      const r = setJaReading(hit.base, input.value);
-      showToast(r ? hit.base + " is read " + r + " everywhere" : hit.base + " is read automatically again");
-    }
-  };
-  input.addEventListener("keydown", ev => {
-    ev.stopPropagation();
-    if (ev.key === "Enter") {
-      ev.preventDefault();
-      finish(true);
-    } else if (ev.key === "Escape") {
-      ev.preventDefault();
-      finish(false);
-    }
-  });
-  input.addEventListener("blur", () => finish(true));
-  input.focus();
-  input.select();
-}
-
-document.addEventListener("pointerdown", e => {
-  if (e.button || e.target.closest && e.target.closest(".rd-edit")) return;
-  const hit = jaReadingTarget(e);
-  if (!hit) return;
-  e.preventDefault();
-  e.stopPropagation();
-  const stop = ev => {
-    ev.preventDefault();
-    ev.stopPropagation();
-  };
-  document.addEventListener("click", stop, {
-    capture: true,
-    once: true
-  });
-  setTimeout(() => document.removeEventListener("click", stop, true), 600);
-  jaReadingEdit(hit);
-}, true);
-
 function japaneseFor(text) {
   if (!text) return null;
   if (jaResults.has(text)) {
@@ -13343,10 +13258,20 @@ function japaneseFor(text) {
 }
 
 function refreshJapaneseReadings() {
+  const pop = ownDictFloat;
+  if (pop && pop.isConnected && pop.ctx && pop.dataset.w && HAN_RE.test(pop.dataset.w)) {
+    const sig = String(jaTick);
+    if (pop.jaSig !== sig) {
+      pop.jaSig = sig;
+      paintOwnDictFloat();
+    }
+  }
   if (watch && watchJa()) {
-    watch.rowHtml = null;
-    paintWatchList();
-    paintWatchLine();
+    if (pop && pop.isConnected) watch.jaStale = true; else {
+      watch.rowHtml = null;
+      paintWatchList();
+      paintWatchLine();
+    }
   }
   const tip = hoverTooltip;
   if (tip && tip.style.display === "block" && tip.anchor && tip.anchor.isConnected && tip.textContent === "Loading readings…") (tip.anchor.matches(".cell") ? showCellPinyin : showElementPinyin)(tip.anchor);
@@ -15412,6 +15337,12 @@ function ownDictPrefetch(text, row) {
 }
 
 function ownDictReadingHtml(lang, w) {
+  if (HAN_RE.test(w) && (lang === "ja" || KANA_RE.test(w))) {
+    const ja = japaneseFor(w), lines = ja && ja.reading ? ja.reading.split("\n") : [];
+    if (!lines[0]) return "";
+    const kana = lines[0].replace(/\s+/g, "");
+    return `<span class="od-rd" contenteditable="true" spellcheck="false" data-was="${escapeAttr(kana)}" aria-label="How it is read" title="Type how it is read (kana); empty goes back to the automatic reading">${escapeHtml(kana)}</span>${lines[1] ? `<span class="od-rm">${escapeHtml(lines[1].replace(/\s+/g, " "))}</span>` : ""}`;
+  }
   const zh = lang === "zh" || lang !== "ja" && lang !== "ko" && HAN_RE.test(w) && !KANA_RE.test(w);
   if (!zh || typeof pinyinPro === "undefined") return "";
   try {
@@ -15729,6 +15660,12 @@ function closeOwnDictFloat() {
   if (!ownDictFloat) return;
   ownDictFloat.remove();
   ownDictFloat = null;
+  if (watch && watch.jaStale) {
+    watch.jaStale = false;
+    watch.rowHtml = null;
+    paintWatchList();
+    paintWatchLine();
+  }
 }
 
 function meanLinesHtml(text) {
@@ -15815,7 +15752,7 @@ function paintOwnDictFloat() {
   const pop = ownDictFloat, shown = pop && pop.ctx;
   if (!pop || !shown) return;
   const busy = document.activeElement;
-  if (pop.isConnected && busy && pop.contains(busy) && busy.matches(".od-mean-in, .od-notes, .od-word b, .od-ex-s, .od-ex-tr, .od-term[contenteditable=true], .od-lens-in, .od-lp-t[contenteditable=true]")) {
+  if (pop.isConnected && busy && pop.contains(busy) && busy.matches(".od-mean-in, .od-notes, .od-word b, .od-ex-s, .od-ex-tr, .od-term[contenteditable=true], .od-lens-in, .od-lp-t[contenteditable=true], .od-rd")) {
     if (!pop.waitPaint) {
       pop.waitPaint = true;
       busy.addEventListener("focusout", () => setTimeout(() => {
@@ -16205,6 +16142,30 @@ document.addEventListener("keydown", e => {
   if (save) ownDictFloatPick();
 }, true);
 
+document.addEventListener("keydown", e => {
+  const rd = e.target.closest && e.target.closest(".od-float .od-rd");
+  if (!rd) return;
+  e.stopPropagation();
+  if (e.isComposing || e.keyCode === 229) return;
+  if (e.key === "Escape") rd.textContent = rd.dataset.was || "";
+  if (e.key === "Enter" || e.key === "Escape") {
+    e.preventDefault();
+    rd.blur();
+  }
+}, true);
+
+document.addEventListener("focusout", e => {
+  const rd = e.target.closest && e.target.closest(".od-float .od-rd"), pop = rd && rd.closest(".od-float"), card = rd && rd.closest(".od-card");
+  if (!rd || !card) return;
+  const typed = rd.textContent.replace(/\s+/g, ""), w = card.dataset.w;
+  if (typed === (rd.dataset.was || "")) return;
+  const r = setJaReading(w, typed);
+  rd.dataset.was = r || typed;
+  japaneseFor(w);
+  showToast(r ? w + " is read " + r + " everywhere" : w + " is read automatically again");
+  if (pop) pop.jaSig = "";
+});
+
 document.addEventListener("input", e => {
   if (e.target.matches && e.target.matches(".od-mean-in, .od-notes")) e.target.dataset.dirty = "1";
   const ex = e.target.closest && e.target.closest(".od-float .od-ex");
@@ -16525,7 +16486,7 @@ function ownDictFloatDelete() {
 window.addEventListener("keydown", e => {
   if (!ownDictFloat || e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229 || e.repeat) return;
   const t = e.target, inPop = t.closest && t.closest(".od-float");
-  if (!inPop && t.closest && t.closest("input, textarea, select, [contenteditable=true]") || inPop && t.closest(".od-term[contenteditable=true], .od-lens-in, .od-lp-t[contenteditable=true]")) return;
+  if (!inPop && t.closest && t.closest("input, textarea, select, [contenteditable=true]") || inPop && t.closest(".od-term[contenteditable=true], .od-lens-in, .od-lp-t[contenteditable=true], .od-rd")) return;
   e.preventDefault();
   e.stopImmediatePropagation();
   const b = ownDictFloat.querySelector(".od-acts .od-add:not([hidden])");
