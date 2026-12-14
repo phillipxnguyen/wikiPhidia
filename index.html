@@ -2868,6 +2868,17 @@ window.onYouTubeIframeAPIReady = function(){
   .w-row[data-st="done"] .w-t{box-shadow:inset 0 0 0 2px #6fd18f;}
   .w-row.graded-good .w-t{background:#1f9d55;box-shadow:none;color:#fff;}
   .w-row.graded-again .w-t{background:#d64545;box-shadow:none;color:#fff;}
+  .watch-pop:not(.cabin) .w-counts{visibility:hidden;}
+  .watch-pop:not(.cabin) .w-row:not(.on):not(.broke) .w-t{box-shadow:inset 0 0 0 2px rgba(255,255,255,.24);}
+  .w-row.broke .w-t{color:rgba(255,255,255,.4);box-shadow:none;}
+  .w-row.broke .w-t::before, .w-row.broke .w-t::after{content:"";position:absolute;inset:0;border-radius:12px;box-shadow:inset 0 0 0 2px #6fd18f;pointer-events:none;}
+  .w-row.broke .w-t::before{clip-path:polygon(0 0, 52% 0, 44% 40%, 56% 62%, 46% 100%, 0 100%);transform:translate(-2px, 1px) rotate(-6deg);}
+  .w-row.broke .w-t::after{clip-path:polygon(52% 0, 100% 0, 100% 100%, 46% 100%, 56% 62%, 44% 40%);transform:translate(2px, -1px) rotate(6deg);}
+  .w-row.broke-now .w-t{animation:wCrackHit .3s ease-out;}
+  .w-row.broke-now .w-t::before, .w-row.broke-now .w-t::after{animation:wCrack .4s cubic-bezier(.2, .8, .2, 1);}
+  @keyframes wCrack{from{transform:none;}}
+  @keyframes wCrackHit{30%{transform:scale(1.15);}}
+  .w-shard{position:fixed;z-index:1600;width:6px;height:6px;background:#6fd18f;clip-path:polygon(50% 0, 100% 100%, 0 100%);pointer-events:none;}
   .w-empty{padding:24px 16px;font-size:15px;line-height:22px;color:var(--tw-dim);text-align:center;}
   .watch-pop :is(.w-list, .w-cap, .w-video > :not(.w-done)){transition:opacity .45s ease;}
   .watch-pop .w-listbox{transition:background-color .45s ease;}
@@ -5574,6 +5585,7 @@ function paintWatchList() {
   const box = document.getElementById("watchPop"), lb = box.querySelector(".w-listbox"), idx = new Map(watch.lines.map((r, i) => [ r.id, i ]));
   if (!watch.rowHtml) watch.rowHtml = new Map;
   const graded = watch.graded || new Set, ids = watch.queue.filter(id => idx.has(id)).concat([ ...graded ].filter(id => idx.has(id) && !watch.queue.includes(id))).sort((a, b) => watch.lines[idx.get(a)].time - watch.lines[idx.get(b)].time), cur = watch.lines[watch.at];
+  if (!watch.prefs.cabin) ids.splice(0, ids.length, ...watch.lines.map(x => x.id));
   watch.extraId = cur && !ids.includes(cur.id) ? cur.id : null;
   if (watch.extraId != null) {
     const pos = ids.findIndex(id => watch.lines[idx.get(id)].time > cur.time);
@@ -5587,7 +5599,7 @@ function paintWatchList() {
       watch.rowHtml.set(r.id, html);
     }
     const ts = `<span class="w-t">${fmtTime(r.time)}<svg class="w-ring" aria-hidden="true"><path pathLength="100"/></svg></span>`;
-    const mark = graded.has(r.id) && !(watch.pillWait && watch.pillWait.has(r.id)) ? watch.again && watch.again.has(r.id) ? " graded-again" : " graded-good" : "";
+    const mark = !watch.prefs.cabin ? watch.broke && watch.broke.has(r.id) && !(watch.pillWait && watch.pillWait.has(r.id)) ? " broke" : "" : graded.has(r.id) && !(watch.pillWait && watch.pillWait.has(r.id)) ? watch.again && watch.again.has(r.id) ? " graded-again" : " graded-good" : "";
     return `<div class="w-row${r.id === watch.extraId ? " extra" : ""}${mark}" data-i="${i}" data-id="${r.id}">${html.includes('<div class="w-py">') ? html.replace('<div class="w-py">', '<div class="w-py">' + ts) : html.replace(/<div class="w-text( w-ruby)?">/, m => m + ts)}</div>`;
   }).join("");
   const oldList = lb.querySelector(".w-list"), listHtml = `<div class="w-list">${items || '<div class="w-empty">Nothing left to study in this video today. It still plays; what you answered Again comes back here when it is due.</div>'}</div>`;
@@ -5614,6 +5626,12 @@ function paintWatchDone() {
     host.appendChild(old);
   }
   clearTimeout(watch.doneTimer);
+  if (!watch.prefs.cabin) {
+    pop.classList.remove("w-is-done");
+    lb.style.height = "";
+    if (old) old.remove();
+    return;
+  }
   if (!watch.queue || watch.queue.length) {
     pop.classList.remove("w-is-done");
     lb.style.height = "";
@@ -5677,6 +5695,12 @@ function paintWatchCounts() {
     const b = cardBucket(r, "Listen", now);
     return b && (b === "new" || cardReady(r, "Listen", now)) ? b : "later";
   });
+  if (!watch.prefs.cabin) {
+    if (!el.innerHTML) el.innerHTML = badgesHtml(0, 0, 0, {});
+    box.querySelectorAll(".w-row[data-st]").forEach(row => row.removeAttribute("data-st"));
+    watch.countSig = "";
+    return;
+  }
   if (watchQueueSync()) return paintWatchList();
   const sig = marks.join(",") + "|" + watch.at;
   if (sig === watch.countSig) return;
@@ -5700,6 +5724,7 @@ function watchGrade(isAgain, now1) {
   if (!r) return;
   const cap = document.querySelector("#watchPop .w-capline");
   if (!now1 && watch.prefs.cabin && cap && !cap.classList.contains("reveal")) return cabinReveal();
+  if (!watch.prefs.cabin) return watchMark(r, isAgain);
   const now = Date.now(), st = srsOf(r), fresh = !st.reps, grade = isAgain ? GRADE_AGAIN : GRADE_GOOD;
   pushUndo((isAgain ? "Again" : "Good") + " — " + cardSummary(r)).watchAt = r.id;
   (watch.graded || (watch.graded = new Set)).add(r.id);
@@ -5743,8 +5768,59 @@ function watchGrade(isAgain, now1) {
   if (reducedMotion() || !cabin) after(); else setTimeout(after, 240);
 }
 
+function watchMark(r, isAgain) {
+  const broke = watch.broke || (watch.broke = new Set), i = watch.lines.indexOf(r);
+  if (isAgain) broke.delete(r.id); else broke.add(r.id);
+  const motion = !reducedMotion() && !watchPhone();
+  if (motion) {
+    (watch.pillWait || (watch.pillWait = new Set)).add(r.id);
+    watch.flowUntil = performance.now() + 1200;
+  }
+  watchSeek(isAgain || i + 1 >= watch.lines.length ? i : i + 1);
+  paintWatchList();
+  if (motion) requestAnimationFrame(() => watchHammer(r.id, isAgain)); else pillBreak(r.id, isAgain, false);
+}
+
+function pillBreak(id, isAgain, anim) {
+  const row = document.querySelector(`#watchPop .w-row[data-id="${id}"]`), t = row && row.querySelector(".w-t");
+  if (!row) return;
+  row.classList.toggle("broke", !isAgain);
+  if (!anim || !t) return;
+  if (isAgain) return t.animate([ {
+    transform: "scale(.8)",
+    opacity: .4
+  }, {
+    transform: "scale(1)",
+    opacity: 1
+  } ], {
+    duration: 260,
+    easing: "cubic-bezier(.2, .8, .2, 1)"
+  });
+  row.classList.add("broke-now");
+  setTimeout(() => row.classList.remove("broke-now"), 600);
+  const b = t.getBoundingClientRect(), cx = Math.round(b.left + b.width / 2), cy = Math.round(b.top + b.height / 2);
+  for (let k = 0; k < 8; k++) {
+    const sh = document.createElement("i"), a = k / 8 * Math.PI * 2 + Math.random() * .6, d = 24 + Math.round(Math.random() * 24);
+    sh.className = "w-shard";
+    sh.style.left = cx + "px";
+    sh.style.top = cy + "px";
+    document.body.appendChild(sh);
+    sh.animate([ {
+      transform: `translate(-50%, -50%) rotate(${Math.round(a * 57)}deg)`,
+      opacity: 1
+    }, {
+      transform: `translate(calc(-50% + ${Math.round(Math.cos(a) * d)}px), calc(-50% + ${Math.round(Math.sin(a) * d)}px)) rotate(${Math.round(a * 57) + 180}deg)`,
+      opacity: 0
+    } ], {
+      duration: 520,
+      easing: "cubic-bezier(.2, .8, .4, 1)"
+    }).finished.then(() => sh.remove(), () => sh.remove());
+  }
+}
+
 function pillLand(id, isAgain) {
   if (!watch || !watch.pillWait || !watch.pillWait.delete(id)) return;
+  if (!watch.prefs.cabin) return pillBreak(id, isAgain, true);
   const row = document.querySelector(`#watchPop .w-row[data-id="${id}"]`);
   if (row && watch.graded && watch.graded.has(id)) row.classList.add(watch.again && watch.again.has(id) ? "graded-again" : "graded-good");
 }
