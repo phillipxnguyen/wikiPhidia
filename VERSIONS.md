@@ -1352,6 +1352,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-155 | `0fc22e4` | Popup thẻ định nghĩa/ví dụ: dòng dịch dưới câu dùng đúng mã dòng dịch câu thường (viết đầy đủ, gợi ý Translation), bỏ bản dịch bị cắt «…» và chữ «Its meaning» |
 | LOOKUP-156 | `e33fc7b` | Cách đọc tiếng Nhật: 他 mặc định ほか; bấm chữ kana trên kanji để sửa tay, lưu cho từ đó ở mọi câu; ô câu popup không còn tràn furigana; từ chỉ có kanji trong bài tiếng Nhật mở popup tiếng Nhật |
 | LOOKUP-157 | `93379ed` | Popup từ tiếng Nhật: dòng cách đọc dưới từ (kana + romaji), sửa kana ngay tại đó; bỏ kiểu bấm chữ đọc bên ngoài |
+| LOOKUP-158 | (this commit) | Ô cách đọc trong popup bỏ gạch dưới, trông như chữ thường, bấm vào là sửa |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
