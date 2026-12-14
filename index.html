@@ -17113,11 +17113,73 @@ function caretAtItemStart(box) {
   return before.toString() || before.cloneContents().querySelector("br, img") ? null : li;
 }
 
+function caretAtMeaningLine(box) {
+  const sel = window.getSelection();
+  if (!sel.rangeCount || !sel.isCollapsed) return null;
+  const r = sel.getRangeAt(0), node = sel.anchorNode, host = node && (node.nodeType === 1 ? node : node.parentElement);
+  const li = host && host.closest("li");
+  if (!li || !box.contains(li) || li.parentElement.parentElement !== box || host.closest("ul, ol") !== li.parentElement) return null;
+  const br = [ ...li.childNodes ].filter(n => n.nodeName === "BR" && r.comparePoint(n, 0) < 0).pop();
+  if (!br) return null;
+  const gap = document.createRange();
+  gap.setStartAfter(br);
+  gap.setEnd(r.startContainer, r.startOffset);
+  return gap.toString() || gap.cloneContents().querySelector("br, img") ? null : br;
+}
+
+function meaningLineOut(box, br) {
+  const li = br.parentElement, list = li.parentElement, lines = [], seps = [ br ];
+  let line = [];
+  for (let n = br.nextSibling; n && !/^(UL|OL)$/.test(n.nodeName); n = n.nextSibling) {
+    if (n.nodeName === "BR") {
+      seps.push(n);
+      lines.push(line);
+      line = [];
+    } else line.push(n);
+  }
+  lines.push(line);
+  seps.forEach(n => n.remove());
+  while (lines.length > 1 && !lines[lines.length - 1].some(n => n.nodeType === 1 || n.nodeValue.trim())) lines.pop();
+  const divs = lines.map(nodes => {
+    const div = document.createElement("div");
+    if (nodes.length) div.append(...nodes); else div.appendChild(document.createElement("br"));
+    if (!div.textContent.trim() && !div.querySelector("br, img")) div.appendChild(document.createElement("br"));
+    return div;
+  });
+  const rest = [];
+  for (let n = li.nextElementSibling; n; n = n.nextElementSibling) rest.push(n);
+  list.after(...divs);
+  if (rest.length) {
+    const tail = document.createElement(list.tagName);
+    if (list.className) tail.className = list.className;
+    tail.append(...rest);
+    divs[divs.length - 1].after(tail);
+  }
+  stripTrailingBr(li);
+  alignLi(li);
+  const at = document.createRange();
+  at.setStart(divs[0], 0);
+  at.collapse(true);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(at);
+  box.dispatchEvent(new Event("input", {
+    bubbles: true
+  }));
+}
+
 document.addEventListener("keydown", e => {
   const box = e.target.closest && e.target.closest(BULLET_EDITORS);
   if (!box || e.isComposing || e.altKey) return;
   const toggle = (e.metaKey || e.ctrlKey) && e.shiftKey && (e.code === "Digit7" || e.code === "Digit8");
-  if (!toggle && !(e.key === "Backspace" && !e.metaKey && !e.ctrlKey && !e.shiftKey && caretAtItemStart(box))) return;
+  const plainBack = e.key === "Backspace" && !e.metaKey && !e.ctrlKey && !e.shiftKey;
+  const sub = !toggle && plainBack && box.matches("#editNotes, #qaNotes") && caretAtMeaningLine(box);
+  if (sub) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    return meaningLineOut(box, sub);
+  }
+  if (!toggle && !(plainBack && caretAtItemStart(box))) return;
   e.preventDefault();
   e.stopImmediatePropagation();
   if (box.matches("#editNotes, #qaNotes")) return toggleVocabBullets(box, e.code === "Digit8");
