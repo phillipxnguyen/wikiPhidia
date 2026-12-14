@@ -4305,15 +4305,26 @@ function watchNoteTr(r) {
   return plainTextOf(r.notesHtml || escapeHtml(r.notes || "").replace(/\n/g, "<br>"), "\n").split("\n").map(x => x.trim()).filter(x => x && /^[\p{L}\p{N}"'“‘(]/u.test(x) && !/[:：]/.test(x) && detectLang(x).split("-")[0] !== q).join(" ").split(/(?<=[.!?。！？…])\s+/).filter((x, i, all) => x !== all[i - 1]).join(" ");
 }
 
+function htmlLines(html) {
+  return html.split(/<br\s*\/?>/i).map(h => {
+    const line = document.createElement("div");
+    line.innerHTML = h;
+    return {
+      h: line.innerHTML.trim(),
+      t: line.textContent.replace(/\s+/g, " ").trim()
+    };
+  }).filter(x => x.t);
+}
+
 function watchNotesHtml(r) {
   const q = detectLang(r.q || "").split("-")[0], note = watchTranslation(r), usedTr = !!note && lineTr(r) === note;
   const isTr = x => usedTr && /^[\p{L}\p{N}"'“‘(]/u.test(x) && !/[:：]/.test(x) && detectLang(x).split("-")[0] !== q;
   const box = document.createElement("div");
-  box.innerHTML = sanitizeHtml(r.notesHtml || escapeHtml(r.notes || "").replace(/\n/g, "<br>"));
+  box.innerHTML = sanitizeHtml(r.notesHtml || escapeHtml(r.notes || "").replace(/\n/g, "<br>"), "br");
   const out = [];
   let loose = "";
   const flush = () => {
-    plainTextOf(loose, "\n").split("\n").map(x => x.trim()).filter(x => x && !isTr(x)).forEach(x => out.push(`<div>${escapeHtml(x)}</div>`));
+    htmlLines(loose).filter(x => !isTr(x.t)).forEach(x => out.push(`<div>${x.h}</div>`));
     loose = "";
   };
   [ ...box.childNodes ].forEach(n => {
@@ -4324,7 +4335,7 @@ function watchNotesHtml(r) {
       flush();
       const t = n.textContent.replace(/\s+/g, " ").trim();
       if (t && !isTr(t)) out.push(`<div>${n.innerHTML}</div>`);
-    } else loose += n.nodeType === 1 ? n.outerHTML : escapeHtml(n.nodeValue || "");
+    } else loose += n.nodeType === 1 ? /^(DIV|P)$/.test(n.nodeName) ? n.innerHTML + "<br>" : n.outerHTML : escapeHtml(n.nodeValue || "");
   });
   flush();
   return out.length ? `<div class="w-nt">${out.join("")}</div>` : "";
@@ -31579,11 +31590,11 @@ function wordNotesOf(item) {
 
 function noteItemsOf(html) {
   const box = document.createElement("div");
-  box.innerHTML = sanitizeHtml(html || "");
+  box.innerHTML = sanitizeHtml(html || "", "br");
   const items = [];
   let loose = "";
   const flush = () => {
-    plainTextOf(loose, "\n").split("\n").map(t => t.trim()).filter(Boolean).forEach(t => items.push(escapeHtml(t)));
+    htmlLines(loose).forEach(x => items.push(x.h));
     loose = "";
   };
   [ ...box.childNodes ].forEach(n => {
@@ -31593,7 +31604,7 @@ function noteItemsOf(html) {
     } else if (n.nodeType === 1 && /^(DIV|P)$/.test(n.nodeName) && !n.querySelector("div, p, ul, ol, br")) {
       flush();
       if (n.textContent.trim()) items.push(n.innerHTML);
-    } else loose += n.nodeType === 1 ? n.outerHTML : escapeHtml(n.nodeValue || "");
+    } else loose += n.nodeType === 1 ? /^(DIV|P)$/.test(n.nodeName) ? n.innerHTML + "<br>" : n.outerHTML : escapeHtml(n.nodeValue || "");
   });
   flush();
   return items;
