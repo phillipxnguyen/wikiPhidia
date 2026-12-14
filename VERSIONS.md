@@ -1118,7 +1118,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-83 | `61fc622` | Camera và bong bóng trứng kéo được khắp màn hình, cả lên dải phụ đề nói và phụ đề theater, nằm yên chỗ đã thả |
 | FOCUS-84 | `43a3e80` | Khi dải phụ đề nói mở, hàng nút dưới flashcards/Speaking/Vocabulary hạ sát dải (bỏ 16 px trống thừa) |
 | FOCUS-85 | `c3258e4` | Khi dải phụ đề đang bật, thẻ dài cuộn được như thường (vùng nội dung tự cuộn, kết thúc ngay trên thanh nút), sang thẻ mới thì về đầu |
-| FOCUS-86 | (this commit) | Thẻ Vocabulary co lại và đẩy lên mượt theo dải phụ đề từng khung hình, không còn khựng giữa chừng rồi nhảy ở cuối (viewH theo độ cao dải đang chạy) |
+| FOCUS-86 | `6ed9b45` | Thẻ Vocabulary co lại và đẩy lên mượt theo dải phụ đề từng khung hình, không còn khựng giữa chừng rồi nhảy ở cuối (viewH theo độ cao dải đang chạy) |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
