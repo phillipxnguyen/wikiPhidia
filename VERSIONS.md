@@ -400,6 +400,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-291 | `8bb5246` | YouTube: Good và Again đều sang dòng sau; Good tô pill xanh, Again đập vỡ pill đỏ |
 | THEATER-292 | `c55af23` | YouTube: bỏ hiệu ứng nứt vỡ, Again chỉ tô pill đỏ đặc như Good xanh |
 | THEATER-293 | `7eee56f` | Video có giọng khác ngôn ngữ phụ đề dùng màn chung của bài 🇻🇳 (một màn, nút phụ đề chuyển YouTube ↔ Interpreter, mặt trước là tiếng video); huy hiệu 🔊 cờ giọng ở góc cờ bài, tự nhận khi nhập qua extension |
+| THEATER-294 | (this commit) | Máy tính, khi có thanh chữ camera: thanh nút dưới video cách dòng chữ đầu của thanh bằng đúng khoảng phía trên nó (18px), video to thêm 16px, list co lại; khung mở to của thanh chữ trên điện thoại cùng cỡ chữ 17/24 như thanh |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -1358,6 +1359,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-157 | `93379ed` | Popup từ tiếng Nhật: dòng cách đọc dưới từ (kana + romaji), sửa kana ngay tại đó; bỏ kiểu bấm chữ đọc bên ngoài |
 | LOOKUP-158 | `5d9d19d` | Ô cách đọc trong popup bỏ gạch dưới, trông như chữ thường, bấm vào là sửa |
 | LOOKUP-159 | `0d7981d` | Cách đọc tự sửa: chỉ áp cho đúng từ đó (không lan vào kanji trong từ ghép như その他), bỏ thì theater về lại đúng; popup chỉ vẽ lại khi có cách đọc của chính nó |
+| LOOKUP-160 | (this commit) | Đóng popup từ không còn báo “từ”: khi nghĩa không đổi (so nghĩa bỏ qua khoảng trắng); xoá hết nghĩa thì báo “no meaning” |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
