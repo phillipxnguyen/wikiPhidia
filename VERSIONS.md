@@ -948,7 +948,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-30 | `383c0f1` | Ô Today ở sidebar: nút ▶ tròn gọn nằm cùng hàng với vòng số và cờ, bỏ thanh Start riêng |
 | TODAY-31 | `b9afa8d` | Bài chỉ có từ (bài của Vocabulary, như trang lưu từ web) chỉ góp từ vào Today và task, không còn đem câu của nó ra học như thẻ Lessons |
 | TODAY-32 | `a99d9cf` | Mục tiêu ngày "Cards a day" trong ⚙️ (30/50/100/150/200, mặc định 50): ôn trước, thiếu thì bù thẻ mới chia đều các bài, Start xáo trộn mọi bài; đủ số thẻ là xong ngày, thẻ Again không giữ task lại |
-| TODAY-33 | (this commit) | Today: dòng chọn kiểu học (🗣️ Speaking, 📺 YouTube, 🔤 Vocabulary) bật/tắt như cờ, có số; mỗi bài trong Up next có cờ ngôn ngữ và hai nút “N cards” / “N words” bấm để học riêng thẻ hoặc riêng từ |
+| TODAY-33 | `4d1a1e7` | Today: dòng chọn kiểu học (🗣️ Speaking, 📺 YouTube, 🔤 Vocabulary) bật/tắt như cờ, có số; mỗi bài trong Up next có cờ ngôn ngữ và hai nút “N cards” / “N words” bấm để học riêng thẻ hoặc riêng từ |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
