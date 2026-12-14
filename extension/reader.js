@@ -490,7 +490,6 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
   };
 
   let tip = null, tipMark = null, tipHide = 0, tipAudio = null;
-  const SPEAK_ICON = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8v4h3l4 3V5L7 8z"/><path d="M14 7.5a3.5 3.5 0 0 1 0 5M16 5.5a6.5 6.5 0 0 1 0 9"/></svg>';
   function stopTipSound() {
     if (tipAudio) {
       tipAudio.onended = tipAudio.onerror = null;
@@ -629,9 +628,6 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
       all = list.slice();
       paint();
     });
-  }
-  function placeTip() {
-    if (tip && tipMark) { const m = tipMark; hideTip(); showTip(m); }
   }
   function showTip(mark) {
     const k = known.get(norm(mark.textContent));

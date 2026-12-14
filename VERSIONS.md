@@ -1007,6 +1007,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-57 | `0d8421e` | Tối ưu tốc độ: bỏ selector [style*=none] trong :has (mỗi lần đổi style tính lại cả trang ~15 ms → 0,04 ms; theater đang phát nhẹ hơn ~10 lần), không ghi DOM khi đứng yên (thanh media, zap-spent, snapFocus), poll ô sửa bỏ qua khi ẩn |
 | LAYOUT-58 | `0788a41` | Dọn code chết: 2 hàm không ai gọi, 2 keyframes và 13 biến CSS không ai đọc, 1 style thừa (~7,8 KB) |
 | LAYOUT-59 | `706208d` | Dọn lỗi: đổi tên hàm trùng biến có sẵn của trình duyệt (screenTop), bỏ dấu cách đặc biệt trong regex, bỏ 1 luật CSS trùng |
+| LAYOUT-60 | (this commit) | Dọn rác: extension 1.6.94 bỏ hằng SPEAK_ICON và hàm placeTip không ai dùng trong reader.js |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
