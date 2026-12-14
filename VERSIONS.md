@@ -1110,7 +1110,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-81 | `976b07d` | Dải sub không còn màu riêng: lấy đúng nền trang phía trên (theater đen, đất của cảnh Speaking, nền flashcards/Vocabulary), chữ trắng trên nền tối, chữ đậm trên nền sáng |
 | FOCUS-82 | `706208d` | Nền của trang (theater, cảnh Speaking, trang flashcards/Vocabulary, lớp tối sau popup) giữ nguyên phủ cả màn hình, dải sub trong suốt, chỉ nội dung co lên; đổi cảnh thì nền dưới dải đổi cùng lúc |
 | FOCUS-83 | `61fc622` | Camera và bong bóng trứng kéo được khắp màn hình, cả lên dải phụ đề nói và phụ đề theater, nằm yên chỗ đã thả |
-| FOCUS-84 | (this commit) | Khi dải phụ đề nói mở, hàng nút dưới flashcards/Speaking/Vocabulary hạ sát dải (bỏ 16 px trống thừa) |
+| FOCUS-84 | `43a3e80` | Khi dải phụ đề nói mở, hàng nút dưới flashcards/Speaking/Vocabulary hạ sát dải (bỏ 16 px trống thừa) |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
