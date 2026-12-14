@@ -401,7 +401,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-292 | `c55af23` | YouTube: bỏ hiệu ứng nứt vỡ, Again chỉ tô pill đỏ đặc như Good xanh |
 | THEATER-293 | `7eee56f` | Video có giọng khác ngôn ngữ phụ đề dùng màn chung của bài 🇻🇳 (một màn, nút phụ đề chuyển YouTube ↔ Interpreter, mặt trước là tiếng video); huy hiệu 🔊 cờ giọng ở góc cờ bài, tự nhận khi nhập qua extension |
 | THEATER-294 | `672cf42` | Máy tính, khi có thanh chữ camera: thanh nút dưới video cách dòng chữ đầu của thanh bằng đúng khoảng phía trên nó (18px), video to thêm 16px, list co lại; khung mở to của thanh chữ trên điện thoại cùng cỡ chữ 17/24 như thanh |
-| THEATER-295 | (this commit) | YouTube không đếm số lần nghe nữa: nghe qua câu hay Good/Again đều không cộng, cờ hiện trơn không có bình nước; Interpreter vẫn đếm như cũ |
+| THEATER-295 | `8e8d06c` | YouTube không đếm số lần nghe nữa: nghe qua câu hay Good/Again đều không cộng, cờ hiện trơn không có bình nước; Interpreter vẫn đếm như cũ |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
