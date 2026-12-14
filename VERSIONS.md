@@ -396,7 +396,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-287 | `4b79180` | Interpreter máy tính: không có dải sub thì video lại phủ kín màn hình; chỉ khi có dải mới hiện trọn hình, đổi mượt theo dải |
 | THEATER-288 | `100f4bb` | Thanh sub: đệm trên 10 px, dưới 12 px để trên, giữa các phần và dưới đều khoảng 16 px tính trên nét chữ |
 | THEATER-289 | `f638c6e` | YouTube chỉ để nhẩm lại câu: hiện đủ mọi dòng, không 🆕 ⏳ ✅, không lịch học, không màn xong; Good đập vỡ pill thời gian, Again gắn lại |
-| THEATER-290 | (this commit) | YouTube: pill vỡ như kính thật — nứt tỏa từ chỗ búa đập ở một đầu, mảnh tách và nghiêng nhẹ, mẻ một góc rơi xuống, vụn văng rồi rơi; Again ghép mảnh lại |
+| THEATER-290 | `d60017d` | YouTube: pill vỡ như kính thật — nứt tỏa từ chỗ búa đập ở một đầu, mảnh tách và nghiêng nhẹ, mẻ một góc rơi xuống, vụn văng rồi rơi; Again ghép mảnh lại |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
