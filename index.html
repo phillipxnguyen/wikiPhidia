@@ -365,6 +365,15 @@ window.onYouTubeIframeAPIReady = function(){
   .vocab-toolbar .segmented{align-items:center;}
   .title-flag{position:relative;z-index:2;flex:none;display:flex;height:40px;margin:0 -4px 0 14px;}
   .title-flag select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;}
+  .voice-pick{position:relative;z-index:3;flex:none;align-self:flex-end;display:flex;align-items:center;gap:2px;width:0;height:24px;margin:0 -10px -4px 0;padding:0;overflow:visible;color:var(--text-2);}
+  .voice-pick > *{flex:none;}
+  .voice-pick::before{content:"";position:absolute;left:-38px;top:0;height:24px;width:var(--vp-w, 24px);border-radius:12px;background:var(--surface);box-shadow:var(--shadow-sm, 0 1px 3px rgba(0,0,0,.2));}
+  .voice-pick.on{--vp-w:46px;}
+  .voice-pick[hidden]{display:none;}
+  .voice-pick svg{position:relative;margin-left:-34px;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+  .voice-pick .flag-dot{position:relative;width:16px;height:12px;margin:0;}
+  .voice-pick:not(.on) .flag-dot{display:none;}
+  .voice-pick select{position:absolute;left:-38px;top:0;width:var(--vp-w, 24px);height:24px;opacity:0;cursor:pointer;}
   .flag-set{display:flex;--cw:32px;--ch:24px;}
   .toolbar-flag{margin-right:auto;align-items:center;gap:8px;}
   .toolbar-flag[hidden]{display:none;}
@@ -2985,8 +2994,8 @@ window.onYouTubeIframeAPIReady = function(){
   .w-spark{position:fixed;z-index:961;border-radius:50%;pointer-events:none;box-shadow:0 0 6px rgba(255,230,150,.9);}
   @media (hover:hover){.watch-pop:not(.cabin):not(.w-sub) .w-cap{display:none;}}
   .watch-pop.cabin .w-pill[data-w="sub"]{display:none;}
-  .watch-pop.w-vi .w-modes{display:none;}
-  .watch-pop.w-vi.cabin .w-pill[data-w="sub"]{display:inline-flex;}
+  .watch-pop.w-one .w-modes{display:none;}
+  .watch-pop.w-one.cabin .w-pill[data-w="sub"]{display:inline-flex;}
   .watch-pop.w-morph .w-video{view-transition-name:w-vid;}
   .watch-pop.w-morph .w-listbox{view-transition-name:w-list;}
   .watch-pop.w-morph .w-topbar{view-transition-name:w-top;}
@@ -3925,6 +3934,14 @@ window.onYouTubeIframeAPIReady = function(){
         <option value="ja">🇯🇵 Japanese</option>
         <option value="en">🇬🇧 English</option>
         <option value="vi">🇻🇳 Vietnamese</option>
+      </select></label>
+    <label class="voice-pick" hidden title="Voice of the video: the language spoken in it, when it is not the language of its subtitles"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 8v4h3l4 3V5L7 8z"/><path d="M14 7.5a3.5 3.5 0 0 1 0 5"/></svg><i class="flag-dot"></i><select id="voiceLang" aria-label="Voice of the video">
+        <option value="">Same as the subtitles</option>
+        <option value="zh-CN">Chinese</option>
+        <option value="ko">Korean</option>
+        <option value="ja">Japanese</option>
+        <option value="en">English</option>
+        <option value="vi">Vietnamese</option>
       </select></label>
     <textarea id="lessonName" name="lesson-name" rows="1" autocomplete="off" class="lesson-name-input autofit oneline" placeholder="Untitled lesson" aria-label="Lesson name"></textarea>
     <div class="header-actions">
@@ -5083,7 +5100,7 @@ function openWatch() {
   })));
   if (!watch.shared && !window.__ytApiReady) kickYtApi();
   watch.timer = setInterval(watchTick, 200);
-  if (watch.shared || watch.prefs.cabin && !watchVi()) watchStart(); else watch.waitSince = performance.now();
+  if (watch.shared || watch.prefs.cabin && !watchOneView()) watchStart(); else watch.waitSince = performance.now();
 }
 
 function watchStart() {
@@ -5136,7 +5153,7 @@ function watchTime() {
 function paintWatchSound(state) {
   const btn = document.querySelector("#watchPop .w-sound");
   if (!btn || !watch) return;
-  const cap = document.querySelector("#watchPop .w-capline"), hidden = watch.prefs.cabin && cap && !cap.classList.contains("reveal") && !watchVi() && !watch.frontClip;
+  const cap = document.querySelector("#watchPop .w-capline"), hidden = watch.prefs.cabin && cap && !cap.classList.contains("reveal") && !watchOneView() && !watch.frontClip;
   const L = watch.lines, r = L[watch.at], next = L[watch.at + 1];
   let p = hidden ? speechProgress() : null;
   if ((p != null || state === 1) && !document.documentElement.classList.contains("zap-spent")) document.documentElement.classList.add("zap-spent");
@@ -5165,7 +5182,7 @@ function paintWatchSound(state) {
 function watchSoundBtn() {
   const cap = document.querySelector("#watchPop .w-capline");
   if (watch.prefs.cabin && cap && !cap.classList.contains("reveal")) {
-    if (watchVi() || watch.frontClip) {
+    if (watchOneView() || watch.frontClip) {
       let on = false;
       try {
         on = watch.player.getPlayerState() === YT.PlayerState.PLAYING;
@@ -5340,7 +5357,7 @@ function watchRestoreAt(id, back) {
 
 function watchSeek(i, play, hold) {
   if (!watch || !watch.lines[i]) return;
-  const cabin = watch.prefs.cabin && !play && !watchVi(), still = cabin || !!hold;
+  const cabin = watch.prefs.cabin && !play && !watchOneView(), still = cabin || !!hold;
   videoActionSeq++;
   watch.at = i;
   watch.frontClip = false;
@@ -5398,8 +5415,8 @@ function watchShownFront() {
 function watchHearAgain() {
   const r = watch && watch.lines[watch.at], cap = document.querySelector("#watchPop .w-capline");
   if (!r) return;
-  if (watch.prefs.cabin && cap && !cap.classList.contains("reveal") && !watchVi()) return cabinClip(r);
-  watchSeek(watch.at, !watchVi());
+  if (watch.prefs.cabin && cap && !cap.classList.contains("reveal") && !watchOneView()) return cabinClip(r);
+  watchSeek(watch.at, !watchOneView());
 }
 
 function viSwitchMode() {
@@ -5428,7 +5445,7 @@ function cabinReveal() {
   if (!watch || !line || line.classList.contains("reveal")) return;
   speechSynthesis.cancel();
   let going = false;
-  if (watchVi() || watch.frontClip) try {
+  if (watchOneView() || watch.frontClip) try {
     const r = watch.lines[watch.at], next = watch.lines[watch.at + 1], t = watchTime(), st = watch.player.getPlayerState();
     going = !!r && (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING) && t >= r.time - .5 && t < (next ? next.time : r.time + 8);
   } catch (e) {}
@@ -5474,7 +5491,7 @@ function watchToggle() {
 function syncWatchPills() {
   const p = watch.prefs;
   document.querySelectorAll("#watchPop .w-pill[data-w]").forEach(b => {
-    const tr = b.dataset.w === "trpick" || b.dataset.w === "trans", on = tr ? !!trShownNow("w") : b.dataset.w === "sub" && watchVi() ? !p.cabin : !!p[b.dataset.w];
+    const tr = b.dataset.w === "trpick" || b.dataset.w === "trans", on = tr ? !!trShownNow("w") : b.dataset.w === "sub" && watchOneView() ? !p.cabin : !!p[b.dataset.w];
     if (tr && b.innerHTML !== trIcon("w")) b.innerHTML = trIcon("w");
     b.classList.toggle("on", on);
     b.setAttribute("aria-pressed", String(on));
@@ -5506,7 +5523,7 @@ function watchPrefChanged(k) {
   box.classList.toggle("cabin", !!p.cabin);
   box.classList.toggle("with-list", !p.cabin);
   box.classList.toggle("w-sub", !!p.sub);
-  box.classList.toggle("w-vi", watchVi());
+  box.classList.toggle("w-one", watchOneView());
   watchModeTabs();
   requestAnimationFrame(() => {
     placeTheater();
@@ -5536,7 +5553,7 @@ function paintWatch() {
   watch.rowHtml = null;
   box.querySelector(".w-topbar .flag-set.toolbar-flag").innerHTML = document.getElementById("studyFlag").innerHTML;
   box.dataset.size = p.size || 100;
-  box.className = "watch-pop" + (p.cabin ? "" : " with-list") + (p.pin && watchChinese() ? " pinned" : "") + (p.cabin ? " cabin" : "") + (p.sub ? " w-sub" : "") + (watchVi() ? " w-vi" : "");
+  box.className = "watch-pop" + (p.cabin ? "" : " with-list") + (p.pin && watchChinese() ? " pinned" : "") + (p.cabin ? " cabin" : "") + (p.sub ? " w-sub" : "") + (watchOneView() ? " w-one" : "");
   watchModeTabs();
   if (viTrLang()) viTrFill(); else if (!watchVi() && (p.trans || p.cabin)) mtFill(watch.lines);
   watch.countSig = "";
@@ -6364,7 +6381,7 @@ document.getElementById("watchPop").addEventListener("click", e => {
     return watchSeek(Math.max(0, watch.at), false, true);
   }
   if (k === "trpick" || k === "trans") return viTrMenu(b);
-  if (k === "sub" && watchVi()) return viSwitchMode();
+  if (k === "sub" && watchOneView()) return viSwitchMode();
   watch.prefs[k] = !watch.prefs[k];
   saveWatchPrefs();
   watchPrefChanged(k);
@@ -11187,6 +11204,7 @@ function addConfetti(panel) {
 }
 
 function render() {
+  paintVoicePick();
   queueFitBadges();
   if (currentView === "vocab") setTimeout(updateTouchBar, 0); else renderStudy();
   syncMediaLayout();
@@ -12599,6 +12617,35 @@ function plainTextNow(html, lineBreak) {
 
 let studyLang = "auto";
 
+let voiceLang = "";
+
+const VOICE_LANGS = [ "zh-CN", "ko", "ja", "en", "vi" ];
+
+function voiceOf(l) {
+  const v = String(l || ""), b = v.split("-")[0];
+  return VOICE_LANGS.includes(v) ? v : VOICE_LANGS.find(x => x.split("-")[0] === b) || "";
+}
+
+function paintVoicePick() {
+  const pick = document.querySelector(".voice-pick"), sel = document.getElementById("voiceLang");
+  if (!pick || !sel) return;
+  pick.hidden = !extractYouTubeId(document.getElementById("mediaUrl").value || "");
+  sel.value = voiceLang;
+  pick.classList.toggle("on", !!voiceLang);
+  const dot = pick.querySelector(".flag-dot");
+  if (voiceLang && LANG_COUNTRY[voiceLang]) dot.style.setProperty("--flag", flagUrl(LANG_COUNTRY[voiceLang])); else dot.style.removeProperty("--flag");
+}
+
+function voiceDiffers() {
+  if (!voiceLang) return false;
+  const own = studyLang !== "auto" ? studyLang : lessonOwnLang();
+  return !!own && voiceLang.split("-")[0] !== String(own).split("-")[0];
+}
+
+function watchOneView() {
+  return !!watch && (watchVi() || voiceDiffers());
+}
+
 function effectiveScriptMode() {
   if (studyLang === "zh-CN" || studyLang === "zh-TW") return "zh";
   if (studyLang === "ja") return "ja";
@@ -12762,6 +12809,15 @@ function updateLessonFlag() {
   const row = groupState ? studyScope().find(r => r.q) : watch ? watch.lines[watch.at] : null;
   if (currentView !== "vocab") showFlags(row ? [ rowSoundLang(row) ] : studyLang === "auto" ? autoDetectLangs().slice(0, isAllLessons() ? 5 : 1) : [ studyLang ]);
 }
+
+document.getElementById("mediaUrl").addEventListener("input", paintVoicePick);
+
+document.getElementById("voiceLang").addEventListener("change", e => {
+  voiceLang = voiceOf(e.target.value);
+  paintVoicePick();
+  scheduleAutoSave();
+  if (watch) paintWatch();
+});
 
 document.getElementById("studyLang").addEventListener("change", e => {
   studyLang = e.target.value;
@@ -20835,6 +20891,9 @@ function normalizeLesson(data, fileName) {
     ...(VI_TR_LANGS.includes(data.trLang) ? {
       trLang: data.trLang
     } : {}),
+    ...(voiceOf(data.voiceLang) ? {
+      voiceLang: voiceOf(data.voiceLang)
+    } : {}),
     ...(bookRef(data.book) ? {
       book: bookRef(data.book)
     } : {}),
@@ -21326,6 +21385,9 @@ function serializeCurrentLesson() {
     ...(prev && VI_TR_LANGS.includes(prev.trLang) ? {
       trLang: prev.trLang
     } : {}),
+    ...(voiceLang ? {
+      voiceLang: voiceLang
+    } : {}),
     ...(prev && prev.web ? {
       web: prev.web
     } : {}),
@@ -21762,6 +21824,8 @@ function openLesson(lesson) {
   vocabExtras = lesson.extraWords ? normalizeExtras(lesson.extraWords) : null;
   studyLang = VALID_STUDY_LANGS.includes(lesson.studyLang) ? lesson.studyLang : "auto";
   document.getElementById("studyLang").value = studyLang;
+  voiceLang = voiceOf(lesson.voiceLang);
+  paintVoicePick();
   if (studyLang === "auto" && rows.length && !isVirtualLesson()) queueMicrotask(() => {
     if (currentLessonId !== lesson.id || studyLang !== "auto") return;
     settleLessonFlag();
@@ -26146,6 +26210,7 @@ function chooseYouTubeImport(how) {
     flag: ytImport.flag || "",
     script: String(track.lang).split("-")[0] === "zh" && ytImport.zh || "",
     lang: track.lang,
+    voice: ytVideoLang(d),
     target: target,
     lines: (Array.isArray(track.lines) ? track.lines : []).map((e, i) => ({
       t: e.t,
@@ -26387,6 +26452,7 @@ async function importFromYouTube(d, translate) {
     name: String(d.title || "YouTube lesson").slice(0, 200),
     mediaUrl: "https://www.youtube.com/watch?v=" + d.id,
     studyLang: studyLang,
+    voiceLang: d.voice && voiceOf(d.voice).split("-")[0] !== String(studyLang === "auto" ? d.lang : studyLang).split("-")[0] ? d.voice : "",
     cards: cards
   });
   if (!cards.length) return finishYouTubeImport("No subtitles on this video");

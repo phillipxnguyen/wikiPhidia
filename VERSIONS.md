@@ -399,6 +399,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-290 | `d60017d` | YouTube: pill vỡ như kính thật — nứt tỏa từ chỗ búa đập ở một đầu, mảnh tách và nghiêng nhẹ, mẻ một góc rơi xuống, vụn văng rồi rơi; Again ghép mảnh lại |
 | THEATER-291 | `8bb5246` | YouTube: Good và Again đều sang dòng sau; Good tô pill xanh, Again đập vỡ pill đỏ |
 | THEATER-292 | `c55af23` | YouTube: bỏ hiệu ứng nứt vỡ, Again chỉ tô pill đỏ đặc như Good xanh |
+| THEATER-293 | (this commit) | Video có giọng khác ngôn ngữ phụ đề dùng màn chung của bài 🇻🇳 (một màn, nút phụ đề chuyển YouTube ↔ Interpreter, mặt trước là tiếng video); huy hiệu 🔊 cờ giọng ở góc cờ bài, tự nhận khi nhập qua extension |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
