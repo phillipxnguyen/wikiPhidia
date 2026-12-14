@@ -2396,10 +2396,7 @@ window.onYouTubeIframeAPIReady = function(){
   .hero-lang{display:flex;align-items:center;justify-content:center;width:36px;height:28px;padding:0;border:0;border-radius:14px;background:rgba(251,243,228,.12);opacity:.45;}
   .hero-lang.on{background:rgba(251,243,228,.9);box-shadow:none;opacity:1;}
   .hero-lang .flag-dot{margin:0;}
-  .hero-lang.hero-mode{width:auto;gap:6px;padding:0 12px 0 10px;color:#fbf3e4;font-size:13px;line-height:16px;font-weight:700;}
-  .hero-lang.hero-mode.on{color:var(--hero-card-ink);}
-  .hero-mode > i{font-style:normal;font-size:14px;line-height:16px;}
-  .hero-lang.hero-mode b{margin-left:0;}
+  .hero-mode > i{font-style:normal;font-size:16px;line-height:16px;}
   @media (max-width:600px){.hero-langs{flex-wrap:wrap;}}
   .settings-pop{position:fixed;z-index:2000;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;width:320px;max-width:calc(100vw - 16px);max-height:calc((100vh - var(--band)) - 16px);overflow:auto;padding:10px;border-radius:22px;background:color-mix(in srgb, var(--surface) 84%, transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 24px 60px rgba(10,20,40,.26), 0 2px 6px rgba(10,20,40,.08), inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);color:var(--text);}
   .settings-pop[hidden]{display:none;}
@@ -34054,7 +34051,7 @@ function todayGoalHtml(tasks) {
   }).join("")}</div>`;
   const P = activePreset(), modeRow = `<div class="hero-langs hero-modes">${TODAY_MODES.map(([k, icon, name]) => {
     const on = P[k].on, n = x.byMode[k] || 0;
-    return `<button class="hero-lang hero-mode${on ? " on" : ""}" data-skill="${k}" title="${name}: ${on ? "in" : "out of"} today's plan" aria-pressed="${on}"><i aria-hidden="true">${icon}</i>${name}${on && n ? `<b>${n}</b>` : ""}</button>`;
+    return `<button class="hero-lang hero-mode${on ? " on" : ""}" data-skill="${k}" title="${name}: ${on ? "in" : "out of"} today's plan" aria-label="${name}" aria-pressed="${on}"><i aria-hidden="true">${icon}</i>${on && n ? `<b>${n}</b>` : ""}</button>`;
   }).join("")}</div>`;
   const plan2 = x.sum.due + x.sum.fresh ? `<span class="hero-plan" title="Today's plan: ${dayGoal()} cards a day (set in ⚙️), the reviews due first and new cards for the rest, mixed from every lesson">${[ x.sum.due ? x.sum.due + " to review" : "", x.sum.fresh ? x.sum.fresh + " new" : "" ].filter(Boolean).join(" · ")}</span>` : "";
   const boom = boomCfg(), firsts = boomOn(boom) ? boomFirsts() : null, booms = firsts ? library.filter(l => boomLeft(l, boom, firsts) <= 2 * 864e5).map(l => `<span class="hero-plan hero-boom" title="Study every new card of ${escapeAttr(l.name || "Untitled lesson")} or it self-destructs">💣 ${escapeHtml(l.name || "Untitled lesson")} · ${boomLeftText(boomLeft(l, boom, firsts))}</span>`).join("") : "";
@@ -34247,7 +34244,7 @@ async function startDayRun() {
     key: "mix:" + todayPlan.day,
     mix: true,
     lessonId: open[0].lesson.id,
-    title: `Today · ${open.length} lessons mixed`,
+    title: `Today · ${open.length} lessons`,
     parts: open.map(t => ({
       key: t.key,
       lessonId: t.lesson.id,
@@ -34387,18 +34384,21 @@ function taskLists(l, part) {
 function taskQueue(run) {
   const maps = taskMaps(), keyOf = taskKeyOf(maps);
   const lists = taskParts(run).map(p => (m => m && taskLists(m.l, p))(maps(p.lessonId))).filter(Boolean);
-  const join = k => spreadSameSentence(run.mix ? mixShuffle(lists.flatMap(x => x[k])) : lists.reduce((a, x) => interleave(a, x[k]), []), keyOf);
+  const order = (due, fresh) => studyRules.order === "new" ? fresh.concat(due) : studyRules.order === "mixed" ? interleave(due, fresh) : due.concat(fresh);
+  if (run.mix) return lists.flatMap(x => order(spreadSameSentence(x.due, keyOf), spreadSameSentence(x.fresh, keyOf)));
+  const join = k => spreadSameSentence(lists.reduce((a, x) => interleave(a, x[k]), []), keyOf);
   const due = join("due"), fresh = join("fresh");
   return studyRules.order === "new" ? fresh.concat(due) : studyRules.order === "mixed" ? interleave(due, fresh) : due.concat(fresh);
 }
 
-function mixShuffle(picks) {
-  const day = todayPlan.day || "", rank = p => {
-    let h = 2166136261;
-    for (const ch of day + p.l + p.k + p.id) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
-    return h >>> 0;
-  };
-  return picks.map(p => [ rank(p), p ]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+function taskByLesson(run, list, fn) {
+  if (!run.mix) return fn(list);
+  const groups = new Map(taskParts(run).map(p => [ p.lessonId, [] ]));
+  list.forEach(p => {
+    if (!groups.has(p.l)) groups.set(p.l, []);
+    groups.get(p.l).push(p);
+  });
+  return [ ...groups.values() ].flatMap(g => g.length ? fn(g) : []);
 }
 
 function interleave(c, v) {
@@ -34458,7 +34458,7 @@ async function taskAdvance() {
   if (run.current) {
     const maps = taskMaps(), keyOf = taskKeyOf(maps);
     const reviewed = p => !!(taskStateOf(p, maps) || {}).reps;
-    run.queue = spreadSameSentence(shuffleReviewSlots(run.queue, p => p.tries === 0 && reviewed(p)), keyOf, [ keyOf(run.current) ]);
+    run.queue = taskByLesson(run, run.queue, g => spreadSameSentence(shuffleReviewSlots(g, p => p.tries === 0 && reviewed(p)), keyOf, [ keyOf(run.current) ]));
   }
   let next = run.mix && todaySum(routeTasks(todayTasks())).did >= dayGoal() ? -1 : run.queue.findIndex(taskShowable);
   run.current = next < 0 ? null : run.queue.splice(next, 1)[0];
@@ -34609,6 +34609,7 @@ function taskRefresh() {
   });
   if (!add.length) return;
   run.queue.unshift(...add);
+  run.queue = taskByLesson(run, run.queue, g => g);
   paintTaskBadges();
 }
 
