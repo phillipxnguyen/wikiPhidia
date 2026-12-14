@@ -775,7 +775,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-57 | `f718cea` | Popup từ: bỏ định nghĩa tiếng Anh dài; từ không phải tiếng Anh có thêm hàng gợi ý tiếng Anh (giữ nhãn từ loại) |
 | DICT-58 | `516773f` | Popup sửa thẻ: Save, ô nét chữ và trang từ điển cách đều 16px |
 | DICT-59 | `e627dc9` | Chữ trong pill gợi ý và nhãn từ loại căn giữa theo chữ hoa/chân chữ, đúng với mọi font |
-| DICT-60 | (this commit) | Ô ghi chú: Delete ở đầu một dòng nghĩa phụ (lùi dưới từ) đưa dòng đó ra thành dòng chữ thường ngay dưới list, như Delete ở đầu gạch đầu dòng; không còn nối lên dòng trên |
+| DICT-60 | `ccb2184` | Ô ghi chú: Delete ở đầu một dòng nghĩa phụ (lùi dưới từ) đưa dòng đó ra thành dòng chữ thường ngay dưới list, như Delete ở đầu gạch đầu dòng; không còn nối lên dòng trên |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
