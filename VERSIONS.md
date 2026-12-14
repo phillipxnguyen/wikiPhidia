@@ -662,6 +662,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-239 | `f152e44` | Mặt trước thẻ ví dụ/định nghĩa từ điển luôn là bản dịch của chính câu đó, không còn lặp nghĩa từ; nghĩa có dấu chấm cuối vẫn tìm thấy trong bản dịch |
 | FLASH-240 | `33a9dff` | Thẻ cùng một từ (từ, định nghĩa, ví dụ) luôn cách nhau ≥10 thẻ, không đủ thì rải đều cả lượt, không dồn cuối (Vocabulary và task) |
 | FLASH-241 | `3067ff3` | Nghĩa từ tiếng Trung không lặp pinyin: “bǐ – so với” hiện “so với” trên thẻ |
+| FLASH-242 | (this commit) | Từ mới của Vocabulary cũng xáo ngẫu nhiên (trong Vocabulary và task), vẫn lấy từ đầu danh sách cho số từ mới mỗi ngày; từ ôn vẫn tự xáo riêng, thứ tự mới/ôn theo ⚙️ |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 

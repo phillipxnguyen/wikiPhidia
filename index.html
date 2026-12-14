@@ -27864,10 +27864,7 @@ function startVocabSession() {
     const since = rows[0].wordSince || 0, graded = new Set(reviewLog.filter(e => e.mode === "Vocab" && e.word && e.ts >= since).map(e => e.word));
     vocabSession = {
       lessonId: currentLessonId,
-      queue: shuffleReviewSlots(drill.filter(k => !graded.has(k) && items.some(i => i.key === k)), k => {
-        const it = items.find(i => i.key === k);
-        return !!it && !!vocabStateOf(it).reps;
-      }),
+      queue: shuffleReviewSlots(drill.filter(k => !graded.has(k) && items.some(i => i.key === k)), () => true),
       flipped: false,
       pending: [],
       drill: true
@@ -27882,7 +27879,7 @@ function startVocabSession() {
   })).filter(p => vocabStateOf(p.item).due <= now);
   picked.forEach(p => p.kind === 0 && (p.kind = 1));
   picked.sort((a, b) => a.kind - b.kind || (a.kind === 2 ? a.at - b.at : a.shuffle - b.shuffle));
-  let allowed = limitVocab(picked.map(p => p.item));
+  let allowed = shuffleReviewSlots(limitVocab(picked.map(p => p.item)), i => !vocabStateOf(i).reps);
   const dueCount = allowed.filter(i => vocabStateOf(i).reps).length;
   if (allowed.slice(0, dueCount).every(i => vocabStateOf(i).reps)) allowed = spreadSameSentence(allowed.slice(0, dueCount), vocabSpreadKeys).concat(allowed.slice(dueCount));
   allowed = orderStudy(allowed, i => !vocabStateOf(i).reps);
@@ -33067,7 +33064,8 @@ function gradeVocabItems(items, isAgain, label) {
   const byKey = new Map(every.map(i => [ i.key, i ]));
   const sent = k => [ (states.get(k) || {}).reps && byKey.get(k) ? vocabSentenceKey(byKey.get(k)) : "", vocabWordKey(byKey.get(k)) ];
   const last = items[items.length - 1] && items[items.length - 1].key;
-  s.queue = spreadSameSentence(ready.concat(shuffleReviewSlots(s.queue, k => !!(states.get(k) || {}).reps)), sent, last ? [ sent(last) ] : "");
+  const rev = k => !!(states.get(k) || {}).reps;
+  s.queue = spreadSameSentence(ready.concat(shuffleReviewSlots(shuffleReviewSlots(s.queue, rev), k => !rev(k))), sent, last ? [ sent(last) ] : "");
   s.flipped = false;
   closeVocabList();
   scheduleAutoSave();
@@ -34477,8 +34475,9 @@ function taskQueue(run) {
   const lists = taskParts(run).map(p => (m => m && taskLists(m.l, p))(maps(p.lessonId))).filter(Boolean);
   const order = (due, fresh) => studyRules.order === "new" ? fresh.concat(due) : studyRules.order === "mixed" ? interleave(due, fresh) : due.concat(fresh);
   const mixDue = list => shuffleReviewSlots(list, () => true);
-  if (run.mix) return lists.flatMap(x => order(spreadSameSentence(mixDue(x.due), keyOf), spreadSameSentence(x.fresh, keyOf)));
-  const join = k => spreadSameSentence((k === "due" ? mixDue : x => x)(lists.reduce((a, x) => interleave(a, x[k]), [])), keyOf);
+  const mixFresh = list => shuffleReviewSlots(list, p => p.k === "v");
+  if (run.mix) return lists.flatMap(x => order(spreadSameSentence(mixDue(x.due), keyOf), spreadSameSentence(mixFresh(x.fresh), keyOf)));
+  const join = k => spreadSameSentence((k === "due" ? mixDue : mixFresh)(lists.reduce((a, x) => interleave(a, x[k]), [])), keyOf);
   const due = join("due"), fresh = join("fresh");
   return studyRules.order === "new" ? fresh.concat(due) : studyRules.order === "mixed" ? interleave(due, fresh) : due.concat(fresh);
 }
@@ -34550,7 +34549,7 @@ async function taskAdvance() {
   if (run.current) {
     const maps = taskMaps(), keyOf = taskKeyOf(maps);
     const reviewed = p => !!(taskStateOf(p, maps) || {}).reps;
-    run.queue = taskByLesson(run, run.queue, g => spreadSameSentence(shuffleReviewSlots(g, p => p.tries === 0 && reviewed(p)), keyOf, [ keyOf(run.current) ]));
+    run.queue = taskByLesson(run, run.queue, g => spreadSameSentence(shuffleReviewSlots(shuffleReviewSlots(g, p => p.tries === 0 && reviewed(p)), p => p.tries === 0 && p.k === "v" && !reviewed(p)), keyOf, [ keyOf(run.current) ]));
   }
   let next = run.mix && todaySum(routeTasks(todayTasks())).did >= dayGoal() ? -1 : run.queue.findIndex(taskShowable);
   run.current = next < 0 ? null : run.queue.splice(next, 1)[0];
