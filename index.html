@@ -13162,6 +13162,48 @@ function setJaReading(base, reading) {
   return r;
 }
 
+const ZH_OWN_KEY = "flashcards.zhReadings";
+
+let zhOwn = null;
+
+function zhOwnReadings() {
+  if (!zhOwn) zhOwn = readLocal(ZH_OWN_KEY) || {};
+  return zhOwn;
+}
+
+function applyZhReadings() {
+  if (typeof pinyinPro === "undefined") return;
+  try {
+    pinyinPro.clearCustomDict("pinyin");
+    pinyinPro.customPinyin(zhOwnReadings());
+  } catch (e) {}
+}
+
+function setZhReading(base, typed) {
+  const own = zhOwnReadings(), n = [ ...base ].filter(ch => HAN_RE.test(ch)).length;
+  let r = String(typed || "").trim().toLowerCase().replace(/u:/g, "ü").replace(/([1-5])(?=[a-zü])/g, "$1 ").replace(/\s+/g, " ");
+  if (r && /\d/.test(r)) try {
+    r = pinyinPro.convert(r, {
+      format: "numToSymbol"
+    });
+  } catch (e) {}
+  if (r && r.split(" ").length !== n) return null;
+  if (r) own[base] = r; else delete own[base];
+  try {
+    localStorage.setItem(ZH_OWN_KEY, JSON.stringify(own));
+  } catch (e) {}
+  applyZhReadings();
+  if (ownDictFloat && ownDictFloat.isConnected) paintOwnDictFloat();
+  if (watch) {
+    watch.rowHtml = null;
+    paintWatchList();
+    paintWatchLine();
+  } else if (currentView === "study") render(); else if (currentView === "vocab" && !vocabEditingKey) renderVocab();
+  return r;
+}
+
+applyZhReadings();
+
 function japaneseFor(text) {
   if (!text) return null;
   if (jaResults.has(text)) {
@@ -15268,9 +15310,10 @@ function ownDictReadingHtml(lang, w) {
   const zh = lang === "zh" || lang !== "ja" && lang !== "ko" && HAN_RE.test(w) && !KANA_RE.test(w);
   if (!zh || typeof pinyinPro === "undefined") return "";
   try {
-    return pinyinPro.pinyin(w, {
+    const py = pinyinPro.pinyin(w, {
       type: "array"
-    }).map(x => escapeHtml(x)).join(" ");
+    }).filter(x => x.trim()).join(" ");
+    return py ? `<span class="od-rd od-rd-zh" contenteditable="true" spellcheck="false" data-was="${escapeAttr(py)}" aria-label="How it is read" title="Type its pinyin (tone marks, or numbers like gang1 hao3); empty goes back to the automatic pinyin">${escapeHtml(py)}</span>` : "";
   } catch (e) {
     return "";
   }
@@ -16079,6 +16122,17 @@ document.addEventListener("keydown", e => {
 document.addEventListener("focusout", e => {
   const rd = e.target.closest && e.target.closest(".od-float .od-rd"), card = rd && rd.closest(".od-card");
   if (!rd || !card) return;
+  if (rd.classList.contains("od-rd-zh")) {
+    const typed = rd.textContent.replace(/\s+/g, " ").trim(), w = card.dataset.w;
+    if (typed === (rd.dataset.was || "")) return;
+    const r = setZhReading(w, typed);
+    if (r === null) {
+      rd.textContent = rd.dataset.was || "";
+      return showToast("Type one syllable for each character of " + w);
+    }
+    rd.dataset.was = r || typed;
+    return showToast(r ? w + " is read " + r + " everywhere" : w + " is read automatically again");
+  }
   const typed = rd.textContent.replace(/\s+/g, ""), w = card.dataset.w;
   if (typed === (rd.dataset.was || "")) return;
   const r = setJaReading(w, typed);
