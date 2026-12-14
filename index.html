@@ -5344,8 +5344,8 @@ function watchDelete(r) {
   const current = r === watch.lines[watch.at];
   clearRowSelection();
   if (!reducedMotion() && watch.prefs.cabin) playCut(theaterCutLayer(), "cut", "");
-  const top = undoStack[undoStack.length - 1], q = watch.queue || [], pos = q.indexOf(r.id), after = watch.lines.slice(watch.lines.indexOf(r) + 1).find(x => q.includes(x.id));
-  const nextId = pos >= 0 && q[pos + 1] != null ? q[pos + 1] : after ? after.id : q.find(id => id !== r.id);
+  const top = undoStack[undoStack.length - 1], q = watch.queue || [];
+  const nextId = q.find(id => id !== r.id);
   if (current) watch.cutting = true;
   deleteRow(r.id);
   if (undoStack[undoStack.length - 1] !== top) undoStack[undoStack.length - 1].watchAt = r.id;
@@ -5381,9 +5381,8 @@ function watchRestoreAt(id, back) {
   const L = watch.lines, me = L.findIndex(x => x.id === id);
   let i = back ? me : -1;
   if (i < 0) {
-    const t = me >= 0 ? L[me].time : (L[watch.at] || {}).time || 0, q = watch.queue.map(qid => L.findIndex(x => x.id === qid)).filter(k => k >= 0);
-    i = q.find(k => L[k].time > t);
-    if (i == null) i = q.length ? q[0] : Math.min(Math.max(0, me), L.length - 1);
+    const q = watch.queue.map(qid => L.findIndex(x => x.id === qid)).filter(k => k >= 0);
+    i = q.length ? q[0] : Math.min(Math.max(0, me), L.length - 1);
   }
   watch.at = i;
   paintWatch();
@@ -5603,11 +5602,19 @@ function paintWatch() {
   paintWatchLine(true);
 }
 
+function watchReshuffle() {
+  const q = watch.queue, byId = new Map(watch.lines.map(x => [ x.id, x ]));
+  if (q) q.splice(0, q.length, ...shuffleReviewSlots(q, id => !!byId.get(id) && !!srsOf(byId.get(id)).reps && !(watch.again && watch.again.has(id))));
+}
+
 function watchQueueSync() {
   const now = Date.now(), held = taskRun && taskRun.theater && taskRun.theaterIds, open = watch.lines.filter(r => cardReady(r, "Listen", now)), ready = held ? open.filter(r => held.has(r.uid)) : limitRows(open), ids = new Set(ready.map(r => r.id));
   const before = (watch.queue || []).join(",");
   const timeOf = new Map(watch.lines.map(r => [ r.id, r.time ]));
-  if (!watch.queue) watch.queue = ready.slice().sort(byVideoTime).map(r => r.id); else {
+  if (!watch.queue) {
+    const due = shuffleReviewSlots(ready.filter(r => srsOf(r).reps), () => true), fresh = ready.filter(r => !srsOf(r).reps).sort(byVideoTime);
+    watch.queue = (studyRules.order === "new" ? fresh.concat(due) : studyRules.order === "mixed" ? interleave(due, fresh) : due.concat(fresh)).map(r => r.id);
+  } else {
     watch.queue = watch.queue.filter(id => ids.has(id));
     ready.slice().sort(byVideoTime).forEach(r => {
       if (watch.queue.includes(r.id)) return;
@@ -5790,10 +5797,12 @@ function watchGrade(isAgain, now1) {
     playCut(theaterCutLayer(), isAgain ? "again" : "good", isAgain ? "✕" : "✓");
     document.getElementById("watchPop").classList.add("cut-hold");
   }
-  const q = watch.queue, pos = q.indexOf(r.id), nextId = pos < 0 ? q[0] : q[pos + 1] != null ? q[pos + 1] : q.find(id => id !== r.id);
+  const q = watch.queue, pos = q.indexOf(r.id);
   if (pos >= 0) q.splice(pos, 1);
   if (!watch.again) watch.again = new Set;
   if (isAgain) watch.again.add(r.id); else watch.again.delete(r.id);
+  watchReshuffle();
+  const nextId = q.find(id => id !== r.id);
   const after = () => {
     document.getElementById("watchPop").classList.remove("cut-hold");
     if (!watch) return;
@@ -34402,8 +34411,9 @@ function taskQueue(run) {
   const maps = taskMaps(), keyOf = taskKeyOf(maps);
   const lists = taskParts(run).map(p => (m => m && taskLists(m.l, p))(maps(p.lessonId))).filter(Boolean);
   const order = (due, fresh) => studyRules.order === "new" ? fresh.concat(due) : studyRules.order === "mixed" ? interleave(due, fresh) : due.concat(fresh);
-  if (run.mix) return lists.flatMap(x => order(spreadSameSentence(x.due, keyOf), spreadSameSentence(x.fresh, keyOf)));
-  const join = k => spreadSameSentence(lists.reduce((a, x) => interleave(a, x[k]), []), keyOf);
+  const mixDue = list => shuffleReviewSlots(list, () => true);
+  if (run.mix) return lists.flatMap(x => order(spreadSameSentence(mixDue(x.due), keyOf), spreadSameSentence(x.fresh, keyOf)));
+  const join = k => spreadSameSentence((k === "due" ? mixDue : x => x)(lists.reduce((a, x) => interleave(a, x[k]), [])), keyOf);
   const due = join("due"), fresh = join("fresh");
   return studyRules.order === "new" ? fresh.concat(due) : studyRules.order === "mixed" ? interleave(due, fresh) : due.concat(fresh);
 }

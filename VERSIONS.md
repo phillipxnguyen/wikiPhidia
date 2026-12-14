@@ -408,6 +408,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-299 | `283c6fd` | Phím S trong theater chỉ phát/dừng tiếng, không hiện câu; theater mở từ Today/All lessons dùng cờ và giọng của bài gốc (video giọng Việt phụ đề Anh vào màn chung) |
 | THEATER-300 | `451674e` | Theater mở từ Today/All lessons: cách đọc tiếng Nhật, chữ phồn/giản thể, ngôn ngữ dịch và cờ thanh nghe theo cờ của bài gốc |
 | THEATER-301 | `4319fac` | Màn chung trên điện thoại: nút phụ đề hiện cả ở YouTube để chuyển về Interpreter |
+| THEATER-302 | (this commit) | Theater (Interpreter) và Today: câu/thẻ Due và Done xáo ngẫu nhiên ngay từ đầu và sau mỗi lần chấm; câu mới theo thứ tự video |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
