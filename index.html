@@ -2335,6 +2335,13 @@ window.onYouTubeIframeAPIReady = function(){
   .up-row.side-v .up-go{background:var(--new-color);}
   .up-body em.side-c{color:var(--mode-blue);}
   .up-body em.side-v{color:var(--new-color);}
+  .up-body > span:has(.up-side){display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+  .up-flag{display:inline-flex;font-style:normal;}
+  .up-flag .flag-dot{margin:0;}
+  .up-side{height:24px;padding:0 10px;border:0;border-radius:12px;font:inherit;font-size:13px;line-height:16px;font-weight:700;cursor:pointer;}
+  .up-side.side-c{background:color-mix(in srgb, var(--mode-blue) 14%, transparent);color:var(--mode-blue);}
+  .up-side.side-v{background:color-mix(in srgb, var(--new-color) 16%, transparent);color:var(--new-color);}
+  @media (hover:hover){.up-side:hover{filter:brightness(1.1);box-shadow:inset 0 0 0 2px currentColor;}}
   @media (hover:hover){#todayGoal .hero-limit:not(.on):hover, #todayGoal .hero-lang:hover{background:rgba(251,243,228,.28);}#todayGoal :is(.hero-limit.on, .hero-go):hover{background:var(--hero-card);filter:brightness(1.04);}.up-row .up-go:hover{filter:brightness(1.12);}.up-row.side-c .up-go:hover{background:var(--mode-blue);}.up-row.side-v .up-go:hover{background:var(--new-color);}}
   @media (hover:hover){.up-row:hover{background:var(--surface-2);}}
   .up-thumb{flex:none;display:flex;align-items:center;justify-content:center;width:64px;height:36px;overflow:hidden;border-radius:8px;background:var(--surface-2);color:var(--text-2);font-size:14px;line-height:20px;font-weight:800;}
@@ -2389,6 +2396,10 @@ window.onYouTubeIframeAPIReady = function(){
   .hero-lang{display:flex;align-items:center;justify-content:center;width:36px;height:28px;padding:0;border:0;border-radius:14px;background:rgba(251,243,228,.12);opacity:.45;}
   .hero-lang.on{background:rgba(251,243,228,.9);box-shadow:none;opacity:1;}
   .hero-lang .flag-dot{margin:0;}
+  .hero-lang.hero-mode{width:auto;gap:6px;padding:0 12px 0 10px;color:#fbf3e4;font-size:13px;line-height:16px;font-weight:700;}
+  .hero-lang.hero-mode.on{color:var(--hero-card-ink);}
+  .hero-mode > i{font-style:normal;font-size:14px;line-height:16px;}
+  .hero-lang.hero-mode b{margin-left:0;}
   @media (max-width:600px){.hero-langs{flex-wrap:wrap;}}
   .settings-pop{position:fixed;z-index:2000;box-sizing:border-box;display:flex;flex-direction:column;gap:10px;width:320px;max-width:calc(100vw - 16px);max-height:calc((100vh - var(--band)) - 16px);overflow:auto;padding:10px;border-radius:22px;background:color-mix(in srgb, var(--surface) 84%, transparent);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:0 24px 60px rgba(10,20,40,.26), 0 2px 6px rgba(10,20,40,.08), inset 0 0 0 1px color-mix(in srgb, var(--border) 70%, transparent);color:var(--text);}
   .settings-pop[hidden]{display:none;}
@@ -33580,8 +33591,16 @@ const PLAN_RULES = {
 
 const PLAN_SKILLS = [ [ "listen", "🎧", "Listening" ], [ "speak", "🗣️", "Speaking" ], [ "vocab", "🔤", "Vocabulary" ] ];
 
+const TODAY_MODES = [ [ "speak", "🗣️", "Speaking" ], [ "listen", "📺", "YouTube" ], [ "vocab", "🔤", "Vocabulary" ] ];
+
 function activePreset() {
-  return PLAN_RULES;
+  const off = Array.isArray(todayPlan.skillsOff) ? todayPlan.skillsOff : [];
+  if (!off.length) return PLAN_RULES;
+  const P = Object.assign({}, PLAN_RULES);
+  off.forEach(k => P[k] && (P[k] = Object.assign({}, P[k], {
+    on: false
+  })));
+  return P;
 }
 
 function lessonSkill(l) {
@@ -33888,10 +33907,13 @@ function todayOpenTasks(tasks) {
 
 function todayInfo(tasks) {
   const planned = planLangs(), sum = todaySum(tasks), open = todayOpenTasks(tasks), left = sum.due + sum.fresh;
-  const byLang = {}, cache = new Map;
+  const byLang = {}, byMode = {}, cache = new Map;
   open.forEach(t => {
     const lang = (todayLangOf(t.lesson.id, cache) || "").split("-")[0], n = todayTaskCounts(t);
     byLang[lang] = (byLang[lang] || 0) + n.due + n.fresh;
+    const sd = todayTaskSides(t), kind = lessonSkill(t.lesson);
+    byMode[kind] = (byMode[kind] || 0) + sd.c;
+    byMode.vocab = (byMode.vocab || 0) + sd.v;
   });
   const waiting = !left && !open.length && tasks.some(t => t.lesson && !todayPlan.done[t.key] && lessonAgain(t.lesson).later);
   return {
@@ -33902,6 +33924,7 @@ function todayInfo(tasks) {
     mins: Math.max(1, Math.round(sum.due * MIN_DUE + sum.fresh * MIN_NEW)),
     pct: sum.did + left ? Math.round(sum.did / (sum.did + left) * 100) : 0,
     byLang: byLang,
+    byMode: byMode,
     waiting: waiting && sum.did < dayGoal(),
     done: sum.did > 0 && (sum.did >= dayGoal() || !left && !open.length),
     streak: streakInfo().current
@@ -34029,13 +34052,17 @@ function todayGoalHtml(tasks) {
     const on = x.planned.includes(l), n = todayLangCount(x, l);
     return `<button class="hero-lang${on ? " on" : ""}" data-lang="${l}" title="${LANG_NAMES[l]}" aria-pressed="${on}">${flagChip(l)}${on && n ? `<b>${n}</b>` : ""}</button>`;
   }).join("")}</div>`;
+  const P = activePreset(), modeRow = `<div class="hero-langs hero-modes">${TODAY_MODES.map(([k, icon, name]) => {
+    const on = P[k].on, n = x.byMode[k] || 0;
+    return `<button class="hero-lang hero-mode${on ? " on" : ""}" data-skill="${k}" title="${name}: ${on ? "in" : "out of"} today's plan" aria-pressed="${on}"><i aria-hidden="true">${icon}</i>${name}${on && n ? `<b>${n}</b>` : ""}</button>`;
+  }).join("")}</div>`;
   const plan2 = x.sum.due + x.sum.fresh ? `<span class="hero-plan" title="Today's plan: ${dayGoal()} cards a day (set in ⚙️), the reviews due first and new cards for the rest, mixed from every lesson">${[ x.sum.due ? x.sum.due + " to review" : "", x.sum.fresh ? x.sum.fresh + " new" : "" ].filter(Boolean).join(" · ")}</span>` : "";
   const boom = boomCfg(), firsts = boomOn(boom) ? boomFirsts() : null, booms = firsts ? library.filter(l => boomLeft(l, boom, firsts) <= 2 * 864e5).map(l => `<span class="hero-plan hero-boom" title="Study every new card of ${escapeAttr(l.name || "Untitled lesson")} or it self-destructs">💣 ${escapeHtml(l.name || "Untitled lesson")} · ${boomLeftText(boomLeft(l, boom, firsts))}</span>`).join("") : "";
   const chips = plan2 || booms || !x.open.length && spare && x.planned.length ? `<div class="hero-limits">${plan2}${booms}${!x.open.length && spare && x.planned.length ? `<button class="hero-limit on hero-more" title="Ten more new cards for today only">＋ ${Math.min(10, spare)} more</button>` : ""}</div>` : "";
   const full = x.done;
   const ring = `<div class="hero-ring${full ? " full" : ""}" title="${x.sum.did} of ${x.sum.did + x.left} cards studied today">${todayRingSvg(78, 10, full ? 100 : x.pct, 168)}<div class="hero-ring-in">${x.left ? `<b>${x.left}</b><span>cards</span>` : full ? '<b class="ring-done">✓</b><span>All done</span>' : `<b>${x.sum.did}</b><span>done</span>`}</div></div>`;
   const go = x.open.length ? '<button class="hero-go" aria-label="Start today\'s study"><i aria-hidden="true">▶</i><b>Start</b></button>' : "";
-  return `<div class="hero-main"><div class="hero-kicker">${new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</div>${dayQHtml()}${tiles}${langRow}${chips}</div><div class="hero-side">${ring}${go}</div>`;
+  return `<div class="hero-main"><div class="hero-kicker">${new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</div>${dayQHtml()}${tiles}${langRow}${modeRow}${chips}</div><div class="hero-side">${ring}${go}</div>`;
 }
 
 function todayTaskSides(t) {
@@ -34047,14 +34074,41 @@ function todayTaskSides(t) {
   };
 }
 
+function todaySideLeft(t, side) {
+  const L = t.left && (side === "c" ? t.left.cards : t.left.vocab);
+  return L ? L.due + L.fresh : 0;
+}
+
+function todaySideTask(t, side) {
+  const c = side === "c", r = t.rem, mine = r && (c ? r.dueC + r.freshC : r.dueV + r.freshV), L = c ? t.left.cards : t.left.vocab;
+  const due = mine ? c ? r.dueC : r.dueV : L.due, fresh = mine ? c ? r.freshC : r.freshV : L.fresh;
+  const rem = {
+    dueC: c ? due : 0,
+    freshC: c ? fresh : 0,
+    dueV: c ? 0 : due,
+    freshV: c ? 0 : fresh
+  };
+  return Object.assign({}, t, {
+    plan: Object.assign({}, t.plan, {
+      onC: c,
+      onV: !c
+    }),
+    rem: rem,
+    remDue: due,
+    remFresh: fresh
+  });
+}
+
 function todayUpNextHtml(tasks) {
-  const open = todayOpenTasks(tasks), boom = boomCfg(), firsts = boomOn(boom) ? boomFirsts() : null;
+  const cache = new Map, open = todayOpenTasks(tasks), boom = boomCfg(), firsts = boomOn(boom) ? boomFirsts() : null;
   const row = (t, i) => {
     const n = todayTaskCounts(t), again = lessonAgain(t.lesson).now, did = t.did || 0, left = n.due + n.fresh + (n.due + n.fresh ? 0 : again);
     const id = t.lesson.mediaUrl ? extractYouTubeId(t.lesson.mediaUrl) : null;
     const thumb = id ? `<span class="up-thumb"><img src="https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg" alt="" loading="lazy"></span>` : `<span class="up-thumb words" aria-hidden="true">${escapeHtml(Array.from((t.lesson.name || "?").trim()).slice(0, 2).join(""))}</span>`;
     const sd = todayTaskSides(t), side = sd.side;
-    const bits = (sd.c || sd.v ? [ sd.c ? `<em class="side-c">${sd.c} card${sd.c === 1 ? "" : "s"}</em>` : "", sd.v ? `<em class="side-v">${sd.v} word${sd.v === 1 ? "" : "s"}</em>` : "" ] : [ n.due ? `<em class="due">${n.due} to review</em>` : "", n.fresh ? `<em class="new">${n.fresh} new</em>` : "", !n.due && !n.fresh && again ? `<em class="due">${again} back to review</em>` : "" ]).filter(Boolean).join(" · ");
+    const cn = sd.c || todaySideLeft(t, "c"), vn = sd.v || todaySideLeft(t, "v"), lang = todayLangOf(t.lesson.id, cache);
+    const fl = LANG_COUNTRY[lang] ? lang : lang === "zh" ? "zh-CN" : "", flag = fl ? `<i class="up-flag" title="${LANG_NAMES[fl] || ""}">${flagChip(fl)}</i>` : "";
+    const bits = flag + (cn || vn ? [ cn ? `<button type="button" class="up-side side-c" data-side="c" title="Study only the cards of this lesson">${cn} card${cn === 1 ? "" : "s"}</button>` : "", vn ? `<button type="button" class="up-side side-v" data-side="v" title="Study only the words of this lesson">${vn} word${vn === 1 ? "" : "s"}</button>` : "" ] : [ n.due ? `<em class="due">${n.due} to review</em>` : "", n.fresh ? `<em class="new">${n.fresh} new</em>` : "", !n.due && !n.fresh && again ? `<em class="due">${again} back to review</em>` : "" ]).filter(Boolean).join(cn || vn ? "" : " · ");
     return `<div class="up-row side-${side}" data-key="${escapeAttr(t.key)}">${thumb}<div class="up-body"><b>${escapeHtml(todayTaskName(t))}${boomTag(t.lesson, boom, firsts, "boom-chip")}</b><span>${bits}</span><div class="up-bar"><i style="width:${did + left ? Math.round(did / (did + left) * 100) : 0}%"></i></div></div><button class="up-go" aria-label="Start from this lesson" title="Start from this lesson">▶</button></div>`;
   };
   return open.length ? open.map(row).join("") : `<p class="up-empty">${modeLibrary().length ? "Every lesson planned for today is studied." : "No lessons yet: add cards and they show up here."}</p><button type="button" class="primary up-add">＋ Add cards</button>`;
@@ -34746,6 +34800,8 @@ document.getElementById("todayNext").addEventListener("click", e => {
   if (e.target.closest(".up-add")) return createLesson();
   const row = e.target.closest(".up-row[data-key]");
   const t = row && routeTasks(todayTasks()).find(x => x.key === row.dataset.key);
+  const side = t && e.target.closest(".up-side[data-side]");
+  if (side && t.left) return openTodayTask(todaySideTask(t, side.dataset.side));
   if (t) openTodayTask(t);
 });
 
@@ -34756,6 +34812,17 @@ document.getElementById("todayGoal").addEventListener("click", e => {
     todayPlan.moreDay = todayPlan.day;
     Object.keys(todayPlan.done || {}).forEach(k => k.startsWith("l:") && delete todayPlan.done[k]);
     saveToday();
+    renderToday();
+    return renderLessonList();
+  }
+  const m = e.target.closest(".hero-mode");
+  if (m) {
+    const off = (Array.isArray(todayPlan.skillsOff) ? todayPlan.skillsOff : []).slice(), at = off.indexOf(m.dataset.skill);
+    if (at >= 0) off.splice(at, 1); else off.push(m.dataset.skill);
+    todayPlan.skillsOff = off;
+    saveToday();
+    const name = (TODAY_MODES.find(x => x[0] === m.dataset.skill) || [])[2];
+    showToast(at >= 0 ? `${name} is in your plan` : `${name} is out of your plan`);
     renderToday();
     return renderLessonList();
   }
