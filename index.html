@@ -2873,14 +2873,16 @@ window.onYouTubeIframeAPIReady = function(){
   .w-row.graded-good .w-t{background:#1f9d55;box-shadow:none;color:#fff;}
   .w-row.graded-again .w-t{background:#d64545;box-shadow:none;color:#fff;}
   .watch-pop:not(.cabin) .w-counts{visibility:hidden;}
-  .watch-pop:not(.cabin) .w-row:not(.on):not(.broke) .w-t{box-shadow:inset 0 0 0 2px rgba(255,255,255,.24);}
+  .watch-pop:not(.cabin) .w-row:not(.on):not(.broke):not(.ygood) .w-t{box-shadow:inset 0 0 0 2px rgba(255,255,255,.24);}
   .w-row.broke .w-t{color:transparent;box-shadow:none;}
+  .w-row.ygood .w-t, .w-row.ygood.on .w-t{background:#1f9d55;box-shadow:none;color:#fff;}
+  .w-row.ygood .w-ring{opacity:0;}
   @media (hover:hover){.w-row.broke .w-t:hover{background:none;color:transparent;}}
   .w-crack{position:absolute;left:0;top:0;overflow:visible;pointer-events:none;}
   .w-crack .w-frag{transition:transform .32s cubic-bezier(.3, 1.4, .5, 1);}
-  .w-crack .w-frag rect{fill:rgba(111,209,143,.16);stroke:#6fd18f;stroke-width:2;}
-  .w-crack .w-frag text{fill:#bfe8cc;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;}
-  .w-crack .w-line{fill:none;stroke:rgba(225,255,235,.5);stroke-width:1;stroke-linejoin:round;}
+  .w-crack .w-frag rect{fill:rgba(214,69,69,.2);stroke:#e05555;stroke-width:2;}
+  .w-crack .w-frag text{fill:#f3c4c4;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;}
+  .w-crack .w-line{fill:none;stroke:rgba(255,230,230,.5);stroke-width:1;stroke-linejoin:round;}
   .w-row.broke-now .w-t{animation:wCrackHit .36s ease-out;}
   @keyframes wCrackHit{12%{transform:scale(.9, .84);}30%{transform:translateX(-2px);}50%{transform:translateX(2px);}70%{transform:translateX(-1px);}}
   .w-shard{position:fixed;z-index:1600;left:0;top:0;pointer-events:none;}
@@ -5604,7 +5606,7 @@ function paintWatchList() {
       watch.rowHtml.set(r.id, html);
     }
     const ts = `<span class="w-t">${fmtTime(r.time)}<svg class="w-ring" aria-hidden="true"><path pathLength="100"/></svg></span>`;
-    const mark = !watch.prefs.cabin ? !!(watch.broke && watch.broke.has(r.id)) !== !!(watch.pillWait && watch.pillWait.has(r.id)) ? " broke" : "" : graded.has(r.id) && !(watch.pillWait && watch.pillWait.has(r.id)) ? watch.again && watch.again.has(r.id) ? " graded-again" : " graded-good" : "";
+    const ym = !watch.prefs.cabin && watch.ymark && watch.ymark.get(r.id), mark = !watch.prefs.cabin ? ym === "again" ? " broke" : ym === "good" ? " ygood" : "" : graded.has(r.id) && !(watch.pillWait && watch.pillWait.has(r.id)) ? watch.again && watch.again.has(r.id) ? " graded-again" : " graded-good" : "";
     return `<div class="w-row${r.id === watch.extraId ? " extra" : ""}${mark}" data-i="${i}" data-id="${r.id}">${html.includes('<div class="w-py">') ? html.replace('<div class="w-py">', '<div class="w-py">' + ts) : html.replace(/<div class="w-text( w-ruby)?">/, m => m + ts)}</div>`;
   }).join("");
   const oldList = lb.querySelector(".w-list"), listHtml = `<div class="w-list">${items || '<div class="w-empty">Nothing left to study in this video today. It still plays; what you answered Again comes back here when it is due.</div>'}</div>`;
@@ -5775,14 +5777,13 @@ function watchGrade(isAgain, now1) {
 }
 
 function watchMark(r, isAgain) {
-  const broke = watch.broke || (watch.broke = new Set), i = watch.lines.indexOf(r);
-  if (isAgain) broke.delete(r.id); else broke.add(r.id);
-  const motion = !reducedMotion() && !watchPhone();
+  const i = watch.lines.indexOf(r), motion = !reducedMotion() && !watchPhone();
+  if (!watch.ymark) watch.ymark = new Map;
   if (motion) {
     (watch.pillWait || (watch.pillWait = new Set)).add(r.id);
     watch.flowUntil = performance.now() + 1200;
   }
-  watchSeek(isAgain || i + 1 >= watch.lines.length ? i : i + 1);
+  watchSeek(i + 1 >= watch.lines.length ? i : i + 1);
   paintWatchList();
   if (motion) requestAnimationFrame(() => watchHammer(r.id, isAgain)); else pillBreak(r.id, isAgain, false);
 }
@@ -5892,21 +5893,28 @@ function crackPill(t, anim) {
 }
 
 function pillBreak(id, isAgain, anim) {
+  if (watch) (watch.ymark || (watch.ymark = new Map)).set(id, isAgain ? "again" : "good");
   const row = document.querySelector(`#watchPop .w-row[data-id="${id}"]`), t = row && row.querySelector(".w-t");
   if (!row || !t) return;
-  if (isAgain) {
+  if (!isAgain) {
     const svg = t.querySelector(".w-crack");
-    if (!anim || !svg) {
-      if (svg) svg.remove();
-      return row.classList.remove("broke");
-    }
-    svg.querySelectorAll(".w-frag").forEach(g => g.style.transform = "translate(0px, 0px)");
-    return setTimeout(() => {
-      if (!watch || watch.broke && watch.broke.has(id)) return;
-      svg.remove();
-      row.classList.remove("broke");
-    }, 320);
+    if (svg) svg.remove();
+    row.classList.remove("broke");
+    row.classList.add("ygood");
+    if (anim) t.animate([ {
+      transform: "scale(1)"
+    }, {
+      transform: "scale(1.15)",
+      offset: .35
+    }, {
+      transform: "scale(1)"
+    } ], {
+      duration: 300,
+      easing: "cubic-bezier(.2, .8, .2, 1)"
+    });
+    return;
   }
+  row.classList.remove("ygood");
   row.classList.add("broke");
   const c = crackPill(t, anim);
   if (!anim || !c) return;
@@ -5937,7 +5945,7 @@ function pillBreak(id, isAgain, anim) {
       return `${Math.round(50 + Math.cos(ang * Math.PI / 180) * 50)}% ${Math.round(50 + Math.sin(ang * Math.PI / 180) * 50)}%`;
     }).join(", ");
     sh.className = "w-shard";
-    sh.style.cssText = `width:${sz * 2}px;height:${sz * 2}px;background:${k % 3 ? "#6fd18f" : "rgba(225,255,235,.9)"};clip-path:polygon(${pts})`;
+    sh.style.cssText = `width:${sz * 2}px;height:${sz * 2}px;background:${k % 3 ? "#f07070" : "rgba(255,230,230,.9)"};clip-path:polygon(${pts})`;
     document.body.appendChild(sh);
     const frames = [];
     for (let f = 0; f <= 6; f++) {
