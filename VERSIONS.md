@@ -404,7 +404,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-295 | `8e8d06c` | YouTube không đếm số lần nghe nữa: nghe qua câu hay Good/Again đều không cộng, cờ hiện trơn không có bình nước; Interpreter vẫn đếm như cũ |
 | THEATER-296 | `41b0c4b` | Bỏ THEATER-295 (hiểu nhầm): YouTube vẫn đếm số lần nghe; Again cộng 10, Good trừ 10 vào số lần cần nghe như Interpreter, không đụng lịch ôn |
 | THEATER-297 | `0cd89ff` | Ghi chú trong list theater và ghi chú của từ trong Vocabulary giữ in đậm/nghiêng/gạch chân như trong ô sửa (trước đây dòng không phải gạch đầu dòng bị chuyển thành chữ trơn) |
-| THEATER-298 | (this commit) | Phụ đề bỏ viền đen bọc chữ (nhìn lâu nhức mắt), chữ trắng trơn, giữ bóng mờ và khung tối |
+| THEATER-298 | `0c3c201` | Phụ đề bỏ viền đen bọc chữ (nhìn lâu nhức mắt), chữ trắng trơn, giữ bóng mờ và khung tối |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
