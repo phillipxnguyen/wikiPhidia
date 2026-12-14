@@ -1001,6 +1001,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-56 | `e4654b7` | Máy cảm ứng (điện thoại, iPad) luôn dùng giao diện điện thoại ở cả app, dọc hay ngang như nhau: sidebar dạng ngăn kéo, thanh dưới, popup từ, Today/Library một cột; máy tính giữ giao diện máy tính từ 821px |
 | LAYOUT-57 | `0d8421e` | Tối ưu tốc độ: bỏ selector [style*=none] trong :has (mỗi lần đổi style tính lại cả trang ~15 ms → 0,04 ms; theater đang phát nhẹ hơn ~10 lần), không ghi DOM khi đứng yên (thanh media, zap-spent, snapFocus), poll ô sửa bỏ qua khi ẩn |
 | LAYOUT-58 | `0788a41` | Dọn code chết: 2 hàm không ai gọi, 2 keyframes và 13 biến CSS không ai đọc, 1 style thừa (~7,8 KB) |
+| LAYOUT-59 | (this commit) | Dọn lỗi: đổi tên hàm trùng biến có sẵn của trình duyệt (screenTop), bỏ dấu cách đặc biệt trong regex, bỏ 1 luật CSS trùng |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
@@ -1088,6 +1089,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-79 | `cf5b049` | Camera về như trước FOCUS-77 (khung, dạng nhỏ là bong bóng tròn 96 px); chữ bạn nói ở dải tối dưới cùng kiểu Google Meet, cả màn hình học đẩy lên, đúng 3 dòng, lề trên dưới bằng nhau (116 px máy tính, 96 px điện thoại) |
 | FOCUS-80 | `c9e3e28` | Dải dictate trượt lên/xuống mượt, màn hình đẩy lên theo; bảng lớn mở ra từ dải không còn lộ nền sáng; dải trong theater cùng màu #0f0f0f, không còn ranh giới |
 | FOCUS-81 | `976b07d` | Dải sub không còn màu riêng: lấy đúng nền trang phía trên (theater đen, đất của cảnh Speaking, nền flashcards/Vocabulary), chữ trắng trên nền tối, chữ đậm trên nền sáng |
+| FOCUS-82 | (this commit) | Nền của trang (theater, cảnh Speaking, trang flashcards/Vocabulary, lớp tối sau popup) giữ nguyên phủ cả màn hình, dải sub trong suốt, chỉ nội dung co lên; đổi cảnh thì nền dưới dải đổi cùng lúc |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
