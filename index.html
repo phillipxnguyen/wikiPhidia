@@ -13035,15 +13035,6 @@ function japaneseWorkerMain(cfg) {
         pos: t.pos
       });
     }
-    out.forEach(t => {
-      const parts = split(t);
-      if (!parts.some(u => u.r && OWN[u.s])) return;
-      t.parts = parts.map(u => u.r && OWN[u.s] ? {
-        s: u.s,
-        r: wanakana.toHiragana(OWN[u.s])
-      } : u);
-      t.reading = t.parts.map(u => u.r || wanakana.toHiragana(u.s)).join("");
-    });
     return out;
   }
   function split(t) {
@@ -13074,7 +13065,7 @@ function japaneseWorkerMain(cfg) {
     return res;
   }
   function units(list) {
-    return list.flatMap(t => t.parts || split(t));
+    return list.flatMap(split);
   }
   function readingText(list) {
     const spoken = t => HAN.test(t.surface) && t.reading ? t.reading : t.surface;
@@ -13194,7 +13185,7 @@ function startJapaneseWorker() {
       return;
     }
     jaResults.set(d.text, d);
-    jaTick++;
+    jaFresh.add(d.text);
     clearTimeout(jaRefreshTimer);
     jaRefreshTimer = setTimeout(refreshJapaneseReadings, 30);
   };
@@ -13202,7 +13193,9 @@ function startJapaneseWorker() {
 
 const JA_OWN_KEY = "flashcards.jaReadings";
 
-let jaOwn = null, jaOwnVer = 0, jaTick = 0;
+let jaOwn = null, jaOwnVer = 0;
+
+const jaFresh = new Set;
 
 function jaOwnReadings() {
   if (!jaOwn) jaOwn = readLocal(JA_OWN_KEY) || {};
@@ -13220,25 +13213,6 @@ function setJaReading(base, reading) {
   if (jaWorker) jaWorker.postMessage({
     own: own,
     v: jaOwnVer
-  });
-  const hosts = new Set;
-  document.querySelectorAll(".rd").forEach(el => {
-    if (el.textContent !== base || !r) return;
-    el.dataset.rd = r;
-    const host = el.closest(".vocab-ctx, .od-ex, .ed-ctx-s");
-    if (host && host.querySelector(".rd[data-fit]")) hosts.add(host);
-  });
-  hosts.forEach(host => {
-    host.querySelectorAll(".rd").forEach(el => el.removeAttribute("data-fit"));
-    fitReadings(host);
-  });
-  document.querySelectorAll("ruby").forEach(el => {
-    const rt = el.querySelector("rt");
-    if (rt && r && el.textContent.slice(0, -rt.textContent.length) === base) rt.textContent = r;
-  });
-  document.querySelectorAll("#watchPop .w-u").forEach(u => {
-    const b = u.querySelector(".w-b"), p = u.querySelector(".w-p");
-    if (b && p && p.textContent && b.textContent === base && r) p.textContent = r;
   });
   if (watch && watchJa()) watch.rowHtml = null;
   return r;
@@ -13264,13 +13238,11 @@ function japaneseFor(text) {
 }
 
 function refreshJapaneseReadings() {
-  const pop = ownDictFloat;
+  const pop = ownDictFloat, fresh = [ ...jaFresh ];
+  jaFresh.clear();
   if (pop && pop.isConnected && pop.ctx && pop.dataset.w && HAN_RE.test(pop.dataset.w)) {
-    const sig = String(jaTick);
-    if (pop.jaSig !== sig) {
-      pop.jaSig = sig;
-      paintOwnDictFloat();
-    }
+    const seen = pop.textContent;
+    if (fresh.some(t => t === pop.dataset.w || seen.includes(t))) paintOwnDictFloat();
   }
   if (watch && watchJa()) {
     if (pop && pop.isConnected) watch.jaStale = true; else {
@@ -16161,7 +16133,7 @@ document.addEventListener("keydown", e => {
 }, true);
 
 document.addEventListener("focusout", e => {
-  const rd = e.target.closest && e.target.closest(".od-float .od-rd"), pop = rd && rd.closest(".od-float"), card = rd && rd.closest(".od-card");
+  const rd = e.target.closest && e.target.closest(".od-float .od-rd"), card = rd && rd.closest(".od-card");
   if (!rd || !card) return;
   const typed = rd.textContent.replace(/\s+/g, ""), w = card.dataset.w;
   if (typed === (rd.dataset.was || "")) return;
@@ -16169,7 +16141,6 @@ document.addEventListener("focusout", e => {
   rd.dataset.was = r || typed;
   japaneseFor(w);
   showToast(r ? w + " is read " + r + " everywhere" : w + " is read automatically again");
-  if (pop) pop.jaSig = "";
 });
 
 document.addEventListener("input", e => {

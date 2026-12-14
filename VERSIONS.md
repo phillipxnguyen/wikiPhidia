@@ -1354,6 +1354,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-156 | `e33fc7b` | Cách đọc tiếng Nhật: 他 mặc định ほか; bấm chữ kana trên kanji để sửa tay, lưu cho từ đó ở mọi câu; ô câu popup không còn tràn furigana; từ chỉ có kanji trong bài tiếng Nhật mở popup tiếng Nhật |
 | LOOKUP-157 | `93379ed` | Popup từ tiếng Nhật: dòng cách đọc dưới từ (kana + romaji), sửa kana ngay tại đó; bỏ kiểu bấm chữ đọc bên ngoài |
 | LOOKUP-158 | `5d9d19d` | Ô cách đọc trong popup bỏ gạch dưới, trông như chữ thường, bấm vào là sửa |
+| LOOKUP-159 | (this commit) | Cách đọc tự sửa: chỉ áp cho đúng từ đó (không lan vào kanji trong từ ghép như その他), bỏ thì theater về lại đúng; popup chỉ vẽ lại khi có cách đọc của chính nó |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
