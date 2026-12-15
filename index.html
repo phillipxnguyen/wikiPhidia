@@ -19661,7 +19661,18 @@ function scriptWeights(text) {
   };
 }
 
+const detectMemo = new Map;
+
 function detectLang(text) {
+  const t = String(text || ""), hit = detectMemo.get(t);
+  if (hit) return hit;
+  if (detectMemo.size > 5000) detectMemo.clear();
+  const out = detectLangNow(t);
+  detectMemo.set(t, out);
+  return out;
+}
+
+function detectLangNow(text) {
   const w = scriptWeights(text), cjk = w.kana + w.han;
   if (w.ko || cjk) {
     if (w.ko >= cjk && w.ko >= w.latin) return "ko-KR";
@@ -27072,12 +27083,15 @@ function langAway(lesson, text) {
 }
 
 function langHome(lesson, text, made) {
-  if (!langAway(lesson, text)) return lesson;
-  const want = LANG_CODES[detectLang(text)];
+  return langAway(lesson, text) ? sisterLesson(lesson, LANG_CODES[detectLang(text)], made) : lesson;
+}
+
+function sisterLesson(lesson, want, made) {
   const base = (lesson.name || "Untitled lesson").replace(/ · [\u{1F1E6}-\u{1F1FF}]{2}$/u, "").trim(), name = base + " · " + flagEmoji(want);
   const fits = l => !isVirtualId(l.id) && !bookHidden(l) && scriptFamily(lessonLangFor(l) || want) === scriptFamily(want);
   const same = n => l => (l.name || "").trim().toLowerCase() === n.toLowerCase() && fits(l);
-  return library.find(same(name)) || library.find(same(base)) || newWordLesson(name, want, lesson.web || null, made);
+  const fixed = lesson.id + "-" + want;
+  return library.find(same(name)) || library.find(same(base)) || library.find(l => l.id === fixed) || newWordLesson(name, want, lesson.web || null, made, lessonGone(fixed) ? "" : fixed);
 }
 
 function readerTarget(w, made) {
@@ -27094,12 +27108,12 @@ function readerTarget(w, made) {
   return newWordLesson(name, "auto", web, made);
 }
 
-function newWordLesson(name, lang, web, made) {
+function newWordLesson(name, lang, web, made, id) {
   const now = Date.now();
   const lesson = {
     format: "flashcard-lesson",
     version: 2,
-    id: makeUid(),
+    id: id || makeUid(),
     name: name,
     mediaUrl: "",
     studyLang: lang,
@@ -27399,6 +27413,67 @@ function trackScrap(c) {
   return other && !trFits(c.q, t);
 }
 
+async function sortLessonLangs() {
+  const made = new Set, out = new Map, dest = new Set, now = Date.now();
+  let n = 0;
+  const copy = l => out.get(l.id) || out.set(l.id, Object.assign({}, l, {
+    cards: l.cards.slice(),
+    extraWords: l.extraWords ? normalizeExtras(l.extraWords) : null
+  })).get(l.id);
+  library.filter(l => !isVirtualId(l.id) && !bookHidden(l) && !l.mediaUrl).slice().forEach(l => {
+    const has = lessonLangFor(l);
+    if (!has) return;
+    const want = t => LANG_CODES[detectLang(t)], away = t => !!t && !!String(t).trim() && scriptFamily(has) !== scriptFamily(want(t));
+    const cards = l.cards.filter(c => c.time == null && away(c.q)), x = l.extraWords && normalizeExtras(l.extraWords);
+    const words = x ? vocabEntriesOf(x).filter(e => away(e.term)) : [];
+    if (!cards.length && !words.length) return;
+    const from = copy(l);
+    cards.forEach(c => {
+      const to = copy(sisterLesson(l, want(c.q), made));
+      from.cards = from.cards.filter(k => k !== c);
+      to.cards = to.cards.filter(k => k.uid !== c.uid).concat(c);
+      to.vocabOnly = false;
+      dest.add(to.name);
+      n++;
+    });
+    words.forEach(e => {
+      const to = copy(sisterLesson(l, want(e.term), made)), tk = normalizeVocabText(e.term);
+      const notes = wordNotesOf({ card: from.extraWords, key: e.key, tkey: e.tkey });
+      const row = to.extraWords || (to.extraWords = { uid: EXTRA_UID, q: "", a: "", notes: "", notesHtml: "", time: null, vocab: {} });
+      if (!vocabKeysOf(row).has(e.key)) putVocabHtml(row, vocabLineHtml(row, e.term, e.meaning));
+      const sts = Object.entries(from.extraWords.vocab || {}).filter(([k]) => k === e.key || k.startsWith("x:" + tk + "|") || k.startsWith("x:" + e.key + "|"));
+      sts.forEach(([k, st]) => {
+        row.vocab[k] = st;
+        delete from.extraWords.vocab[k];
+      });
+      if (plainTextOf(notes, "\n").trim()) setWordNotes(row, e.key, notes, now);
+      const next = rewrittenVocabNotes(from.extraWords, e, null, null);
+      if (next) Object.assign(from.extraWords, next);
+      const dict = l.wordDict && l.wordDict[tk];
+      if (dict) {
+        to.wordDict = Object.assign({}, to.wordDict, { [tk]: dict });
+        from.wordDict = Object.assign({}, from.wordDict);
+        delete from.wordDict[tk];
+      }
+      dest.add(to.name);
+      n++;
+    });
+  });
+  for (const l of out.values()) {
+    l.extraWords = l.extraWords && normalizeExtras(serializeExtras(l.extraWords));
+    if (!l.extraWords) l.extraWords = null;
+    l.updatedAt = now;
+    if (made.has(l.id)) l.unseen = (Number(l.unseen) || 0) + l.cards.length + (l.extraWords ? vocabEntriesOf(l.extraWords).length : 0);
+    upsertLibrary(l);
+    await dbPut("lessons", l).catch(() => {});
+  }
+  if (n) {
+    wordDictIdx = null;
+    vocabItemsMemo = null;
+    showToast(`Moved ${countOf(n, "card")} to the lesson of their own language: ${[ ...dest ].join(", ")}`);
+  }
+}
+
 async function fixTrackScraps() {
   if (readLocal(TRACK_SCRAP_KEY)) return;
   let n = 0;
@@ -27541,6 +27616,7 @@ async function initApp() {
   await fixCopiedPinyin();
   await fixListNumbers();
   await fixTrackScraps();
+  await sortLessonLangs();
   await openDefaultLesson();
   startReaderBridge();
   setTimeout(refreshReadCounts);
