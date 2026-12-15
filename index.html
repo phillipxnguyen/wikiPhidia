@@ -5231,7 +5231,7 @@ function paintWatchSound(state) {
   const cap = document.querySelector("#watchPop .w-capline"), hidden = watch.prefs.cabin && cap && !cap.classList.contains("reveal") && !watchOneView() && !watch.frontClip;
   const L = watch.lines, r = L[watch.at], next = L[watch.at + 1];
   let p = hidden ? speechProgress() : null;
-  if ((p != null || state === 1) && !document.documentElement.classList.contains("zap-spent")) document.documentElement.classList.add("zap-spent");
+  if (p != null || state === 1) spendZap();
   if (watch.waitSince && (hidden ? p != null : state === 1)) watch.waitSince = 0;
   const wait = !!watch.waitSince || !hidden && state === 3;
   if (watch.wantPlay && watch.waitSince && !hidden && state !== 1 && state !== 3 && performance.now() - watch.waitSince > 600 && performance.now() - (watch.kickAt || 0) > 600) {
@@ -5446,7 +5446,7 @@ function watchSeek(i, play, hold) {
   watch.frontClip = false;
   watch.wantPlay = !still;
   watch.pausedAt = still ? i : -1;
-  watch.waitSince = performance.now();
+  watch.waitSince = still ? 0 : performance.now();
   paintWatchLine(true);
   watchArm(i);
   try {
@@ -9593,7 +9593,7 @@ function soundProgressLoop() {
       video = soundSegment.armed ? Math.max(0, Math.min(1, (now - soundSegment.start) / Math.max(.1, soundSegment.end - soundSegment.start))) : 0;
     }
     const speech = speechProgress();
-    if (speech != null || video != null && soundSegment.armed && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) document.documentElement.classList.add("zap-spent");
+    if (speech != null || video != null && soundSegment.armed && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING) spendZap();
     if (!soundHeard && (speech != null || video != null && soundSegment.armed && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING)) {
       soundHeard = true;
       if (video != null) ytWarm = true;
@@ -9761,8 +9761,20 @@ document.fonts && document.fonts.addEventListener("loadingdone", () => {
 
 let zapTimer = 0;
 
+const zapSpentModes = new Set;
+
+function zapModeKey() {
+  return [ appMode, currentView, currentView === "vocab" ? vocabView : "", groupState ? "g" : "", document.querySelector(".sp-scene") ? "s" : "", watch ? watch.prefs.cabin ? "i" : "w" : "", document.getElementById("nestPop") ? "n" : "" ].join("|");
+}
+
+function spendZap() {
+  zapSpentModes.add(zapModeKey());
+  document.documentElement.classList.add("zap-spent");
+}
+
 function syncZap() {
   if (!document.querySelector(".sound-wait")) return;
+  document.documentElement.classList.toggle("zap-spent", zapSpentModes.has(zapModeKey()));
   if (!zapTimer) zapTimer = setInterval(drawZaps, 100);
   if (!soundFrame) soundFrame = requestAnimationFrame(soundProgressLoop);
 }
@@ -16750,7 +16762,7 @@ function playWordAudio(w, lang, onEnd, onFail) {
       done: false,
       len: 1
     };
-    document.documentElement.classList.add("zap-spent");
+    spendZap();
     soundProgressLoop();
   };
   a.onended = () => {
@@ -33445,7 +33457,7 @@ function sayVocabWord(item) {
   vocabTtsOn = true;
   syncVocabSound();
   utter.addEventListener("start", () => {
-    document.documentElement.classList.add("zap-spent");
+    spendZap();
     if (token !== vocabTtsToken) return;
     soundHeard = true;
     syncVocabSound();

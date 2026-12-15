@@ -418,6 +418,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-303 | `7bab499` | Clip kẹt không phát (nút ⚡ chờ mãi) thì sau 2.5 s (8 s nếu đang tải) tự tua về đầu câu và phát lại như bấm tay; video bài thường cũng vậy |
 | THEATER-304 | `7bab499` | Đổi Interpreter ↔ YouTube: nền sáng trượt giữa hai nút mode, cụm New/Due/Done mờ dần trượt ra/vào thay vì bật tắt |
 | THEATER-305 | `95a6866` | Dấu Good/Again ở chế độ YouTube được lưu cùng câu: còn sau khi tải lại và đồng bộ, vẫn không đổi lịch ôn |
+| THEATER-306 | (this commit) | Chuyển YouTube ↔ Interpreter xong video dừng thì nút tiếng không còn kẹt ở trạng thái đang chờ và hiện nút pause |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -1242,6 +1243,7 @@ Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 | RING-24 | `90415ae` | Điện thoại/iPad: chạm lần đầu mở khoá âm thanh (giọng máy và trình phát giọng online dùng lại một phần tử đã mở khoá) để câu, thẻ, từ sau tự phát; tiếng bị trình duyệt chặn thì chờ (tia sét) và phát ở lần chạm kế tiếp thay vì bỏ; theater: chạm bất kỳ đâu cũng đẩy video đang chờ phát |
 | RING-25 | `64f4271` | iPhone/iPad (Safari, Cốc Cốc, Chrome iOS): mở khoá giọng đọc và trình phát ở cả touchend lẫn click (iOS không tính pointerup), câu mồi có chữ thật thay vì khoảng trắng, chỉ coi là mở khoá khi giọng thật sự chạy; mỗi lần chạm còn đẩy video đang chờ phát (theater, thẻ video) |
 | RING-26 | `602e70f` | Tia điện quanh nút khi chờ âm thanh vẽ bằng 3 nét cố định, mỗi nhịp chỉ đổi đường vẽ thay vì chèn lại cả hình: bớt tính lại style và script mỗi lần chấm (điện thoại nhẹ hơn khoảng 20%) |
+| RING-27 | (this commit) | Điện giật khi chờ tiếng: mỗi mode được giật ở lần phát đầu tiên của mode đó (YouTube, Interpreter, flashcards, Speaking, Vocabulary…), không chỉ một lần sau khi mở app |
 
 Hàm chính: `paintRing`, `dropRing`, `setDash`.
 
