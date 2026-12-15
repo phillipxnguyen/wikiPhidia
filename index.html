@@ -2025,6 +2025,8 @@ window.onYouTubeIframeAPIReady = function(){
   ::highlight(word-hover){background-color:color-mix(in srgb, var(--accent) 18%, transparent);}
   .od-float{--od-bg:var(--surface);--od-card:var(--surface);--od-line:color-mix(in srgb, var(--text) 9%, transparent);--od-soft:var(--text-2);--od-mean:var(--accent);position:fixed;z-index:1700;width:min(380px, calc(100vw - 16px));max-height:calc((100vh - var(--band)) - 16px);overflow-y:auto;overscroll-behavior:contain;border-radius:16px;box-shadow:var(--shadow-md);}
   .od-float .od-card{border-color:var(--border);}
+  .od-float .od-card.od-need{border-color:var(--danger);box-shadow:0 0 0 2px var(--danger-soft);animation:odNeed 360ms ease-in-out;}
+  @keyframes odNeed{0%, 100%{translate:0 0;}20%{translate:-6px 0;}40%{translate:6px 0;}60%{translate:-4px 0;}80%{translate:4px 0;}}
   .od-float .od-mean-in{display:block;resize:none;width:100%;box-sizing:border-box;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--od-mean);font:inherit;font-size:18px;line-height:26px;font-weight:600;}
   .od-float .od-mean-in:focus{outline:none;box-shadow:none;}
   .od-float .od-mean-in:empty::before{content:attr(data-placeholder);color:var(--placeholder);font-family:"Doto", system-ui, sans-serif;font-weight:800;}
@@ -4441,7 +4443,15 @@ function rowMt(r) {
 }
 
 function machineTr(text) {
-  return mtRead()[text] || "";
+  return plainEntities(mtRead()[text] || "");
+}
+
+const entityBox = document.createElement("textarea");
+
+function plainEntities(text) {
+  if (!/&(#\d+|#x[\da-f]+|[a-z]+);/i.test(text)) return text;
+  entityBox.innerHTML = text;
+  return entityBox.value.replace(/\s*\n\s*/g, " ").trim();
 }
 
 const LIST_TR_KEY = "flashcards.listTr";
@@ -15483,6 +15493,11 @@ function wireLens(row, get, set, onEnterEmpty) {
     set(l);
     return true;
   };
+  row.lensAdd = add;
+  const typeHere = () => {
+    row.classList.add("typing");
+    caretToEnd(typed);
+  };
   row.addEventListener("click", e => {
     const x = e.target.closest(".od-lp-x");
     if (x) {
@@ -15491,14 +15506,12 @@ function wireLens(row, get, set, onEnterEmpty) {
       const l = get();
       l.splice(Number(x.parentElement.dataset.i), 1);
       set(l);
+      if (!l.length) typeHere();
       return;
     }
     const pill = e.target.closest(".od-lp");
     if (!pill) {
-      if (e.target.closest(".od-lens") || !e.target.closest(".od-term, .od-pos")) {
-        row.classList.add("typing");
-        caretToEnd(typed);
-      }
+      if (e.target.closest(".od-lens") || !e.target.closest(".od-term, .od-pos")) typeHere();
       return;
     }
     e.stopPropagation();
@@ -15518,6 +15531,7 @@ function wireLens(row, get, set, onEnterEmpty) {
       const v = t.textContent.replace(/\s+/g, " ").trim(), l = get(), i = Number(pill.dataset.i);
       if (v) l[i] = v; else l.splice(i, 1);
       set(l);
+      if (!l.length) setTimeout(() => row.isConnected && (!document.activeElement || document.activeElement === document.body) && typeHere(), 0);
     };
     const key = ev => {
       ev.stopPropagation();
@@ -15538,7 +15552,6 @@ function wireLens(row, get, set, onEnterEmpty) {
     if (onEnterEmpty) onEnterEmpty();
   });
   typed.addEventListener("blur", () => {
-    add();
     setTimeout(() => {
       if (!typed.textContent.trim() && !row.contains(document.activeElement)) row.classList.remove("typing");
     }, 300);
@@ -15912,7 +15925,7 @@ function paintOwnDictFloat() {
     }));
   }, () => {
     const b = ownDictFloat && ownDictFloat.querySelector(".od-acts .od-add:not([hidden])");
-    if (b) ownDictFloatPick(); else closeOwnDictFloat();
+    if (b) ownDictFloatPick(); else if (!odNeedMeaning(ownDictFloat)) closeOwnDictFloat();
   });
   if (lensRow && pop.lensTyped) {
     lensRow.querySelector(".od-lens-in").textContent = pop.lensTyped;
@@ -15921,6 +15934,7 @@ function paintOwnDictFloat() {
   if (lensRow) lensRow.querySelector(".od-lens-in").addEventListener("input", e => pop.lensTyped = e.target.textContent);
   const sync = () => {
     const parts = meaningLines(input.value), now = parts.join("\n");
+    if (parts.length) card.classList.remove("od-need");
     card.querySelectorAll(".od-term:not(.od-lp)").forEach(b => b.classList.toggle("od-cur", parts.includes(b.dataset.m)));
     paintLensPills(lensRow, parts);
     alignPosLabels(card);
@@ -16041,6 +16055,18 @@ function odExSave(pop) {
   return true;
 }
 
+function odNeedMeaning(pop) {
+  const input = pop && pop.dataset.mode === "have" && pop.querySelector(".od-lensrow") && pop.querySelector(".od-mean-in");
+  if (!input || meaningLines(input.value).length) return false;
+  const card = pop.querySelector(".od-card"), row = pop.querySelector(".od-lensrow");
+  card.classList.remove("od-need");
+  void card.offsetWidth;
+  card.classList.add("od-need");
+  row.classList.add("typing");
+  caretToEnd(row.querySelector(".od-lens-in"));
+  return true;
+}
+
 function ownDictFloatPick() {
   const pop = ownDictFloat, shown = pop && pop.ctx;
   if (!pop || !shown) return;
@@ -16058,6 +16084,7 @@ function ownDictFloatPick() {
       dbPut("lessons", f.lesson).catch(() => {});
     } else scheduleAutoSave();
   };
+  if (pop.dataset.mode === "have" && odNeedMeaning(pop)) return;
   if (pop.dataset.mode === "have") {
     const found = ownDictFindWord(w), studying = currentView === "vocab" && vocabView === "card" && vocabSession ? currentVocabItem() : null;
     closeOwnDictFloat();
@@ -16158,7 +16185,10 @@ document.addEventListener("click", e => {
     return;
   }
   const pick = e.target.closest(".od-add, .od-save");
-  if (pick) ownDictFloatPick();
+  if (!pick) return;
+  const lr = fl && fl.querySelector(".od-lensrow");
+  if (lr && lr.lensAdd) lr.lensAdd();
+  ownDictFloatPick();
 });
 
 function meaningTarget(chip) {
@@ -16481,6 +16511,7 @@ document.addEventListener("pointerdown", e => {
   if (!ownDictFloat || !e.target.closest || e.target.closest(".od-float")) return;
   const save = ownDictFloat.querySelector(".od-save:not([hidden])");
   floatClosedAt = Date.now();
+  if (odNeedMeaning(ownDictFloat)) return e.preventDefault();
   if (save) ownDictFloatPick(); else {
     odExSave(ownDictFloat);
     closeOwnDictFloat();
@@ -16597,7 +16628,7 @@ window.addEventListener("keydown", e => {
   e.preventDefault();
   e.stopImmediatePropagation();
   const b = ownDictFloat.querySelector(".od-acts .od-add:not([hidden])");
-  if (b) ownDictFloatPick(); else closeOwnDictFloat();
+  if (b) ownDictFloatPick(); else if (!odNeedMeaning(ownDictFloat)) closeOwnDictFloat();
 }, true);
 
 window.addEventListener("keydown", e => {
@@ -19975,7 +20006,7 @@ async function translateText(text, targetLang) {
     const res = await fetch(url);
     if (res.ok) {
       const data = await res.json();
-      const translated = data && data.responseData ? data.responseData.translatedText : "";
+      const translated = data && data.responseData ? plainEntities(data.responseData.translatedText || "") : "";
       if (translated && Number(data.responseStatus) === 200 && !/^(PLEASE SELECT|MYMEMORY WARNING|INVALID|QUERY LENGTH)/i.test(translated)) return {
         translated: translated
       };
