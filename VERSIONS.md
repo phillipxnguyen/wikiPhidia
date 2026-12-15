@@ -961,7 +961,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-32 | `a99d9cf` | Mục tiêu ngày "Cards a day" trong ⚙️ (30/50/100/150/200, mặc định 50): ôn trước, thiếu thì bù thẻ mới chia đều các bài, Start xáo trộn mọi bài; đủ số thẻ là xong ngày, thẻ Again không giữ task lại |
 | TODAY-33 | `4d1a1e7` | Today: dòng chọn kiểu học (🗣️ Speaking, 📺 YouTube, 🔤 Vocabulary) bật/tắt như cờ, có số; mỗi bài trong Up next có cờ ngôn ngữ và hai nút “N cards” / “N words” bấm để học riêng thẻ hoặc riêng từ |
 | TODAY-34 | `100f28e` | Start học lần lượt từng bài (hết bài A mới sang bài B, trong bài vẫn xen thẻ và từ), không trộn các bài nữa; tổng số không đổi. Dòng kiểu học chỉ còn biểu tượng + số |
-| TODAY-35 | (this commit) | Task: chuyển sang theater, Speaking hay Vocabulary đều tự phát; bước tính lại dòng của bài ngay sau khi mở không còn tắt âm thanh và dừng video vừa bắt đầu; từ quay lại được đọc lại |
+| TODAY-35 | `bf44271` | Task: chuyển sang theater, Speaking hay Vocabulary đều tự phát; bước tính lại dòng của bài ngay sau khi mở không còn tắt âm thanh và dừng video vừa bắt đầu; từ quay lại được đọc lại |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
