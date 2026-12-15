@@ -22515,46 +22515,46 @@ function holdCounts(before, after) {
 
 const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const COUNT_ROLL_KEY = "flashcards.countRoll";
+let countRollFrame = 0;
 
-let countRoll = readLocal(COUNT_ROLL_KEY) || {}, countRollFrame = 0, countRollSave = 0;
+const countSeen = new Map;
+
+let countScene = "", countSceneAt = 0;
 
 function rollCounts() {
   countRollFrame = 0;
-  let changed = false;
+  const now = performance.now(), scene = [ currentLessonId || "", appMode, currentView, watch ? watch.prefs.cabin ? "i" : "w" : "", taskRun ? taskRun.key : "" ].join("|");
+  if (scene !== countScene) {
+    countScene = scene;
+    countSceneAt = now;
+    countSeen.clear();
+  }
   document.querySelectorAll(".progress-badge > b").forEach(b => {
     const text = b.textContent.trim(), n = /^\d+$/.test(text) ? Number(text) : null;
     if (n == null) {
       b.classList.remove("cn");
       return;
     }
-    if (b.dataset.cn === text) return;
-    const kind = COUNT_KINDS.find(k => b.parentElement.classList.contains(k)) || "", key = [ kind, currentLessonId || "", appMode, taskRun ? taskRun.key : "" ].join("|");
-    const born = b.dataset.cn == null, now = performance.now();
-    if (born) {
-      b.dataset.t0 = Math.round(now);
-      b.dataset.cm = countRoll[key] != null ? countRoll[key] : "";
+    const shown = !b.checkVisibility || b.checkVisibility({
+      visibilityProperty: true
+    }), kind = COUNT_KINDS.find(k => b.parentElement.classList.contains(k)) || "", key = kind + (b.closest("#watchPop") ? "|t" : "");
+    if (b.dataset.cn === text) {
+      if (shown) countSeen.set(key, n);
+      return;
     }
-    const young = !born && now - Number(b.dataset.t0 || 0) < 1500, mem = b.dataset.cm === "" ? n : Number(b.dataset.cm);
-    const from = born || young ? mem : Number(b.dataset.cn);
+    const born = b.dataset.cn == null, seen = countSeen.get(key);
+    if (born) b.dataset.t0 = Math.round(now);
+    const from = now - countSceneAt < 1500 || !born && now - Number(b.dataset.t0 || 0) < 1500 ? n : born ? seen != null ? seen : n : Number(b.dataset.cn);
     b.dataset.cn = text;
-    if (countRoll[key] !== n) changed = true;
-    countRoll[key] = n;
+    if (shown) countSeen.set(key, n);
     b.classList.add("cn", "cn-now");
     b.style.setProperty("--cn", from);
-    if (from === n || reducedMotion()) return;
+    if (from === n || !shown || reducedMotion()) return;
     b.style.setProperty("--cn-ms", Math.round(Math.min(900, 300 + 20 * Math.abs(n - from))) + "ms");
     void b.offsetWidth;
     b.classList.remove("cn-now");
     b.style.setProperty("--cn", n);
   });
-  if (!changed || countRollSave) return;
-  countRollSave = setTimeout(() => {
-    countRollSave = 0;
-    try {
-      localStorage.setItem(COUNT_ROLL_KEY, JSON.stringify(countRoll));
-    } catch (e) {}
-  }, 1e3);
 }
 
 const ICON_SELECTS = ".w-size, .w-rate, #playbackSpeed, #vocabSpeed";
