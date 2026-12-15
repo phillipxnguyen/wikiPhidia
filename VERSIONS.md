@@ -666,7 +666,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-240 | `33a9dff` | Thẻ cùng một từ (từ, định nghĩa, ví dụ) luôn cách nhau ≥10 thẻ, không đủ thì rải đều cả lượt, không dồn cuối (Vocabulary và task) |
 | FLASH-241 | `3067ff3` | Nghĩa từ tiếng Trung không lặp pinyin: “bǐ – so với” hiện “so với” trên thẻ |
 | FLASH-242 | `774235e` | Từ mới của Vocabulary cũng xáo ngẫu nhiên (trong Vocabulary và task), vẫn lấy từ đầu danh sách cho số từ mới mỗi ngày; từ ôn vẫn tự xáo riêng, thứ tự mới/ôn theo ⚙️ |
-| FLASH-243 | (this commit) | Xáo lại sau mỗi lần chấm nhớ 10 thẻ vừa học: một từ có nhiều thẻ con (như dictate) không còn hiện cách một thẻ một lần mà luôn cách xa các thẻ khác |
+| FLASH-243 | `02169f9` | Xáo lại sau mỗi lần chấm nhớ 10 thẻ vừa học: một từ có nhiều thẻ con (như dictate) không còn hiện cách một thẻ một lần mà luôn cách xa các thẻ khác |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -966,7 +966,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-34 | `100f28e` | Start học lần lượt từng bài (hết bài A mới sang bài B, trong bài vẫn xen thẻ và từ), không trộn các bài nữa; tổng số không đổi. Dòng kiểu học chỉ còn biểu tượng + số |
 | TODAY-35 | `bf44271` | Task: chuyển sang theater, Speaking hay Vocabulary đều tự phát; bước tính lại dòng của bài ngay sau khi mở không còn tắt âm thanh và dừng video vừa bắt đầu; từ quay lại được đọc lại |
 | TODAY-36 | `c2a5de2` | Up next: bài không có ảnh YouTube hiện chữ đầu bài cỡ lớn phủ kín ô ảnh như bìa ở sidebar |
-| TODAY-37 | (this commit) | Task: xáo lại sau mỗi thẻ nhớ 10 thẻ vừa học, thẻ cùng một từ hay một câu không còn hiện sát nhau |
+| TODAY-37 | `02169f9` | Task: xáo lại sau mỗi thẻ nhớ 10 thẻ vừa học, thẻ cùng một từ hay một câu không còn hiện sát nhau |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
