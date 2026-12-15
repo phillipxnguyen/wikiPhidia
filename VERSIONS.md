@@ -415,8 +415,8 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-300 | `451674e` | Theater mở từ Today/All lessons: cách đọc tiếng Nhật, chữ phồn/giản thể, ngôn ngữ dịch và cờ thanh nghe theo cờ của bài gốc |
 | THEATER-301 | `4319fac` | Màn chung trên điện thoại: nút phụ đề hiện cả ở YouTube để chuyển về Interpreter |
 | THEATER-302 | `ecc9b55` | Theater (Interpreter) và Today: câu/thẻ Due và Done xáo ngẫu nhiên ngay từ đầu và sau mỗi lần chấm; câu mới theo thứ tự video |
-| THEATER-303 | (this commit) | Clip kẹt không phát (nút ⚡ chờ mãi) thì sau 2.5 s (8 s nếu đang tải) tự tua về đầu câu và phát lại như bấm tay; video bài thường cũng vậy |
-| THEATER-304 | (this commit) | Đổi Interpreter ↔ YouTube: nền sáng trượt giữa hai nút mode, cụm New/Due/Done mờ dần trượt ra/vào thay vì bật tắt |
+| THEATER-303 | `7bab499` | Clip kẹt không phát (nút ⚡ chờ mãi) thì sau 2.5 s (8 s nếu đang tải) tự tua về đầu câu và phát lại như bấm tay; video bài thường cũng vậy |
+| THEATER-304 | `7bab499` | Đổi Interpreter ↔ YouTube: nền sáng trượt giữa hai nút mode, cụm New/Due/Done mờ dần trượt ra/vào thay vì bật tắt |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -978,7 +978,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-37 | `02169f9` | Task: xáo lại sau mỗi thẻ nhớ 10 thẻ vừa học, thẻ cùng một từ hay một câu không còn hiện sát nhau |
 | TODAY-38 | `31c3716` | Số thẻ còn lại của mỗi bài không còn tính lại cho cả thư viện mỗi lần chuyển bài; dòng "Tomorrow" ở ô Today chỉ tính khi hiện |
 | TODAY-39 | `b68be8c` | Task Today cũng giới hạn mỗi từ tối đa 3 thẻ một ngày, rải xa nhau ở chỗ ngẫu nhiên, và số New/Due đếm theo giới hạn đó |
-| TODAY-40 | (this commit) | Task chuyển mode (Speaking ↔ thẻ từ) mà tiếng bị nuốt thì tự đọc lại sau 0.6/1.2/2.4 s nếu thẻ chưa phát tiếng |
+| TODAY-40 | `7bab499` | Task chuyển mode (Speaking ↔ thẻ từ) mà tiếng bị nuốt thì tự đọc lại sau 0.6/1.2/2.4 s nếu thẻ chưa phát tiếng |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -1203,7 +1203,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-48 | `90415ae` | Hiệu ứng xoá/thêm bài bỏ vòng sóng vàng, thay bằng mảnh vỡ xoay tròn cùng tia lửa |
 | MOVE-49 | `5e6c45b` | Tạo bài mới (＋, YouTube, mở file) có hiệu ứng cả bên phải: nội dung bài bật lên kèm chớp sáng và pháo tia lửa từ tên bài, như khi xoá |
 | MOVE-50 | `6c146c7` | Hiệu ứng bài mới chỉ nổ khi bài thật sự có thẻ/từ (không nổ khi mới bấm ＋); nội dung bên phải chỉ chớp sáng, không trồi từ dưới lên |
-| MOVE-51 | (this commit) | Xoá bài: trang bài vỡ bằng thảm họa ngẫu nhiên như xoá thẻ, không mờ dần nữa; bỏ code hiệu ứng mờ cũ |
+| MOVE-51 | `7bab499` | Xoá bài: trang bài vỡ bằng thảm họa ngẫu nhiên như xoá thẻ, không mờ dần nữa; bỏ code hiệu ứng mờ cũ |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
@@ -1403,8 +1403,8 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-159 | `0d7981d` | Cách đọc tự sửa: chỉ áp cho đúng từ đó (không lan vào kanji trong từ ghép như その他), bỏ thì theater về lại đúng; popup chỉ vẽ lại khi có cách đọc của chính nó |
 | LOOKUP-160 | `672cf42` | Đóng popup từ không còn báo “từ”: khi nghĩa không đổi (so nghĩa bỏ qua khoảng trắng); xoá hết nghĩa thì báo “no meaning” |
 | LOOKUP-161 | `45ae0d1` | Popup từ tiếng Trung: sửa pinyin tại chỗ như cách đọc tiếng Nhật (dấu thanh hoặc số), dùng cho từ đó ở mọi nơi |
-| LOOKUP-162 | (this commit) | Furigana/pinyin/ruby trên câu tối thiểu 12 px ở mọi popup, ô sửa và thẻ (trước có chỗ chỉ ~8 px) |
-| LOOKUP-163 | (this commit) | Từ lồng nhau (寒い trong 肌寒い): từ dài một màu, một dòng furigana; từ con gạch chân màu của nó, ở mọi chế độ |
+| LOOKUP-162 | `7bab499` | Furigana/pinyin/ruby trên câu tối thiểu 12 px ở mọi popup, ô sửa và thẻ (trước có chỗ chỉ ~8 px) |
+| LOOKUP-163 | `7bab499` | Từ lồng nhau (寒い trong 肌寒い): từ dài một màu, một dòng furigana; từ con gạch chân màu của nó, ở mọi chế độ |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
