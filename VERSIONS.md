@@ -885,6 +885,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-81 | `57dc164` | Dán danh sách đánh số (1 What…, 2 How…): bỏ số đầu dòng khi ít nhất hai dòng có số; thẻ cũ được sửa một lần |
 | DATA-82 | `0fc22e4` | Cờ thống nhất: bài thường chốt 1 cờ cho cả bài (theo chữ viết của đa số câu, chốt khi có thẻ đầu tiên hoặc lần mở đầu của bài Auto cũ) và mọi thẻ theo cờ đó; YouTube giữ cờ tiếng + cờ phụ đề chọn lúc nhập; nhận tiếng Việt chuẩn hơn (café không còn thành tiếng Việt) |
 | DATA-83 | `c2a5de2` | Bài đã xoá không bao giờ tự quay lại: bản cũ lưu muộn hay bản từ máy khác tới sau đều bị bỏ, lệnh xoá luôn thắng khi đồng bộ; chỉ khôi phục backup hoặc nhập lại file bài mới đưa bài về |
+| DATA-84 | (this commit) | Đồng bộ gộp theo từng thẻ: thẻ Vocabulary (cả từ lẻ của bài) đã xoá không quay lại, chữ của mỗi thẻ lấy theo máy sửa thẻ đó sau cùng, từ thêm ở cả hai máy đều giữ; thêm hay sửa từ ở câu có ghi chú chữ thường không còn làm mất các từ cũ của câu |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 

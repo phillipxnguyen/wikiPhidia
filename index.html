@@ -18271,7 +18271,12 @@ function saveVirtualLesson() {
     const i = spotOf(lesson, r.uid);
     if (i === -1 || lesson.cards[i].uid !== r.uid) return;
     const text = JSON.stringify(serializeCard(r)), was = lesson.cards[i];
-    if (!savedCardJson.has(was)) savedCardJson.set(was, JSON.stringify(was));
+    if (!savedCardJson.has(was)) savedCardJson.set(was, JSON.stringify(Object.assign({}, was, {
+      textAt: undefined,
+      textSig: undefined,
+      wordSigs: undefined,
+      wordGone: undefined
+    })));
     if (savedCardJson.get(was) === text) return;
     const card = JSON.parse(text);
     savedCardJson.set(card, text);
@@ -20138,8 +20143,13 @@ function termInText(term, text) {
 
 function appendWordItems(card, pairs) {
   const before = vocabKeysOf(card);
+  addNoteItems(card, pairs);
+  stampNewVocab(card, before);
+}
+
+function addNoteItems(card, pairs) {
   const box = document.createElement("div");
-  box.innerHTML = card.notesHtml || escapeHtml(card.notes || "").replace(/\n/g, "<br>");
+  box.innerHTML = notesEditorHtml(card);
   let list = box.querySelector("ul.notes-list");
   if (!list) {
     list = document.createElement("ul");
@@ -20153,7 +20163,6 @@ function appendWordItems(card, pairs) {
   });
   card.notesHtml = box.innerHTML;
   card.notes = plainTextOf(box.innerHTML, "\n");
-  stampNewVocab(card, before);
 }
 
 function lessonIsBlank() {
@@ -21050,6 +21059,18 @@ function normalizeCard(c) {
     ...(typeof c.mt === "string" && c.mt ? {
       mt: c.mt,
       mtq: typeof c.mtq === "string" ? c.mtq : ""
+    } : {}),
+    ...(Number(c.textAt) > 0 ? {
+      textAt: Number(c.textAt)
+    } : {}),
+    ...(typeof c.textSig === "string" ? {
+      textSig: c.textSig
+    } : {}),
+    ...(Array.isArray(c.wordSigs) ? {
+      wordSigs: c.wordSigs.filter(k => typeof k === "string")
+    } : {}),
+    ...(Object.keys(goneOf(c.wordGone)).length ? {
+      wordGone: goneOf(c.wordGone)
     } : {})
   };
   liftNoteTranslation(card);
@@ -21124,6 +21145,18 @@ function normalizeLesson(data, fileName) {
     } : {}),
     ...(Object.keys(goneOf(data.gone)).length ? {
       gone: goneOf(data.gone)
+    } : {}),
+    ...(typeof data.extraSig === "string" ? {
+      extraSig: data.extraSig
+    } : {}),
+    ...(Number(data.extraAt) > 0 ? {
+      extraAt: Number(data.extraAt)
+    } : {}),
+    ...(Array.isArray(data.extraSigs) ? {
+      extraSigs: data.extraSigs.filter(k => typeof k === "string")
+    } : {}),
+    ...(Object.keys(goneOf(data.extraGone)).length ? {
+      extraGone: goneOf(data.extraGone)
     } : {})
   };
 }
@@ -21643,6 +21676,85 @@ function trackGone(prev, lesson) {
   have.forEach(u => gone[u] > 0 && (gone[u] = -now));
   Object.keys(gone).forEach(u => Math.abs(gone[u]) < now - 180 * DAY_MS && delete gone[u]);
   if (Object.keys(gone).length) lesson.gone = gone; else delete lesson.gone;
+  const was = new Map((prev && prev.cards || []).map(c => [ c.uid, c ]));
+  (lesson.cards || []).forEach(c => stampCardEdits(c, was.get(c.uid), now));
+  const x = extrasCard(lesson);
+  stampCardEdits(x, prev && extrasCard(prev), now);
+  keepExtraStamps(lesson, x);
+}
+
+const EXTRA_STAMPS = [ [ "extraSig", "textSig" ], [ "extraAt", "textAt" ], [ "extraSigs", "wordSigs" ], [ "extraGone", "wordGone" ] ];
+
+function extrasCard(lesson) {
+  const x = Object.assign({
+    uid: EXTRA_UID,
+    q: "",
+    a: "",
+    notes: "",
+    notesHtml: "",
+    time: null
+  }, lesson.extraWords);
+  EXTRA_STAMPS.forEach(([from, to]) => {
+    if (lesson[from] != null) x[to] = lesson[from]; else delete x[to];
+  });
+  return x;
+}
+
+function keepExtraStamps(lesson, x) {
+  EXTRA_STAMPS.forEach(([to, from]) => {
+    if (x[from] != null) lesson[to] = x[from]; else delete lesson[to];
+  });
+}
+
+function cardTextSig(c) {
+  return textHash([ c.qHtml || c.q || "", c.aHtml || c.a || "", c.notesHtml || c.notes || "", c.mt || "", c.mtq || "", c.time, c.end ].join("\u0001"));
+}
+
+const CARD_TEXT_FIELDS = [ "qHtml", "q", "aHtml", "a", "notesHtml", "notes", "mt", "mtq", "time", "end" ];
+
+function stampCardEdits(c, p, now) {
+  if (p && p !== c && c.textSig == null && p.textSig != null && CARD_TEXT_FIELDS.every(k => (c[k] ?? null) === (p[k] ?? null))) {
+    [ "textSig", "textAt", "wordSigs", "wordGone" ].forEach(k => {
+      if (p[k] != null) c[k] = p[k]; else delete c[k];
+    });
+    return;
+  }
+  const from = c.textSig != null ? c : p || c, sig = cardTextSig(c);
+  c.textAt = from.textSig != null && from.textSig !== sig ? now : from.textAt || 0;
+  if (!c.textAt) delete c.textAt;
+  c.textSig = sig;
+  const keys = [ ...vocabKeysOf(c) ].map(textHash), had = from.wordSigs, gone = goneOf(from.wordGone);
+  if (had) {
+    const have = new Set(keys);
+    had.forEach(k => have.has(k) || (gone[k] = now));
+  }
+  keys.forEach(k => gone[k] > 0 && (gone[k] = -now));
+  Object.keys(gone).forEach(k => Math.abs(gone[k]) < now - 180 * DAY_MS && delete gone[k]);
+  if (keys.length) c.wordSigs = keys; else delete c.wordSigs;
+  if (Object.keys(gone).length) c.wordGone = gone; else delete c.wordGone;
+}
+
+function mergeCardWords(r, l) {
+  const gone = goneOf(r.wordGone);
+  Object.entries(goneOf(l.wordGone)).forEach(([k, t]) => (!gone[k] || Math.abs(t) > Math.abs(gone[k])) && (gone[k] = t));
+  const dead = k => gone[textHash(k)] > 0, have = vocabKeysOf(r);
+  const add = vocabEntriesOf(l).filter(e => !have.has(e.key) && !dead(e.key));
+  if (add.length) addNoteItems(r, add.map(e => [ e.term, e.meaning ]));
+  vocabEntriesOf(r).filter(e => dead(e.key)).forEach(e => {
+    const next = rewrittenVocabNotes(r, e, null, null);
+    if (next) Object.assign(r, next);
+  });
+  if (r.vocab) {
+    r.vocab = Object.assign({}, r.vocab);
+    Object.keys(r.vocab).forEach(k => dead(k) && delete r.vocab[k]);
+  }
+  if (Object.keys(gone).length) r.wordGone = gone; else delete r.wordGone;
+  const keys = [ ...vocabKeysOf(r) ].map(textHash);
+  if (keys.length) r.wordSigs = keys; else delete r.wordSigs;
+  const at = Math.max(r.textAt || 0, l.textAt || 0);
+  if (at) r.textAt = at; else delete r.textAt;
+  r.textSig = cardTextSig(r);
+  return r;
 }
 
 function goneOf(x) {
@@ -25934,7 +26046,9 @@ function mergeLessons(a, b) {
   const otherCards = new Map(other.cards.map(c => [ c.uid, c ]));
   const cards = base.cards.map(c => {
     const o = otherCards.get(c.uid);
-    if (!o || !o.srs || !c.srs) return c;
+    if (!o) return c;
+    const w = (o.textAt || 0) > (c.textAt || 0) ? o : c, l = w === c ? o : c;
+    if (!o.srs || !c.srs) return mergeCardWords(Object.assign({}, w), l);
     const srs = {};
     MODES.forEach(m => {
       const x = c.srs[m], y = o.srs[m];
@@ -25951,10 +26065,10 @@ function mergeLessons(a, b) {
         notesAt: notesFrom.notesAt
       });
     });
-    return Object.assign({}, c, {
+    return mergeCardWords(Object.assign({}, w, {
       srs: srs,
       vocab: vocab
-    });
+    }), l);
   });
   const known = new Set(cards.map(c => c.uid));
   other.cards.forEach((c, i) => {
@@ -25977,11 +26091,17 @@ function mergeLessons(a, b) {
     stashJoinSrs(parts.filter(Boolean), c);
     return false;
   });
+  const xa = extrasCard(base), xb = extrasCard(other), xw = (xb.textAt || 0) > (xa.textAt || 0) ? xb : xa, xl = xw === xa ? xb : xa;
+  const xr = mergeCardWords(Object.assign({}, xw, {
+    vocab: Object.assign({}, xl.vocab, xw.vocab)
+  }), xl);
   const out = Object.assign({}, base, {
     cards: foldJoinDupes(dedupeCards(kept), c => c),
     gone: gone,
+    extraWords: normalizeExtras(xr),
     updatedAt: Date.now()
   });
+  keepExtraStamps(out, xr);
   delete out.held;
   delete out.level;
   return out;
@@ -40251,7 +40371,7 @@ function vocabLineHtml(row, term, meaning) {
   term = cleanText(term).replace(/\n/g, " ");
   meaning = meaningText(cleanText(meaning));
   const box = document.createElement("div");
-  box.innerHTML = row.notesHtml || escapeHtml(row.notes || "").replace(/\n/g, "<br>");
+  box.innerHTML = notesEditorHtml(row);
   const key = normalizeVocabText(term);
   const itemHtml = "<b>" + escapeHtml(term) + "</b>: " + meaningHtml(meaning);
   const existing = Array.from(box.querySelectorAll("li")).find(li => {
