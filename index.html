@@ -19284,7 +19284,7 @@ function stormCut(make, box, z, focus) {
   return at + grow + 20;
 }
 
-function stormAway(parts) {
+function stormAway(parts, round) {
   if (reducedMotion()) return false;
   const shown = parts.filter(el => el && el.isConnected && el.getBoundingClientRect().height > 1);
   if (!shown.length) return false;
@@ -19303,7 +19303,7 @@ function stormAway(parts) {
     b: Math.round(Math.min(B + 2, vb))
   };
   if (box.r - box.l < 2 || box.b - box.t < 2) return false;
-  const radius = Math.min(Math.round(parseFloat(getComputedStyle(shown[0]).borderTopLeftRadius) || 0), 24) + "px";
+  const radius = (round != null ? round : Math.min(Math.round(parseFloat(getComputedStyle(shown[0]).borderTopLeftRadius) || 0), 24)) + "px";
   return stormCut(() => {
     const stage = document.createElement("div"), sheet = document.createElement("div");
     stage.className = "slice-stage";
@@ -19316,7 +19316,7 @@ function stormAway(parts) {
       borderRadius: radius
     });
     stage.appendChild(sheet);
-    shown.forEach(el => stage.appendChild(liveCopy(el)));
+    shown.forEach(el => stage.appendChild(liveCopy(el, false, round ? radius : "")));
     return stage;
   }, box, 1500, false);
 }
@@ -22988,7 +22988,7 @@ function dustGhost(el) {
 
 function stormWipe(el) {
   return new Promise(resolve => {
-    const at = stormAway([ el ]);
+    const at = stormAway([ el ], 24);
     if (!at) return resolve();
     el.style.visibility = "hidden";
     setTimeout(resolve, at);
@@ -25244,7 +25244,7 @@ function wordTarget() {
 }
 
 
-function liveCopy(el, bare) {
+function liveCopy(el, bare, radius) {
   const r = el.getBoundingClientRect(), stage = document.createElement("div");
   stage.className = "slice-stage";
   stage.inert = true;
@@ -25272,6 +25272,15 @@ function liveCopy(el, bare) {
   });
   const c = el.cloneNode(true);
   c.style.visibility = "visible";
+  if (radius) {
+    c.style.borderRadius = radius;
+    const k = parseInt(radius, 10), srcs = [ ...el.querySelectorAll("*") ], cps = [ ...c.querySelectorAll("*") ];
+    const inCorner = b => [ [ r.left, r.top ], [ r.right - k, r.top ], [ r.left, r.bottom - k ], [ r.right - k, r.bottom - k ] ].some(([x, y]) => b.right > x && b.left < x + k && b.bottom > y && b.top < y + k);
+    srcs.forEach((n, i) => {
+      const b = n.getBoundingClientRect();
+      if (b.width && b.height && b.width <= 64 && b.height <= 64 && inCorner(b) && cps[i]) cps[i].style.visibility = "hidden";
+    });
+  }
   if (bare) [ c, ...c.querySelectorAll("[id]") ].forEach(n => n.removeAttribute("id"));
   const clear = v => !v || v === "transparent" || /rgba\([^)]*,\s*0\)$/.test(v);
   if (clear(getComputedStyle(el).backgroundColor)) {
@@ -35057,7 +35066,7 @@ function taskSoundCheck(run, pick) {
       return sayVocabWord(item);
     }
     const row = currentView === "study" && !watch && getCurrentSingleCardRow();
-    if (!row || row.uid !== pick.id || !n && (speakBusy || ttsPlaying) || !document.querySelector(".sp-role")) return;
+    if (!row || row.uid !== pick.id || n < 2 && (speakBusy || ttsPlaying) || !document.querySelector(".sp-role")) return;
     const keys = speakCurrentKeys();
     if (keys.length) speakRun(keys);
   }, ms));

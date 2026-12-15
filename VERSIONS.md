@@ -980,6 +980,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-38 | `31c3716` | Số thẻ còn lại của mỗi bài không còn tính lại cho cả thư viện mỗi lần chuyển bài; dòng "Tomorrow" ở ô Today chỉ tính khi hiện |
 | TODAY-39 | `b68be8c` | Task Today cũng giới hạn mỗi từ tối đa 3 thẻ một ngày, rải xa nhau ở chỗ ngẫu nhiên, và số New/Due đếm theo giới hạn đó |
 | TODAY-40 | `7bab499` | Task chuyển mode (Speaking ↔ thẻ từ) mà tiếng bị nuốt thì tự đọc lại sau 0.6/1.2/2.4 s nếu thẻ chưa phát tiếng |
+| TODAY-41 | (this commit) | Đọc lại thẻ Speaking trong task: không cắt ngang khi bong bóng đầu còn đang gõ, chỉ phát lại khi đã dừng hẳn hoặc vẫn im sau 2.4 s |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -1205,6 +1206,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-49 | `5e6c45b` | Tạo bài mới (＋, YouTube, mở file) có hiệu ứng cả bên phải: nội dung bài bật lên kèm chớp sáng và pháo tia lửa từ tên bài, như khi xoá |
 | MOVE-50 | `6c146c7` | Hiệu ứng bài mới chỉ nổ khi bài thật sự có thẻ/từ (không nổ khi mới bấm ＋); nội dung bên phải chỉ chớp sáng, không trồi từ dưới lên |
 | MOVE-51 | `7bab499` | Xoá bài: trang bài vỡ bằng thảm họa ngẫu nhiên như xoá thẻ, không mờ dần nữa; bỏ code hiệu ứng mờ cũ |
+| MOVE-52 | (this commit) | Xoá bài: trang vỡ là tờ giấy bo góc 24 px; thứ nhỏ nằm ở góc (quả bom 💣) bỏ khỏi bản vỡ |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
