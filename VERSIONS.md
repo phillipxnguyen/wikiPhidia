@@ -934,7 +934,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-31 | `b8ad565` | Save/Reset/Delete ở hàng tên bài cao 36px (trước 34), cả Lessons và Vocabulary, thẳng tâm với lá cờ |
 | BAR-32 | `86101d3` | Cờ (và bình nghe, giọng đọc, đọc chính tả) theo chữ trên thẻ khi chữ đó khác hệ chữ của cờ bài: câu tiếng Hàn trong task không còn hiện cờ Anh của bài mở trước |
 | BAR-33 | `ea1c245` | Nhận ngôn ngữ theo phần lớn chữ trong câu (영원한 (eternal) là Hàn, I love 김치 là Anh, kana làm chữ Hán thành Nhật); thẻ, bình nghe, giọng đọc dùng chung một hàm; dòng video giữ cờ giọng |
-| BAR-34 | (this commit) | Số New/Due/Done chỉ lăn khi đổi ngay trước mắt (chấm, thêm, xoá); vào bài, quay lại, đổi mode, tải lại thì hiện ngay số thật, không đếm từ 0; bỏ bộ nhớ số cũ |
+| BAR-34 | `82652e7` | Số New/Due/Done chỉ lăn khi đổi ngay trước mắt (chấm, thêm, xoá); vào bài, quay lại, đổi mode, tải lại thì hiện ngay số thật, không đếm từ 0; bỏ bộ nhớ số cũ |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
