@@ -667,7 +667,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-241 | `3067ff3` | Nghĩa từ tiếng Trung không lặp pinyin: “bǐ – so với” hiện “so với” trên thẻ |
 | FLASH-242 | `774235e` | Từ mới của Vocabulary cũng xáo ngẫu nhiên (trong Vocabulary và task), vẫn lấy từ đầu danh sách cho số từ mới mỗi ngày; từ ôn vẫn tự xáo riêng, thứ tự mới/ôn theo ⚙️ |
 | FLASH-243 | `02169f9` | Xáo lại sau mỗi lần chấm nhớ 10 thẻ vừa học: một từ có nhiều thẻ con (như dictate) không còn hiện cách một thẻ một lần mà luôn cách xa các thẻ khác |
-| FLASH-244 | (this commit) | Một từ chỉ hiện tối đa 3 thẻ một ngày (từ và các thẻ định nghĩa/ví dụ của nó gộp lại), các thẻ còn lại để ngày sau; 3 thẻ đó cách nhau xa nhất có thể, ở chỗ ngẫu nhiên |
+| FLASH-244 | `b68be8c` | Một từ chỉ hiện tối đa 3 thẻ một ngày (từ và các thẻ định nghĩa/ví dụ của nó gộp lại), các thẻ còn lại để ngày sau; 3 thẻ đó cách nhau xa nhất có thể, ở chỗ ngẫu nhiên |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -970,7 +970,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-36 | `c2a5de2` | Up next: bài không có ảnh YouTube hiện chữ đầu bài cỡ lớn phủ kín ô ảnh như bìa ở sidebar |
 | TODAY-37 | `02169f9` | Task: xáo lại sau mỗi thẻ nhớ 10 thẻ vừa học, thẻ cùng một từ hay một câu không còn hiện sát nhau |
 | TODAY-38 | `31c3716` | Số thẻ còn lại của mỗi bài không còn tính lại cho cả thư viện mỗi lần chuyển bài; dòng "Tomorrow" ở ô Today chỉ tính khi hiện |
-| TODAY-39 | (this commit) | Task Today cũng giới hạn mỗi từ tối đa 3 thẻ một ngày, rải xa nhau ở chỗ ngẫu nhiên, và số New/Due đếm theo giới hạn đó |
+| TODAY-39 | `b68be8c` | Task Today cũng giới hạn mỗi từ tối đa 3 thẻ một ngày, rải xa nhau ở chỗ ngẫu nhiên, và số New/Due đếm theo giới hạn đó |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
