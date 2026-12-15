@@ -1418,6 +1418,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-163 | `7bab499` | Từ lồng nhau (寒い trong 肌寒い): từ dài một màu, một dòng furigana; từ con gạch chân màu của nó, ở mọi chế độ |
 | LOOKUP-164 | `b4fcd0f` | Ô nghĩa: chữ gõ dở không được lưu khi bấm chỗ khác; xoá hết nghĩa thì con trỏ vào ô ngay; từ đã có mà không còn nghĩa thì viền đỏ, không cho đóng tới khi có nghĩa; dịch máy không còn hiện &#10; |
 | LOOKUP-165 | `e02edac` | Viền đỏ báo thiếu nghĩa dày 5 px |
+| LOOKUP-166 | (this commit) | Từ lồng: nền nhạt thay gạch chân; từ tự tạo của thẻ thắng từ dài/chồng; hover đúng phần bấm ra |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 

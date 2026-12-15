@@ -1376,9 +1376,8 @@ window.onYouTubeIframeAPIReady = function(){
   :is(.rich-editor, .q-mirror, .cell, .vocab-ctx, .vocab-term, .wl-sent, .ed-ctx-s) mark.vocab-hit{background:none;color:var(--vocab-ink);cursor:pointer;}
   mark.vocab-stack.vocab-hit.vocab-own.top-own{color:var(--vocab-own-ink);}
   mark.vocab-stack.vocab-hit.vocab-own.top-hit{color:var(--vocab-ink);}
-  mark.vocab-stack:is(.in-hit, .in-own){text-decoration-line:underline;text-decoration-thickness:2px;text-underline-offset:4px;text-decoration-skip-ink:none;}
-  mark.vocab-stack.in-hit{text-decoration-color:var(--vocab-ink);}
-  mark.vocab-stack.in-own{text-decoration-color:var(--vocab-own-ink);}
+  mark.vocab-stack:is(.in-hit, .in-own){border-radius:4px;background:color-mix(in srgb, var(--vocab-ink) 14%, transparent);}
+  mark.vocab-stack.in-own{background:color-mix(in srgb, var(--vocab-own-ink) 14%, transparent);}
   .rich-editor ul{margin:2px 0;padding-left:20px;}
   .rich-editor :is(ul, ol){padding-left:24px;}
   .rich-editor li{margin:0;}
@@ -2929,9 +2928,8 @@ window.onYouTubeIframeAPIReady = function(){
   .watch-pop mark.vocab-own{color:#8ab4ff;}
   .watch-pop mark.vocab-stack.vocab-hit.vocab-own.top-own{color:#8ab4ff;}
   .watch-pop mark.vocab-stack.vocab-hit.vocab-own.top-hit{color:#7fd6a3;}
-  .watch-pop mark.vocab-stack.in-hit{text-decoration-color:#7fd6a3;}
-  .watch-pop mark.vocab-stack.in-own{text-decoration-color:#8ab4ff;}
-  @media (hover:hover){.watch-pop .w-text mark.vocab-stack:is(.in-hit, .in-own):hover{border-radius:4px;background:rgba(255,255,255,.16);}}
+  .watch-pop mark.vocab-stack.in-hit{background:rgba(127, 214, 163, .2);}
+  .watch-pop mark.vocab-stack.in-own{background:rgba(138, 180, 255, .2);}
   .watch-pop .w-ruby .w-u.w-hit > .w-p{color:#7fd6a3;}
   .watch-pop .w-ruby .w-u.w-own > .w-p{color:#8ab4ff;}
   .watch-pop.cabin :is(.w-capline, .w-row) :is(.w-py, .w-text), .watch-pop.cabin .w-capline .w-tr{filter:blur(8px);transition:filter .2s;}
@@ -13943,7 +13941,8 @@ function highlightVocabInHtml(html, excludeId, extraTerms, onlyKeys) {
     const text = textNode.nodeValue;
     if (!text.trim()) return;
     const fold = foldWithMap(text);
-    const words = [], list = termList(terms);
+    let words = [];
+    const list = termList(terms);
     for (const i of termsIn(list, fold.folded)) {
       const key = list[i], entries = list[i + 1];
       if (fold.folded.indexOf(list[i + 2]) < 0) continue;
@@ -13956,10 +13955,13 @@ function highlightVocabInHtml(html, excludeId, extraTerms, onlyKeys) {
           b: b,
           key: key,
           term: entries[0].term,
-          hit: entries.some(e => e.card !== exclude)
+          hit: entries.some(e => e.card !== exclude),
+          here: !!exclude && entries.some(e => e.card === exclude)
         });
       });
     }
+    const mine = words.filter(w => w.here);
+    if (mine.length) words = words.filter(w => w.here || !mine.some(m => m.a < w.b && w.a < m.b));
     if (!words.length) return;
     const cuts = Array.from(new Set([ 0, text.length ].concat(...words.map(w => [ w.a, w.b ])))).sort((x, y) => x - y);
     const frag = document.createDocumentFragment();
@@ -16462,8 +16464,14 @@ function paintSentenceHover(hit) {
 function markWordAt(target) {
   const mk = target && target.closest && target.closest("mark.vocab-hit, mark.vocab-own"), zone = mk && !mk.classList.contains("vem-w") && mk.closest(MARK_ZONES);
   if (!zone) return null;
-  const range = document.createRange();
-  range.selectNodeContents(mk);
+  const range = document.createRange(), inner = mk.matches(".in-hit, .in-own");
+  let first = mk, last = mk;
+  if (!inner) {
+    while (!first.classList.contains("vs") && first.previousSibling && first.previousSibling.nodeName === "MARK") first = first.previousSibling;
+    while (!last.classList.contains("ve") && last.nextSibling && last.nextSibling.nodeName === "MARK") last = last.nextSibling;
+  }
+  range.setStartBefore(first);
+  range.setEndAfter(last);
   return {
     word: markTerm(mk),
     range: range,
