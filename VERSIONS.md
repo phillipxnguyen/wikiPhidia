@@ -1221,7 +1221,7 @@ Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 | RING-23 | `7d6e9ba` | Video bài mới (chuyển bài, task) còn đang tải: nút âm thanh và pill của câu hiện tia sét chờ, video sẵn sàng thì phát đúng câu đã bấm (trước phát cả bài); bấm lại để huỷ; nếu YouTube không báo CUED thì 5 giây sau vẫn phát; theater mở khi API YouTube chưa tải thì tạo player khi tải xong |
 | RING-24 | `90415ae` | Điện thoại/iPad: chạm lần đầu mở khoá âm thanh (giọng máy và trình phát giọng online dùng lại một phần tử đã mở khoá) để câu, thẻ, từ sau tự phát; tiếng bị trình duyệt chặn thì chờ (tia sét) và phát ở lần chạm kế tiếp thay vì bỏ; theater: chạm bất kỳ đâu cũng đẩy video đang chờ phát |
 | RING-25 | `64f4271` | iPhone/iPad (Safari, Cốc Cốc, Chrome iOS): mở khoá giọng đọc và trình phát ở cả touchend lẫn click (iOS không tính pointerup), câu mồi có chữ thật thay vì khoảng trắng, chỉ coi là mở khoá khi giọng thật sự chạy; mỗi lần chạm còn đẩy video đang chờ phát (theater, thẻ video) |
-| RING-26 | (this commit) | Tia điện quanh nút khi chờ âm thanh vẽ bằng 3 nét cố định, mỗi nhịp chỉ đổi đường vẽ thay vì chèn lại cả hình: bớt tính lại style và script mỗi lần chấm (điện thoại nhẹ hơn khoảng 20%) |
+| RING-26 | `602e70f` | Tia điện quanh nút khi chờ âm thanh vẽ bằng 3 nét cố định, mỗi nhịp chỉ đổi đường vẽ thay vì chèn lại cả hình: bớt tính lại style và script mỗi lần chấm (điện thoại nhẹ hơn khoảng 20%) |
 
 Hàm chính: `paintRing`, `dropRing`, `setDash`.
 
