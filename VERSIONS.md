@@ -797,7 +797,7 @@ Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`,
 | DICTLOAD-1 | `7b097cc` | Trang từ điển của thẻ đang hiện và thẻ kế tiếp (Lessons, flashcard, theater) tải sẵn trong ô sửa ẩn, đúng kích thước; mở ô sửa dùng lại trang đã tải, không tải lại |
 | DICTLOAD-2 | `8d03895` | Từ điển (tải trước và trong ô sửa) nhận mọi câu đang hiện trên thẻ + ghi chú cùng ngôn ngữ |
 | DICTLOAD-3 | `0d8421e` | Bảng: chỉ tải trước từ điển của các hàng đang thấy khi ngừng cuộn (tối đa 6), không tải hàng loạt lúc cuộn |
-| DICTLOAD-4 | (this commit) | Kích thước khung từ điển cho phần tải trước nhớ theo cỡ cửa sổ, không đo lại (bắt tính bố cục) mỗi lần chấm thẻ |
+| DICTLOAD-4 | `31c3716` | Kích thước khung từ điển cho phần tải trước nhớ theo cỡ cửa sổ, không đo lại (bắt tính bố cục) mỗi lần chấm thẻ |
 
 Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay`, `preloadCardDict`, `preloadVocabDict`, `rowDictText`, `dictPreloadObserver`.
 
@@ -968,7 +968,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-35 | `bf44271` | Task: chuyển sang theater, Speaking hay Vocabulary đều tự phát; bước tính lại dòng của bài ngay sau khi mở không còn tắt âm thanh và dừng video vừa bắt đầu; từ quay lại được đọc lại |
 | TODAY-36 | `c2a5de2` | Up next: bài không có ảnh YouTube hiện chữ đầu bài cỡ lớn phủ kín ô ảnh như bìa ở sidebar |
 | TODAY-37 | `02169f9` | Task: xáo lại sau mỗi thẻ nhớ 10 thẻ vừa học, thẻ cùng một từ hay một câu không còn hiện sát nhau |
-| TODAY-38 | (this commit) | Số thẻ còn lại của mỗi bài không còn tính lại cho cả thư viện mỗi lần chuyển bài; dòng "Tomorrow" ở ô Today chỉ tính khi hiện |
+| TODAY-38 | `31c3716` | Số thẻ còn lại của mỗi bài không còn tính lại cho cả thư viện mỗi lần chuyển bài; dòng "Tomorrow" ở ô Today chỉ tính khi hiện |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -1035,7 +1035,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-58 | `0788a41` | Dọn code chết: 2 hàm không ai gọi, 2 keyframes và 13 biến CSS không ai đọc, 1 style thừa (~7,8 KB) |
 | LAYOUT-59 | `706208d` | Dọn lỗi: đổi tên hàm trùng biến có sẵn của trình duyệt (screenTop), bỏ dấu cách đặc biệt trong regex, bỏ 1 luật CSS trùng |
 | LAYOUT-60 | `e9bf713` | Dọn rác: extension 1.6.94 bỏ hằng SPEAK_ICON và hàm placeTip không ai dùng trong reader.js |
-| LAYOUT-61 | (this commit) | Chuyển bài nhanh hơn: ô tên bài và ô chữ tự giãn đo một lần sau khi dựng xong, chữ trên bìa không ảnh nhớ cỡ chữ đã tìm thay vì dò lại mỗi lần dựng sidebar |
+| LAYOUT-61 | `31c3716` | Chuyển bài nhanh hơn: ô tên bài và ô chữ tự giãn đo một lần sau khi dựng xong, chữ trên bìa không ảnh nhớ cỡ chữ đã tìm thay vì dò lại mỗi lần dựng sidebar |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
@@ -1428,7 +1428,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-17 | `80a16f6` | Búa luôn nằm trên mảnh vỏ và giọt trứng |
 | HATCH-18 | `85492ec` | Bỏ tự gom câu cho trứng khi rảnh (cho mượt) |
 | HATCH-19 | `0eef96e` | Trứng nở sau 20 câu thay vì 50 |
-| HATCH-20 | (this commit) | Số trứng 🥚 đếm lại lúc trình duyệt rảnh, gộp nhiều lần thành một, không còn chạy ngay sau mỗi lần chấm hay dựng sidebar |
+| HATCH-20 | `31c3716` | Số trứng 🥚 đếm lại lúc trình duyệt rảnh, gộp nhiều lần thành một, không còn chạy ngay sau mỗi lần chấm hay dựng sidebar |
 
 ### BOOKS: Library · sách từ vựng
 | Mã | Commit | Là gì |
