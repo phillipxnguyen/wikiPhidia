@@ -419,7 +419,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-304 | `7bab499` | Đổi Interpreter ↔ YouTube: nền sáng trượt giữa hai nút mode, cụm New/Due/Done mờ dần trượt ra/vào thay vì bật tắt |
 | THEATER-305 | `95a6866` | Dấu Good/Again ở chế độ YouTube được lưu cùng câu: còn sau khi tải lại và đồng bộ, vẫn không đổi lịch ôn |
 | THEATER-306 | `d8030b1` | Chuyển YouTube ↔ Interpreter xong video dừng thì nút tiếng không còn kẹt ở trạng thái đang chờ và hiện nút pause |
-| THEATER-307 | (this commit) | Trong task theater luôn mở ở Interpreter; chuyển sang YouTube trong task không được lưu, ngoài task vẫn giữ mode đã chọn |
+| THEATER-307 | `687f598` | Trong task theater luôn mở ở Interpreter; chuyển sang YouTube trong task không được lưu, ngoài task vẫn giữ mode đã chọn |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
