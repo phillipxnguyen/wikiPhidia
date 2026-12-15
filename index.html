@@ -12986,7 +12986,7 @@ function showFlags(langs) {
 
 function autoDetectLangs(texts) {
   const counts = {};
-  (texts || rows.map(r => r.q)).forEach(text => {
+  (texts || rows.map(cardMainText)).forEach(text => {
     if (!text) return;
     const lang = langCode(text);
     counts[lang] = (counts[lang] || 0) + 1;
@@ -13009,10 +13009,16 @@ function textLang(text, hint) {
   return LANG_COUNTRY[hint] && scriptFamily(hint) === scriptFamily(own) ? hint : own;
 }
 
+function cardMainText(c) {
+  const q = String(c && c.q || ""), a = String(c && c.a || "");
+  if (!q.trim() || !a.trim() || c.time != null || scriptFamily(LANG_CODES[detectLang(q)]) !== "latin") return q;
+  return scriptFamily(LANG_CODES[detectLang(a)]) === "latin" ? q : a;
+}
+
 function rowSoundLang(row) {
-  const l = chosenLangOf(row.srcLessonId || currentLessonId);
+  const l = chosenLangOf(row.srcLessonId || currentLessonId), main = cardMainText(row);
   if (row.time != null) return l || langCode(row.q);
-  return row.q && String(row.q).trim() ? textLang(row.q, l || langCode(row.q)) : l || rowTextLang(row);
+  return main.trim() ? textLang(main, l || langCode(main)) : l || rowTextLang(row);
 }
 
 function settleTrLang() {
@@ -13030,7 +13036,7 @@ function settleTrLang() {
 function settleLessonFlag() {
   settleTrLang();
   if (studyLang !== "auto" || !currentLessonId || isVirtualLesson() || !rows.length) return;
-  const l = autoDetectLangs(rows.map(r => r.q).filter(Boolean))[0];
+  const l = autoDetectLangs(rows.map(cardMainText).filter(Boolean))[0];
   if (!LANG_COUNTRY[l]) return;
   studyLang = l;
   document.getElementById("studyLang").value = studyLang;
@@ -17750,7 +17756,7 @@ function saveQuickAdd() {
   const q = document.getElementById("qaQ"), notes = document.getElementById("qaNotes");
   if (!q.value.trim() || !currentLessonId || isVirtualLesson()) return q.focus();
   const here = library.find(l => l.id === currentLessonId), qa0 = quickAddQA();
-  if (quickAddKind() !== "listen" && langAway(here, qa0.q)) {
+  if (quickAddKind() !== "listen" && langAway(here, cardMainText(qa0))) {
     if (!quickAddAway(here, qa0, notes)) return q.focus();
   } else if (appMode === "vocab") {
     const qa = quickAddQA();
@@ -17823,7 +17829,7 @@ function quickAddAway(here, qa, notes) {
     if (r.skipped[0] && r.skipped[0].reason === "exists") warnVocabExists(qa.q);
     return false;
   }
-  const made = new Set, home = langHome(here, qa.q, made);
+  const made = new Set, home = langHome(here, cardMainText(qa), made);
   if (home.cards.some(c => normalizeVocabText(c.q || "") === normalizeVocabText(qa.q))) {
     showToast(`This card already exists in ${home.name}`);
     return false;
@@ -27200,7 +27206,7 @@ function lessonLangFor(l) {
   const own = l.id === currentLessonId ? studyLang : l.studyLang;
   if (LANG_COUNTRY[own]) return own;
   const cards = l.id === currentLessonId ? rows : l.cards || [];
-  const texts = cards.map(c => c.q).filter(Boolean).slice(0, 60).concat(lessonVocabItems(l.id === currentLessonId ? vocabSource() : readerCards(l)).slice(0, 60).map(i => i.term));
+  const texts = cards.map(cardMainText).filter(Boolean).slice(0, 60).concat(lessonVocabItems(l.id === currentLessonId ? vocabSource() : readerCards(l)).slice(0, 60).map(i => i.term));
   return texts.length ? autoDetectLangs(texts)[0] || "" : "";
 }
 
@@ -27541,22 +27547,28 @@ function trackScrap(c) {
 }
 
 async function sortLessonLangs() {
-  const made = new Set, out = new Map, dest = new Set, now = Date.now();
+  const made = new Set, out = new Map, dest = new Set, flagged = [], now = Date.now();
   let n = 0;
   const copy = l => out.get(l.id) || out.set(l.id, Object.assign({}, l, {
     cards: l.cards.slice(),
     extraWords: l.extraWords ? normalizeExtras(l.extraWords) : null
   })).get(l.id);
   library.filter(l => !isVirtualId(l.id) && !bookHidden(l) && !l.mediaUrl).slice().forEach(l => {
-    const has = lessonLangFor(l);
+    let has = lessonLangFor(l);
     if (!has) return;
     const want = t => LANG_CODES[detectLang(t)], away = t => !!t && !!String(t).trim() && scriptFamily(has) !== scriptFamily(want(t));
-    const cards = l.cards.filter(c => c.time == null && away(c.q)), x = l.extraWords && normalizeExtras(l.extraWords);
+    const plain = l.cards.filter(c => c.time == null && cardMainText(c).trim()), top = autoDetectLangs(plain.map(cardMainText))[0];
+    if (top && LANG_COUNTRY[top] && plain.filter(c => away(cardMainText(c))).length * 2 > plain.length && scriptFamily(top) !== scriptFamily(has)) {
+      copy(l).studyLang = has = top;
+      if (l.id === currentLessonId) studyLang = top;
+      flagged.push((l.name || "Untitled lesson") + " " + flagEmoji(top));
+    }
+    const cards = l.cards.filter(c => c.time == null && away(cardMainText(c))), x = l.extraWords && normalizeExtras(l.extraWords);
     const words = x ? vocabEntriesOf(x).filter(e => away(e.term)) : [];
     if (!cards.length && !words.length) return;
     const from = copy(l);
     cards.forEach(c => {
-      const to = copy(sisterLesson(l, want(c.q), made));
+      const to = copy(sisterLesson(l, want(cardMainText(c)), made));
       from.cards = from.cards.filter(k => k !== c);
       to.cards = to.cards.filter(k => k.uid !== c.uid).concat(c);
       to.vocabOnly = false;
@@ -27597,8 +27609,9 @@ async function sortLessonLangs() {
   if (n) {
     wordDictIdx = null;
     vocabItemsMemo = null;
-    showToast(`Moved ${countOf(n, "card")} to the lesson of their own language: ${[ ...dest ].join(", ")}`);
   }
+  const said = (flagged.length ? [ `Flag set from the cards' own language: ${flagged.join(", ")}` ] : []).concat(n ? [ `Moved ${countOf(n, "card")} to the lesson of their own language: ${[ ...dest ].join(", ")}` ] : []);
+  if (said.length) showToast(said.join(". "));
 }
 
 async function fixTrackScraps() {

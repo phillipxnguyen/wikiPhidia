@@ -899,6 +899,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-85 | `ea1c245` | Từ/thẻ lưu vào bài khác hệ chữ (extension, trang đọc, ＋ Add ở Lessons và Vocabulary) tự sang bài chị em "Tên · cờ" (English · 🇰🇷), tạo mới nếu chưa có; toast báo đi đâu |
 | DATA-86 | `f93f10c` | Dọn thẻ cũ nằm sai bài: khi mở app, thẻ và từ khác hệ chữ của bài chuyển sang bài "Tên · cờ", giữ tiến độ, số lần nghe, ghi chú, thẻ định nghĩa/ví dụ và từ điển; bài video giữ nguyên; bài chị em có id cố định nên hai máy không tạo trùng; đoán ngôn ngữ có bộ nhớ đệm |
 | DATA-87 | `01ec445` | Notes: bấm nhanh Shift+Return hai lần (trong 0,4 s) thì dòng trống mới ra khỏi danh sách thành text thường, như Backspace |
+| DATA-88 | (this commit) | Ngôn ngữ thẻ: câu hỏi chữ Latin mà đáp án chủ yếu Hàn/Nhật/Trung thì tính theo đáp án (cờ, giọng, dictate, bài chị em); mở app thấy đa số thẻ khác cờ thì đổi cờ bài |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
