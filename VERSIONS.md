@@ -88,6 +88,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-61 | `be99b02` | Đám mây từ trong Speaking gợn tròn khắp xung quanh như bóng truyện tranh, có đuôi nhọn chỉ xuống đầu |
 | SPEAK-62 | `93af938` | Đám mây từ trong Speaking bớt gợn: 7 gợn to, tròn hơn thay vì 10 gợn dày |
 | SPEAK-63 | `1416871` | Bong bóng từ trong Speaking thành oval trơn có đuôi nhọn, ba chấm xám (bỏ gợn mây) |
+| SPEAK-64 | (this commit) | Câu trả lời tiếng Trung/Nhật chia thành nhiều bong bóng tại 。！？ như tiếng Anh; bong bóng ghi chú "…" và đuôi là một khối liền một bóng, mở ra mượt thành chính nó, chữ xếp sẵn khổ cuối rồi lộ ra, chấm mờ dần khi chữ hiện |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
