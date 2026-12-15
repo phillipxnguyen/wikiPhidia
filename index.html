@@ -11076,7 +11076,8 @@ function markFreshLi() {
   const li = caretLi();
   freshLine = li ? {
     kind: "li",
-    li: li
+    li: li,
+    at: Date.now()
   } : null;
   if (li && li.previousElementSibling && li.previousElementSibling.textContent.trim()) stripTrailingBr(li.previousElementSibling);
 }
@@ -11102,7 +11103,8 @@ function addMeaningLine(li, before, range) {
   freshLine = {
     kind: "br",
     li: li,
-    br: br
+    br: br,
+    at: Date.now()
   };
   alignLi(li);
 }
@@ -11110,7 +11112,23 @@ function addMeaningLine(li, before, range) {
 function meaningBreak(li) {
   const sel = getSelection();
   if (!sel.rangeCount) return false;
-  const f = freshLine;
+  const f = freshLine, box = li.closest("#editNotes, #qaNotes");
+  if (f && f.li === li && box && Date.now() - f.at < 400) {
+    if (f.kind === "li" && !li.textContent.trim() && !li.querySelector("img, li")) {
+      freshLine = null;
+      toggleVocabBullets(box, false);
+      box.dispatchEvent(new Event("input", {
+        bubbles: true
+      }));
+      return true;
+    }
+    const sub = f.kind === "br" && f.br.isConnected && caretAtMeaningLine(box);
+    if (sub) {
+      freshLine = null;
+      meaningLineOut(box, sub);
+      return true;
+    }
+  }
   if (f && f.kind === "li" && f.li === li && !li.textContent.trim() && !li.querySelector("img, li")) {
     const prev = li.previousElementSibling;
     if (!prev || prev.nodeName !== "LI") return false;
@@ -11134,7 +11152,8 @@ function meaningBreak(li) {
       sel.addRange(at);
       freshLine = {
         kind: "li",
-        li: next
+        li: next,
+        at: Date.now()
       };
       alignLi(li);
       return true;
