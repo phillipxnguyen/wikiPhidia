@@ -674,7 +674,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-242 | `774235e` | Từ mới của Vocabulary cũng xáo ngẫu nhiên (trong Vocabulary và task), vẫn lấy từ đầu danh sách cho số từ mới mỗi ngày; từ ôn vẫn tự xáo riêng, thứ tự mới/ôn theo ⚙️ |
 | FLASH-243 | `02169f9` | Xáo lại sau mỗi lần chấm nhớ 10 thẻ vừa học: một từ có nhiều thẻ con (như dictate) không còn hiện cách một thẻ một lần mà luôn cách xa các thẻ khác |
 | FLASH-244 | `b68be8c` | Một từ chỉ hiện tối đa 3 thẻ một ngày (từ và các thẻ định nghĩa/ví dụ của nó gộp lại), các thẻ còn lại để ngày sau; 3 thẻ đó cách nhau xa nhất có thể, ở chỗ ngẫu nhiên |
-| FLASH-245 | (this commit) | Mỗi từ ưu tiên 1 thẻ/ngày: chỗ trong ngày chia cho thẻ đầu của mọi từ trước, thẻ thứ 2 rồi thứ 3 chỉ khi còn chỗ (tối đa 3), cả Vocabulary lẫn task |
+| FLASH-245 | `3003634` | Mỗi từ ưu tiên 1 thẻ/ngày: chỗ trong ngày chia cho thẻ đầu của mọi từ trước, thẻ thứ 2 rồi thứ 3 chỉ khi còn chỗ (tối đa 3), cả Vocabulary lẫn task |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
