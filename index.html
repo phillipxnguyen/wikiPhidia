@@ -33243,9 +33243,9 @@ function gradeVocabItems(items, isAgain, label) {
   const states = new Map(every.map(i => [ i.key, vocabStateOf(i) ]));
   const byKey = new Map(every.map(i => [ i.key, i ]));
   const sent = k => [ (states.get(k) || {}).reps && byKey.get(k) ? vocabSentenceKey(byKey.get(k)) : "", vocabWordKey(byKey.get(k)) ];
-  const last = items[items.length - 1] && items[items.length - 1].key;
   const rev = k => !!(states.get(k) || {}).reps;
-  s.queue = spreadSameSentence(ready.concat(shuffleReviewSlots(shuffleReviewSlots(s.queue, rev), k => !rev(k))), sent, last ? [ sent(last) ] : "");
+  s.recent = (s.recent || []).concat(items.map(i => sent(i.key))).slice(-SAME_SENTENCE_GAP);
+  s.queue = spreadSameSentence(ready.concat(shuffleReviewSlots(shuffleReviewSlots(s.queue, rev), k => !rev(k))), sent, s.recent);
   s.flipped = false;
   closeVocabList();
   scheduleAutoSave();
@@ -34731,7 +34731,8 @@ async function taskAdvance() {
   if (run.current) {
     const maps = taskMaps(), keyOf = taskKeyOf(maps);
     const reviewed = p => !!(taskStateOf(p, maps) || {}).reps;
-    run.queue = taskByLesson(run, run.queue, g => spreadSameSentence(shuffleReviewSlots(shuffleReviewSlots(g, p => p.tries === 0 && reviewed(p)), p => p.tries === 0 && p.k === "v" && !reviewed(p)), keyOf, [ keyOf(run.current) ]));
+    run.recent = (run.recent || []).concat([ keyOf(run.current) ]).slice(-SAME_SENTENCE_GAP);
+    run.queue = taskByLesson(run, run.queue, g => spreadSameSentence(shuffleReviewSlots(shuffleReviewSlots(g, p => p.tries === 0 && reviewed(p)), p => p.tries === 0 && p.k === "v" && !reviewed(p)), keyOf, run.recent));
   }
   let next = run.mix && todaySum(routeTasks(todayTasks())).did >= dayGoal() ? -1 : run.queue.findIndex(taskShowable);
   run.current = next < 0 ? null : run.queue.splice(next, 1)[0];
