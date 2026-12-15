@@ -12144,7 +12144,7 @@ function ctxLang(ctx) {
   if (!ctx) return "";
   if (ctx.row) return rowSoundLang(ctx.row);
   const text = ctx.item ? ctx.item.term || ctx.item.card && ctx.item.card.q : "";
-  return text ? langCode(text) : "";
+  return text ? textLang(text, chosenLangOf(ctx.item.card && ctx.item.card.srcLessonId || currentLessonId) || langCode(text)) : "";
 }
 
 function heardFlag(ctx) {
@@ -12881,10 +12881,21 @@ function scriptFamily(lang) {
   return lang === "ko" ? "ko" : lang === "ja" || /^zh/.test(lang || "") ? "cjk" : "latin";
 }
 
+function chosenLangOf(id) {
+  const l = id === currentLessonId ? studyLang : (library.find(x => x.id === id) || {}).studyLang;
+  return LANG_COUNTRY[l] ? l : "";
+}
+
+function textLang(text, hint) {
+  const own = LANG_CODES[detectLang(text || "")];
+  if (!text || !String(text).trim()) return hint || own;
+  return LANG_COUNTRY[hint] && scriptFamily(hint) === scriptFamily(own) ? hint : own;
+}
+
 function rowSoundLang(row) {
-  const id = row.srcLessonId || currentLessonId, l = id === currentLessonId ? studyLang : (library.find(x => x.id === id) || {}).studyLang;
-  const own = row.time == null ? rowTextLang(row) : langCode(row.q);
-  return LANG_COUNTRY[l] && (!row.q || scriptFamily(l) === scriptFamily(langCode(row.q))) ? l : own;
+  const l = chosenLangOf(row.srcLessonId || currentLessonId);
+  if (row.time != null) return l || langCode(row.q);
+  return row.q && String(row.q).trim() ? textLang(row.q, l || langCode(row.q)) : l || rowTextLang(row);
 }
 
 function settleTrLang() {
@@ -17599,7 +17610,10 @@ function closeQuickAdd(quiet) {
 function saveQuickAdd() {
   const q = document.getElementById("qaQ"), notes = document.getElementById("qaNotes");
   if (!q.value.trim() || !currentLessonId || isVirtualLesson()) return q.focus();
-  if (appMode === "vocab") {
+  const here = library.find(l => l.id === currentLessonId), qa0 = quickAddQA();
+  if (quickAddKind() !== "listen" && langAway(here, qa0.q)) {
+    if (!quickAddAway(here, qa0, notes)) return q.focus();
+  } else if (appMode === "vocab") {
     const qa = quickAddQA();
     if (!saveVocabEditor(null, qa.q, qa.a, editorHtml(notes), true)) return q.focus();
     recordImport(1, "word");
@@ -17651,6 +17665,44 @@ function saveQuickAdd() {
   renderImportInfo();
   renderLessonList();
   if (quickAddInline() && !lessonIsBlank()) return closeQuickAdd();
+}
+
+function quickAddAway(here, qa, notes) {
+  const html = sanitizeHtml(flatVocabLists(editorHtml(notes))), row = newRow(qa.q, qa.a, null);
+  if (appMode === "vocab" || belongsInVocab(row)) {
+    const r = readerAdd([ {
+      id: 1,
+      term: qa.q,
+      meaning: qa.a,
+      ownNotes: plainTextOf(html, "\n").trim() ? html : "",
+      lessonId: here.id
+    } ]);
+    if (r.added.length) {
+      if (r.to.length) showToast(`Added 1 card to ${r.to[0]}`);
+      return true;
+    }
+    if (r.skipped[0] && r.skipped[0].reason === "exists") warnVocabExists(qa.q);
+    return false;
+  }
+  const made = new Set, home = langHome(here, qa.q, made);
+  if (home.cards.some(c => normalizeVocabText(c.q || "") === normalizeVocabText(qa.q))) {
+    showToast(`This card already exists in ${home.name}`);
+    return false;
+  }
+  if (plainTextOf(html, "\n").trim()) {
+    row.notesHtml = html;
+    row.notes = plainTextOf(html, "\n");
+  }
+  const saved = Object.assign({}, home, {
+    cards: [ serializeCard(row) ].concat(home.cards),
+    vocabOnly: false,
+    updatedAt: Date.now(),
+    unseen: (Number(home.unseen) || 0) + 1
+  });
+  upsertLibrary(saved);
+  dbPut("lessons", saved).catch(() => {});
+  showToast(`Added 1 card to ${home.name}`);
+  return true;
 }
 
 document.getElementById("qaSave").onclick = saveQuickAdd;
@@ -19598,19 +19650,30 @@ function cleanForSpeech(text) {
 
 const LOANWORDS = new Set([ "café", "cafés", "résumé", "resumé", "résumés", "déjà", "fiancé", "fiancée", "cliché", "clichés", "protégé", "entrée", "soufflé", "touché", "sauté", "rosé", "décor", "élan", "façade", "à", "crème", "brûlée", "matinée", "née", "exposé", "passé", "risqué", "attaché", "habitué", "piñata", "jalapeño", "señor", "señora", "olé", "pokémon", "beyoncé", "josé", "andré", "renée", "zoë", "chloé" ]);
 
+function scriptWeights(text) {
+  const t = String(text || ""), runs = re => (t.match(re) || []);
+  const han = runs(/[\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF]+/g).reduce((n, r) => n + Math.ceil(r.length / 2), 0);
+  return {
+    ko: runs(/[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]+/g).length,
+    kana: runs(/[\u3040-\u30FF\u31F0-\u31FF\uFF66-\uFF9F]+/g).reduce((n, r) => n + Math.ceil(r.length / 2), 0),
+    han: han,
+    latin: runs(/[A-Za-z\u00C0-\u024F\u1E00-\u1EFF]+/g).length
+  };
+}
+
 function detectLang(text) {
-  if (/[\u3040-\u30FF]/.test(text)) return "ja-JP";
-  if (/[\u4E00-\u9FFF]/.test(text)) return "zh-CN";
-  if (/[\uAC00-\uD7A3]/.test(text)) return "ko-KR";
+  const w = scriptWeights(text), cjk = w.kana + w.han;
+  if (w.ko || cjk) {
+    if (w.ko >= cjk && w.ko >= w.latin) return "ko-KR";
+    if (cjk > w.ko && cjk >= w.latin) return w.kana ? "ja-JP" : "zh-CN";
+  }
   if (/[ạảấầẩẫậăằắặẳẵẹẻẽềếệểễỉịĩọỏốồổỗộơờớợởỡụủũưừứựửữỳỵỷỹđ]/i.test(text) || ((text || "").match(/[a-zàáâãèéêìíòóôõùúý]*[àáâãèéêìíòóôõùúý][a-zàáâãèéêìíòóôõùúý]*/gi) || []).some(w => !LOANWORDS.has(w.toLowerCase()))) return "vi-VN";
   return "en-US";
 }
 
 function resolveSpeechLang(text) {
-  const script = detectScript(text);
-  if (script === "zh") return "zh-CN";
-  if (script === "ja") return "ja-JP";
-  return detectLang(text);
+  const base = detectLang(text), mode = effectiveScriptMode();
+  return base === "zh-CN" && mode === "ja" ? "ja-JP" : base;
 }
 
 let ttsVoices = [];
@@ -26989,16 +27052,49 @@ document.getElementById("viewWords").addEventListener("keydown", e => {
   openWebLesson(row.dataset.lessonId);
 });
 
+function flagEmoji(lang) {
+  const cc = LANG_COUNTRY[lang] || "";
+  return [ ...cc.toUpperCase() ].map(c => String.fromCodePoint(0x1F1A5 + c.charCodeAt(0))).join("");
+}
+
+function lessonLangFor(l) {
+  if (!l) return "";
+  const own = l.id === currentLessonId ? studyLang : l.studyLang;
+  if (LANG_COUNTRY[own]) return own;
+  const cards = l.id === currentLessonId ? rows : l.cards || [];
+  const texts = cards.map(c => c.q).filter(Boolean).slice(0, 60).concat(lessonVocabItems(l.id === currentLessonId ? vocabSource() : readerCards(l)).slice(0, 60).map(i => i.term));
+  return texts.length ? autoDetectLangs(texts)[0] || "" : "";
+}
+
+function langAway(lesson, text) {
+  const has = lesson && text && String(text).trim() ? lessonLangFor(lesson) : "";
+  return !!has && scriptFamily(has) !== scriptFamily(LANG_CODES[detectLang(text)]);
+}
+
+function langHome(lesson, text, made) {
+  if (!langAway(lesson, text)) return lesson;
+  const want = LANG_CODES[detectLang(text)];
+  const base = (lesson.name || "Untitled lesson").replace(/ · [\u{1F1E6}-\u{1F1FF}]{2}$/u, "").trim(), name = base + " · " + flagEmoji(want);
+  const fits = l => !isVirtualId(l.id) && !bookHidden(l) && scriptFamily(lessonLangFor(l) || want) === scriptFamily(want);
+  const same = n => l => (l.name || "").trim().toLowerCase() === n.toLowerCase() && fits(l);
+  return library.find(same(name)) || library.find(same(base)) || newWordLesson(name, want, lesson.web || null, made);
+}
+
 function readerTarget(w, made) {
+  const text = w.term || w.sentence || "";
   const byId = w.lessonId && library.find(l => l.id === w.lessonId && !isVirtualId(l.id));
-  if (byId) return byId;
+  if (byId) return langHome(byId, text, made);
   const name = cleanText(w.lessonName || READER_DEFAULT_LESSON).replace(/\n/g, " ") || READER_DEFAULT_LESSON;
   const web = webOf(w);
   const found = library.find(l => !isVirtualId(l.id) && (l.name || "").trim().toLowerCase() === name.toLowerCase());
   if (found) {
     if (web && !found.web && isVocabOnlyLesson(found)) found.web = web;
-    return found;
+    return langHome(found, text, made);
   }
+  return newWordLesson(name, "auto", web, made);
+}
+
+function newWordLesson(name, lang, web, made) {
   const now = Date.now();
   const lesson = {
     format: "flashcard-lesson",
@@ -27006,7 +27102,7 @@ function readerTarget(w, made) {
     id: makeUid(),
     name: name,
     mediaUrl: "",
-    studyLang: "auto",
+    studyLang: lang,
     importHistory: [],
     createdAt: now,
     updatedAt: now,
@@ -27023,7 +27119,7 @@ function readerTarget(w, made) {
 function readerAdd(list) {
   const known = new Map;
   library.filter(l => !isVirtualId(l.id) && !bookHidden(l)).forEach(l => lessonVocabItems(readerCards(l)).forEach(i => known.set(i.key, l.name || "Untitled lesson")));
-  const added = [], skipped = [], made = new Set, groups = new Map, sentAdded = [];
+  const added = [], skipped = [], made = new Set, groups = new Map, sentAdded = [], moved = new Map;
   (Array.isArray(list) ? list : []).forEach(w => {
     if (!w || typeof w !== "object") return;
     if (w.kind === "sentence") return skipped.push({
@@ -27038,6 +27134,7 @@ function readerAdd(list) {
         reason: "empty"
       });
       const lesson = readerTarget(w, made), cards = lesson.id === currentLessonId ? rows : lesson.cards;
+      if (w.lessonId && lesson.id !== w.lessonId) moved.set(lesson.name, (moved.get(lesson.name) || 0) + 1);
       if (cards.some(c => normalizeVocabText(c.q || "") === normalizeVocabText(q))) return skipped.push({
         id: w.id,
         reason: "exists",
@@ -27074,6 +27171,7 @@ function readerAdd(list) {
       lesson: known.get(key)
     });
     const lesson = readerTarget(w, made);
+    if (w.lessonId && lesson.id !== w.lessonId) moved.set(lesson.name, (moved.get(lesson.name) || 0) + 1);
     const brought = Array.isArray(w.dict) && w.dict.length ? flattenDict(w.dict) : null;
     if (brought && (brought.defs.length || brought.ex.length)) {
       lesson.wordDict = Object.assign({}, lesson.wordDict, {
@@ -27088,7 +27186,7 @@ function readerAdd(list) {
       term: term,
       meaning: meaning,
       key: key,
-      notes: readerNotesHtml(w),
+      notes: typeof w.ownNotes === "string" ? sanitizeHtml(w.ownNotes) : readerNotesHtml(w),
       url: typeof w.url === "string" ? w.url : "",
       title: typeof w.title === "string" ? w.title : ""
     });
@@ -27146,23 +27244,25 @@ function readerAdd(list) {
     dbPut("lessons", saved).catch(() => {});
   });
   added.push(...sentAdded);
+  const n = [ ...moved.values() ].reduce((a, b) => a + b, 0), went = !moved.size ? "" : n === added.length && moved.size === 1 ? " to " + [ ...moved.keys() ][0] : " (" + [ ...moved ].map(([k, v]) => v + " to " + k).join(", ") + ")";
   if (sentAdded.length && !groups.size) {
     renderLessonList();
     if (currentView === "vocab") renderVocab(); else render();
-    showToast(`${countOf(sentAdded.length, "card")} added from your reading`);
+    showToast(`${countOf(sentAdded.length, "card")} added from your reading${went}`);
   }
   if (groups.size) {
     setTimeout(wordDictPump, 3e3);
     refreshSaveReminders();
     renderLessonList();
     if (currentView === "vocab") renderVocab(); else render();
-    showToast(added.length === 1 ? `“${groups.values().next().value[0].term}” added from your reading` : `${countOf(added.length, "card")} added from your reading`);
+    showToast((added.length === 1 ? `“${groups.values().next().value[0].term}” added from your reading` : `${countOf(added.length, "card")} added from your reading`) + went);
   }
   return {
     from: "wikiphidia-app",
     type: "added",
     added: added,
-    skipped: skipped
+    skipped: skipped,
+    to: [ ...moved.keys() ]
   };
 }
 
@@ -32735,7 +32835,7 @@ function syncVocabLang(item) {
   sel.disabled = all;
   sel.value = all && vocabAllMultiLang ? "multi" : studyLang;
   document.getElementById("vocabLangPick").classList.toggle("disabled", all);
-  showFlags(item ? [ langCode(item.term) ] : LANG_COUNTRY[sel.value] ? [ sel.value ] : autoDetectLangs(lessonVocabItems(vocabSource()).map(i => i.term)).slice(0, sel.value === "multi" ? 3 : 1));
+  showFlags(item ? [ ctxLang({ item: item }) ] : LANG_COUNTRY[sel.value] ? [ sel.value ] : autoDetectLangs(lessonVocabItems(vocabSource()).map(i => i.term)).slice(0, sel.value === "multi" ? 3 : 1));
 }
 
 document.getElementById("vocabLang").onchange = e => {
