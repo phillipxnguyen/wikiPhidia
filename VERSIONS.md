@@ -889,7 +889,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-82 | `0fc22e4` | Cờ thống nhất: bài thường chốt 1 cờ cho cả bài (theo chữ viết của đa số câu, chốt khi có thẻ đầu tiên hoặc lần mở đầu của bài Auto cũ) và mọi thẻ theo cờ đó; YouTube giữ cờ tiếng + cờ phụ đề chọn lúc nhập; nhận tiếng Việt chuẩn hơn (café không còn thành tiếng Việt) |
 | DATA-83 | `c2a5de2` | Bài đã xoá không bao giờ tự quay lại: bản cũ lưu muộn hay bản từ máy khác tới sau đều bị bỏ, lệnh xoá luôn thắng khi đồng bộ; chỉ khôi phục backup hoặc nhập lại file bài mới đưa bài về |
 | DATA-84 | `04cf015` | Đồng bộ gộp theo từng thẻ: thẻ Vocabulary (cả từ lẻ của bài) đã xoá không quay lại, chữ của mỗi thẻ lấy theo máy sửa thẻ đó sau cùng, từ thêm ở cả hai máy đều giữ; thêm hay sửa từ ở câu có ghi chú chữ thường không còn làm mất các từ cũ của câu |
-| DATA-85 | (this commit) | Từ/thẻ lưu vào bài khác hệ chữ (extension, trang đọc, ＋ Add ở Lessons và Vocabulary) tự sang bài chị em "Tên · cờ" (English · 🇰🇷), tạo mới nếu chưa có; toast báo đi đâu |
+| DATA-85 | `ea1c245` | Từ/thẻ lưu vào bài khác hệ chữ (extension, trang đọc, ＋ Add ở Lessons và Vocabulary) tự sang bài chị em "Tên · cờ" (English · 🇰🇷), tạo mới nếu chưa có; toast báo đi đâu |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
@@ -928,7 +928,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-30 | `3af77e5` | Nút 🔁 cạnh cờ cân với bên phải: rộng bằng nút 🔊, cách cờ bằng khoảng 🔊–1x; ở ☰ Full rộng bằng nút 🌐 |
 | BAR-31 | `b8ad565` | Save/Reset/Delete ở hàng tên bài cao 36px (trước 34), cả Lessons và Vocabulary, thẳng tâm với lá cờ |
 | BAR-32 | `86101d3` | Cờ (và bình nghe, giọng đọc, đọc chính tả) theo chữ trên thẻ khi chữ đó khác hệ chữ của cờ bài: câu tiếng Hàn trong task không còn hiện cờ Anh của bài mở trước |
-| BAR-33 | (this commit) | Nhận ngôn ngữ theo phần lớn chữ trong câu (영원한 (eternal) là Hàn, I love 김치 là Anh, kana làm chữ Hán thành Nhật); thẻ, bình nghe, giọng đọc dùng chung một hàm; dòng video giữ cờ giọng |
+| BAR-33 | `ea1c245` | Nhận ngôn ngữ theo phần lớn chữ trong câu (영원한 (eternal) là Hàn, I love 김치 là Anh, kana làm chữ Hán thành Nhật); thẻ, bình nghe, giọng đọc dùng chung một hàm; dòng video giữ cờ giọng |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
