@@ -21399,8 +21399,8 @@ function foldJoinDupes(cards, ser) {
   return out.length === cards.length ? cards : out;
 }
 
-function joinLessonLines() {
-  stopAllSound();
+function joinLessonLines(keep) {
+  if (!keep) stopAllSound();
   const partsOf = c => c.src && c.src.length ? c.src.map(x => x.uid) : [ c.uid ], heldParts = taskRun && taskRun.theater && taskRun.theaterIds ? new Set(rows.filter(r => taskRun.theaterIds.has(r.uid)).flatMap(partsOf)) : null;
   rows = foldJoinDupes(rows, serializeCard);
   const list = rows.flatMap(r => r.time != null ? splitJoinedCard(r).map(c => {
@@ -21448,11 +21448,13 @@ function joinLessonLines() {
   vocabLookupChecked = false;
   scheduleAutoSave();
   if (watch) {
-    const was = watch.lines[watch.at], t = was ? was.time : 0;
-    speechSynthesis.cancel();
-    try {
-      watch.player.pauseVideo();
-    } catch (e) {}
+    const was = watch.lines[watch.at], t = was ? was.time : 0, going = !!keep && (watch.wantPlay || watch.frontClip);
+    if (!going) {
+      speechSynthesis.cancel();
+      try {
+        watch.player.pauseVideo();
+      } catch (e) {}
+    }
     watch.lines = watchLines();
     watch.sig = watchSig();
     watch.queue = null;
@@ -21464,7 +21466,7 @@ function joinLessonLines() {
       if (r.time <= t) at = i;
     });
     const ni = watch.queue && watch.queue.length ? watch.lines.findIndex(x => x.id === watch.queue[0]) : -1;
-    watchSeek(ni >= 0 ? ni : at, false, true);
+    watchSeek(ni >= 0 ? ni : at, false, !going);
   }
 }
 
@@ -22000,7 +22002,7 @@ function openLesson(lesson) {
   if (rows.map(r => r.q).join("\u0001") !== sig) queueMicrotask(() => currentLessonId === lesson.id && scheduleAutoSave());
   if (joinStale()) queueMicrotask(() => {
     if (currentLessonId !== lesson.id || !joinStale()) return;
-    joinLessonLines();
+    joinLessonLines(true);
     render();
   });
   const playable = url => !!extractYouTubeId(url || "") || /(^|\.)(tiktok|douyin)\.com\//i.test((url || "").replace(/^https?:\/\//i, ""));
@@ -31702,6 +31704,7 @@ function showVocabDeck(stage, item) {
   const cardFor = it => [ ...deck.children ].find(el => same(el, it)) || deck.appendChild(buildVocabCard(it));
   const card = cardFor(item);
   const pending = next ? cardFor(next) : null;
+  if (card.id !== "vocabCard") delete card.dataset.said;
   [ ...deck.children ].forEach(el => {
     el.removeAttribute("id");
     el.classList.toggle("pending", el !== card);
