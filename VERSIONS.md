@@ -1409,7 +1409,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-161 | `45ae0d1` | Popup từ tiếng Trung: sửa pinyin tại chỗ như cách đọc tiếng Nhật (dấu thanh hoặc số), dùng cho từ đó ở mọi nơi |
 | LOOKUP-162 | `7bab499` | Furigana/pinyin/ruby trên câu tối thiểu 12 px ở mọi popup, ô sửa và thẻ (trước có chỗ chỉ ~8 px) |
 | LOOKUP-163 | `7bab499` | Từ lồng nhau (寒い trong 肌寒い): từ dài một màu, một dòng furigana; từ con gạch chân màu của nó, ở mọi chế độ |
-| LOOKUP-164 | (this commit) | Ô nghĩa: chữ gõ dở không được lưu khi bấm chỗ khác; xoá hết nghĩa thì con trỏ vào ô ngay; từ đã có mà không còn nghĩa thì viền đỏ, không cho đóng tới khi có nghĩa; dịch máy không còn hiện &#10; |
+| LOOKUP-164 | `b4fcd0f` | Ô nghĩa: chữ gõ dở không được lưu khi bấm chỗ khác; xoá hết nghĩa thì con trỏ vào ô ngay; từ đã có mà không còn nghĩa thì viền đỏ, không cho đóng tới khi có nghĩa; dịch máy không còn hiện &#10; |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
