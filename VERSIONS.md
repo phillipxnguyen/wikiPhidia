@@ -884,7 +884,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-80 | `ca9cb2e` | Clean up: nút Keep one of each giữ một bản cho mọi nhóm trùng cùng lúc, một lần Undo (Lessons + Vocabulary) |
 | DATA-81 | `57dc164` | Dán danh sách đánh số (1 What…, 2 How…): bỏ số đầu dòng khi ít nhất hai dòng có số; thẻ cũ được sửa một lần |
 | DATA-82 | `0fc22e4` | Cờ thống nhất: bài thường chốt 1 cờ cho cả bài (theo chữ viết của đa số câu, chốt khi có thẻ đầu tiên hoặc lần mở đầu của bài Auto cũ) và mọi thẻ theo cờ đó; YouTube giữ cờ tiếng + cờ phụ đề chọn lúc nhập; nhận tiếng Việt chuẩn hơn (café không còn thành tiếng Việt) |
-| DATA-83 | (this commit) | Bài đã xoá không bao giờ tự quay lại: bản cũ lưu muộn hay bản từ máy khác tới sau đều bị bỏ, lệnh xoá luôn thắng khi đồng bộ; chỉ khôi phục backup hoặc nhập lại file bài mới đưa bài về |
+| DATA-83 | `c2a5de2` | Bài đã xoá không bao giờ tự quay lại: bản cũ lưu muộn hay bản từ máy khác tới sau đều bị bỏ, lệnh xoá luôn thắng khi đồng bộ; chỉ khôi phục backup hoặc nhập lại file bài mới đưa bài về |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
@@ -963,7 +963,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-33 | `4d1a1e7` | Today: dòng chọn kiểu học (🗣️ Speaking, 📺 YouTube, 🔤 Vocabulary) bật/tắt như cờ, có số; mỗi bài trong Up next có cờ ngôn ngữ và hai nút “N cards” / “N words” bấm để học riêng thẻ hoặc riêng từ |
 | TODAY-34 | `100f28e` | Start học lần lượt từng bài (hết bài A mới sang bài B, trong bài vẫn xen thẻ và từ), không trộn các bài nữa; tổng số không đổi. Dòng kiểu học chỉ còn biểu tượng + số |
 | TODAY-35 | `bf44271` | Task: chuyển sang theater, Speaking hay Vocabulary đều tự phát; bước tính lại dòng của bài ngay sau khi mở không còn tắt âm thanh và dừng video vừa bắt đầu; từ quay lại được đọc lại |
-| TODAY-36 | (this commit) | Up next: bài không có ảnh YouTube hiện chữ đầu bài cỡ lớn phủ kín ô ảnh như bìa ở sidebar |
+| TODAY-36 | `c2a5de2` | Up next: bài không có ảnh YouTube hiện chữ đầu bài cỡ lớn phủ kín ô ảnh như bìa ở sidebar |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
