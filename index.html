@@ -16725,9 +16725,13 @@ const dictPreloadObserver = new IntersectionObserver(entries => {
 
 const dictFrames = new Map;
 
+let dictSlotMemo = null;
+
 function dictSlot() {
   const box = document.querySelector("#editPopup .le-dict");
   if (!box) return null;
+  const key = innerWidth + "x" + innerHeight;
+  if (dictSlotMemo && dictSlotMemo.key === key) return dictSlotMemo.slot;
   const on = box.classList.contains("on");
   if (!on) box.classList.add("on");
   const slot = {
@@ -16735,6 +16739,10 @@ function dictSlot() {
     height: box.clientHeight
   };
   if (!on) box.classList.remove("on");
+  dictSlotMemo = {
+    key: key,
+    slot: slot
+  };
   return slot;
 }
 
@@ -23640,11 +23648,20 @@ const thumbFitObserver = new ResizeObserver(entries => entries.forEach(entry => 
 
 const upThumbObserver = new ResizeObserver(entries => entries.forEach(entry => fitThumbWords(entry.target)));
 
+const thumbFitMemo = new Map;
+
 function fitThumbWords(el) {
   const span = el.firstElementChild;
   const width = el.clientWidth - 12, height = el.clientHeight - 8;
   if (!span || width < 10 || height < 10) return;
-  const name = el.dataset.name || "";
+  const name = el.dataset.name || "", memoKey = el.className + "\u0001" + width + "x" + height + "\u0001" + name;
+  const known = thumbFitMemo.get(memoKey);
+  if (known) {
+    span.textContent = known[0];
+    span.style.fontSize = known[1] + "px";
+    span.style.lineHeight = known[2] + "px";
+    return;
+  }
   const spaced = /\s/.test(name);
   const parts = spaced ? name.split(/\s+/) : Array.from(name);
   if (!parts.length) return;
@@ -23668,9 +23685,12 @@ function fitThumbWords(el) {
     if (best && size < big) break;
     best = [ text, size ];
   }
+  const font = wholePx(best[1]), line = wholePx(font * 1.1, true);
   span.textContent = best[0];
-  span.style.fontSize = wholePx(best[1]) + "px";
-  span.style.lineHeight = wholePx(wholePx(best[1]) * 1.1, true) + "px";
+  span.style.fontSize = font + "px";
+  span.style.lineHeight = line + "px";
+  if (thumbFitMemo.size >= 2e3) thumbFitMemo.clear();
+  thumbFitMemo.set(memoKey, [ best[0], font, line ]);
 }
 
 function renderLessonList() {
@@ -23795,7 +23815,7 @@ function showView(view) {
   syncLivesNav();
   if (view === "study") render();
   if (view === "vocab") renderVocab();
-  fitAllTextareas();
+  fitTextareaSoon();
   if (view === "add") renderAddView();
   if (view === "vocab" && changed) lessonListSoon(); else renderLessonList();
   syncTheater();
@@ -29164,6 +29184,17 @@ function hatchParty(w) {
   }, 2700);
 }
 
+let readCountsSoon = false;
+
+function refreshReadCountsSoon() {
+  if (readCountsSoon) return;
+  readCountsSoon = true;
+  whenIdle(() => {
+    readCountsSoon = false;
+    refreshReadCounts();
+  });
+}
+
 function refreshReadCounts() {
   const n = currentLessonId || library.length ? huntEggs().length : 0, el = eggBubble();
   el.hidden = !n;
@@ -29273,7 +29304,7 @@ function eggIcon() {
 }
 
 function eggBadgeHtml() {
-  setTimeout(refreshReadCounts);
+  refreshReadCountsSoon();
   return "";
 }
 
@@ -33636,7 +33667,7 @@ function leftToday(l, side) {
     const start = todayStart();
     for (let i = reviewLog.length - 1; i >= 0 && reviewLog[i].ts >= start; i--) leftLogBy.set(reviewLog[i].lessonId, (leftLogBy.get(reviewLog[i].lessonId) || 0) + 1);
   }
-  const sig = [ todayStart(), Math.floor(Date.now() / 6e4), l.updatedAt, leftLogBy.get(l.id) || 0, JSON.stringify(studyLimits), JSON.stringify(limitsExtra), isAllView(), currentLessonId, wordDictGen, library.length ].join("|");
+  const sig = [ todayStart(), Math.floor(Date.now() / 6e4), l.updatedAt, leftLogBy.get(l.id) || 0, JSON.stringify(studyLimits), JSON.stringify(limitsExtra), isAllView() ? currentLessonId : "", wordDictGen, library.length ].join("|");
   let m = leftMemo.get(l);
   if (!m || m.sig !== sig || m.of !== l.cards) leftMemo.set(l, m = {
     sig: sig,
@@ -34484,7 +34515,7 @@ function paintTodayArt() {
 }
 
 function renderToday() {
-  setTimeout(refreshReadCounts);
+  refreshReadCountsSoon();
   paintTodayArt();
   const all = todayTasks();
   logToday(all);
@@ -34502,9 +34533,9 @@ function todayItemHtml() {
   const active = currentView === "today" || !!taskRun;
   const label = x.left ? `${x.left} card${x.left === 1 ? "" : "s"} today` : x.done ? "Today is done" : "Nothing waiting today";
   const flags = x.planned.map(l => [ l, todayLangCount(x, l) ]).filter(([, n]) => n).map(([l, n]) => `<span>${flagChip(l)}${n}</span>`).join("");
-  const tomorrow = dueForecast(2)[1];
   const head = x.left ? `${flags ? `<span class="pad-flags">${flags}</span>` : ""}` : `<b>${x.done ? "Today is done 🎉" : x.waiting ? "Done for now ✓" : "Nothing waiting"}</b><span>${[ x.sum.did ? x.sum.did + " cards" : "", x.streak ? "🔥 " + x.streak : "" ].filter(Boolean).join(" · ")}</span>`;
   const go = next ? `<button type="button" class="pad-go" data-pad-go="1" aria-label="Start today's study" title="Start: every lesson left today, mixed"><i aria-hidden="true">▶</i></button>` : "";
+  const tomorrow = next ? 0 : dueForecast(2)[1];
   const foot = next ? "" : `<div class="pad-next quiet"><span>${tomorrow ? `Tomorrow: ${tomorrow} to review` : "Nothing due tomorrow"}</span></div>`;
   return `<div class="today-pad${active ? " active" : ""}${x.done ? " done" : ""}" data-today-pad="1" role="button" tabindex="0" aria-label="${escapeAttr(label)}" title="${escapeAttr(label)}"${active ? ' aria-current="page"' : ""}><div class="pad-row"><div class="pad-ring">${todayRingSvg(28, 6, x.done ? 100 : x.pct, 64)}<b>${x.left || (x.done ? "✓" : x.sum.did || 0)}</b></div><div class="pad-text">${head}</div>${go}</div>${foot}</div>`;
 }
@@ -40553,10 +40584,25 @@ function fitTextarea(el) {
   el.style.height = el.scrollHeight + (el.offsetHeight - el.clientHeight) + "px";
 }
 
-function fitAllTextareas() {
-  const els = [ ...document.querySelectorAll("textarea.autofit") ].filter(el => el.offsetParent);
+function fitAllTextareas(list) {
+  const els = [ ...list || document.querySelectorAll("textarea.autofit") ].filter(el => el.isConnected && el.offsetParent);
   els.forEach(el => el.style.height = "auto");
   els.map(el => el.scrollHeight + (el.offsetHeight - el.clientHeight)).forEach((h, i) => els[i].style.height = h + "px");
+}
+
+const fitLater = new Set;
+
+let fitLaterFrame = 0;
+
+function fitTextareaSoon(el) {
+  fitLater.add(el || null);
+  if (!fitLaterFrame) fitLaterFrame = requestAnimationFrame(() => {
+    fitLaterFrame = 0;
+    const all = fitLater.has(null);
+    const els = all ? null : [ ...fitLater ];
+    fitLater.clear();
+    fitAllTextareas(els);
+  });
 }
 
 document.addEventListener("input", e => {
@@ -40570,7 +40616,7 @@ document.addEventListener("input", e => {
   fitTextarea(el);
 }, true);
 
-window.addEventListener("resize", fitAllTextareas);
+window.addEventListener("resize", () => fitAllTextareas());
 
 document.getElementById("lessonName").addEventListener("keydown", e => {
   if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
