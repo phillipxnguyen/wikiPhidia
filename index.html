@@ -10421,8 +10421,48 @@ function languageLimit(list, keyOf, stateOf, mine, extra) {
   });
 }
 
+const WORD_DAY_CAP = 3;
+
+let wordDayMemo = null;
+
+function wordOfKey(key) {
+  return (key.startsWith("x:") ? subParentKey(key) : key).split("\u0001")[0];
+}
+
+function wordsStudiedToday() {
+  const start = todayStart();
+  if (wordDayMemo && wordDayMemo.n === reviewLog.length && wordDayMemo.start === start) return wordDayMemo.map;
+  const map = new Map;
+  for (let i = reviewLog.length - 1; i >= 0 && reviewLog[i].ts >= start; i--) {
+    const e = reviewLog[i];
+    if (e.mode !== "Vocab" || typeof e.word !== "string") continue;
+    const w = wordOfKey(e.word);
+    if (!map.has(w)) map.set(w, new Set);
+    map.get(w).add(e.word);
+  }
+  wordDayMemo = {
+    n: reviewLog.length,
+    start: start,
+    map: map
+  };
+  return map;
+}
+
+function capWordCards(list) {
+  const today = wordsStudiedToday(), taken = new Map;
+  return list.filter(i => {
+    const w = wordTk(i), done = today.get(w);
+    if (done && done.has(i.key)) return true;
+    const n = taken.get(w) || 0;
+    if (n + (done ? done.size : 0) >= WORD_DAY_CAP) return false;
+    taken.set(w, n + 1);
+    return true;
+  });
+}
+
 function limitStudy(list, vocab, keyOf, stateOf) {
   limitsToday();
+  if (vocab) list = capWordCards(list);
   if (!limitOn("fresh") && !limitOn("review")) return list;
   if (vocab && currentLessonId === VOCAB_ALL_ID && rows.length && rows[0].wordWorld) return languageLimit(list, keyOf, stateOf, new Set(lessonVocabItems(vocabSource()).map(i => (i.card.srcLessonId || currentLessonId) + ":" + i.key)), extraToday(true, VOCAB_ALL_ID));
   const lessonOf = x => keyOf(x).split(":")[0];
@@ -28008,7 +28048,7 @@ function vocabSentenceKey(item) {
   return item && !vocabViewOnly(item) ? sentenceKey(vocabContext(item).sentence) : "";
 }
 
-const SAME_SENTENCE_GAP = 10;
+const SAME_SENTENCE_GAP = 10, RECENT_KEEP = 200;
 
 function spreadSameSentence(list, keyOf, prev = "") {
   if (list.length <= 400) return spreadSameSentenceNow(list, keyOf, prev);
@@ -28024,14 +28064,15 @@ function spreadSameSentenceNow(list, keyOf, prev = "") {
     ks: keysOf(x)
   }));
   rest.forEach(r => r.ks.forEach(k => left.set(k, (left.get(k) || 0) + 1)));
-  const gap = new Map([ ...left ].map(([ k, n ]) => [ k, Math.min(SAME_SENTENCE_GAP, Math.max(1, Math.floor(list.length / n) - 1)) ]));
+  const gap = new Map([ ...left ].map(([ k, n ]) => [ k, Math.min(k.startsWith("w:") ? Infinity : SAME_SENTENCE_GAP, Math.max(1, Math.floor(list.length / n) - 1)) ]));
+  const slack = new Map([ ...gap ].map(([ k, g ]) => [ k, Math.floor(Math.random() * (g + 1)) ]));
   const recent = Array.isArray(prev) ? prev : [ prev ];
   recent.forEach((e, r) => [].concat(e || []).forEach(k => k && lastPos.set(k, r - recent.length)));
   while (rest.length) {
     let bi = -1, bUrge = -1, fi = -1, fFar = -1, fLeft = -1;
     rest.forEach((r, i) => {
       const room = r.ks.reduce((m, k) => Math.min(m, lastPos.has(k) ? (out.length - 1 - lastPos.get(k)) / gap.get(k) : Infinity), Infinity);
-      const urge = r.ks.reduce((m, k) => left.get(k) > 1 ? Math.max(m, left.get(k) * (gap.get(k) + 1) + gap.get(k) - rest.length) : m, -1);
+      const urge = r.ks.reduce((m, k) => left.get(k) > 1 ? Math.max(m, k.startsWith("w:") ? (left.get(k) - 1) * (gap.get(k) + 1) + 1 + slack.get(k) - rest.length : left.get(k) * (gap.get(k) + 1) + gap.get(k) - rest.length) : m, -1);
       if (room >= 1) {
         if (bi < 0 || urge >= 0 && urge > bUrge) bi = i, bUrge = Math.max(bUrge, urge);
       } else {
@@ -33277,7 +33318,7 @@ function gradeVocabItems(items, isAgain, label) {
   const byKey = new Map(every.map(i => [ i.key, i ]));
   const sent = k => [ (states.get(k) || {}).reps && byKey.get(k) ? vocabSentenceKey(byKey.get(k)) : "", vocabWordKey(byKey.get(k)) ];
   const rev = k => !!(states.get(k) || {}).reps;
-  s.recent = (s.recent || []).concat(items.map(i => sent(i.key))).slice(-SAME_SENTENCE_GAP);
+  s.recent = (s.recent || []).concat(items.map(i => sent(i.key))).slice(-RECENT_KEEP);
   s.queue = spreadSameSentence(ready.concat(shuffleReviewSlots(shuffleReviewSlots(s.queue, rev), k => !rev(k))), sent, s.recent);
   s.flipped = false;
   closeVocabList();
@@ -34764,7 +34805,7 @@ async function taskAdvance() {
   if (run.current) {
     const maps = taskMaps(), keyOf = taskKeyOf(maps);
     const reviewed = p => !!(taskStateOf(p, maps) || {}).reps;
-    run.recent = (run.recent || []).concat([ keyOf(run.current) ]).slice(-SAME_SENTENCE_GAP);
+    run.recent = (run.recent || []).concat([ keyOf(run.current) ]).slice(-RECENT_KEEP);
     run.queue = taskByLesson(run, run.queue, g => spreadSameSentence(shuffleReviewSlots(shuffleReviewSlots(g, p => p.tries === 0 && reviewed(p)), p => p.tries === 0 && p.k === "v" && !reviewed(p)), keyOf, run.recent));
   }
   let next = run.mix && todaySum(routeTasks(todayTasks())).did >= dayGoal() ? -1 : run.queue.findIndex(taskShowable);
