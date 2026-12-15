@@ -926,7 +926,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-29 | `e9b176e` | Nút 🔁 Loop chuyển sang bên trái, ngay sau lá cờ (theater: sau nút Interpreter/YouTube); bộ đếm vẫn căn giữa |
 | BAR-30 | `3af77e5` | Nút 🔁 cạnh cờ cân với bên phải: rộng bằng nút 🔊, cách cờ bằng khoảng 🔊–1x; ở ☰ Full rộng bằng nút 🌐 |
 | BAR-31 | `b8ad565` | Save/Reset/Delete ở hàng tên bài cao 36px (trước 34), cả Lessons và Vocabulary, thẳng tâm với lá cờ |
-| BAR-32 | (this commit) | Cờ (và bình nghe, giọng đọc, đọc chính tả) theo chữ trên thẻ khi chữ đó khác hệ chữ của cờ bài: câu tiếng Hàn trong task không còn hiện cờ Anh của bài mở trước |
+| BAR-32 | `86101d3` | Cờ (và bình nghe, giọng đọc, đọc chính tả) theo chữ trên thẻ khi chữ đó khác hệ chữ của cờ bài: câu tiếng Hàn trong task không còn hiện cờ Anh của bài mở trước |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
