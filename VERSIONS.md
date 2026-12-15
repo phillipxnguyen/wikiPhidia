@@ -417,6 +417,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-302 | `ecc9b55` | Theater (Interpreter) và Today: câu/thẻ Due và Done xáo ngẫu nhiên ngay từ đầu và sau mỗi lần chấm; câu mới theo thứ tự video |
 | THEATER-303 | `7bab499` | Clip kẹt không phát (nút ⚡ chờ mãi) thì sau 2.5 s (8 s nếu đang tải) tự tua về đầu câu và phát lại như bấm tay; video bài thường cũng vậy |
 | THEATER-304 | `7bab499` | Đổi Interpreter ↔ YouTube: nền sáng trượt giữa hai nút mode, cụm New/Due/Done mờ dần trượt ra/vào thay vì bật tắt |
+| THEATER-305 | (this commit) | Dấu Good/Again ở chế độ YouTube được lưu cùng câu: còn sau khi tải lại và đồng bộ, vẫn không đổi lịch ôn |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 

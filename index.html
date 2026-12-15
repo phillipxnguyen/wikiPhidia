@@ -5694,7 +5694,7 @@ function paintWatchList() {
       watch.rowHtml.set(r.id, html);
     }
     const ts = `<span class="w-t">${fmtTime(r.time)}<svg class="w-ring" aria-hidden="true"><path pathLength="100"/></svg></span>`;
-    const ym = !watch.prefs.cabin && watch.ymark && watch.ymark.get(r.id), mark = !watch.prefs.cabin ? ym === "again" ? " yagain" : ym === "good" ? " ygood" : "" : graded.has(r.id) && !(watch.pillWait && watch.pillWait.has(r.id)) ? watch.again && watch.again.has(r.id) ? " graded-again" : " graded-good" : "";
+    const ym = !watch.prefs.cabin && r.ymark, mark = !watch.prefs.cabin ? ym === "again" ? " yagain" : ym === "good" ? " ygood" : "" : graded.has(r.id) && !(watch.pillWait && watch.pillWait.has(r.id)) ? watch.again && watch.again.has(r.id) ? " graded-again" : " graded-good" : "";
     return `<div class="w-row${r.id === watch.extraId ? " extra" : ""}${mark}" data-i="${i}" data-id="${r.id}">${html.includes('<div class="w-py">') ? html.replace('<div class="w-py">', '<div class="w-py">' + ts) : html.replace(/<div class="w-text( w-ruby)?">/, m => m + ts)}</div>`;
   }).join("");
   const oldList = lb.querySelector(".w-list"), listHtml = `<div class="w-list">${items || '<div class="w-empty">Nothing left to study in this video today. It still plays; what you answered Again comes back here when it is due.</div>'}</div>`;
@@ -5871,7 +5871,6 @@ function watchMark(r, isAgain) {
     st.extra = (st.extra || 0) + (isAgain ? AGAIN_EXTRA : -AGAIN_EXTRA);
     scheduleAutoSave();
   }
-  if (!watch.ymark) watch.ymark = new Map;
   if (motion) {
     (watch.pillWait || (watch.pillWait = new Set)).add(r.id);
     watch.flowUntil = performance.now() + 1200;
@@ -5882,7 +5881,11 @@ function watchMark(r, isAgain) {
 }
 
 function pillMark(id, isAgain, anim) {
-  if (watch) (watch.ymark || (watch.ymark = new Map)).set(id, isAgain ? "again" : "good");
+  const line = watch && watch.lines.find(x => x.id === id);
+  if (line && line.ymark !== (isAgain ? "again" : "good")) {
+    line.ymark = isAgain ? "again" : "good";
+    scheduleAutoSave();
+  }
   const row = document.querySelector(`#watchPop .w-row[data-id="${id}"]`), t = row && row.querySelector(".w-t");
   if (!row || !t) return;
   row.classList.toggle("yagain", isAgain);
@@ -21242,6 +21245,9 @@ function normalizeCard(c) {
     ...(c.jsrs && typeof c.jsrs === "object" ? {
       jsrs: c.jsrs
     } : {}),
+    ...(c.ymark === "good" || c.ymark === "again" ? {
+      ymark: c.ymark
+    } : {}),
     ...(typeof c.mt === "string" && c.mt ? {
       mt: c.mt,
       mtq: typeof c.mtq === "string" ? c.mtq : ""
@@ -21790,6 +21796,9 @@ function serializeCard(r) {
     } : {}),
     ...(r.jsrs ? {
       jsrs: r.jsrs
+    } : {}),
+    ...(r.ymark ? {
+      ymark: r.ymark
     } : {}),
     ...(r.mt ? {
       mt: r.mt,
@@ -26310,6 +26319,7 @@ function applyLessonToOpenRows(lesson) {
       });
       r.srs = card.srs;
       r.vocab = card.vocab;
+      r.ymark = card.ymark;
     } else {
       r = newRow(card.q, card.a, card.time);
       Object.assign(r, card);
