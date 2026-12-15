@@ -2347,6 +2347,8 @@ window.onYouTubeIframeAPIReady = function(){
   @media (hover:hover){.up-row:hover{background:var(--surface-2);}}
   .up-thumb{flex:none;display:flex;align-items:center;justify-content:center;width:64px;height:36px;overflow:hidden;border-radius:8px;background:var(--surface-2);color:var(--text-2);font-size:14px;line-height:20px;font-weight:800;}
   .up-thumb img{display:block;width:100%;height:100%;object-fit:cover;}
+  .up-thumb.words{box-sizing:border-box;padding:4px 6px;color:var(--text);font-weight:700;text-align:center;}
+  .up-thumb.words > span{display:block;width:100%;overflow:hidden;overflow-wrap:normal;word-break:normal;}
   .up-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
   .up-body b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;line-height:20px;}
   .up-body span{font-size:13px;line-height:18px;color:var(--text-2);}
@@ -20910,7 +20912,38 @@ async function dbGetLessons() {
   });
 }
 
+const LESSONS_GONE_KEY = "flashcards.deletedLessons";
+
+function lessonsGone() {
+  const now = Date.now(), all = readLocal(LESSONS_GONE_KEY) || {};
+  Object.keys(all).forEach(id => all[id] < now - 180 * DAY_MS && delete all[id]);
+  return all;
+}
+
+function lessonGone(id) {
+  return !!id && !String(id).startsWith("bk-") && !!lessonsGone()[id];
+}
+
+function markLessonGone(id) {
+  if (!id || isVirtualId(id) || String(id).startsWith("bk-")) return;
+  const all = lessonsGone();
+  all[id] = Date.now();
+  try {
+    localStorage.setItem(LESSONS_GONE_KEY, JSON.stringify(all));
+  } catch (e) {}
+}
+
+function unmarkLessonGone(id) {
+  const all = lessonsGone();
+  if (!all[id]) return;
+  delete all[id];
+  try {
+    localStorage.setItem(LESSONS_GONE_KEY, JSON.stringify(all));
+  } catch (e) {}
+}
+
 function dbPut(store, value) {
+  if (store === "lessons" && value && lessonGone(value.id)) return Promise.resolve();
   cloudNoteWrite(store, value, false);
   if (store === "lessons" && value && value.id) return dbPutLesson(value);
   return dbTx(store, "readwrite", os => os.put(value));
@@ -20919,6 +20952,7 @@ function dbPut(store, value) {
 function dbDelete(store, key, entry) {
   cloudNoteWrite(store, entry || key, true);
   if (store === "lessons") {
+    markLessonGone(key);
     const head = key + "\u0001", range = IDBKeyRange.bound(head, head + "\uffff");
     [ ...readsSaved.keys() ].forEach(k => k.startsWith(head) && readsSaved.delete(k));
     [ ...chunkSaved.keys() ].forEach(k => k.startsWith(head) && chunkSaved.delete(k));
@@ -21596,6 +21630,7 @@ function upsertLibrary(lesson) {
     readIdxSoft = true;
     huntStale = true;
   } else readsDirty();
+  if (lessonGone(lesson.id)) return;
   const i = library.findIndex(l => l.id === lesson.id);
   trackGone(i === -1 ? null : library[i], lesson);
   if (i === -1) library.push(lesson); else library[i] = lesson;
@@ -23258,6 +23293,7 @@ async function restoreBackup(data) {
     const lesson = normalizeLesson(raw);
     const existing = library.find(l => l.id === lesson.id);
     if (existing && (existing.updatedAt || 0) >= lesson.updatedAt) continue;
+    unmarkLessonGone(lesson.id);
     upsertLibrary(lesson);
     await dbPut("lessons", lesson).catch(() => {});
     restoredIds.push(lesson.id);
@@ -23304,6 +23340,7 @@ async function importLessonFiles(files) {
       lesson.id = makeUid();
     }
     if (existing && existing.id === currentLessonId && lesson.id === existing.id) currentLessonId = null;
+    unmarkLessonGone(lesson.id);
     upsertLibrary(lesson);
     await dbPut("lessons", lesson).catch(() => {});
     lastImported = lesson;
@@ -23486,6 +23523,8 @@ function lessonThumbHtml(l) {
 }
 
 const thumbFitObserver = new ResizeObserver(entries => entries.forEach(entry => fitThumbWords(entry.target)));
+
+const upThumbObserver = new ResizeObserver(entries => entries.forEach(entry => fitThumbWords(entry.target)));
 
 function fitThumbWords(el) {
   const span = el.firstElementChild;
@@ -26073,15 +26112,18 @@ async function receiveCloudLesson(id, d) {
     st.synced[id] = Math.max(st.synced[id] || 0, at);
   });
   if (d.deleted) {
-    if (local && (local.updatedAt || 0) > remoteAt) {
-      cloudPendingLessons.add(id);
-    } else if (local) {
-      removeLessonFromCloud(id);
-    }
+    if (local) removeLessonFromCloud(id); else markLessonGone(id);
     markSynced(remoteAt);
     return;
   }
   const deletedAt = readCloudState().deleted[id];
+  if (lessonGone(id)) {
+    writeCloudState(st => {
+      st.deleted[id] = Math.max(st.deleted[id] || 0, remoteAt + 1);
+    });
+    cloudPendingLessons.add(id);
+    return;
+  }
   if (deletedAt && deletedAt >= remoteAt) {
     cloudPendingLessons.add(id);
     return;
@@ -34208,7 +34250,7 @@ function todayUpNextHtml(tasks) {
   const row = (t, i) => {
     const n = todayTaskCounts(t), again = lessonAgain(t.lesson).now, did = t.did || 0, left = n.due + n.fresh + (n.due + n.fresh ? 0 : again);
     const id = t.lesson.mediaUrl ? extractYouTubeId(t.lesson.mediaUrl) : null;
-    const thumb = id ? `<span class="up-thumb"><img src="https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg" alt="" loading="lazy"></span>` : `<span class="up-thumb words" aria-hidden="true">${escapeHtml(Array.from((t.lesson.name || "?").trim()).slice(0, 2).join(""))}</span>`;
+    const thumb = id ? `<span class="up-thumb"><img src="https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg" alt="" loading="lazy"></span>` : `<span class="up-thumb words" aria-hidden="true" data-name="${escapeAttr((t.lesson.name || "").trim() || "Untitled lesson")}"><span></span></span>`;
     const sd = todayTaskSides(t), side = sd.side;
     const cn = sd.c || todaySideLeft(t, "c"), vn = sd.v || todaySideLeft(t, "v"), lang = todayLangOf(t.lesson.id, cache);
     const fl = LANG_COUNTRY[lang] ? lang : lang === "zh" ? "zh-CN" : "", flag = fl ? `<i class="up-flag" title="${LANG_NAMES[fl] || ""}">${flagChip(fl)}</i>` : "";
@@ -34327,6 +34369,8 @@ function renderToday() {
   todayShown = routeTasks(all);
   document.getElementById("todayGoal").innerHTML = todayGoalHtml(todayShown);
   document.getElementById("todayNext").innerHTML = todayUpNextHtml(todayShown);
+  upThumbObserver.disconnect();
+  document.querySelectorAll("#todayNext .up-thumb.words").forEach(el => upThumbObserver.observe(el));
   document.getElementById("todayTrack").innerHTML = todayStatsHtml();
 }
 
