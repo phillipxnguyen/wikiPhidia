@@ -5565,8 +5565,8 @@ function paceOf(lang) {
 
 function paceLearn(lang, f) {
   if (!(f > .3 && f < 3)) return;
-  const k = String(lang || "").split("-")[0];
-  ttsPace[k] = Math.round((paceOf(lang) + f) * 50) / 100;
+  const k = String(lang || "").split("-")[0], v = Math.round((paceOf(lang) + f) * 50) / 100;
+  ttsPace[k] = v;
   try {
     localStorage.setItem(TTS_PACE_KEY, JSON.stringify(ttsPace));
   } catch (e) {}
@@ -5664,13 +5664,9 @@ function cabinReveal() {
   if (!watch || !line || line.classList.contains("reveal")) return;
   speechSynthesis.cancel();
   if (watchBackTts()) {
-    const r = watch.lines[watch.at];
-    try {
-      if (r) watch.player.seekTo(r.time, true);
-    } catch (e) {}
     line.classList.add("reveal");
     updateTouchBar();
-    return watchBackSay(r);
+    return watchBackSay(watch.lines[watch.at]);
   }
   let going = false;
   if (watchOneView() || watch.frontClip) try {
@@ -11407,7 +11403,7 @@ function brLines(html) {
 }
 
 function editorHtml(el) {
-  return brLines(el.innerHTML || "").replace(/(^|>)([^<]+)/g, (m, a, t) => a + t.replace(/(?: |&nbsp;){2,}/g, run => Array.from(run.match(/ |&nbsp;/g), (x, k) => k % 2 ? " " : "&nbsp;").join("")));
+  return brLines(el.innerHTML || "").replace(/(^|>)([^<]+)/g, (m, a, t) => a + t.replace(/\t/g, "    ").replace(/(?: |&nbsp;){2,}/g, run => Array.from(run.match(/ |&nbsp;/g), (x, k) => k % 2 ? " " : "&nbsp;").join("")));
 }
 
 function buildRowTr(r) {
@@ -12821,8 +12817,18 @@ const CJK_CHARS = "\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\u300
 
 const CJK_GAP = new RegExp(`([${CJK_CHARS}]) (?=[${CJK_CHARS}])`, "gu");
 
+function gapText(text) {
+  return String(text || "").replace(/[ \u00a0\t]+/g, m => {
+    const g = m.replace(/\t/g, "\u00a0   ");
+    return g.length > 1 ? Array.from(g, (x, k) => k % 2 ? " " : "\u00a0").join("") : g;
+  });
+}
+
 function tidySpaces(text) {
-  return text.replace(SPACE_RUN, m => m.length > 1 && m.includes("\u00a0") ? Array.from(m, (x, k) => k % 2 ? " " : "\u00a0").join("") : " ").replace(CJK_GAP, "$1");
+  return text.replace(SPACE_RUN, m => {
+    const g = m.replace(/\t/g, "\u00a0   ");
+    return g.length > 1 && g.includes("\u00a0") ? Array.from(g, (x, k) => k % 2 ? " " : "\u00a0").join("") : " ";
+  }).replace(CJK_GAP, "$1");
 }
 
 const JUNK_PUNCT_RE = /["“”„‟«»‹›<>「」『』【】〔〕〈〉《》〖〗\[\]{}`´˝*^|\\♪♫♬♩•●▪■□◆◇★☆※＊＾｜＂＜＞［］｛｝]+/g;
@@ -12958,7 +12964,7 @@ function sanitizeHtmlNow(html, newlines) {
 
 function pastedHtml(e) {
   const html = e.clipboardData.getData("text/html");
-  return html ? sanitizeHtml(html, "space") : textHtml(e.clipboardData.getData("text/plain"));
+  return html ? sanitizeHtml(html, "space") : textHtml(gapText(e.clipboardData.getData("text/plain")));
 }
 
 function plainTextOf(html, lineBreak = "\n") {
@@ -16020,7 +16026,7 @@ function lineBox(el) {
   el.setSelectionRange = () => caretToEnd(el);
   el.addEventListener("paste", e => {
     e.preventDefault();
-    document.execCommand("insertText", false, (e.clipboardData.getData("text/plain") || "").replace(/\r/g, ""));
+    document.execCommand("insertText", false, gapText((e.clipboardData.getData("text/plain") || "").replace(/\r/g, "")));
   });
   el.addEventListener("input", e => {
     if (!e.isComposing && !el.textContent.trim() && !el.querySelector("div ~ div")) el.innerHTML = "";
@@ -17686,14 +17692,14 @@ document.addEventListener("keydown", e => {
 document.addEventListener("paste", e => {
   if (!e.target.closest || !e.target.closest("#qaNotes")) return;
   e.preventDefault();
-  document.execCommand("insertText", false, e.clipboardData.getData("text/plain"));
+  document.execCommand("insertText", false, gapText(e.clipboardData.getData("text/plain")));
 }, true);
 
 document.addEventListener("paste", e => {
   const ed = !e.defaultPrevented && e.target.closest && e.target.closest('[contenteditable]:not([contenteditable="false"])');
   if (!ed) return;
   e.preventDefault();
-  const text = (e.clipboardData.getData("text/plain") || "").replace(/\r/g, "");
+  const text = gapText((e.clipboardData.getData("text/plain") || "").replace(/\r/g, ""));
   if (text) document.execCommand("insertText", false, text);
 });
 
@@ -17709,7 +17715,7 @@ document.addEventListener("drop", e => {
     sel.removeAllRanges();
     sel.addRange(at);
   }
-  document.execCommand("insertText", false, text);
+  document.execCommand("insertText", false, gapText(text));
 }, true);
 
 document.addEventListener("paste", e => {
@@ -18290,8 +18296,7 @@ function wireEditBox(host, row) {
   });
   editNotes.addEventListener("paste", e => {
     e.preventDefault();
-    const text = e.clipboardData.getData("text/plain");
-    document.execCommand("insertText", false, text);
+    document.execCommand("insertText", false, gapText(e.clipboardData.getData("text/plain")));
   });
   function wordAlreadyInNotes(list, text) {
     if (!list) return false;
