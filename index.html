@@ -5191,6 +5191,7 @@ function watchStart() {
 
 function closeWatch() {
   if (!watch) return;
+  watchMute(false);
   clearInterval(watch.timer);
   if (watch.shared) {
     const home = document.getElementById("mediaVideo"), shared = document.getElementById("mediaIframe");
@@ -5232,7 +5233,7 @@ function watchTime() {
 function paintWatchSound(state) {
   const btn = document.querySelector("#watchPop .w-sound");
   if (!btn || !watch) return;
-  const cap = document.querySelector("#watchPop .w-capline"), back = watchBackTts() && !!cap && cap.classList.contains("reveal"), hidden = back || watch.prefs.cabin && cap && !cap.classList.contains("reveal") && !watchOneView() && !watch.frontClip, tts = back || hidden && !!watch.trFront;
+  const cap = document.querySelector("#watchPop .w-capline"), back = watchBackTts() && !!cap && cap.classList.contains("reveal"), hidden = back || watch.prefs.cabin && cap && !cap.classList.contains("reveal") && !watchOneView() && !watch.frontClip, tts = watchBackTts() || hidden && !!watch.trFront;
   const L = watch.lines, r = L[watch.at], next = L[watch.at + 1];
   let p = hidden ? speechProgress() : null;
   if (p != null || state === 1) spendZap();
@@ -5291,6 +5292,9 @@ function watchSoundBtn() {
   if (watchBackTts() && cap && cap.classList.contains("reveal")) {
     if (speechBusy()) {
       watch.sayToken = (watch.sayToken || 0) + 1;
+      try {
+        watch.player.pauseVideo();
+      } catch (e) {}
       return speechSynthesis.cancel();
     }
     return watchHearAgain();
@@ -5331,9 +5335,9 @@ function watchTick() {
   const ended = watch.at === L.length - 1 && !!L[watch.at] && (state === 0 || dur > 0 && t >= dur - .35 || state === 1 && t >= lastEnd), past = i > watch.at || ended;
   if (past && watch.from === watch.at && L[watch.at]) {
     watch.from = -1;
-    if (watch.prefs.cabin && watchShownFront()) heardRow(L[watch.at]);
+    if (watch.prefs.cabin && watchShownFront() && !watchBackTts()) heardRow(L[watch.at]);
   }
-  if (past && watch.prefs.loop && (!watch.prefs.cabin || watchShownFront()) && L[watch.at] && !(watch.graded && watch.graded.has(L[watch.at].id))) {
+  if (past && watch.prefs.loop && (!watch.prefs.cabin || watchShownFront() && !watchBackTts()) && L[watch.at] && !(watch.graded && watch.graded.has(L[watch.at].id))) {
     watchArm(watch.at);
     try {
       watch.player.seekTo(L[watch.at].time, true);
@@ -5453,6 +5457,7 @@ function watchRestoreAt(id, back) {
 function watchSeek(i, play, hold) {
   if (!watch || !watch.lines[i]) return;
   const cabin = watch.prefs.cabin && !play && !watchOneView(), still = cabin || !!hold;
+  watchMute(false);
   videoActionSeq++;
   if (!play || watch.at !== i) watch.trFront = cabin && watchTrFront(watch.lines[i]);
   watch.at = i;
@@ -5479,6 +5484,7 @@ function watchSeek(i, play, hold) {
 function cabinClip(r) {
   const cap = document.querySelector("#watchPop .w-capline");
   if (!watch || !r || cap && cap.classList.contains("reveal")) return;
+  watchMute(false);
   watch.frontClip = true;
   watch.wantPlay = true;
   watch.pausedAt = -1;
@@ -5540,6 +5546,14 @@ function watchSpeak(text, lang, token, done) {
   say(0);
 }
 
+function watchMute(on) {
+  if (!watch || !watch.player || !!watch.muted === on) return;
+  watch.muted = on;
+  try {
+    if (on) watch.player.mute(); else watch.player.unMute();
+  } catch (e) {}
+}
+
 function watchBackTts() {
   return !!watch && !!watch.prefs.cabin && watchOneView();
 }
@@ -5549,9 +5563,12 @@ function watchBackSay(r) {
   speechSynthesis.cancel();
   watch.wantPlay = false;
   watch.frontClip = false;
-  watch.pausedAt = watch.at;
+  watch.pausedAt = -1;
+  watchMute(true);
+  watchArm(watch.at);
   try {
-    watch.player.pauseVideo();
+    watch.player.seekTo(r.time, true);
+    watch.player.playVideo();
   } catch (e) {}
   watch.waitSince = performance.now();
   const token = watch.sayToken = (watch.sayToken || 0) + 1, text = plainTextOf(r.q || "", " ").trim();
