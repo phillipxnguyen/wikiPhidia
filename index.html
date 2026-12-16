@@ -3602,6 +3602,8 @@ window.onYouTubeIframeAPIReady = function(){
   .heard-hp .tk-buoy::after{content:"";position:absolute;left:0;bottom:0;width:10px;height:6px;border-radius:4px;background:#e0703a;}
   .heard-hp .tk-flag{position:absolute;left:6px;top:0;width:32px;height:24px;border-radius:1px;background:var(--flag) center / cover no-repeat;transform-origin:0 50%;animation:tkFlutter 1.3s ease-in-out infinite;will-change:transform;}
   .heard-hp .hp-n{position:absolute;left:-20px;right:-20px;bottom:0;z-index:1;height:24px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;line-height:24px;white-space:nowrap;transform:scale(.75);transform-origin:50% 100%;text-shadow:0 0 4px rgba(0, 0, 0, .6), 0 1px 3px rgba(0, 0, 0, .5);}
+  .heard-hp .hp-dot{width:10px;height:10px;margin:0 2px;border:2px solid #fff;border-radius:50%;box-sizing:border-box;box-shadow:0 0 4px rgba(0, 0, 0, .5);}
+  .heard-hp .hp-dot.on{background:#fff;}
   .heard-hp.hp-jump :is(.tk-water, .tk-buoy){transition:none;}
   .heard-hp.hit .tk-water{animation:tkSplash .7s ease-out;}
   .heard-hp.hit:not(.in-bar){animation:hpHit .6s ease-out;}
@@ -5321,7 +5323,7 @@ function watchTick() {
   const ended = watch.at === L.length - 1 && !!L[watch.at] && (state === 0 || dur > 0 && t >= dur - .35 || state === 1 && t >= lastEnd), past = i > watch.at || ended;
   if (past && watch.from === watch.at && L[watch.at]) {
     watch.from = -1;
-    if (!watch.prefs.cabin || watchShownFront()) heardRow(L[watch.at]);
+    if (watch.prefs.cabin && watchShownFront()) heardRow(L[watch.at]);
   }
   if (past && watch.prefs.loop && (!watch.prefs.cabin || watchShownFront()) && L[watch.at] && !(watch.graded && watch.graded.has(L[watch.at].id))) {
     watchArm(watch.at);
@@ -12269,15 +12271,24 @@ function heardFlag(ctx) {
   return cc && FLAG_SVGS[cc] ? flagUrl(cc) : "none";
 }
 
-function heardNumber(el, n, t, same) {
-  const box = el.querySelector(".hp-n"), key = n + "/" + t;
+function heardNumber(el, n, t, same, goods) {
+  const box = el.querySelector(".hp-n"), key = n >= t ? "g" + goods : n + "/" + t;
   if (box.dataset.key === key) return;
+  cancelAnimationFrame(box._raf || 0);
+  if (n >= t) {
+    box.dataset.key = key;
+    box.dataset.n = n;
+    box.dataset.t = t;
+    box.innerHTML = Array.from({
+      length: DONE_GOODS
+    }, (x, k) => `<i class="hp-dot${k < goods ? " on" : ""}"></i>`).join("");
+    return;
+  }
   const from = same && box.dataset.n != null && box.dataset.t === String(t) ? Number(box.dataset.n) : n;
   box.dataset.key = key;
   box.dataset.n = n;
   box.dataset.t = t;
-  const show = k => box.textContent = k >= t ? t + " ✓" : k + "/" + t;
-  cancelAnimationFrame(box._raf || 0);
+  const show = k => box.textContent = k + "/" + t;
   if (from === n || reducedMotion()) return show(n);
   const t0 = performance.now(), ms = Math.min(900, 300 + 20 * Math.abs(n - from));
   const step = now => {
@@ -12340,9 +12351,9 @@ function heardPaint(pulse) {
     el.dataset.flag = flag;
     el.querySelector(".tk-flag").style.setProperty("--flag", flag);
   }
-  heardNumber(el, n, t, same);
+  heardNumber(el, n, t, same, isDoneState(ctx.st) ? DONE_GOODS : Math.min(DONE_GOODS, ctx.st.dueGood || 0));
   setClass(el, "full", n >= t);
-  const title = n >= t ? `Heard enough: ${DONE_GOODS} Good in a row make it Done` : `Heard ${n} of ${t} times: New until then`;
+  const title = n < t ? `Heard ${n} of ${t} times: New until then` : isDoneState(ctx.st) ? "Done: one more Good removes it" : `Good ${Math.min(DONE_GOODS, ctx.st.dueGood || 0)} of ${DONE_GOODS} in a row: then Done`;
   if (el.title !== title) el.title = title;
   if (!bar) {
   const r = host.getBoundingClientRect(), w = el.offsetWidth;
@@ -15597,9 +15608,12 @@ function wireLens(row, get, set, onEnterEmpty) {
     t.contentEditable = "true";
     t.spellcheck = false;
     t.focus();
-    const r = document.createRange();
-    r.selectNodeContents(t);
-    r.collapse(false);
+    let r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
+    if (!r || !t.contains(r.startContainer)) {
+      r = document.createRange();
+      r.selectNodeContents(t);
+      r.collapse(false);
+    }
     getSelection().removeAllRanges();
     getSelection().addRange(r);
     const done = () => {
