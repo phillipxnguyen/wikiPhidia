@@ -678,7 +678,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-244 | `b68be8c` | Một từ chỉ hiện tối đa 3 thẻ một ngày (từ và các thẻ định nghĩa/ví dụ của nó gộp lại), các thẻ còn lại để ngày sau; 3 thẻ đó cách nhau xa nhất có thể, ở chỗ ngẫu nhiên |
 | FLASH-245 | `3003634` | Mỗi từ ưu tiên 1 thẻ/ngày: chỗ trong ngày chia cho thẻ đầu của mọi từ trước, thẻ thứ 2 rồi thứ 3 chỉ khi còn chỗ (tối đa 3), cả Vocabulary lẫn task |
 | FLASH-246 | `a5ca43f` | Luật học mới (Lessons và Vocabulary): New đến khi nghe đủ 20 lần (Good/Again không đổi gì); Due cần Good 3 lần liền để sang Done; Done về ôn chỉ 1 lần: Good thì tự xoá, Again thì về New nghe lại từ 0/20; bỏ ±10 trên 50 và 30 lần nghe khi ôn |
-| FLASH-247 | (this commit) | Bể nước cờ: nghe đủ thì thay số 20/20 bằng 3 chấm tròn trắng (mỗi Good liền tô một chấm, Done tô cả ba); theater YouTube không đếm lượt nghe |
+| FLASH-247 | `45b41f7` | Bể nước cờ: nghe đủ thì thay số 20/20 bằng 3 chấm tròn trắng (mỗi Good liền tô một chấm, Done tô cả ba); theater YouTube không đếm lượt nghe |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1423,7 +1423,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-164 | `b4fcd0f` | Ô nghĩa: chữ gõ dở không được lưu khi bấm chỗ khác; xoá hết nghĩa thì con trỏ vào ô ngay; từ đã có mà không còn nghĩa thì viền đỏ, không cho đóng tới khi có nghĩa; dịch máy không còn hiện &#10; |
 | LOOKUP-165 | `e02edac` | Viền đỏ báo thiếu nghĩa dày 5 px |
 | LOOKUP-166 | `6bb7956` | Từ lồng: nền nhạt thay gạch chân; từ tự tạo của thẻ thắng từ dài/chồng; hover đúng phần bấm ra |
-| LOOKUP-167 | (this commit) | Sửa pill nghĩa: lần bấm đầu đặt con trỏ đúng chỗ bấm, không nhảy về cuối chữ |
+| LOOKUP-167 | `45b41f7` | Sửa pill nghĩa: lần bấm đầu đặt con trỏ đúng chỗ bấm, không nhảy về cuối chữ |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
