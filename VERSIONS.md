@@ -429,7 +429,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-313 | `aeddc0f` | Theater YouTube không còn bể nghe (0/20, ba chấm): thanh trên chỉ hiện cờ thường; Interpreter vẫn có bể |
 | THEATER-314 | `a30c015` | Sửa THEATER-313: theater YouTube vẫn có bể nước như mặc định, chỉ ẩn phần đếm (0/20, ba chấm) |
 | THEATER-315 | `a338a0a` | Mở lại theater YouTube bắt đầu ở câu đầu tiên (theo thứ tự video) còn phải học (chưa chấm hoặc đến hạn), không còn luôn về câu 1 |
-| THEATER-316 | (this commit) | Sửa THEATER-315: theater YouTube mở lại ở câu đầu tiên chưa từng chấm, không tính lịch ôn |
+| THEATER-316 | `6e7bc44` | Sửa THEATER-315: theater YouTube mở lại ở câu đầu tiên chưa từng chấm, không tính lịch ôn |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
