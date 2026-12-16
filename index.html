@@ -1378,7 +1378,7 @@ window.onYouTubeIframeAPIReady = function(){
   mark.vocab-stack.vocab-hit.vocab-own.top-hit{color:var(--vocab-ink);}
   mark.vocab-stack:is(.in-hit, .in-own){border-radius:4px;background:color-mix(in srgb, var(--vocab-ink) 14%, transparent);}
   mark.vocab-stack.in-own{background:color-mix(in srgb, var(--vocab-own-ink) 14%, transparent);}
-  .rich-editor ul{margin:2px 0;padding-left:20px;}
+  .rich-editor ul{margin:0;padding-left:20px;}
   .rich-editor :is(ul, ol){padding-left:24px;}
   .rich-editor li{margin:0;}
   li > .mn-row{display:block;}
@@ -11299,7 +11299,7 @@ function brLines(html) {
 }
 
 function editorHtml(el) {
-  return brLines(el.innerHTML || "");
+  return brLines(el.innerHTML || "").replace(/(^|>)([^<]+)/g, (m, a, t) => a + t.replace(/(?: |&nbsp;){2,}/g, run => Array.from(run.match(/ |&nbsp;/g), (x, k) => k % 2 ? " " : "&nbsp;").join("")));
 }
 
 function buildRowTr(r) {
@@ -12711,7 +12711,7 @@ const CJK_CHARS = "\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\u300
 const CJK_GAP = new RegExp(`([${CJK_CHARS}]) (?=[${CJK_CHARS}])`, "gu");
 
 function tidySpaces(text) {
-  return text.replace(SPACE_RUN, " ").replace(CJK_GAP, "$1");
+  return text.replace(SPACE_RUN, m => m.length > 1 && m.includes("\u00a0") ? Array.from(m, (x, k) => k % 2 ? " " : "\u00a0").join("") : " ").replace(CJK_GAP, "$1");
 }
 
 const JUNK_PUNCT_RE = /["“”„‟«»‹›<>「」『』【】〔〕〈〉《》〖〗\[\]{}`´˝*^|\\♪♫♬♩•●▪■□◆◇★☆※＊＾｜＂＜＞［］｛｝]+/g;
@@ -13453,7 +13453,11 @@ function refreshJapaneseReadings() {
   jaFresh.clear();
   if (pop && pop.isConnected && pop.ctx && pop.dataset.w && HAN_RE.test(pop.dataset.w)) {
     const seen = pop.textContent;
-    if (fresh.some(t => t === pop.dataset.w || seen.includes(t))) paintOwnDictFloat();
+    if (fresh.some(t => t === pop.dataset.w || seen.includes(t))) {
+      const card = pop.querySelector(".od-card"), top = card && !card.querySelector(".od-py") && card.querySelector(".od-top"), py = top && ownDictReadingHtml(pop.ctx.lang, pop.dataset.w);
+      if (py) top.insertAdjacentHTML("afterend", `<div class="od-py">${py}</div>`);
+      paintOwnDictFloat();
+    }
   }
   if (watch && watchJa()) {
     if (pop && pop.isConnected) watch.jaStale = true; else {

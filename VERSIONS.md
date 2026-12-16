@@ -904,6 +904,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-86 | `f93f10c` | Dọn thẻ cũ nằm sai bài: khi mở app, thẻ và từ khác hệ chữ của bài chuyển sang bài "Tên · cờ", giữ tiến độ, số lần nghe, ghi chú, thẻ định nghĩa/ví dụ và từ điển; bài video giữ nguyên; bài chị em có id cố định nên hai máy không tạo trùng; đoán ngôn ngữ có bộ nhớ đệm |
 | DATA-87 | `01ec445` | Notes: bấm nhanh Shift+Return hai lần (trong 0,4 s) thì dòng trống mới ra khỏi danh sách thành text thường, như Backspace |
 | DATA-88 | `7bc2153` | Ngôn ngữ thẻ: câu hỏi chữ Latin mà đáp án chủ yếu Hàn/Nhật/Trung thì tính theo đáp án (cờ, giọng, dictate, bài chị em); mở app thấy đa số thẻ khác cờ thì đổi cờ bài |
+| DATA-89 | (this commit) | Nhiều dấu cách liền nhau được giữ nguyên khi lưu, hiện và mở lại (mọi ô gõ); trong Notes dòng thường và dòng bullet cao bằng nhau, đổi qua lại không làm dòng dưới nhảy |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
@@ -1424,6 +1425,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-165 | `e02edac` | Viền đỏ báo thiếu nghĩa dày 5 px |
 | LOOKUP-166 | `6bb7956` | Từ lồng: nền nhạt thay gạch chân; từ tự tạo của thẻ thắng từ dài/chồng; hover đúng phần bấm ra |
 | LOOKUP-167 | `45b41f7` | Sửa pill nghĩa: lần bấm đầu đặt con trỏ đúng chỗ bấm, không nhảy về cuối chữ |
+| LOOKUP-168 | (this commit) | Popup Shift (từ/cụm tự chọn) hiện cách đọc kana/romaji hay pinyin ngay khi có, kể cả khi con trỏ đang ở ô nghĩa |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
