@@ -12818,6 +12818,13 @@ const CJK_CHARS = "\\p{Script=Han}\\p{Script=Hiragana}\\p{Script=Katakana}\\u300
 
 const CJK_GAP = new RegExp(`([${CJK_CHARS}]) (?=[${CJK_CHARS}])`, "gu");
 
+const PLAIN_FIELDS = ".od-rd, .od-lens-in, .od-mean-in, .od-lp-t, .od-word b, .vem-wm, .vem-t, .rc-term, .rc-meaning, [data-plain]";
+
+function plainPaste(text, lines) {
+  const out = String(text || "").replace(/[\u200b-\u200d\ufeff]/g, "").split(/\r?\n/).map(l => l.replace(/[\s\u00a0]+/g, " ").trim()).filter(Boolean);
+  return out.join(lines ? "\n" : " ");
+}
+
 function gapText(text) {
   return String(text || "").replace(/[ \u00a0\t]+/g, m => {
     const g = m.replace(/\t/g, "\u00a0   ");
@@ -16027,7 +16034,7 @@ function lineBox(el) {
   el.setSelectionRange = () => caretToEnd(el);
   el.addEventListener("paste", e => {
     e.preventDefault();
-    document.execCommand("insertText", false, gapText((e.clipboardData.getData("text/plain") || "").replace(/\r/g, "")));
+    document.execCommand("insertText", false, plainPaste(e.clipboardData.getData("text/plain"), true));
   });
   el.addEventListener("input", e => {
     if (!e.isComposing && !el.textContent.trim() && !el.querySelector("div ~ div")) el.innerHTML = "";
@@ -16428,6 +16435,7 @@ function editMeaningPill(chip, e) {
   const put = chip && meaningTarget(chip);
   if (!put) return;
   chip.contentEditable = "true";
+  chip.dataset.plain = "1";
   chip.spellcheck = false;
   chip.focus();
   let r = document.caretRangeFromPoint ? document.caretRangeFromPoint(e.clientX, e.clientY) : null;
@@ -17700,7 +17708,7 @@ document.addEventListener("paste", e => {
   const ed = !e.defaultPrevented && e.target.closest && e.target.closest('[contenteditable]:not([contenteditable="false"])');
   if (!ed) return;
   e.preventDefault();
-  const text = gapText((e.clipboardData.getData("text/plain") || "").replace(/\r/g, ""));
+  const raw = e.clipboardData.getData("text/plain") || "", at = getSelection().anchorNode, spot = at && (at.nodeType === 1 ? at : at.parentElement), word = spot && ed.contains(spot) && spot.closest(PLAIN_FIELDS) || ed.closest(PLAIN_FIELDS), text = word ? plainPaste(raw, word.matches(".od-mean-in, .vem-wm")) : gapText(ed.closest(".od-notes, .vc-notes") ? raw.replace(/\r/g, "") : raw.replace(/\r/g, "").replace(/^[\s\u00a0]+|[\s\u00a0]+$/g, ""));
   if (text) document.execCommand("insertText", false, text);
 });
 
