@@ -1158,7 +1158,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-85 | `c3258e4` | Khi dải phụ đề đang bật, thẻ dài cuộn được như thường (vùng nội dung tự cuộn, kết thúc ngay trên thanh nút), sang thẻ mới thì về đầu |
 | FOCUS-86 | `6ed9b45` | Thẻ Vocabulary co lại và đẩy lên mượt theo dải phụ đề từng khung hình, không còn khựng giữa chừng rồi nhảy ở cuối (viewH theo độ cao dải đang chạy) |
 | FOCUS-87 | `8b4af03` | Camera và trứng (cùng menu, bản ghi, trứng bay, màn nở) luôn nằm trên dải phụ đề nói, click và kéo được cả khi đè lên dải |
-| FOCUS-88 | (this commit) | Dải chữ camera khi mất mạng chỉ ghi "⚡ No connection…" (bỏ "trying again", dấu ba chấm liền sau connection) |
+| FOCUS-88 | `087a5d1` | Dải chữ camera khi mất mạng chỉ ghi "⚡ No connection…" (bỏ "trying again", dấu ba chấm liền sau connection) |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
