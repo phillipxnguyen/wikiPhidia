@@ -423,7 +423,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-307 | `687f598` | Trong task theater luôn mở ở Interpreter; chuyển sang YouTube trong task không được lưu, ngoài task vẫn giữ mode đã chọn |
 | THEATER-308 | `a5ca43f` | Interpreter: dòng đã nghe đủ (Due, Done) hỏi bằng bản dịch (hiện và đọc to, câu gốc che mờ), Show mới phát đoạn video; dòng New vẫn nghe âm thanh |
 | THEATER-309 | `bd48bd6` | Theater một view (giọng video khác phụ đề, video 🇻🇳): mặt sau dừng video ở câu và đọc phụ đề bằng TTS theo ngôn ngữ phụ đề (R, nút loa đọc lại, Loop lặp, mỗi lần đọc xong tính một lượt nghe) |
-| THEATER-310 | (this commit) | Nút loa của theater đổi thành 🔊/⏸ khi đang là giọng TTS (mặt sau một view, mặt trước dịch), nút YouTube đỏ chỉ cho tiếng video; vòng chạy theo giọng đọc |
+| THEATER-310 | `a6f6f6a` | Nút loa của theater đổi thành 🔊/⏸ khi đang là giọng TTS (mặt sau một view, mặt trước dịch), nút YouTube đỏ chỉ cho tiếng video; vòng chạy theo giọng đọc |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
