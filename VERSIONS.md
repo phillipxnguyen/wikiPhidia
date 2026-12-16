@@ -1429,7 +1429,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-166 | `6bb7956` | Từ lồng: nền nhạt thay gạch chân; từ tự tạo của thẻ thắng từ dài/chồng; hover đúng phần bấm ra |
 | LOOKUP-167 | `45b41f7` | Sửa pill nghĩa: lần bấm đầu đặt con trỏ đúng chỗ bấm, không nhảy về cuối chữ |
 | LOOKUP-168 | `998c45d` | Popup Shift (từ/cụm tự chọn) hiện cách đọc kana/romaji hay pinyin ngay khi có, kể cả khi con trỏ đang ở ô nghĩa |
-| LOOKUP-169 | (this commit) | Từ nhỏ nằm trong từ lớn không còn tô (nền nhạt) trên câu đó: chỉ hiện và mở từ lớn; từ nhỏ vẫn hiện ở chỗ nó đứng riêng; từ tự tạo trên thẻ này vẫn thắng từ dài hơn của thẻ khác; mọi mode, editor, Lessons và Vocabulary |
+| LOOKUP-169 | `767fd10` | Từ nhỏ nằm trong từ lớn không còn tô (nền nhạt) trên câu đó: chỉ hiện và mở từ lớn; từ nhỏ vẫn hiện ở chỗ nó đứng riêng; từ tự tạo trên thẻ này vẫn thắng từ dài hơn của thẻ khác; mọi mode, editor, Lessons và Vocabulary |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
