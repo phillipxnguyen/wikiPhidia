@@ -915,7 +915,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-88 | `7bc2153` | Ngôn ngữ thẻ: câu hỏi chữ Latin mà đáp án chủ yếu Hàn/Nhật/Trung thì tính theo đáp án (cờ, giọng, dictate, bài chị em); mở app thấy đa số thẻ khác cờ thì đổi cờ bài |
 | DATA-89 | `998c45d` | Nhiều dấu cách liền nhau được giữ nguyên khi lưu, hiện và mở lại (mọi ô gõ); trong Notes dòng thường và dòng bullet cao bằng nhau, đổi qua lại không làm dòng dưới nhảy |
 | DATA-90 | `1f51bf3` | Tab dán vào ô (いつも通り⇥평소처럼⇥As usual) giữ thành khoảng rộng 4 dấu cách ngay khi sửa, khi lưu và mở lại, thay vì gộp thành một dấu cách; mọi ô, Lessons và Vocabulary. Check: theater một view bỏ seek thừa khi Show, lưu tốc độ giọng an toàn hơn |
-| DATA-91 | (this commit) | Dán vào ô nhỏ (từ, cách đọc/pinyin/romaji, nghĩa, pill, ô 🔍) chỉ lấy chữ trơn: bỏ màu, font, tab, xuống dòng, dấu cách thừa (ô nghĩa giữ mỗi nghĩa một dòng); ô câu/dịch vẫn giữ khoảng cách nhưng bỏ khoảng trống ở hai đầu; Notes giữ nguyên như dán |
+| DATA-91 | `3ad1a70` | Dán vào ô nhỏ (từ, cách đọc/pinyin/romaji, nghĩa, pill, ô 🔍) chỉ lấy chữ trơn: bỏ màu, font, tab, xuống dòng, dấu cách thừa (ô nghĩa giữ mỗi nghĩa một dòng); ô câu/dịch vẫn giữ khoảng cách nhưng bỏ khoảng trống ở hai đầu; Notes giữ nguyên như dán |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
