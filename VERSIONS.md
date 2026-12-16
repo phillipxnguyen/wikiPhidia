@@ -421,6 +421,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-305 | `95a6866` | Dấu Good/Again ở chế độ YouTube được lưu cùng câu: còn sau khi tải lại và đồng bộ, vẫn không đổi lịch ôn |
 | THEATER-306 | `d8030b1` | Chuyển YouTube ↔ Interpreter xong video dừng thì nút tiếng không còn kẹt ở trạng thái đang chờ và hiện nút pause |
 | THEATER-307 | `687f598` | Trong task theater luôn mở ở Interpreter; chuyển sang YouTube trong task không được lưu, ngoài task vẫn giữ mode đã chọn |
+| THEATER-308 | (this commit) | Interpreter: dòng đã nghe đủ (Due, Done) hỏi bằng bản dịch (hiện và đọc to, câu gốc che mờ), Show mới phát đoạn video; dòng New vẫn nghe âm thanh |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -676,6 +677,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-243 | `02169f9` | Xáo lại sau mỗi lần chấm nhớ 10 thẻ vừa học: một từ có nhiều thẻ con (như dictate) không còn hiện cách một thẻ một lần mà luôn cách xa các thẻ khác |
 | FLASH-244 | `b68be8c` | Một từ chỉ hiện tối đa 3 thẻ một ngày (từ và các thẻ định nghĩa/ví dụ của nó gộp lại), các thẻ còn lại để ngày sau; 3 thẻ đó cách nhau xa nhất có thể, ở chỗ ngẫu nhiên |
 | FLASH-245 | `3003634` | Mỗi từ ưu tiên 1 thẻ/ngày: chỗ trong ngày chia cho thẻ đầu của mọi từ trước, thẻ thứ 2 rồi thứ 3 chỉ khi còn chỗ (tối đa 3), cả Vocabulary lẫn task |
+| FLASH-246 | (this commit) | Luật học mới (Lessons và Vocabulary): New đến khi nghe đủ 20 lần (Good/Again không đổi gì); Due cần Good 3 lần liền để sang Done; Done về ôn chỉ 1 lần: Good thì tự xoá, Again thì về New nghe lại từ 0/20; bỏ ±10 trên 50 và 30 lần nghe khi ôn |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
