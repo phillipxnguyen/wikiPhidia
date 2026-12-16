@@ -132,6 +132,7 @@ The shared rules of the whole app, one line each. They hold in every mode (☰ F
 7. A card's question is earthy orange everywhere (#c0582a, never purple) (the first line in the card editor, on the notebook page), never the lesson's colour or the green or blue of looked-up words; in the card editor it is 2 px larger than its answer lines (20 px, the answers 18 px).
 8. A card's words beside its sentence (the notes on the notebook page and the words note in Speaking's chat) are listed in the order they have in the card's notes, as in the editor, never reordered; a long one wraps under its own text, its number standing alone on the left.
 9. Pinyin or a reading set over a word takes that word's colour: a word marked green or blue (in the theater's subtitles and its list of lines, in YouTube and Interpreter) has its pinyin in the same green or blue; a word's own ruby (the head of a flashcard's back) has its word's colour.
+10. The notebook page writes Latin letters in Georgia, but Chinese, Korean and Japanese in the system's plain sans face (the one every other list uses), so they look the same everywhere.
 
 ### 9. Movement
 1. Good tints the page green and sends it right; Again tints it red and sends it left; Delete brings a random disaster (lightning, a meteor, a rocket, a meteor shower, a laser or an earthquake) that breaks the item (staying on the item's own area, with no glow), or in focus the whole screen, along random cracks (split, shattered or torn), the pieces flying off; every move has its own shape and corners.
