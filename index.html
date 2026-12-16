@@ -5483,7 +5483,7 @@ function cabinClip(r) {
 }
 
 function watchTrFront(r) {
-  return !!watch && !!watch.prefs.cabin && !watchOneView() && !!r && heardOf(srsOf(r)) >= heardGoal();
+  return !!watch && !!watch.prefs.cabin && !watchOneView() && !!r && heardOf(srsOf(r)) >= heardGoal(srsOf(r));
 }
 
 function cabinFront(r) {
@@ -7362,12 +7362,14 @@ function doneStreak() {
   return DONE_GOODS;
 }
 
+const HEARD_STEP = 10;
+
 function heardTarget() {
   return studyRules.doneHeard || 20;
 }
 
-function heardGoal() {
-  return heardTarget();
+function heardGoal(st) {
+  return heardTarget() + Math.max(0, st && st.extra || 0);
 }
 
 function heardOf(st) {
@@ -7377,14 +7379,15 @@ function heardOf(st) {
 function heardLegacy(src, st) {
   if (typeof src.heard !== "number" && st.reps && st.lastGrade !== GRADE_AGAIN && (st.streak || 0) >= 5) st.heard = OLD_HEARD;
   if (typeof src.dueGood === "number") return;
+  st.extra = 0;
   const old = st.reps && st.lastGrade === GRADE_GOOD && heardOf(st) >= Math.max(10, OLD_HEARD + (Number(src.extra) || 0));
-  st.dueGood = old ? DONE_GOODS : heardOf(st) >= heardGoal() && st.lastGrade === GRADE_GOOD ? Math.min(DONE_GOODS - 1, st.streak || 0) : 0;
+  st.dueGood = old ? DONE_GOODS : heardOf(st) >= heardGoal(st) && st.lastGrade === GRADE_GOOD ? Math.min(DONE_GOODS - 1, st.streak || 0) : 0;
 }
 
 function stageOf(st, now) {
   if (!st || !st.reps) return "new";
   if (isDoneState(st)) return "done";
-  return st.due > now ? "later" : heardOf(st) < heardGoal() ? "new" : "due";
+  return st.due > now ? "later" : heardOf(st) < heardGoal(st) ? "new" : "due";
 }
 
 function doneEveryMs() {
@@ -7405,6 +7408,7 @@ function newSrsState() {
     lastGrade: 0,
     resetAt: 0,
     heard: 0,
+    extra: 0,
     dueGood: 0,
     retire: 0
   };
@@ -7462,7 +7466,7 @@ function isDoneState(st) {
 }
 
 function scheduleReview(st, g, now) {
-  const wasDone = isDoneState(st), ready = heardOf(st) >= heardGoal();
+  const wasDone = isDoneState(st), ready = heardOf(st) >= heardGoal(st);
   st.reps++;
   st.last = now;
   st.lastGrade = g;
@@ -7470,10 +7474,13 @@ function scheduleReview(st, g, now) {
     st.streak = 0;
     st.lapses++;
     st.dueGood = 0;
-    if (wasDone) st.heard = 0;
+    if (wasDone) st.heard = st.extra = 0; else if (!ready) st.extra = Math.max(0, st.extra || 0) + HEARD_STEP;
   } else {
     st.streak++;
-    if (wasDone) st.retire = 1; else if (ready) st.dueGood = (st.dueGood || 0) + 1;
+    if (wasDone) st.retire = 1; else if (ready) st.dueGood = (st.dueGood || 0) + 1; else {
+      const less = Math.max(0, (st.extra || 0) - HEARD_STEP);
+      if (heardOf(st) < heardTarget() + less) st.extra = less;
+    }
   }
   st.due = now + (isDoneState(st) ? doneEveryMs() : DAY_MS);
 }
@@ -10331,7 +10338,7 @@ function badgesHtml(newN, dueN, doneN, active) {
       done: doneN > 0
     };
   }
-  return '<div class="progress-badges">' + '<span class="progress-badge new' + (active.new ? " active" : "") + '" title="New — heard fewer than ' + heardTarget() + ' times"><i>🆕</i><b>' + newN + "</b></span>" + '<span class="progress-badge due' + (active.due ? " active" : "") + '" title="Due — ready to review now"><i>⏳</i><b>' + dueN + "</b></span>" + '<span class="progress-badge done' + (active.done ? " active" : "") + '" title="Done — ' + doneStreak() + ' Good in a row once heard enough"><i>✅</i><b>' + doneN + "</b></span>" + eggBadgeHtml() + "</div>";
+  return '<div class="progress-badges">' + '<span class="progress-badge new' + (active.new ? " active" : "") + '" title="New — heard fewer than ' + heardTarget() + ' times (10 more for each Again)"><i>🆕</i><b>' + newN + "</b></span>" + '<span class="progress-badge due' + (active.due ? " active" : "") + '" title="Due — ready to review now"><i>⏳</i><b>' + dueN + "</b></span>" + '<span class="progress-badge done' + (active.done ? " active" : "") + '" title="Done — ' + doneStreak() + ' Good in a row once heard enough"><i>✅</i><b>' + doneN + "</b></span>" + eggBadgeHtml() + "</div>";
 }
 
 let healSeen = null, healQuietUntil = 0, healFrame = 0;
@@ -12334,7 +12341,7 @@ function heardPaint(pulse) {
   const lang = ctxLang(ctx);
   if (LANG_COUNTRY[lang] && shownFlags !== LANG_COUNTRY[lang]) showFlags([ lang ]);
   const bar = flags[0] || null;
-  const n = heardOf(ctx.st), t = heardGoal(), f = t ? Math.min(1, n / t) : 1, flag = heardFlag(ctx);
+  const n = heardOf(ctx.st), t = heardGoal(ctx.st), f = t ? Math.min(1, n / t) : 1, flag = heardFlag(ctx);
   document.querySelectorAll(".flag-set.tank-hide").forEach(x => x !== bar && x.classList.remove("tank-hide"));
   if (bar) {
     if (el.nextElementSibling !== bar) bar.before(el);
@@ -24903,7 +24910,7 @@ function renderStats() {
   if (!lessonRows.length) {
     lessonsEl.innerHTML = '<div class="stats-empty">No lessons yet.</div>';
   } else {
-    lessonsEl.innerHTML = '<table class="stats-table"><thead><tr><th>' + totalsHtml + "</th>" + '<th class="num" title="Total cards" aria-label="Total cards">Σ</th><th class="num" title="New — heard fewer than ' + heardTarget() + ' times" aria-label="New">🆕</th><th class="num" title="Due — ready to review now" aria-label="Due">⏳</th><th class="num" title="Done — ' + doneStreak() + ' Good in a row once heard enough" aria-label="Done">✅</th><th class="num" title="Reviews in the last 30 days" aria-label="Reviews in the last 30 days">🔁</th></tr></thead><tbody>' + lessonRows.sort((a, b) => (a.l.name || "").localeCompare(b.l.name || "", undefined, {
+    lessonsEl.innerHTML = '<table class="stats-table"><thead><tr><th>' + totalsHtml + "</th>" + '<th class="num" title="Total cards" aria-label="Total cards">Σ</th><th class="num" title="New — heard fewer than ' + heardTarget() + ' times (10 more for each Again)" aria-label="New">🆕</th><th class="num" title="Due — ready to review now" aria-label="Due">⏳</th><th class="num" title="Done — ' + doneStreak() + ' Good in a row once heard enough" aria-label="Done">✅</th><th class="num" title="Reviews in the last 30 days" aria-label="Reviews in the last 30 days">🔁</th></tr></thead><tbody>' + lessonRows.sort((a, b) => (a.l.name || "").localeCompare(b.l.name || "", undefined, {
       numeric: true
     })).map(x => `<tr><td title="${escapeAttr(x.l.name || "Untitled lesson")}"><span class="clamp">${escapeHtml(x.l.name || "Untitled lesson")}</span></td><td class="num">${x.l.cards.length}</td><td class="num">${x.fresh}</td><td class="num">${x.due}</td><td class="num">${x.done}</td><td class="num">${x.reviews30}</td></tr>`).join("") + "</tbody></table>";
   }
