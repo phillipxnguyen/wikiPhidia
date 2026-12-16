@@ -5232,7 +5232,7 @@ function watchTime() {
 function paintWatchSound(state) {
   const btn = document.querySelector("#watchPop .w-sound");
   if (!btn || !watch) return;
-  const cap = document.querySelector("#watchPop .w-capline"), hidden = watch.prefs.cabin && cap && !cap.classList.contains("reveal") && !watchOneView() && !watch.frontClip;
+  const cap = document.querySelector("#watchPop .w-capline"), back = watchBackTts() && !!cap && cap.classList.contains("reveal"), hidden = back || watch.prefs.cabin && cap && !cap.classList.contains("reveal") && !watchOneView() && !watch.frontClip, tts = back || hidden && !!watch.trFront;
   const L = watch.lines, r = L[watch.at], next = L[watch.at + 1];
   let p = hidden ? speechProgress() : null;
   if (p != null || state === 1) spendZap();
@@ -5260,9 +5260,10 @@ function paintWatchSound(state) {
   const playing = hidden ? speechBusy() || !!watch.waitSince : state === 1 || state === 3 || !!watch.waitSince;
   if (p == null && state === 1 && r) p = Math.max(0, Math.min(1, (watchTime() - r.time) / ((next ? next.time : r.time + 8) - r.time || 1)));
   const on = playing;
-  if (btn.dataset.on !== String(on)) {
+  if (btn.dataset.on !== String(on) || btn.dataset.tts !== String(tts)) {
     btn.dataset.on = on;
-    btn.innerHTML = playFace(on ? YT_PAUSE_ICON : YT_ICON);
+    btn.dataset.tts = tts;
+    btn.innerHTML = tts ? playFace(on ? "⏸" : "🔊") : playFace(on ? YT_PAUSE_ICON : YT_ICON);
   }
   if (p != null) paintRing(btn, p); else dropRing(btn);
 }
@@ -5552,6 +5553,7 @@ function watchBackSay(r) {
   try {
     watch.player.pauseVideo();
   } catch (e) {}
+  watch.waitSince = performance.now();
   const token = watch.sayToken = (watch.sayToken || 0) + 1, text = plainTextOf(r.q || "", " ").trim();
   if (!text) return;
   watchSpeak(text, resolveSpeechLang(text), token, () => {
