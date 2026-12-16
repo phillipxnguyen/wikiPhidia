@@ -5287,6 +5287,13 @@ function watchSoundBtn() {
     if (speechBusy()) return speechSynthesis.cancel();
     return watchHearAgain();
   }
+  if (watchBackTts() && cap && cap.classList.contains("reveal")) {
+    if (speechBusy()) {
+      watch.sayToken = (watch.sayToken || 0) + 1;
+      return speechSynthesis.cancel();
+    }
+    return watchHearAgain();
+  }
   watchToggle();
 }
 
@@ -5508,9 +5515,14 @@ async function cabinSay(r) {
     return cabinClip(r);
   }
   paintWatchLine();
-  const lang = detectLang(tr), parts = speechChunks(tr).map(cleanForSpeech), total = parts.reduce((n, t) => n + t.length, 0), whole = parts.join(" ");
+  watchSpeak(tr, detectLang(tr), token);
+}
+
+function watchSpeak(text, lang, token, done) {
+  const parts = speechChunks(text).map(cleanForSpeech), total = parts.reduce((n, t) => n + t.length, 0), whole = parts.join(" ");
   const say = k => {
-    if (!watch || watch.sayToken !== token || k >= parts.length) return;
+    if (!watch || watch.sayToken !== token) return;
+    if (k >= parts.length) return done && done();
     const utter = trackSpeech(new SpeechSynthesisUtterance(parts[k]), {
       before: parts.slice(0, k).reduce((n, t) => n + t.length, 0),
       total: total,
@@ -5525,6 +5537,30 @@ async function cabinSay(r) {
     speakSpeech(utter);
   };
   say(0);
+}
+
+function watchBackTts() {
+  return !!watch && !!watch.prefs.cabin && watchOneView();
+}
+
+function watchBackSay(r) {
+  if (!watch || !r) return;
+  speechSynthesis.cancel();
+  watch.wantPlay = false;
+  watch.frontClip = false;
+  watch.pausedAt = watch.at;
+  try {
+    watch.player.pauseVideo();
+  } catch (e) {}
+  const token = watch.sayToken = (watch.sayToken || 0) + 1, text = plainTextOf(r.q || "", " ").trim();
+  if (!text) return;
+  watchSpeak(text, resolveSpeechLang(text), token, () => {
+    if (!watch || watch.sayToken !== token || watch.lines[watch.at] !== r || !watchShownFront()) return;
+    heardRow(r);
+    if (soundLoopOn() && !(watch.graded && watch.graded.has(r.id))) setTimeout(() => {
+      if (watch && watch.sayToken === token && watch.lines[watch.at] === r && watchShownFront()) watchBackSay(r);
+    }, 1200);
+  });
 }
 
 function speechChunks(text) {
@@ -5551,6 +5587,7 @@ function watchHearAgain() {
   const r = watch && watch.lines[watch.at], cap = document.querySelector("#watchPop .w-capline");
   if (!r) return;
   if (watch.prefs.cabin && cap && !cap.classList.contains("reveal") && !watchOneView()) return cabinFront(r);
+  if (watchBackTts() && cap && cap.classList.contains("reveal")) return watchBackSay(r);
   watchSeek(watch.at, !watchOneView());
 }
 
@@ -5579,6 +5616,15 @@ function cabinReveal() {
   const line = document.querySelector("#watchPop .w-capline");
   if (!watch || !line || line.classList.contains("reveal")) return;
   speechSynthesis.cancel();
+  if (watchBackTts()) {
+    const r = watch.lines[watch.at];
+    try {
+      if (r) watch.player.seekTo(r.time, true);
+    } catch (e) {}
+    line.classList.add("reveal");
+    updateTouchBar();
+    return watchBackSay(r);
+  }
   let going = false;
   if (watchOneView() || watch.frontClip) try {
     const r = watch.lines[watch.at], next = watch.lines[watch.at + 1], t = watchTime(), st = watch.player.getPlayerState();
