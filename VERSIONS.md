@@ -426,6 +426,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-310 | `a6f6f6a` | Nút loa của theater đổi thành 🔊/⏸ khi đang là giọng TTS (mặt sau một view, mặt trước dịch), nút YouTube đỏ chỉ cho tiếng video; vòng chạy theo giọng đọc |
 | THEATER-311 | `d241888` | Theater một view: chỉ một loại tiếng, nút loa luôn là 🔊 thường; mặt sau video chạy hình (tắt tiếng) cùng TTS đọc phụ đề, S/nút loa đọc lại cả hình và tiếng, Loop lặp; rời mặt sau thì bật lại tiếng video |
 | THEATER-312 | `928c53f` | Mặt sau theater một view: tốc độ TTS tự chỉnh để đọc khớp độ dài đoạn video của câu (theo tốc độ đang chọn, 0.5x–2.5x), tự học tốc độ thật của giọng trên từng máy |
+| THEATER-313 | (this commit) | Theater YouTube không còn bể nghe (0/20, ba chấm): thanh trên chỉ hiện cờ thường; Interpreter vẫn có bể |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
