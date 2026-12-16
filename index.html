@@ -12970,6 +12970,16 @@ function sanitizeHtmlNow(html, newlines) {
   return tpl.innerHTML;
 }
 
+function notesInsert(dt) {
+  const html = dt.getData("text/html"), rich = html && sanitizeHtml(html, "space");
+  if (rich && /<(b|i|u|s|ul|ol)>/i.test(rich)) document.execCommand("insertHTML", false, rich); else document.execCommand("insertText", false, gapText((dt.getData("text/plain") || "").replace(/\r/g, "")));
+}
+
+function pasteNotes(e) {
+  e.preventDefault();
+  notesInsert(e.clipboardData);
+}
+
 function pastedHtml(e) {
   const html = e.clipboardData.getData("text/html");
   return html ? sanitizeHtml(html, "space") : textHtml(gapText(e.clipboardData.getData("text/plain")));
@@ -17699,16 +17709,14 @@ document.addEventListener("keydown", e => {
 }, true);
 
 document.addEventListener("paste", e => {
-  if (!e.target.closest || !e.target.closest("#qaNotes")) return;
-  e.preventDefault();
-  document.execCommand("insertText", false, gapText(e.clipboardData.getData("text/plain")));
+  if (e.target.closest && e.target.closest("#qaNotes, .od-notes, .vc-notes")) pasteNotes(e);
 }, true);
 
 document.addEventListener("paste", e => {
   const ed = !e.defaultPrevented && e.target.closest && e.target.closest('[contenteditable]:not([contenteditable="false"])');
   if (!ed) return;
   e.preventDefault();
-  const raw = e.clipboardData.getData("text/plain") || "", at = getSelection().anchorNode, spot = at && (at.nodeType === 1 ? at : at.parentElement), word = spot && ed.contains(spot) && spot.closest(PLAIN_FIELDS) || ed.closest(PLAIN_FIELDS), text = word ? plainPaste(raw, word.matches(".od-mean-in, .vem-wm")) : gapText(ed.closest(".od-notes, .vc-notes") ? raw.replace(/\r/g, "") : raw.replace(/\r/g, "").replace(/^[\s\u00a0]+|[\s\u00a0]+$/g, ""));
+  const raw = e.clipboardData.getData("text/plain") || "", at = getSelection().anchorNode, spot = at && (at.nodeType === 1 ? at : at.parentElement), word = spot && ed.contains(spot) && spot.closest(PLAIN_FIELDS) || ed.closest(PLAIN_FIELDS), text = word ? plainPaste(raw, word.matches(".od-mean-in, .vem-wm")) : gapText(raw.replace(/\r/g, "").replace(/^[\s\u00a0]+|[\s\u00a0]+$/g, ""));
   if (text) document.execCommand("insertText", false, text);
 });
 
@@ -17724,7 +17732,7 @@ document.addEventListener("drop", e => {
     sel.removeAllRanges();
     sel.addRange(at);
   }
-  document.execCommand("insertText", false, gapText(text));
+  if (ed.closest("#qaNotes, #editNotes, .od-notes, .vc-notes")) notesInsert(e.dataTransfer); else document.execCommand("insertText", false, gapText(text));
 }, true);
 
 document.addEventListener("paste", e => {
@@ -18303,10 +18311,7 @@ function wireEditBox(host, row) {
       setTimeout(() => autoResizeDiv(el), 0);
     });
   });
-  editNotes.addEventListener("paste", e => {
-    e.preventDefault();
-    document.execCommand("insertText", false, gapText(e.clipboardData.getData("text/plain")));
-  });
+  editNotes.addEventListener("paste", pasteNotes);
   function wordAlreadyInNotes(list, text) {
     if (!list) return false;
     const norm = normalizeVocabText(text.trim());
