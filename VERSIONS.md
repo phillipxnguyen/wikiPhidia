@@ -1252,6 +1252,7 @@ Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 | RING-25 | `64f4271` | iPhone/iPad (Safari, Cốc Cốc, Chrome iOS): mở khoá giọng đọc và trình phát ở cả touchend lẫn click (iOS không tính pointerup), câu mồi có chữ thật thay vì khoảng trắng, chỉ coi là mở khoá khi giọng thật sự chạy; mỗi lần chạm còn đẩy video đang chờ phát (theater, thẻ video) |
 | RING-26 | `602e70f` | Tia điện quanh nút khi chờ âm thanh vẽ bằng 3 nét cố định, mỗi nhịp chỉ đổi đường vẽ thay vì chèn lại cả hình: bớt tính lại style và script mỗi lần chấm (điện thoại nhẹ hơn khoảng 20%) |
 | RING-27 | `d8030b1` | Điện giật khi chờ tiếng: mỗi mode được giật ở lần phát đầu tiên của mode đó (YouTube, Interpreter, flashcards, Speaking, Vocabulary…), không chỉ một lần sau khi mở app |
+| RING-28 | (this commit) | Đọc theo cờ của thẻ: Q và A là một, chữ nước ngoài chèn vào đọc bằng giọng của cờ (ngọng nhẹ) thay vì bỏ qua; giọng online: chữ Hàn/Nhật/Trung/Pháp lẫn chữ Latin dùng Google thay Youdao (Youdao đọc tiếng Anh, bỏ phần Hàn); thoát hay xong Speaking (và mọi chỗ gọi tắt tiếng) dừng hẳn giọng, giọng online và vòng lặp |
 
 Hàm chính: `paintRing`, `dropRing`, `setDash`.
 

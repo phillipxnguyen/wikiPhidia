@@ -6857,6 +6857,7 @@ function pauseVideoProgrammatically() {
 
 function stopAllSound() {
   stopVocabSound();
+  if (speakBusy || speakSounding) speakStop();
   haltAllPlayback();
   speechSynthesis.cancel();
   const said = watch && watch.sayToken;
@@ -9287,6 +9288,7 @@ function unlockVoiceEls() {
 function voiceEl(k) {
   const a = voiceEls[k];
   clearTimeout(a.giveUp);
+  a.cut = null;
   a.onended = a.onerror = a.onplaying = null;
   try {
     a.pause();
@@ -9330,6 +9332,9 @@ function stopSpeechAudio() {
   try {
     a.pause();
   } catch (e) {}
+  const cut = a.cut;
+  a.cut = null;
+  if (cut) cut();
 }
 
 function onlineSpeechUrl(text, lang) {
@@ -9340,7 +9345,7 @@ function onlineSpeechUrl(text, lang) {
     fr: "fr"
   }[l];
   if (l === "en") return "https://dict.youdao.com/dictvoice?type=2&audio=" + q;
-  if (le) return "https://dict.youdao.com/dictvoice?le=" + le + "&audio=" + q;
+  if (le && !/[A-Za-z]/.test(text)) return "https://dict.youdao.com/dictvoice?le=" + le + "&audio=" + q;
   return "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" + encodeURIComponent(l || "en") + "&q=" + q;
 }
 
@@ -9361,6 +9366,9 @@ function speakOnline(root, began) {
       });
     };
     speechAudio = a;
+    a.cut = () => fire("error", {
+      error: "canceled"
+    });
     a.preload = "auto";
     a.playbackRate = Math.max(.5, Math.min(2, root.rate || 1));
     a.onplaying = () => {
@@ -10897,7 +10905,7 @@ function playNextSequenceStep() {
       return;
     }
     const utter = new SpeechSynthesisUtterance(textToRead);
-    utter.lang = resolveSpeechLang(textToRead);
+    utter.lang = cardSpeechLang(textToRead, currentRow);
     utter.rate = ttsSpeed;
     trackSpeech(utter);
     const voice = pickVoice(utter.lang);
@@ -11358,6 +11366,7 @@ function finishText(held, done, next, word, states) {
 
 function showSessionCompletePanel() {
   const panel = document.getElementById("sessionCompletePanel");
+  if (speakBusy || speechBusy()) speakStop();
   if (taskRun) {
     panel.style.display = "none";
     return;
@@ -12091,6 +12100,7 @@ function speakLine(seg, who, tok, next, stop) {
     seg.classList.remove("reading");
     seg.querySelectorAll(".sp-w").forEach(w => w.classList.remove("on"));
     if (tok !== speakTok) return;
+    if (!seg.isConnected || currentView !== "study") return speakStop();
     if (ok) next(); else stop();
   };
   const guess = () => {
@@ -12103,7 +12113,7 @@ function speakLine(seg, who, tok, next, stop) {
     guess();
     return setTimeout(() => end(true), text.length * per + 400);
   }
-  const u = new SpeechSynthesisUtterance(text.replace(/\.{2,}|…/g, m => ",".padEnd(m.length, " "))), lang = resolveSpeechLang(text), voice = speakVoice(lang, who);
+  const u = new SpeechSynthesisUtterance(text.replace(/\.{2,}|…/g, m => ",".padEnd(m.length, " "))), lang = cardSpeechLang(text, getCurrentSingleCardRow()), voice = speakVoice(lang, who);
   u.lang = lang;
   if (voice) u.voice = voice;
   u.rate = rate;
@@ -19875,6 +19885,12 @@ function detectLangNow(text) {
   return "en-US";
 }
 
+function cardSpeechLang(text, row) {
+  const own = resolveSpeechLang(text), home = row ? rowSoundLang(row) : "", ob = own.split("-")[0], hb = (home || "").split("-")[0], tl = (trTarget() || "").split("-")[0];
+  if (!hb || ob === hb || ob === "vi" || ob === tl || scriptFamily(hb) === scriptFamily(ob)) return own;
+  return home;
+}
+
 function resolveSpeechLang(text) {
   const base = detectLang(text), mode = effectiveScriptMode();
   return base === "zh-CN" && mode === "ja" ? "ja-JP" : base;
@@ -19980,7 +19996,7 @@ function speakNext() {
   }
   const text = ttsQueue[ttsIndex++];
   const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = resolveSpeechLang(text);
+  utter.lang = cardSpeechLang(text, currentView === "study" ? getCurrentSingleCardRow() : null);
   utter.rate = ttsSpeed;
   trackSpeech(utter);
   const voice = pickVoice(utter.lang);
@@ -32783,6 +32799,7 @@ function renderVocab() {
     const more = heldMore(due, limitVocab(due), vocabStateOf);
     const held = more.total;
     const text = finishText(held, studiedToday(vocabSource(), true), next, "card", items.map(vocabStateOf));
+    if (!stage.querySelector(".session-complete")) stopVocabSound();
     const celebrate = !stage.querySelector(".session-complete") || stage.dataset.lessonId !== String(currentLessonId);
     if (celebrate) stopAllSound();
     stage.dataset.lessonId = currentLessonId;
@@ -33478,7 +33495,7 @@ function playVocabSound(item, once, ownClip, thenRestart, fromClip) {
     const text = tts || texts[at++ % texts.length];
     if (!tts && text === item.term && playWordAudio(text, ownDictLang(text, item.card), after, () => token === vocabTtsToken && vocabTtsOn && speak(text))) return;
     const utter = new SpeechSynthesisUtterance(cleanForSpeech(text));
-    utter.lang = resolveSpeechLang(text);
+    utter.lang = cardSpeechLang(text, item.card);
     utter.rate = ttsSpeed;
     trackSpeech(utter);
     const voice = pickVoice(utter.lang);
@@ -33523,7 +33540,7 @@ function sayVocabWord(item) {
   if (!card.dataset.listenText || !pool.includes(card.dataset.listenText)) card.dataset.listenText = pool[Math.floor(Math.random() * pool.length)] || item.term;
   const text = card.dataset.listenText;
   const utter = trackSpeech(new SpeechSynthesisUtterance(cleanForSpeech(text)));
-  utter.lang = resolveSpeechLang(text);
+  utter.lang = cardSpeechLang(text, item.card);
   const voice = rotateVoice(utter.lang);
   if (voice) utter.voice = voice;
   utter.rate = ttsSpeed;
@@ -33569,7 +33586,7 @@ function toggleVocabLine(item, text) {
   vocabOnce = true;
   const token = ++vocabTtsToken;
   const utter = trackSpeech(new SpeechSynthesisUtterance(cleanForSpeech(text)));
-  utter.lang = resolveSpeechLang(text);
+  utter.lang = cardSpeechLang(text, item.card);
   utter.rate = ttsSpeed;
   const voice = pickVoice(utter.lang);
   if (voice) utter.voice = voice;
