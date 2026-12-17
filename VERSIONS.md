@@ -433,6 +433,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-317 | `f311958` | Sửa THEATER-316: theater YouTube mở lại ở câu đầu tiên chưa có dấu xanh/đỏ của chính YouTube (trước lấy theo điểm Interpreter nên vẫn về câu 1) |
 | THEATER-318 | `25d0956` | Nút giọng 🔊 ở góc cờ: danh sách ghi y như menu cờ (cờ + tên: 🇨🇳 Simplified, 🇹🇼 Traditional, 🇰🇷 Korean…), hiện ngôn ngữ của bài khi giọng giống phụ đề; bỏ dòng "Same as the subtitles" |
 | THEATER-319 | `e99194d` | Theater một view, mặt sau đọc TTS: Space, S, nút loa và bấm vào video đều dừng/phát cả giọng đọc lẫn hình cùng lúc (trước Space chỉ dừng video, giọng vẫn đọc) |
+| THEATER-320 | (this commit) | Phiên âm chỉ giãn những từ có phiên âm: câu tiếng Nhật toàn kana không còn bị tách từng từ khi bật あ; mép phụ đề dài mờ nhẹ 14px thay vì 24px |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
