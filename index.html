@@ -2106,7 +2106,7 @@ window.onYouTubeIframeAPIReady = function(){
   .od-lp-t{outline:none;}
   @media (hover:hover){.od-term.od-lp:hover > .od-lp-x{display:block;}}
   html.touch .od-term.od-lp > .od-lp-x{display:block;}
-  .od-lens-in{flex:1 0 100%;min-width:0;max-width:100%;height:32px;box-sizing:border-box;padding:3px 0;border:0;outline:none;background:none;color:var(--od-mean, var(--text));font-size:18px;line-height:26px;white-space:nowrap;overflow:hidden;cursor:text;}
+  .od-lens-in{flex:1 0 100%;min-width:0;max-width:100%;min-height:32px;box-sizing:border-box;padding:3px 0;border:0;outline:none;background:none;color:var(--od-mean, var(--text));font-size:18px;line-height:26px;overflow-wrap:anywhere;cursor:text;}
   .od-lensrow:not(.typing):has(.od-lp) .od-lens-in{display:none;}
   .od-lensrow .od-pos.od-lens{cursor:pointer;}
   .od-lens-in:empty::before{content:attr(data-placeholder);color:var(--placeholder);font-family:"Doto", system-ui, sans-serif;font-weight:800;}
@@ -15669,15 +15669,25 @@ function paintLensPills(row, lines) {
   if (list.innerHTML !== html) list.innerHTML = html;
 }
 
+function lensLines(el) {
+  return (el.innerText || el.textContent || "").split("\n").map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
+}
+
+function lensCommit(pop) {
+  const ed = pop && pop.querySelector(".od-lp-t[contenteditable=true]"), row = pop && pop.querySelector(".od-lensrow");
+  if (ed) ed.blur();
+  if (row && row.lensAdd) row.lensAdd();
+}
+
 function wireLens(row, get, set, onEnterEmpty) {
   if (!row || row.lensWired) return;
   row.lensWired = true;
   const typed = row.querySelector(".od-lens-in");
   const add = () => {
-    const t = typed.textContent.replace(/\s+/g, " ").trim();
-    if (!t) return false;
+    const ts = lensLines(typed);
+    if (!ts.length) return false;
     const l = get();
-    if (!l.some(x => foldMeaning(x) === foldMeaning(t))) l.push(t);
+    ts.forEach(t => l.some(x => foldMeaning(x) === foldMeaning(t)) || l.push(t));
     typed.textContent = "";
     set(l);
     return true;
@@ -15720,14 +15730,19 @@ function wireLens(row, get, set, onEnterEmpty) {
     const done = () => {
       t.removeEventListener("keydown", key);
       t.contentEditable = "false";
-      const v = t.textContent.replace(/\s+/g, " ").trim(), l = get(), i = Number(pill.dataset.i);
-      if (v) l[i] = v; else l.splice(i, 1);
+      const v = lensLines(t), l = get(), i = Number(pill.dataset.i);
+      l.splice(i, 1, ...v);
       set(l);
       if (!l.length) setTimeout(() => row.isConnected && (!document.activeElement || document.activeElement === document.body) && typeHere(), 0);
     };
     const key = ev => {
       ev.stopPropagation();
       if (ev.key !== "Enter" && ev.key !== "Escape" || ev.isComposing) return;
+      if (ev.key === "Enter" && ev.shiftKey) {
+        ev.preventDefault();
+        document.execCommand("insertLineBreak");
+        return;
+      }
       ev.preventDefault();
       t.blur();
     };
@@ -15740,6 +15755,7 @@ function wireLens(row, get, set, onEnterEmpty) {
     if (e.key !== "Enter" || e.isComposing || e.keyCode === 229) return;
     e.preventDefault();
     e.stopImmediatePropagation();
+    if (e.shiftKey) return void document.execCommand("insertLineBreak");
     add();
     if (onEnterEmpty) onEnterEmpty();
   });
@@ -16120,10 +16136,10 @@ function paintOwnDictFloat() {
     if (b) ownDictFloatPick(); else if (!odNeedMeaning(ownDictFloat)) closeOwnDictFloat();
   });
   if (lensRow && pop.lensTyped) {
-    lensRow.querySelector(".od-lens-in").textContent = pop.lensTyped;
+    lensRow.querySelector(".od-lens-in").innerHTML = pop.lensTyped.split("\n").map(escapeHtml).join("<br>");
     lensRow.classList.add("typing");
   }
-  if (lensRow) lensRow.querySelector(".od-lens-in").addEventListener("input", e => pop.lensTyped = e.target.textContent);
+  if (lensRow) lensRow.querySelector(".od-lens-in").addEventListener("input", e => pop.lensTyped = e.target.innerText);
   const sync = () => {
     const parts = meaningLines(input.value), now = parts.join("\n");
     if (parts.length) card.classList.remove("od-need");
@@ -16378,8 +16394,7 @@ document.addEventListener("click", e => {
   }
   const pick = e.target.closest(".od-add, .od-save");
   if (!pick) return;
-  const lr = fl && fl.querySelector(".od-lensrow");
-  if (lr && lr.lensAdd) lr.lensAdd();
+  lensCommit(fl);
   ownDictFloatPick();
 });
 
@@ -16708,6 +16723,7 @@ let floatClosedAt = 0;
 
 document.addEventListener("pointerdown", e => {
   if (!ownDictFloat || !e.target.closest || e.target.closest(".od-float")) return;
+  lensCommit(ownDictFloat);
   const save = ownDictFloat.querySelector(".od-save:not([hidden])");
   floatClosedAt = Date.now();
   if (odNeedMeaning(ownDictFloat)) return e.preventDefault();
