@@ -921,7 +921,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-92 | `ccafde3` | Dán vào mọi ô Notes (Lessons, trình sửa thẻ, popup từ, Vocabulary) giữ đậm/nghiêng/gạch chân/gạch ngang/danh sách như câu hỏi và câu trả lời, bỏ màu/font/cỡ; dán chữ không định dạng vẫn giữ dấu cách và Tab. Chỉ còn 3 kiểu dán: định dạng cơ bản, chữ trơn, nguyên văn (Import) |
 | DATA-93 | `f62d2df` | Bài đã xóa không sống lại qua sync: máy còn giữ bản cũ (lâu không mở, hoặc vừa học bài đó) thấy trên cloud bài đã xóa thì tự xóa bản của mình, không gửi ngược lên nữa; chỉ khôi phục backup hoặc import lại file mới đưa bài về |
 | DATA-94 | `89226ad` | Notes chỉ là notes: không dòng nào trong Notes bị lấy làm bản dịch, chuyển sang ô dịch hay bị giấu đi nữa; mọi dòng hiện đủ ở mọi nơi (theater, ☰ Full, flashcard, Vocabulary). Bản dịch là câu trả lời của thẻ hoặc dịch máy; câu trả lời chỉ là bản sao một dòng Notes thì không hiện làm bản dịch |
-| DATA-95 | (this commit) | Check all: 0 comment, 0 hàm/hằng chết, 0 px lẻ, lint sạch; gọn lại chỗ chọn bản dịch câu của Vocabulary (chỉ dùng câu trả lời của thẻ) |
+| DATA-95 | `4a09b09` | Check all: 0 comment, 0 hàm/hằng chết, 0 px lẻ, lint sạch; gọn lại chỗ chọn bản dịch câu của Vocabulary (chỉ dùng câu trả lời của thẻ) |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
