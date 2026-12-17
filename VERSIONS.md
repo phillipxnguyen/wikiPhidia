@@ -818,6 +818,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-59 | `e627dc9` | Chữ trong pill gợi ý và nhãn từ loại căn giữa theo chữ hoa/chân chữ, đúng với mọi font |
 | DICT-60 | `ccb2184` | Ô ghi chú: Delete ở đầu một dòng nghĩa phụ (lùi dưới từ) đưa dòng đó ra thành dòng chữ thường ngay dưới list, như Delete ở đầu gạch đầu dòng; không còn nối lên dòng trên |
 | DICT-61 | `7280ce0` | Popup từ: ô gõ nghĩa và viên nghĩa đang sửa xuống dòng khi dài; Shift+Enter sang nghĩa tiếp theo, Enter lưu; bấm ra ngoài giữ cả nghĩa đang gõ dở |
+| DICT-62 | (this commit) | Popup từ: chữ từ ở dòng đầu (dòng main) chỉ để xem, không gõ được; mọi ô gõ được (câu, bản dịch, Notes…) hiện con trỏ chữ I, mọi chỗ bấm được hiện bàn tay; Speaking: notes và nhân vật hiện bàn tay thay vì dấu hỏi |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
