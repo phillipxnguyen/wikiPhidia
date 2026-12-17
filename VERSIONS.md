@@ -692,7 +692,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-247 | `45b41f7` | Bể nước cờ: nghe đủ thì thay số 20/20 bằng 3 chấm tròn trắng (mỗi Good liền tô một chấm, Done tô cả ba); theater YouTube không đếm lượt nghe |
 | FLASH-248 | `abb8dc1` | Thẻ New: Again +10 lần nghe cần, Good −10, tối thiểu 20 (mức Listening), không giới hạn trên; phải nghe đủ số cần mới sang Due; Again ở Done đưa về 20; Lessons, Vocabulary, theater |
 | FLASH-249 | `aa7b7e2` | Bể nước cờ: bỏ vạch dọc sáng trên thành bể, phao đổi từ cam sang trắng |
-| FLASH-250 | (this commit) | Bể nước cờ: phao xanh lá khi nước xanh dương, xanh dương khi nước xanh lá; hiệu ứng +1 (nước bắn, giọt, +1) chỉ khi còn đếm lượt nghe (n/20), nghe đủ (3 vòng) thì không |
+| FLASH-250 | `d223518` | Bể nước cờ: phao xanh lá khi nước xanh dương, xanh dương khi nước xanh lá; hiệu ứng +1 (nước bắn, giọt, +1) chỉ khi còn đếm lượt nghe (n/20), nghe đủ (3 vòng) thì không |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
