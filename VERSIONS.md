@@ -437,6 +437,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-321 | `0ecd6fa` | Danh sách theater: notes cách bản dịch đúng bằng bản dịch cách câu (trước notes sát hơn 3–4px) |
 | THEATER-322 | `59789cb` | Danh sách theater (máy tính): bấm câu chưa chọn thì chọn, bấm lại câu đang chọn mới mở ô sửa; bấm chỗ khác bỏ chọn |
 | THEATER-323 | `805887a` | Danh sách theater (máy tính): bấm câu khác là phát câu đó, bấm câu đang phát mới mở sửa; bỏ viền chọn trắng |
+| THEATER-324 | (this commit) | Huy hiệu giọng ở góc cờ bài YouTube bỏ icon loa 🔊: chỉ còn lá cờ nhỏ của giọng (cờ của bài khi giọng giống phụ đề), cách chọn giọng giữ nguyên |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
