@@ -10318,11 +10318,14 @@ function endScreenDue() {
   return !groupState && lessonCaughtUp() || isCardMode() && !isAllLessons() && !singleCardQueue().length;
 }
 
+function lessonStudies(r) {
+  return isVideoLesson() ? hasAnswer(r) : speakable(r);
+}
+
 function lessonCaughtUp() {
   if (isAllLessons()) return !mixFocusId;
   const now = Date.now();
-  const counts = isVideoLesson() ? hasAnswer : speakable;
-  return rows.some(counts) && !rows.some(r => counts(r) && cardReady(r, "Table", now));
+  return rows.some(lessonStudies) && !rows.some(r => lessonStudies(r) && cardReady(r, "Table", now));
 }
 
 function countMode(cards) {
@@ -10332,7 +10335,7 @@ function countMode(cards) {
 function modeScopeRows(mode) {
   const pool = isAllLessons() ? rows.filter(r => r.id === mixFocusId) : rows;
   if (mode === "Listen") return pool.filter(r => r.time != null);
-  return pool.filter(speakable);
+  return pool.filter(isAllLessons() ? speakable : lessonStudies);
 }
 
 function srsBucket(st, now) {
@@ -11433,7 +11436,7 @@ function showSessionCompletePanel() {
     return;
   }
   const now = Date.now();
-  const next = rows.filter(r => speakable(r)).map(r => srsOf(r, "Table")).filter(st => st.reps && st.due > now).map(st => st.due).sort((a, b) => a - b)[0];
+  const next = rows.filter(lessonStudies).map(r => srsOf(r, "Table")).filter(st => st.reps && st.due > now).map(st => st.due).sort((a, b) => a - b)[0];
   const due = isAllLessons() ? mixCandidates(true) : modeScopeRows(modeKey()).filter(r => cardReady(r, "Table", now));
   const more = heldMore(due, isAllLessons() ? mixCandidates() : limitRows(due), r => srsOf(r, "Table"));
   const held = more.total;
@@ -23933,9 +23936,9 @@ function sortedLibrary() {
 function lessonCounts(lesson) {
   const now = Date.now();
   let due = 0, fresh = 0, done = 0;
-  const mode = countMode(lesson.cards);
+  const mode = countMode(lesson.cards), video = lessonHasVideo(lesson);
   lesson.cards.forEach(c => {
-    if (!cardInMode(c, mode)) return;
+    if (!cardInMode(c, mode, "", video)) return;
     const bucket = cardBucket(c, mode, now);
     if (bucket === "due") due++; else if (bucket === "new") fresh++; else if (bucket === "done") done++;
   });
@@ -24746,10 +24749,14 @@ function celebrateStreak() {
   celebrationTimer = setTimeout(close, 2600);
 }
 
-function cardInMode(c, mode, lang) {
+function cardInMode(c, mode, lang, video) {
   if (mode === "Listen") return c.time != null;
   if (mode === "Write") return hasAnswer(c) && ([ "zh-CN", "zh-TW", "ja" ].includes(lang) || CJK_CHAR_RE.test((c.q || "") + (c.a || "")));
-  return speakable(c);
+  return video ? hasAnswer(c) : speakable(c);
+}
+
+function lessonHasVideo(l, cards = l.cards) {
+  return !isVirtualId(l.id) && (!!extractYouTubeId(l.mediaUrl || "") || cards.some(c => c.time != null));
 }
 
 const HEATMAP_MONTHS = 6;
@@ -24773,10 +24780,10 @@ function heatDayHtml(key, today) {
   };
   if (future) {
     library.forEach(l => {
-      const mode = countMode(cardsOf(l));
+      const mode = countMode(cardsOf(l)), video = lessonHasVideo(l, cardsOf(l));
       cardsOf(l).forEach(c => {
         const st = srsOf(c, mode);
-        if (cardInMode(c, mode) && st.reps && localDayKey(st.due) === key) add(l, {
+        if (cardInMode(c, mode, "", video) && st.reps && localDayKey(st.due) === key) add(l, {
           key: c.uid,
           q: c.q,
           a: c.a,
@@ -24844,10 +24851,10 @@ function renderHeatmap() {
   let lastDue = 0;
   library.forEach(l => {
     const cards = l.id === currentLessonId ? rows : l.cards;
-    const mode = countMode(cards);
+    const mode = countMode(cards), video = lessonHasVideo(l, cards);
     cards.forEach(c => {
       const st = srsOf(c, mode);
-      if (!cardInMode(c, mode) || !st.reps || st.due < tomorrow) return;
+      if (!cardInMode(c, mode, "", video) || !st.reps || st.due < tomorrow) return;
       const k = localDayKey(st.due);
       dueCount.set(k, (dueCount.get(k) || 0) + 1);
       lastDue = Math.max(lastDue, st.due);
@@ -24952,14 +24959,14 @@ function renderStats() {
   let newCards = 0, dueCards = 0, doneCards = 0;
   const lessonRows = lessons.map(l => {
     let fresh = 0, due = 0, done = 0;
-    const mode = countMode(l.cards);
+    const mode = countMode(l.cards), video = lessonHasVideo(l);
     l.cards.forEach(c => {
       const modes = MODES.filter(m => cardInMode(c, m, l.studyLang));
       const buckets = modes.map(m => cardBucket(c, m, now));
       if (!MODES.some(m => srsOf(c, m).reps)) newCards++;
       if (buckets.includes("due")) dueCards++;
       if (buckets.includes("done")) doneCards++;
-      if (!cardInMode(c, mode, l.studyLang)) return;
+      if (!cardInMode(c, mode, l.studyLang, video)) return;
       const b = cardBucket(c, mode, now);
       if (b === "new") fresh++; else if (b === "due") due++; else if (b === "done") done++;
     });
@@ -34209,8 +34216,8 @@ function leftTodayNow(l, side) {
     text = i => i.term;
     idOf = i => i.key;
   } else {
-    const mode = countMode(l.cards);
-    ok = isVocabOnlyLesson(l) ? [] : limitStudy(l.cards.filter(c => cardInMode(c, mode) && cardReady(c, mode, now)), false, c => l.id + ":" + c.uid, c => srsOf(c));
+    const mode = countMode(l.cards), video = lessonHasVideo(l);
+    ok = isVocabOnlyLesson(l) ? [] : limitStudy(l.cards.filter(c => cardInMode(c, mode, l.studyLang, video) && cardReady(c, mode, now)), false, c => l.id + ":" + c.uid, c => srsOf(c));
     stateOf = c => srsOf(c);
     text = c => oneLine(c.q || "");
     idOf = c => c.uid;
@@ -34395,8 +34402,8 @@ function dueForecast(n) {
     if (k < n) out[k]++;
   };
   library.filter(l => !isVirtualId(l.id) && !bookHidden(l)).forEach(l => {
-    const mode = countMode(l.cards);
-    if (!isVocabOnlyLesson(l)) l.cards.forEach(c => cardInMode(c, mode) && add(srsOf(c)));
+    const mode = countMode(l.cards), video = lessonHasVideo(l);
+    if (!isVocabOnlyLesson(l)) l.cards.forEach(c => cardInMode(c, mode, l.studyLang, video) && add(srsOf(c)));
     lessonVocabItems(lessonCardsWithExtras(l)).forEach(i => vocabStudyable(i) && add(vocabStateOf(i)));
   });
   return out;
