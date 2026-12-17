@@ -21401,6 +21401,9 @@ function markLessonGone(id) {
 }
 
 function unmarkLessonGone(id) {
+  if (id) writeCloudState(st => {
+    st.revive[id] = 1;
+  });
   const all = lessonsGone();
   if (!all[id]) return;
   delete all[id];
@@ -26312,7 +26315,8 @@ function readCloudState() {
   return {
     uid: st.uid || null,
     synced: st.synced && typeof st.synced === "object" ? st.synced : {},
-    deleted: st.deleted && typeof st.deleted === "object" ? st.deleted : {}
+    deleted: st.deleted && typeof st.deleted === "object" ? st.deleted : {},
+    revive: st.revive && typeof st.revive === "object" ? st.revive : {}
   };
 }
 
@@ -26377,9 +26381,8 @@ function splitForCloud(text) {
   return parts.length ? parts : [ "" ];
 }
 
-async function oldCloudParts(id, keep) {
-  const prev = await cloud.fs.getDoc(cloudRef("lessons", id));
-  const had = prev.exists() ? prev.data().parts || 0 : 0;
+function oldCloudParts(id, keep, prev) {
+  const had = prev && prev.parts || 0;
   const from = keep > 1 ? keep : 0;
   return had > 1 ? Array.from({
     length: Math.max(0, had - from)
@@ -26390,11 +26393,12 @@ async function cloudPushLesson(id) {
   const f = cloud.fs;
   const st = readCloudState();
   const lesson = library.find(l => l.id === id);
+  if (!lesson && !st.deleted[id]) return;
+  const snap = await f.getDoc(cloudRef("lessons", id)), prev = snap.exists() ? snap.data() : null;
   if (!lesson) {
-    if (!st.deleted[id]) return;
     const at = st.deleted[id];
     const gone = f.writeBatch(cloud.db);
-    (await oldCloudParts(id, 0)).forEach(ref => gone.delete(ref));
+    oldCloudParts(id, 0, prev).forEach(ref => gone.delete(ref));
     gone.set(cloudRef("lessons", id), {
       updatedAt: at,
       deleted: true,
@@ -26408,6 +26412,13 @@ async function cloudPushLesson(id) {
     });
     return;
   }
+  if (prev && prev.deleted && st.synced[id] && !st.revive[id]) {
+    removeLessonFromCloud(id);
+    writeCloudState(s => {
+      s.synced[id] = Math.max(s.synced[id] || 0, prev.updatedAt || 0);
+    });
+    return;
+  }
   if (isEmptyLesson(lesson) && !st.synced[id]) return;
   const at = lesson.updatedAt || 0;
   const data = JSON.stringify(Object.assign({}, lesson, {
@@ -26415,7 +26426,7 @@ async function cloudPushLesson(id) {
   }));
   const parts = splitForCloud(data);
   const batch = f.writeBatch(cloud.db);
-  (await oldCloudParts(id, parts.length)).forEach(ref => batch.delete(ref));
+  oldCloudParts(id, parts.length, prev).forEach(ref => batch.delete(ref));
   if (parts.length > 1) parts.forEach((part, i) => batch.set(cloudRef("lessons", id, "parts", String(i)), {
     data: part
   }));
@@ -26429,6 +26440,7 @@ async function cloudPushLesson(id) {
   writeCloudState(s => {
     s.synced[id] = Math.max(s.synced[id] || 0, at);
     delete s.deleted[id];
+    delete s.revive[id];
   });
 }
 
@@ -26681,14 +26693,19 @@ function flushOpenLesson(id) {
 }
 
 async function receiveCloudLesson(id, d) {
-  const syncedAt = readCloudState().synced[id] || 0;
+  const was = readCloudState(), syncedAt = was.synced[id] || 0;
   const remoteAt = d.updatedAt || 0;
-  if (remoteAt <= syncedAt) return;
-  flushOpenLesson(id);
   const local = library.find(l => l.id === id);
   const markSynced = at => writeCloudState(st => {
     st.synced[id] = Math.max(st.synced[id] || 0, at);
   });
+  if (d.deleted && local && syncedAt && !was.revive[id]) {
+    removeLessonFromCloud(id);
+    markSynced(remoteAt);
+    return;
+  }
+  if (remoteAt <= syncedAt) return;
+  flushOpenLesson(id);
   if (d.deleted) {
     if (local) removeLessonFromCloud(id); else markLessonGone(id);
     markSynced(remoteAt);

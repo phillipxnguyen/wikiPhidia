@@ -918,6 +918,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-90 | `1f51bf3` | Tab dán vào ô (いつも通り⇥평소처럼⇥As usual) giữ thành khoảng rộng 4 dấu cách ngay khi sửa, khi lưu và mở lại, thay vì gộp thành một dấu cách; mọi ô, Lessons và Vocabulary. Check: theater một view bỏ seek thừa khi Show, lưu tốc độ giọng an toàn hơn |
 | DATA-91 | `3ad1a70` | Dán vào ô nhỏ (từ, cách đọc/pinyin/romaji, nghĩa, pill, ô 🔍) chỉ lấy chữ trơn: bỏ màu, font, tab, xuống dòng, dấu cách thừa (ô nghĩa giữ mỗi nghĩa một dòng); ô câu/dịch vẫn giữ khoảng cách nhưng bỏ khoảng trống ở hai đầu; Notes giữ nguyên như dán |
 | DATA-92 | `ccafde3` | Dán vào mọi ô Notes (Lessons, trình sửa thẻ, popup từ, Vocabulary) giữ đậm/nghiêng/gạch chân/gạch ngang/danh sách như câu hỏi và câu trả lời, bỏ màu/font/cỡ; dán chữ không định dạng vẫn giữ dấu cách và Tab. Chỉ còn 3 kiểu dán: định dạng cơ bản, chữ trơn, nguyên văn (Import) |
+| DATA-93 | (this commit) | Bài đã xóa không sống lại qua sync: máy còn giữ bản cũ (lâu không mở, hoặc vừa học bài đó) thấy trên cloud bài đã xóa thì tự xóa bản của mình, không gửi ngược lên nữa; chỉ khôi phục backup hoặc import lại file mới đưa bài về |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
