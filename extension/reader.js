@@ -156,6 +156,7 @@ textarea[hidden], .sent-view[hidden]{display:none;}
 .tip-say path + path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
 .tip-r{font-size:16px;line-height:22px;color:var(--py);}
 .look :is(.lk-py, .lk-m){display:block;text-box:trim-both cap alphabetic;}
+.look .lk-m{text-wrap:balance;}
 .look .lk-py{letter-spacing:.02em;color:var(--py-on-ink);}
 .look .lk-py + .lk-m{margin-top:12px;}
 .tip-m{font-size:18px;line-height:26px;font-weight:700;color:var(--answer);overflow-wrap:anywhere;}
@@ -726,6 +727,14 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
         el.prepend(r);
       }
       el.classList.toggle("wait", !!wait);
+      el.style.width = "";
+      let lw = 0;
+      el.querySelectorAll(".lk-m, .lk-py").forEach(x => {
+        const rg = document.createRange();
+        rg.selectNodeContents(x);
+        [ ...rg.getClientRects() ].forEach(b => lw = Math.max(lw, b.width));
+      });
+      if (lw) el.style.width = Math.ceil(lw + 26) + "px";
       put();
     };
     wrap.appendChild(el);

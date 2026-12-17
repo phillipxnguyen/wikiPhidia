@@ -1408,7 +1408,7 @@ window.onYouTubeIframeAPIReady = function(){
   @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--tip-bg:#ffffff;--tip-ink:#1d2330;--tip-bd:#dfe4ec;--tip-muted:#5e6878;}}
   :root[data-theme="dark"], html.theater-on{--tip-bg:#ffffff;--tip-ink:#1d2330;--tip-bd:#dfe4ec;--tip-muted:#5e6878;}
   .hover-tooltip.lookup-tip{max-width:300px;padding:12px;border:1px solid var(--tip-bd);border-radius:14px;background:var(--tip-bg);color:var(--tip-ink);box-shadow:0 8px 24px rgba(10,20,40,.22);text-align:left;font-size:15px;line-height:20px;font-weight:600;white-space:normal;}
-  .hover-tooltip.lookup-tip .tip-m{margin-top:8px;text-box:trim-both cap alphabetic;}
+  .hover-tooltip.lookup-tip .tip-m{margin-top:8px;text-box:trim-both cap alphabetic;text-wrap:balance;}
   .hover-tooltip.lookup-tip .tip-m:first-child{margin-top:0;}
   .hover-tooltip.lookup-tip .tip-py + .tip-m{margin-top:12px;}
   .hover-tooltip.lookup-tip .tip-py{font-size:15px;line-height:20px;font-weight:600;letter-spacing:.02em;color:var(--py-ink);text-box:trim-both cap alphabetic;}
@@ -3603,6 +3603,7 @@ window.onYouTubeIframeAPIReady = function(){
   .heard-hp .tk-buoy::before{content:"";position:absolute;left:4px;bottom:2px;width:2px;height:30px;border-radius:1px;background:var(--tk-ink);}
   .heard-hp .tk-buoy::after{content:"";position:absolute;left:0;bottom:0;width:10px;height:6px;border-radius:4px;background:#6fd39a;transition:background .6s;}
   .heard-hp.full .tk-buoy::after{background:#63b0f2;}
+  .heard-hp.full .tk-water{bottom:-4px;height:calc(var(--lv, 0px) + 4px);animation:tkSlosh 2.4s ease-in-out infinite;}
   .heard-hp .tk-flag{position:absolute;left:6px;top:0;width:32px;height:24px;border-radius:1px;background:var(--flag) center / cover no-repeat;transform-origin:0 50%;animation:tkFlutter 1.3s ease-in-out infinite;will-change:transform;}
   .heard-hp.no-count .hp-n{visibility:hidden;}
   .heard-hp .hp-n{position:absolute;left:-20px;right:-20px;bottom:0;z-index:1;height:24px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px;line-height:24px;white-space:nowrap;transform:scale(.75);transform-origin:50% 100%;text-shadow:0 0 4px rgba(0, 0, 0, .6), 0 1px 3px rgba(0, 0, 0, .5);}
@@ -3617,6 +3618,7 @@ window.onYouTubeIframeAPIReady = function(){
   html.theater-on .heard-hp{background:rgba(0,0,0,.45);color:#f1f1f1;--tk-ink:rgba(241,241,241,.6);}
   .heard-hp.on-video{z-index:960;background:rgba(0,0,0,.55);box-shadow:none;}
   @keyframes tkWave{to{transform:translateX(22px);}}
+  @keyframes tkSlosh{0%, 100%{transform:skewY(-5deg);}50%{transform:skewY(5deg);}}
   @keyframes tkBob{0%, 100%{transform:rotate(-6deg) translateY(0);}50%{transform:rotate(6deg) translateY(-1px);}}
   @keyframes tkFlutter{0%, 100%{transform:skewY(0) scaleX(1);}50%{transform:skewY(-8deg) scaleX(.9);}}
   @keyframes tkSplash{0%{transform:scaleY(1);}30%{transform:scaleY(1.18);}60%{transform:scaleY(.94);}100%{transform:scaleY(1);}}
@@ -6554,11 +6556,7 @@ document.getElementById("watchPop").addEventListener("click", e => {
       updateSelBar();
     }
     if (isTouch()) return;
-    if (selectedRowId !== id) {
-      selectedRowId = id;
-      document.querySelectorAll("#watchPop .w-row[data-id], #watchPop .w-capline[data-id]").forEach(el => el.classList.toggle("row-selected", Number(el.dataset.id) === id));
-      return updateSelBar();
-    }
+    if (row !== cap && !row.classList.contains("on")) return watchSeek(Number(row.dataset.i));
     holdPlayback();
     return openEditPopup(watch.lines.find(x => x.id === id));
   }
@@ -12399,7 +12397,8 @@ function heardPaint(pulse) {
   const lang = ctxLang(ctx);
   if (LANG_COUNTRY[lang] && shownFlags !== LANG_COUNTRY[lang]) showFlags([ lang ]);
   const bar = flags[0] || null;
-  const n = heardOf(ctx.st), t = heardGoal(ctx.st), f = t ? Math.min(1, n / t) : 1, flag = heardFlag(ctx);
+  const n = heardOf(ctx.st), t = heardGoal(ctx.st), flag = heardFlag(ctx);
+  const brim = n >= t || !!watch && !watch.prefs.cabin && watch.lines.length > 0 && watch.lines.every(x => x.ymark), lv = (brim ? 34 : Math.round((t ? Math.min(1, n / t) : 1) * 28)) + "px";
   document.querySelectorAll(".flag-set.tank-hide").forEach(x => x !== bar && x.classList.remove("tank-hide"));
   if (bar) {
     if (el.nextElementSibling !== bar) bar.before(el);
@@ -12421,13 +12420,13 @@ function heardPaint(pulse) {
     el.classList.add("hp-jump");
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("hp-jump")));
   }
-  if (el.style.getPropertyValue("--lv") !== Math.round(f * 28) + "px") el.style.setProperty("--lv", Math.round(f * 28) + "px");
+  if (el.style.getPropertyValue("--lv") !== lv) el.style.setProperty("--lv", lv);
   if (el.dataset.flag !== flag) {
     el.dataset.flag = flag;
     el.querySelector(".tk-flag").style.setProperty("--flag", flag);
   }
   heardNumber(el, n, t, same, isDoneState(ctx.st) ? DONE_GOODS : Math.min(DONE_GOODS, ctx.st.dueGood || 0));
-  setClass(el, "full", n >= t);
+  setClass(el, "full", brim);
   setClass(el, "no-count", !!watch && !watch.prefs.cabin);
   const title = n < t ? `Heard ${n} of ${t} times: New until then` : isDoneState(ctx.st) ? "Done: one more Good removes it" : `Good ${Math.min(DONE_GOODS, ctx.st.dueGood || 0)} of ${DONE_GOODS} in a row: then Done`;
   if (el.title !== title) el.title = title;
@@ -13617,6 +13616,7 @@ function showTooltip(cellEl, text) {
   const tip = getTooltipEl();
   delete tip.dataset.part;
   tip.classList.remove("lookup-tip");
+  tip.style.width = "";
   tip.textContent = text;
   tip.anchor = cellEl;
   const rect = cellEl.getBoundingClientRect();
@@ -13651,9 +13651,22 @@ function showMeaningTip(anchor, meaning, term) {
   showTooltip(anchor, meaning || reading);
   tip.classList.add("lookup-tip");
   tip.innerHTML = (reading ? `<div class="tip-py">${escapeHtml(reading)}</div>` : "") + (meaning ? (odLong(term || anchor.textContent) ? [ meaning ] : meaningLines(meaning)).map(m => `<div class="tip-m">${escapeHtml(m)}</div>`).join("") : "");
+  hugLines(tip, ".tip-m, .tip-py");
   const a = anchor.getBoundingClientRect(), t = tip.getBoundingClientRect();
   tip.style.left = Math.round(Math.max(4, a.left + a.width / 2 - t.width / 2) + window.scrollX) + "px";
   keepTipOnScreen(tip, a.top);
+}
+
+function hugLines(el, sel) {
+  el.style.width = "";
+  let w = 0;
+  el.querySelectorAll(sel).forEach(x => {
+    const r = document.createRange();
+    r.selectNodeContents(x);
+    [ ...r.getClientRects() ].forEach(b => w = Math.max(w, b.width));
+  });
+  const cs = getComputedStyle(el);
+  if (w) el.style.width = Math.ceil(w + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + parseFloat(cs.borderLeftWidth) + parseFloat(cs.borderRightWidth)) + "px";
 }
 
 function hideTooltip() {
@@ -15740,6 +15753,19 @@ function wireLens(row, get, set, onEnterEmpty) {
       const v = lensLines(t), l = get(), i = Number(pill.dataset.i);
       l.splice(i, 1, ...v);
       set(l);
+      row.querySelectorAll(".od-lp").forEach(x => {
+        const k = Number(x.dataset.i);
+        if (k >= i && k < i + v.length && !reducedMotion()) x.animate([ {
+          boxShadow: "0 0 0 0 color-mix(in srgb, var(--od-mean, var(--accent)) 45%, transparent)",
+          backgroundColor: "color-mix(in srgb, var(--od-mean, var(--accent)) 22%, var(--od-bg))"
+        }, {
+          boxShadow: "0 0 0 8px transparent",
+          backgroundColor: "var(--od-bg)"
+        } ], {
+          duration: 700,
+          easing: "ease-out"
+        });
+      });
       if (!l.length) setTimeout(() => row.isConnected && (!document.activeElement || document.activeElement === document.body) && typeHere(), 0);
     };
     const key = ev => {
@@ -15911,8 +15937,8 @@ function wordStems(key) {
   return out;
 }
 
-function ownDictFindWord(w, lang, stem) {
-  const key = stem || normalizeVocabText(w);
+function ownDictFindWord(w, lang) {
+  const key = normalizeVocabText(w);
   const world = worldOf(lang || ownDictFloat && ownDictFloat.ctx && ownDictFloat.ctx.lang || "");
   const fits = (it, l) => !world || !WORD_WORLDS[world] || worldFits(wordWorldOf(it.term, l ? l.studyLang : studyLang), world);
   const li = [ ...document.querySelectorAll("#editPopup #editNotes li") ].find(el => normalizeVocabText((el.querySelector("b") || el).textContent.split(/[:：]/)[0]) === key);
@@ -15939,10 +15965,6 @@ function ownDictFindWord(w, lang, stem) {
       term: it.term,
       meaning: it.meaning || ""
     };
-  }
-  if (!stem) for (const k of wordStems(key)) {
-    const f = ownDictFindWord(w, lang, k);
-    if (f) return f;
   }
   return null;
 }

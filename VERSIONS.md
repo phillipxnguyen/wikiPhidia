@@ -436,6 +436,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-320 | `35ab0db` | Phiên âm chỉ giãn những từ có phiên âm: câu tiếng Nhật toàn kana không còn bị tách từng từ khi bật あ; mép phụ đề dài mờ nhẹ 14px thay vì 24px |
 | THEATER-321 | `0ecd6fa` | Danh sách theater: notes cách bản dịch đúng bằng bản dịch cách câu (trước notes sát hơn 3–4px) |
 | THEATER-322 | `59789cb` | Danh sách theater (máy tính): bấm câu chưa chọn thì chọn, bấm lại câu đang chọn mới mở ô sửa; bấm chỗ khác bỏ chọn |
+| THEATER-323 | (this commit) | Danh sách theater (máy tính): bấm câu khác là phát câu đó, bấm câu đang phát mới mở sửa; bỏ viền chọn trắng |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -820,6 +821,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-60 | `ccb2184` | Ô ghi chú: Delete ở đầu một dòng nghĩa phụ (lùi dưới từ) đưa dòng đó ra thành dòng chữ thường ngay dưới list, như Delete ở đầu gạch đầu dòng; không còn nối lên dòng trên |
 | DICT-61 | `7280ce0` | Popup từ: ô gõ nghĩa và viên nghĩa đang sửa xuống dòng khi dài; Shift+Enter sang nghĩa tiếp theo, Enter lưu; bấm ra ngoài giữ cả nghĩa đang gõ dở |
 | DICT-62 | `66a8502` | Popup từ: chữ từ ở dòng đầu (dòng main) chỉ để xem, không gõ được; mọi ô gõ được (câu, bản dịch, Notes…) hiện con trỏ chữ I, mọi chỗ bấm được hiện bàn tay; Speaking: notes và nhân vật hiện bàn tay thay vì dấu hỏi |
+| DICT-63 | (this commit) | Popup từ chỉ khớp đúng chữ (funded không còn lấy nghĩa và ✓ của fund); bong bóng nghĩa chia dòng đều, rộng vừa dòng dài nhất (cả extension 1.6.95); pill nháy khi lưu bằng Enter |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
@@ -971,6 +973,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-32 | `86101d3` | Cờ (và bình nghe, giọng đọc, đọc chính tả) theo chữ trên thẻ khi chữ đó khác hệ chữ của cờ bài: câu tiếng Hàn trong task không còn hiện cờ Anh của bài mở trước |
 | BAR-33 | `ea1c245` | Nhận ngôn ngữ theo phần lớn chữ trong câu (영원한 (eternal) là Hàn, I love 김치 là Anh, kana làm chữ Hán thành Nhật); thẻ, bình nghe, giọng đọc dùng chung một hàm; dòng video giữ cờ giọng |
 | BAR-34 | `82652e7` | Số New/Due/Done chỉ lăn khi đổi ngay trước mắt (chấm, thêm, xoá); vào bài, quay lại, đổi mode, tải lại thì hiện ngay số thật, không đếm từ 0; bỏ bộ nhớ số cũ |
+| BAR-35 | (this commit) | Bể nghe đầy thì nước dâng sát miệng và sóng sánh qua lại, không tràn (mọi mode); YouTube chấm hết mọi câu thì bể đầy sóng sánh |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
