@@ -435,7 +435,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-319 | `e99194d` | Theater một view, mặt sau đọc TTS: Space, S, nút loa và bấm vào video đều dừng/phát cả giọng đọc lẫn hình cùng lúc (trước Space chỉ dừng video, giọng vẫn đọc) |
 | THEATER-320 | `35ab0db` | Phiên âm chỉ giãn những từ có phiên âm: câu tiếng Nhật toàn kana không còn bị tách từng từ khi bật あ; mép phụ đề dài mờ nhẹ 14px thay vì 24px |
 | THEATER-321 | `0ecd6fa` | Danh sách theater: notes cách bản dịch đúng bằng bản dịch cách câu (trước notes sát hơn 3–4px) |
-| THEATER-322 | (this commit) | Danh sách theater (máy tính): bấm câu chưa chọn thì chọn, bấm lại câu đang chọn mới mở ô sửa; bấm chỗ khác bỏ chọn |
+| THEATER-322 | `59789cb` | Danh sách theater (máy tính): bấm câu chưa chọn thì chọn, bấm lại câu đang chọn mới mở ô sửa; bấm chỗ khác bỏ chọn |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
