@@ -4281,65 +4281,12 @@ function watchCanOpen() {
   return appMode !== "vocab" && !!currentLessonId && (!isVirtualLesson() || !!taskRun && !!taskRun.theater) && watchLines().some(r => cardClip(r));
 }
 
-function liftNoteTranslation(r) {
-  if (!r || r.time == null || (r.a || "").trim() || !(r.notes || r.notesHtml || "").trim()) return false;
-  const lang = detectLang(r.q || "").split("-")[0];
-  const box = document.createElement("div");
-  box.innerHTML = r.notesHtml || escapeHtml(r.notes || "").replace(/\n/g, "<br>");
-  const flat = n => n.nodeType === 1 && /^(DIV|P)$/.test(n.tagName) && !n.querySelector("li, ul, ol, b, strong");
-  [ ...box.childNodes ].forEach(n => {
-    if (!flat(n)) return;
-    n.after(document.createElement("br"));
-    n.replaceWith(...n.childNodes);
-  });
-  [ ...box.childNodes ].forEach(n => {
-    if (n.nodeType !== 3 || !n.nodeValue.includes("\n")) return;
-    n.nodeValue.split("\n").forEach((t, k) => {
-      if (k) n.before(document.createElement("br"));
-      n.before(document.createTextNode(t));
-    });
-    n.remove();
-  });
-  const isTr = t => !!t && !/[:：]/.test(t) && /\p{L}/u.test(t) && detectLang(t).split("-")[0] !== lang;
-  const lines = [ [] ];
-  [ ...box.childNodes ].forEach(n => {
-    if (n.nodeName === "BR") lines.push([]), lines[lines.length - 1].br = n; else if (n.nodeType === 1 && /^(UL|OL|DIV|P|LI|H\d)$/.test(n.tagName)) lines.push([ n ], []); else lines[lines.length - 1].push(n);
-  });
-  const taken = [];
-  lines.forEach(nodes => {
-    if (!nodes.length || nodes.some(n => n.nodeType === 1 && !/^(SPAN|I|EM|U|MARK)$/.test(n.tagName))) return;
-    const t = nodes.map(n => n.textContent).join("").replace(/\s+/g, " ").trim();
-    if (!isTr(t)) return;
-    taken.push(t.replace(/^[\s,，、;；.。…-]+/, ""));
-    nodes.forEach(n => n.remove());
-    if (nodes.br) nodes.br.remove();
-  });
-  const tr = taken.filter(Boolean).join(" ");
-  if (!tr || !trFits(r.q, tr)) return false;
-  r.a = tr;
-  r.aHtml = textHtml(tr);
-  const left = plainTextOf(box.innerHTML, "\n").trim() ? box.innerHTML.replace(/^(\s|<br\s*\/?>)+/i, "").replace(/(\s|<br\s*\/?>)+$/i, "") : "";
-  r.notesHtml = left;
-  r.notes = left ? plainTextOf(left, "\n") : "";
-  return true;
-}
-
 function trFits(src, tr) {
   const size = t => {
     const s = String(t || "");
     return (s.match(/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/g) || []).length * .8 + (s.replace(/[\u3400-\u9fff\u3040-\u30ff\uac00-\ud7af]/g, " ").match(/[\p{L}\p{N}]+/gu) || []).length;
   }, a = size(src), b = size(tr);
   return !!b && (a < 4 || b >= a * .35 && b <= a * 3.5);
-}
-
-function watchTranslation(r) {
-  const t = watchNoteTr(r);
-  return t && trFits(r.q, t) ? t : "";
-}
-
-function watchNoteTr(r) {
-  const q = detectLang(r.q || "").split("-")[0];
-  return plainTextOf(r.notesHtml || escapeHtml(r.notes || "").replace(/\n/g, "<br>"), "\n").split("\n").map(x => x.trim()).filter(x => x && /^[\p{L}\p{N}"'“‘(]/u.test(x) && !/[:：]/.test(x) && detectLang(x).split("-")[0] !== q).join(" ").split(/(?<=[.!?。！？…])\s+/).filter((x, i, all) => x !== all[i - 1]).join(" ");
 }
 
 function htmlLines(html) {
@@ -4354,14 +4301,12 @@ function htmlLines(html) {
 }
 
 function watchNotesHtml(r) {
-  const q = detectLang(r.q || "").split("-")[0], note = watchTranslation(r), usedTr = !!note && lineTr(r) === note;
-  const isTr = x => usedTr && /^[\p{L}\p{N}"'“‘(]/u.test(x) && !/[:：]/.test(x) && detectLang(x).split("-")[0] !== q;
   const box = document.createElement("div");
   box.innerHTML = sanitizeHtml(r.notesHtml || escapeHtml(r.notes || "").replace(/\n/g, "<br>"), "br");
   const out = [];
   let loose = "";
   const flush = () => {
-    htmlLines(loose).filter(x => !isTr(x.t)).forEach(x => out.push(`<div>${x.h}</div>`));
+    htmlLines(loose).forEach(x => out.push(`<div>${x.h}</div>`));
     loose = "";
   };
   [ ...box.childNodes ].forEach(n => {
@@ -4371,7 +4316,7 @@ function watchNotesHtml(r) {
     } else if (n.nodeType === 1 && /^(DIV|P)$/.test(n.nodeName) && !n.querySelector("div, p, ul, ol, br")) {
       flush();
       const t = n.textContent.replace(/\s+/g, " ").trim();
-      if (t && !isTr(t)) out.push(`<div>${n.innerHTML}</div>`);
+      if (t) out.push(`<div>${n.innerHTML}</div>`);
     } else loose += n.nodeType === 1 ? /^(DIV|P)$/.test(n.nodeName) ? n.innerHTML + "<br>" : n.outerHTML : escapeHtml(n.nodeValue || "");
   });
   flush();
@@ -4472,15 +4417,20 @@ function trIn(text, tl) {
 function lineTr(r) {
   if (!r || r.time == null) return "";
   const own = hasAnswer(r) ? oneLine(plainTextOf(r.aHtml || escapeHtml(r.a || ""), "\n")).trim() : "";
-  return own && trIn(own, trTarget()) ? own : lineMt(r);
+  return own && trIn(own, trTarget()) && !inNotes(r, own) ? own : lineMt(r);
+}
+
+function inNotes(r, text) {
+  const t = oneLine(text).normalize("NFC");
+  return !!t && plainTextOf(r.notesHtml || escapeHtml(r.notes || ""), "\n").split("\n").some(x => oneLine(x).normalize("NFC") === t);
 }
 
 function lineMt(r) {
   if (!r || r.time == null) return "";
-  const tl = viTrLang(), src = oneLine(r.q || ""), note = watchTranslation(r);
-  if (!tl) return (note && trIn(note, trTarget()) ? note : "") || rowMt(r);
+  const tl = viTrLang(), src = oneLine(r.q || "");
+  if (!tl) return rowMt(r);
   if (viSame(tl, src)) return "";
-  return (note && detectLang(note).split("-")[0] === tl.split("-")[0] ? note : "") || viTrOf(tl, src);
+  return viTrOf(tl, src);
 }
 
 function lineTrWait(r) {
@@ -4536,7 +4486,7 @@ async function translateIntoAnswers() {
   } catch (e) {}
   for (let w = 0; w < 120 && todo.some(r => rowParts(r).some(t => mtPending.has(t))); w++) await new Promise(ok => setTimeout(ok, 250));
   keepRowMt(todo);
-  const got = todo.map(r => [ r, watchTranslation(r) || rowMt(r) ]).filter(([, t]) => t);
+  const got = todo.map(r => [ r, rowMt(r) ]).filter(([, t]) => t);
   answerFill = null;
   if (got.length) {
     pushUndo("Translated into answers");
@@ -4706,7 +4656,7 @@ function preloadTranslations() {
 function keepRowMt(lines) {
   let changed = false;
   lines.forEach(r => {
-    if (r.mt && r.mtq === oneLine(r.q || "") || watchTranslation(r)) return;
+    if (r.mt && r.mtq === oneLine(r.q || "")) return;
     const got = rowMt(r);
     if (got) {
       r.mt = got;
@@ -4718,7 +4668,7 @@ function keepRowMt(lines) {
 }
 
 async function mtFill(lines) {
-  const todo = lines.filter(r => !watchTranslation(r) && !(r.mt && r.mtq === oneLine(r.q || "")));
+  const todo = lines.filter(r => !(r.mt && r.mtq === oneLine(r.q || "")));
   keepRowMt(todo);
   const need = [ ...new Set(todo.filter(r => !rowMt(r)).flatMap(rowParts).filter(t => t && !machineTr(t) && !mtPending.has(t))) ];
   if (!need.length || !navigator.onLine) return;
@@ -11417,7 +11367,7 @@ function buildRowTr(r) {
   const wait = !!answerFill && answerFill.has(r.id) && !hasAnswer(r);
   const vi = r.time != null && !groupState && listVi(), viTr = vi ? listViTr(r) : "", viWait = vi && !viTr && lineTrWait(r);
   const otl = !vi && listTrOn && r.time != null && !groupState ? viTrLang() : "", oTr = otl ? listViTr(r) : "", oWait = !!otl && !oTr && lineTrWait(r);
-  const trLine = vi || otl ? (vi ? viTr : oTr) || (vi ? viWait : oWait) ? `<div class="cell shown row-tr" data-field="tr" data-id="${r.id}">${vi ? viTr ? escapeHtml(viTr) : '<span class="tr-wait">Translating<span class="tr-dots">…</span></span>' : oTr ? escapeHtml(oTr) : '<span class="tr-wait">Translating<span class="tr-dots">…</span></span>'}</div>` : "" : (listTrOn && r.time != null || wait) && !groupState && !hasAnswer(r) && !watchTranslation(r) ? `<div class="cell shown row-tr" data-field="tr" data-id="${r.id}">${wait && !listTr(r) ? '<span class="tr-wait">Translating<span class="tr-dots">…</span></span>' : escapeHtml(listTr(r))}</div>` : "";
+  const trLine = vi || otl ? (vi ? viTr : oTr) || (vi ? viWait : oWait) ? `<div class="cell shown row-tr" data-field="tr" data-id="${r.id}">${vi ? viTr ? escapeHtml(viTr) : '<span class="tr-wait">Translating<span class="tr-dots">…</span></span>' : oTr ? escapeHtml(oTr) : '<span class="tr-wait">Translating<span class="tr-dots">…</span></span>'}</div>` : "" : (listTrOn && r.time != null || wait) && !groupState && !hasAnswer(r) ? `<div class="cell shown row-tr" data-field="tr" data-id="${r.id}">${wait && !listTr(r) ? '<span class="tr-wait">Translating<span class="tr-dots">…</span></span>' : escapeHtml(listTr(r))}</div>` : "";
   const own = !r.aHidden && !r.qHidden ? cardNotesHtml(r) : "";
   const notes = own;
   const a = trLine || `<div class="cell ${r.aHidden ? "hidden" : "shown"}${r.time != null ? " row-tr" : ""}" data-field="a">${aCellContent(r)}</div>`;
@@ -20899,7 +20849,6 @@ function planImport(entries, forPreview) {
         r.notes = e.notes;
         r.notesHtml = escapeHtml(e.notes);
       }
-      if (!forPreview) liftNoteTranslation(r);
       newRows.push(r);
       isNew.add(r);
       index(r);
@@ -20920,7 +20869,6 @@ function planImport(entries, forPreview) {
       }
       if (e.notes && !notesOf(r).trim()) {
         filledExisting = fill(r, "notes", e.notes) || filledExisting;
-        liftNoteTranslation(r);
         filled.notes = true;
       }
     });
@@ -21539,7 +21487,6 @@ function normalizeCard(c) {
       wordGone: goneOf(c.wordGone)
     } : {})
   };
-  liftNoteTranslation(card);
   if (card.notesHtml && /[:：=＝]/.test(card.notes || card.notesHtml)) {
     const html = memoText(boldNotesMemo, card.notesHtml, () => {
       const box = document.createElement("div");
@@ -21639,14 +21586,6 @@ function joinNotesHtml(list) {
   return html.join("");
 }
 
-const PLAIN_LINE_RE = /^<div>([^<]*)<\/div>$/;
-
-function joinedTranslation(list) {
-  const html = list.map(x => (x || "").trim()).filter(Boolean);
-  if (html.length < 2 || !html.every(x => PLAIN_LINE_RE.test(x))) return null;
-  return "<div>" + joinSentences(html.map(x => x.match(PLAIN_LINE_RE)[1]).filter((x, i, all) => x !== all[i - 1])) + "</div>";
-}
-
 function mergedCard(group) {
   const vocab = {};
   group.forEach(c => Object.entries(c.vocab || {}).forEach(([ k, st ]) => {
@@ -21660,8 +21599,8 @@ function mergedCard(group) {
     a: joinSentences(group.map(c => c.a)),
     qHtml: joinSentences(group.map(c => c.qHtml || textHtml(c.q)), true),
     aHtml: joinSentences(group.map(c => c.aHtml || textHtml(c.a)), true),
-    notes: joinedTranslation(group.map(c => c.notesHtml)) ? plainTextOf(joinedTranslation(group.map(c => c.notesHtml)), "\n") : group.map(c => (c.notes || "").trim()).filter(Boolean).join("\n"),
-    notesHtml: joinedTranslation(group.map(c => c.notesHtml)) || joinNotesHtml(group.map(c => c.notesHtml || (c.notes ? escapeHtml(c.notes).replace(/\n/g, "<br>") : ""))),
+    notes: group.map(c => (c.notes || "").trim()).filter(Boolean).join("\n"),
+    notesHtml: joinNotesHtml(group.map(c => c.notesHtml || (c.notes ? escapeHtml(c.notes).replace(/\n/g, "<br>") : ""))),
     time: group[0].time,
     parts: group.flatMap(c => c.parts || [ {
       t: c.time,
@@ -21965,8 +21904,8 @@ function joinLessonLines(keep) {
       delete y.out;
       return y;
     });
-    const trs = group.map(c => watchTranslation(c) || rowMt(c));
-    if (!watchTranslation(m) && trs.every(Boolean)) {
+    const trs = group.map(c => rowMt(c));
+    if (trs.every(Boolean)) {
       m.mt = trs.join(" ");
       m.mtq = oneLine(m.q || "");
     }
@@ -31997,7 +31936,7 @@ function sentenceTrFor(item, text, el) {
   const card = item.card, same = t => oneLine(t || "").normalize("NFC") === oneLine(text).normalize("NFC");
   if (trOff(text)) return "";
   if (same(card.q)) {
-    const own = card.time != null ? lineTr(card) : [ oneLine(card.a || "").trim(), watchTranslation(card) ].find(t => t && trFits(text, t));
+    const own = card.time != null ? lineTr(card) : [ oneLine(card.a || "").trim() ].find(t => t && trFits(text, t));
     if (own) return own;
   }
   return machineTr(text) || machineTr(oneLine(text));
