@@ -691,6 +691,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-246 | `a5ca43f` | Luật học mới (Lessons và Vocabulary): New đến khi nghe đủ 20 lần (Good/Again không đổi gì); Due cần Good 3 lần liền để sang Done; Done về ôn chỉ 1 lần: Good thì tự xoá, Again thì về New nghe lại từ 0/20; bỏ ±10 trên 50 và 30 lần nghe khi ôn |
 | FLASH-247 | `45b41f7` | Bể nước cờ: nghe đủ thì thay số 20/20 bằng 3 chấm tròn trắng (mỗi Good liền tô một chấm, Done tô cả ba); theater YouTube không đếm lượt nghe |
 | FLASH-248 | `abb8dc1` | Thẻ New: Again +10 lần nghe cần, Good −10, tối thiểu 20 (mức Listening), không giới hạn trên; phải nghe đủ số cần mới sang Due; Again ở Done đưa về 20; Lessons, Vocabulary, theater |
+| FLASH-249 | (this commit) | Bể nước cờ: bỏ vạch dọc sáng trên thành bể, phao đổi từ cam sang trắng |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
