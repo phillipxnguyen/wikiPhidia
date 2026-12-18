@@ -11217,7 +11217,7 @@ function meaningBreak(li) {
   if (!sel.rangeCount) return false;
   const f = freshLine, box = li.closest("#editNotes, #qaNotes");
   if (f && f.li === li && box && Date.now() - f.at < 400) {
-    if (f.kind === "li" && !li.textContent.trim() && !li.querySelector("img, li")) {
+    if (f.kind === "li" && (!li.textContent.trim() || caretAtItemStart(box) === li) && !li.querySelector("img, li")) {
       freshLine = null;
       toggleVocabBullets(box, false);
       box.dispatchEvent(new Event("input", {
@@ -11232,22 +11232,26 @@ function meaningBreak(li) {
       return true;
     }
   }
-  if (f && f.kind === "li" && f.li === li && !li.textContent.trim() && !li.querySelector("img, li")) {
+  if (f && f.kind === "li" && f.li === li && (!li.textContent.trim() || caretAtItemStart(box) === li) && !li.querySelector("img, li, ul, ol")) {
     const prev = li.previousElementSibling;
     if (!prev || prev.nodeName !== "LI") return false;
+    const sub = stripTrailingBr(prev), kids = li.textContent.trim() ? [ ...li.childNodes ] : [];
     li.remove();
-    addMeaningLine(prev, stripTrailingBr(prev));
+    kids.forEach(n => prev.insertBefore(n, sub));
+    addMeaningLine(prev, kids[0] || sub);
     return true;
   }
   if (f && f.kind === "br" && f.li === li && f.br.isConnected) {
     const after = f.br.nextSibling;
     const empty = !after || after.nodeName === "BR" || after.nodeName === "UL" || after.nodeName === "OL";
-    if (empty) {
-      if (after && after.nodeName === "BR") after.remove();
+    if (empty || caretAtMeaningLine(box) === f.br) {
+      const line = [];
+      for (let n = after; !empty && n && !/^(BR|UL|OL)$/.test(n.nodeName); n = n.nextSibling) line.push(n);
+      if (empty && after && after.nodeName === "BR") after.remove();
       f.br.remove();
-      stripTrailingBr(li);
       const next = document.createElement("li");
-      next.appendChild(document.createElement("br"));
+      if (line.length) next.append(...line); else next.appendChild(document.createElement("br"));
+      stripTrailingBr(li);
       li.after(next);
       const at = document.createRange();
       at.setStart(next, 0);
