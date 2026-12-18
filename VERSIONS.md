@@ -938,6 +938,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-95 | `4a09b09` | Check all: 0 comment, 0 hàm/hằng chết, 0 px lẻ, lint sạch; gọn lại chỗ chọn bản dịch câu của Vocabulary (chỉ dùng câu trả lời của thẻ) |
 | DATA-96 | `4d25b58` | Nhập video YouTube, menu "With translation": phụ đề có sẵn và "Translate automatically →" theo thứ tự cờ (Chinese, Korean, Japanese, English, Vietnamese), bỏ ngôn ngữ trùng phụ đề |
 | DATA-97 | `df4f401` | Nhập YouTube (app và extension) và dán câu vào bài: bản dịch của câu video vào ô dịch, không còn vào Notes; dán câu mới không còn xóa bản dịch đã có của các câu video trong bài |
+| DATA-98 | (this commit) | Notes: dòng thường gõ dưới dòng "A: B" (Shift+Return) giữ là dòng riêng khi lưu, không còn bị nối vào nghĩa thành "A: B C" (trình sửa thẻ và ô ＋, Lessons và Vocabulary) |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
