@@ -1030,6 +1030,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-40 | `7bab499` | Task chuyển mode (Speaking ↔ thẻ từ) mà tiếng bị nuốt thì tự đọc lại sau 0.6/1.2/2.4 s nếu thẻ chưa phát tiếng |
 | TODAY-41 | `3e14e52` | Đọc lại thẻ Speaking trong task: không cắt ngang khi bong bóng đầu còn đang gõ, chỉ phát lại khi đã dừng hẳn hoặc vẫn im sau 2.4 s |
 | TODAY-42 | `c0a4eb2` | Bài video: thẻ từ (học bên Vocabulary) không còn bị đếm vào Lessons ở màn kết thúc, số đếm, thư mục bài và Today; hết cảnh "Daily limit reached" mà bấm Study N more vẫn không học được |
+| TODAY-43 | (this commit) | Today học trộn: thẻ tiếp theo không bao giờ là cùng từ/câu vừa học nếu còn thẻ khác (trước đây một từ nhiều thẻ như caveat hiện liền nhau) |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 

@@ -35279,7 +35279,7 @@ async function taskAdvance() {
     run.recent = (run.recent || []).concat([ keyOf(run.current) ]).slice(-RECENT_KEEP);
     run.queue = taskByLesson(run, run.queue, g => spreadSameSentence(shuffleReviewSlots(shuffleReviewSlots(g, p => p.tries === 0 && reviewed(p)), p => p.tries === 0 && p.k === "v" && !reviewed(p)), keyOf, run.recent));
   }
-  let next = run.mix && todaySum(routeTasks(todayTasks())).did >= dayGoal() ? -1 : run.queue.findIndex(taskShowable);
+  let next = run.mix && todaySum(routeTasks(todayTasks())).did >= dayGoal() ? -1 : taskNextIndex(run);
   run.current = next < 0 ? null : run.queue.splice(next, 1)[0];
   if (!run.current && taskRefillDue(run)) {
     run.opening = false;
@@ -35295,6 +35295,22 @@ async function taskAdvance() {
   renderTaskBar();
   paintTaskBadges();
   taskSoundCheck(run, run.current);
+}
+
+const SAME_WORD_GAP = 4;
+
+function taskNextIndex(run) {
+  const keyOf = taskKeyOf(taskMaps()), recent = run.recent || [], last = new Map;
+  recent.forEach((e, r) => [].concat(e || []).forEach(k => k && last.set(k, recent.length - r)));
+  const open = run.queue.map((p, i) => ({ i: i, ks: taskShowable(p) ? [].concat(keyOf(p) || []).filter(Boolean) : null })).filter(x => x.ks), left = new Map;
+  open.forEach(x => x.ks.forEach(k => left.set(k, (left.get(k) || 0) + 1)));
+  let best = -1, far = -Infinity;
+  for (const x of open) {
+    const room = x.ks.reduce((m, k) => last.has(k) ? Math.min(m, last.get(k) - Math.min(SAME_WORD_GAP, Math.max(1, Math.floor(open.length / left.get(k)) - 1))) : m, Infinity);
+    if (room > 0) return x.i;
+    if (room > far) best = x.i, far = room;
+  }
+  return best;
 }
 
 function taskSoundCheck(run, pick) {
