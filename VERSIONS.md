@@ -946,6 +946,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-98 | `369347c` | Notes: dòng thường gõ dưới dòng "A: B" (Shift+Return) giữ là dòng riêng khi lưu, không còn bị nối vào nghĩa thành "A: B C" (trình sửa thẻ và ô ＋, Lessons và Vocabulary) |
 | DATA-99 | `7b2a9c3` | Sửa tiếp DATA-98: gõ "A: B" rồi Shift+Return phía trên một dòng ghi chú có sẵn, dòng cũ cũng giữ riêng (trước bị nối liền "…B.C…" vào bullet) |
 | DATA-100 | `3840910` | Shift+Return giữa dòng của một bullet: lần nhấn thứ hai (nhanh → dòng thường, chậm → dòng nghĩa) giờ mang theo phần chữ phía sau, không còn chèn bullet rỗng |
+| DATA-101 | (this commit) | Bỏ hẳn tính năng 💣 tự hủy bài (cài đặt, ngòi trên thư mục, huy hiệu, chip Today, ưu tiên cứu bài) |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
