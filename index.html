@@ -15707,6 +15707,22 @@ function lensCommit(pop) {
   if (row && row.lensAdd) row.lensAdd();
 }
 
+function odDrop(pop, olds) {
+  const c = pop && pop.ctx;
+  if (!c) return;
+  const l = c.dropped || (c.dropped = []);
+  olds.forEach(t => l.some(x => foldMeaning(x) === foldMeaning(t)) || l.push(t));
+}
+
+function odDropPaint(card, after, parts) {
+  const pop = card.closest(".od-float"), c = pop && pop.ctx, was = card.querySelector(".od-old");
+  if (was) was.remove();
+  if (!after || !c || !c.dropped) return;
+  const f = foldMeaning, dict = [ ...card.querySelectorAll(".od-main, .od-term:not(.od-lp)") ].map(b => f(b.dataset.m || ""));
+  const l = c.dropped.filter(t => !parts.some(x => f(x) === f(t)) && !dict.includes(f(t)));
+  if (l.length) after.insertAdjacentHTML("afterend", `<div class="od-group od-old"><div class="od-terms">${l.map(t => `<span role="button" tabindex="0" class="od-term" data-m="${escapeAttr(t)}" title="Make this the meaning again">${escapeHtml(t)}</span>`).join("")}</div></div>`);
+}
+
 function lensFlash(row, from, count) {
   if (reducedMotion()) return;
   const c = "var(--od-mean, var(--accent))";
@@ -15742,6 +15758,7 @@ function wireLens(row, get, set, onEnterEmpty) {
     const l = ts.filter((t, i) => ts.findIndex(y => foldMeaning(y) === foldMeaning(t)) === i);
     typed.textContent = "";
     row.classList.remove("typing");
+    if (row.lensDrop) row.lensDrop(get());
     set(l);
     lensFlash(row, 0, l.length);
     return true;
@@ -16183,9 +16200,11 @@ function paintOwnDictFloat() {
     lensRow.classList.add("typing");
   }
   if (lensRow) lensRow.querySelector(".od-lens-in").addEventListener("input", e => pop.lensTyped = e.target.innerText);
+  if (lensRow) lensRow.lensDrop = olds => odDrop(pop, olds);
   const sync = () => {
     const parts = meaningLines(input.value), now = parts.join("\n");
     if (parts.length) card.classList.remove("od-need");
+    odDropPaint(card, lensRow, parts);
     card.querySelectorAll(".od-term:not(.od-lp)").forEach(b => b.classList.toggle("od-cur", parts.includes(b.dataset.m)));
     paintLensPills(lensRow, parts);
     alignPosLabels(card);
@@ -16420,6 +16439,7 @@ document.addEventListener("click", e => {
   if (chip && input) {
     if (chip.isContentEditable) return;
     if (chip.classList.contains("od-cur")) return editMeaningPill(chip, e);
+    odDrop(fl, meaningLines(input.value));
     input.value = chip.dataset.m;
     input.dataset.dirty = "1";
     input.dispatchEvent(new Event("input", {
