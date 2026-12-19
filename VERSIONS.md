@@ -704,6 +704,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-252 | `02847a1` | Sidebar: lưới thư mục bài thẳng mép trái/phải với Today và thẻ Vocabulary (bỏ 6px thụt mỗi bên), Lessons và Vocabulary, máy tính và phone |
 | FLASH-253 | `eaec584` | Vocabulary học xong: Daily limit chỉ đếm thẻ bị giới hạn ngày giữ lại (không đếm trứng 🥚, không đếm thẻ quá 3 lần/từ), Study N more luôn học được; ẩn lá cờ thừa |
 | FLASH-254 | `80cf640` | Bỏ luật trứng 20 câu: từ mới học được ngay, trứng 🥚 vẫn thu thập câu như cũ |
+| FLASH-255 | (this commit) | Bỏ thẻ học định nghĩa: định nghĩa từ điển chỉ còn để xem (popup, ô sửa, ☰ List), không bao giờ thành thẻ; thẻ ví dụ và Synonym/Antonym/Phrases giữ nguyên |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
