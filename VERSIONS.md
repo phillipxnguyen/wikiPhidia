@@ -991,6 +991,8 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-34 | `82652e7` | Số New/Due/Done chỉ lăn khi đổi ngay trước mắt (chấm, thêm, xoá); vào bài, quay lại, đổi mode, tải lại thì hiện ngay số thật, không đếm từ 0; bỏ bộ nhớ số cũ |
 | BAR-35 | `805887a` | Bể nghe đầy thì nước dâng sát miệng và sóng sánh qua lại, không tràn (mọi mode); YouTube chấm hết mọi câu thì bể đầy sóng sánh |
 | BAR-36 | `2f07dd8` | Bể đầy: thêm 3 ngôi sao vàng nháy lần lượt quanh miệng bể (vẫn sóng sánh, không tràn) |
+| BAR-37 | (this commit) | Bể nước: nghe đủ vẫn hiện số (dừng ở n/n, vd 10/10) cho tới khi rate Good sang ⏳; Again thì vẫn là số; dữ liệu cũ tính theo Good khi đã Due |
+| BAR-38 | (this commit) | Mặc định 🎧 Listening là 10 lần nghe (trước là 20); máy đang để 20 được chuyển sang 10 một lần |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
