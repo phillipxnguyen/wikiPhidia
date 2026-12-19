@@ -911,6 +911,7 @@ window.onYouTubeIframeAPIReady = function(){
   .lesson-tile-bar .later{background:var(--border-strong);}
   .lesson-tile-bar .done{background:var(--done-color);}
   .lesson-tile-bar .egg{background:#e8a33d;}
+  .lesson-item.tile .lesson-tile-bar{position:relative;z-index:2;}
   .sidebar-footer{display:flex;justify-content:space-between;align-items:center;gap:2px;padding:6px;border-radius:var(--radius);background:var(--accent-soft);}
   .sidebar-footer button{display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;height:40px;padding:0;border-radius:8px;font-size:20px;line-height:1;}
   .plus-mark{font-size:30px;font-weight:800;line-height:1;color:var(--accent);}
@@ -23874,7 +23875,13 @@ function lessonTileTip(name, c) {
 }
 
 function tileWaterLv(c) {
-  return c.total ? Math.round((c.fresh + c.due) / c.total * 100) : 0;
+  return c.total ? Math.round(c.done / c.total * 100) : 0;
+}
+
+function lessonTileBar(c) {
+  const later = Math.max(0, c.total - c.fresh - c.due - c.done);
+  const part = (cls, n) => n ? `<span class="${cls}" style="flex-grow:${n}"></span>` : "";
+  return `<span class="lesson-tile-bar">${part("new", c.fresh)}${part("due", c.due)}${part("later", later)}${part("done", c.done)}</span>`;
 }
 
 function tileWater(c) {
@@ -23919,7 +23926,8 @@ function updateLessonListItem(lesson) {
   if (item.dataset.tip !== tip) {
     item.dataset.tip = tip;
     item.setAttribute("aria-label", tip.replace("\n", ", "));
-    const w = item.querySelector(".tile-water"), lv = tileWaterLv(c);
+    const bar = item.querySelector(".lesson-tile-bar"), w = item.querySelector(".tile-water"), lv = tileWaterLv(c);
+    if (bar) bar.outerHTML = lessonTileBar(c);
     if (w) {
       w.style.setProperty("--lv", lv + "%");
       w.classList.toggle("dry", !lv);
@@ -24006,7 +24014,7 @@ function buildLessonList() {
     const name = l.name || "Untitled lesson";
     const c = lessonCountsFor(l);
     const tip = lessonTileTip(name, c);
-    return `<button class="lesson-item tile${active ? " active" : ""}" data-lesson-id="${escapeAttr(l.id)}" data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}>` + lessonThumbHtml(l) + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + tileWater(c) + "</button>";
+    return `<button class="lesson-item tile${active ? " active" : ""}" data-lesson-id="${escapeAttr(l.id)}" data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}>` + lessonThumbHtml(l) + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + lessonTileBar(c) + tileWater(c) + "</button>";
   };
   const fresh = items.filter(l => l.unseen && l.id !== currentLessonId).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   const recent = recentLessonIds().map(id => items.find(l => l.id === id)).filter(l => l && !fresh.includes(l));
