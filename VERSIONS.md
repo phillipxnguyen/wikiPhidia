@@ -836,7 +836,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-65 | `c8899f4` | Popup từ: nghĩa mới gõ lên đầu hàng pill; Enter biến nó thành pill (chưa lưu, sửa tiếp được), Enter khi ô trống hoặc Save mới lưu. |
 | DICT-66 | `b59412e` | Popup từ: nghĩa gõ mới thay hẳn nghĩa đang có (như bấm pill gợi ý), không cộng thêm. |
 | DICT-67 | `0e1d8d9` | Popup từ: nghĩa gợi ý về lúc ô nghĩa trống đang mở thì hiện ngay (con trỏ vẫn ở ô), không phải đợi gõ xong mới hiện. |
-| DICT-68 | (this commit) | Pill nghĩa nháy rõ hơn khi Enter/lưu (phồng lên, tô màu, vòng lan ra), cả pill vừa gõ. |
+| DICT-68 | `0dff716` | Pill nghĩa nháy rõ hơn khi Enter/lưu (phồng lên, tô màu, vòng lan ra), cả pill vừa gõ. |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
@@ -1002,7 +1002,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-37 | `2abeb95` | Bể nước: nghe đủ vẫn hiện số (dừng ở n/n, vd 10/10) cho tới khi rate Good sang ⏳; Again thì vẫn là số; dữ liệu cũ tính theo Good khi đã Due |
 | BAR-38 | `2abeb95` | Mặc định 🎧 Listening là 10 lần nghe (trước là 20); máy đang để 20 được chuyển sang 10 một lần |
 | BAR-39 | `5c3a42a` | Bể nước: số hay ba vòng (và số vòng đã tô) chốt lúc thẻ hiện ra, lần học sau mới đổi; bỏ dấu passed của BAR-37 |
-| BAR-40 | (this commit) | Bể nước đầy: ba ngôi sao to hơn, vàng đậm, phát sáng. |
+| BAR-40 | `0dff716` | Bể nước đầy: ba ngôi sao to hơn, vàng đậm, phát sáng. |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
