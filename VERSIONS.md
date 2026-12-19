@@ -1127,6 +1127,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-61 | `31c3716` | Chuyển bài nhanh hơn: ô tên bài và ô chữ tự giãn đo một lần sau khi dựng xong, chữ trên bìa không ảnh nhớ cỡ chữ đã tìm thay vì dò lại mỗi lần dựng sidebar |
 | LAYOUT-62 | `b130ab8` | Thư mục bài ở sidebar: thanh trạng thái (New/Due/later/Done) quay lại; nước đổi chiều: chưa học thì cạn, học hết thì đầy (cả hàng ngôn ngữ ở Vocabulary). |
 | LAYOUT-63 | `66aabbe` | Thanh trạng thái thư mục bài: bỏ khe trắng giữa các đoạn màu. |
+| LAYOUT-64 | (this commit) | Bỏ nước trong thư mục bài ở sidebar (Lessons và Vocabulary); chỉ còn thanh trạng thái. Thẻ ngôn ngữ ở Vocabulary vẫn có nước. |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
