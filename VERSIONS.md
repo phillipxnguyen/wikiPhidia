@@ -703,7 +703,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-251 | `14287b6` | Sidebar Vocabulary có lại thư mục bài: dưới thẻ Vocabulary (các ngôn ngữ English, 한국어…) là lưới thư mục các bài có từ, đếm và nước theo từ; bấm vào học riêng từ của bài đó, còn bấm ngôn ngữ thì học chung; khoảng cách sidebar đều 12px (Today → thẻ Vocabulary → thư mục, cả bên Lessons Today → thư mục, trước 18px) |
 | FLASH-252 | `02847a1` | Sidebar: lưới thư mục bài thẳng mép trái/phải với Today và thẻ Vocabulary (bỏ 6px thụt mỗi bên), Lessons và Vocabulary, máy tính và phone |
 | FLASH-253 | `eaec584` | Vocabulary học xong: Daily limit chỉ đếm thẻ bị giới hạn ngày giữ lại (không đếm trứng 🥚, không đếm thẻ quá 3 lần/từ), Study N more luôn học được; ẩn lá cờ thừa |
-| FLASH-254 | (this commit) | Bỏ luật trứng 20 câu: từ mới học được ngay, trứng 🥚 vẫn thu thập câu như cũ |
+| FLASH-254 | `80cf640` | Bỏ luật trứng 20 câu: từ mới học được ngay, trứng 🥚 vẫn thu thập câu như cũ |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
