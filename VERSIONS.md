@@ -833,7 +833,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-62 | `66a8502` | Popup từ: chữ từ ở dòng đầu (dòng main) chỉ để xem, không gõ được; mọi ô gõ được (câu, bản dịch, Notes…) hiện con trỏ chữ I, mọi chỗ bấm được hiện bàn tay; Speaking: notes và nhân vật hiện bàn tay thay vì dấu hỏi |
 | DICT-63 | `805887a` | Popup từ chỉ khớp đúng chữ (funded không còn lấy nghĩa và ✓ của fund); bong bóng nghĩa chia dòng đều, rộng vừa dòng dài nhất (cả extension 1.6.95); pill nháy khi lưu bằng Enter |
 | DICT-64 | `eaec584` | Chọn nghĩa trong popup từ: bấm pill luôn thay nghĩa cũ, không bao giờ cộng thêm nghĩa |
-| DICT-65 | (this commit) | Popup từ: nghĩa mới gõ lên đầu hàng pill; Enter biến nó thành pill (chưa lưu, sửa tiếp được), Enter khi ô trống hoặc Save mới lưu. |
+| DICT-65 | `c8899f4` | Popup từ: nghĩa mới gõ lên đầu hàng pill; Enter biến nó thành pill (chưa lưu, sửa tiếp được), Enter khi ô trống hoặc Save mới lưu. |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
