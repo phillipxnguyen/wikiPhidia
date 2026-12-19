@@ -1129,7 +1129,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-63 | `66aabbe` | Thanh trạng thái thư mục bài: bỏ khe trắng giữa các đoạn màu. |
 | LAYOUT-64 | `d017983` | Bỏ nước trong thư mục bài ở sidebar (Lessons và Vocabulary); chỉ còn thanh trạng thái. Thẻ ngôn ngữ ở Vocabulary vẫn có nước. |
 | LAYOUT-65 | `fdda7fa` | Thanh trạng thái thư mục bài: khe giữa các đoạn màu quay lại, mỏng 1 px. |
-| LAYOUT-66 | (this commit) | Rê chuột vào thư mục bài: số ⏳ đếm mọi thẻ đang học (đến hạn + chưa đến hạn), ba số cộng lại bằng tổng; thanh vẫn tách cam/xám. |
+| LAYOUT-66 | `5610f30` | Rê chuột vào thư mục bài: số ⏳ đếm mọi thẻ đang học (đến hạn + chưa đến hạn), ba số cộng lại bằng tổng; thanh vẫn tách cam/xám. |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
