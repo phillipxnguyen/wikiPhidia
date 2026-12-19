@@ -950,6 +950,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-100 | `3840910` | Shift+Return giữa dòng của một bullet: lần nhấn thứ hai (nhanh → dòng thường, chậm → dòng nghĩa) giờ mang theo phần chữ phía sau, không còn chèn bullet rỗng |
 | DATA-101 | `ecb72e6` | Bỏ hẳn tính năng 💣 tự hủy bài (cài đặt, ngòi trên thư mục, huy hiệu, chip Today, ưu tiên cứu bài) |
 | DATA-102 | `73474ef` | Bài từ YouTube: chọn 简/繁 thì luôn chuyển chữ, kể cả khi phụ đề chỉ ghi "tiếng Trung" mà thật ra là phồn thể |
+| DATA-103 | (this commit) | Hộp YouTube: bấm đúp 简/繁 = chuyển chữ rồi tạo bài không nghĩa (như Subtitles only), giống bấm đúp ở trang Add |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
