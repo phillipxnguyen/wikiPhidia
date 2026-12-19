@@ -949,7 +949,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-99 | `7b2a9c3` | Sửa tiếp DATA-98: gõ "A: B" rồi Shift+Return phía trên một dòng ghi chú có sẵn, dòng cũ cũng giữ riêng (trước bị nối liền "…B.C…" vào bullet) |
 | DATA-100 | `3840910` | Shift+Return giữa dòng của một bullet: lần nhấn thứ hai (nhanh → dòng thường, chậm → dòng nghĩa) giờ mang theo phần chữ phía sau, không còn chèn bullet rỗng |
 | DATA-101 | `ecb72e6` | Bỏ hẳn tính năng 💣 tự hủy bài (cài đặt, ngòi trên thư mục, huy hiệu, chip Today, ưu tiên cứu bài) |
-| DATA-102 | (this commit) | Bài từ YouTube: chọn 简/繁 thì luôn chuyển chữ, kể cả khi phụ đề chỉ ghi "tiếng Trung" mà thật ra là phồn thể |
+| DATA-102 | `73474ef` | Bài từ YouTube: chọn 简/繁 thì luôn chuyển chữ, kể cả khi phụ đề chỉ ghi "tiếng Trung" mà thật ra là phồn thể |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
