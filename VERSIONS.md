@@ -440,6 +440,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-324 | `6963e87` | Huy hiệu giọng ở góc cờ bài YouTube bỏ icon loa 🔊: chỉ còn lá cờ nhỏ của giọng (cờ của bài khi giọng giống phụ đề), cách chọn giọng giữ nguyên |
 | THEATER-325 | `695766d` | Bỏ hẳn huy hiệu giọng ở góc cờ bài YouTube (tự thêm hôm 14/12, không được yêu cầu): cờ bài như trước; giọng vẫn tự nhận khi nhập qua extension |
 | THEATER-326 | `eaec584` | Xoá câu đang chọn ở YouTube sang câu kế tiếp trong video (trước nhảy về câu 1); chuyển Interpreter ↔ YouTube tự phát lại câu |
+| THEATER-327 | (this commit) | Xem hết mọi dòng ở YouTube: bong bóng 📖 (như 🥚) sang Vocabulary học từ của bài; học xong thành 🎬 về Lessons, mở bài tiếp theo trong theater; sửa luôn bong bóng 🥚 trên điện thoại (chạm mở Nest rồi tự đóng; bị video của trang bài che) |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
