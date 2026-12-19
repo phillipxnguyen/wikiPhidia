@@ -839,6 +839,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-68 | `0dff716` | Pill nghĩa nháy rõ hơn khi Enter/lưu (phồng lên, tô màu, vòng lan ra), cả pill vừa gõ. |
 | DICT-69 | `2363282` | Popup từ: nghĩa bị thay (gõ mới hoặc bấm gợi ý) không mất mà xuống một dòng riêng bên dưới để bấm lại; trùng thì bỏ. |
 | DICT-70 | `37e8576` | Hiệu ứng nháy pill nhẹ lại (phồng ít, màu nhạt, vòng mảnh). |
+| DICT-71 | (this commit) | Popup từ: nghĩa tự động về lúc đang gõ hiện ngay khi Enter; chữ đã gõ không hiện lại trong ô và không đẩy pill thụt xuống. |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
