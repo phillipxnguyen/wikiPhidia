@@ -15715,12 +15715,27 @@ function odDrop(pop, olds) {
 }
 
 function odDropPaint(card, after, parts) {
-  const pop = card.closest(".od-float"), c = pop && pop.ctx, was = card.querySelector(".od-old");
-  if (was) was.remove();
-  if (!after || !c || !c.dropped) return;
+  const pop = card.closest(".od-float"), c = pop && pop.ctx;
+  if (!after) return;
+  let row = card.querySelector(".od-free");
+  if (!row) {
+    row = document.createElement("div");
+    row.className = "od-group od-free";
+    row.innerHTML = '<div class="od-terms"></div>';
+    after.after(row);
+    const box = row.firstChild;
+    card.querySelectorAll(".od-group:not(.od-lensrow):not(.od-free)").forEach(g => {
+      const t = g.querySelector(":scope > .od-terms");
+      if (g.querySelector(":scope > .od-pos") || !t) return;
+      box.append(...t.children);
+      g.remove();
+    });
+  }
+  row.querySelectorAll(".od-old-t").forEach(x => x.remove());
   const f = foldMeaning, dict = [ ...card.querySelectorAll(".od-main, .od-term:not(.od-lp)") ].map(b => f(b.dataset.m || ""));
-  const l = c.dropped.filter(t => !parts.some(x => f(x) === f(t)) && !dict.includes(f(t)));
-  if (l.length) after.insertAdjacentHTML("afterend", `<div class="od-group od-old"><div class="od-terms">${l.map(t => `<span role="button" tabindex="0" class="od-term" data-m="${escapeAttr(t)}" title="Make this the meaning again">${escapeHtml(t)}</span>`).join("")}</div></div>`);
+  const l = c && c.dropped ? c.dropped.filter(t => !parts.some(x => f(x) === f(t)) && !dict.includes(f(t))) : [];
+  row.firstChild.insertAdjacentHTML("beforeend", l.map(t => `<span role="button" tabindex="0" class="od-term od-old-t" data-m="${escapeAttr(t)}" title="Make this the meaning again">${escapeHtml(t)}</span>`).join(""));
+  row.hidden = !row.firstChild.children.length;
 }
 
 function lensFlash(row, from, count) {
