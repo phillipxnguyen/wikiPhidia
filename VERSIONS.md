@@ -442,6 +442,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-326 | `eaec584` | Xoá câu đang chọn ở YouTube sang câu kế tiếp trong video (trước nhảy về câu 1); chuyển Interpreter ↔ YouTube tự phát lại câu |
 | THEATER-327 | `4afdf7e` | Xem hết mọi dòng ở YouTube: bong bóng 📖 (như 🥚) sang Vocabulary học từ của bài; học xong thành 🎬 về Lessons, mở bài tiếp theo trong theater; sửa luôn bong bóng 🥚 trên điện thoại (chạm mở Nest rồi tự đóng; bị video của trang bài che) |
 | THEATER-328 | `3ed8b75` | Bong bóng 📖 hiện cả khi các dòng đã được đánh dấu hết từ trước (mở theater ở YouTube là hiện), không chỉ lúc đánh dấu dòng cuối |
+| THEATER-329 | (this commit) | Phụ đề trên video (máy tính): không còn cuộn hay tràn; dài quá thì cả khung thu nhỏ vừa chỗ, khung đã kéo xuống thấp thì được đẩy lên trước |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 

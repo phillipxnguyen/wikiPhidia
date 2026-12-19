@@ -2793,6 +2793,7 @@ window.onYouTubeIframeAPIReady = function(){
   .w-cap .w-capline{gap:8px;max-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
   .w-cap .w-capline:has(> .w-tr){display:flex;flex-direction:column;overflow:hidden;}
   .w-cap .w-capline:has(> .w-tr) > *{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;}
+  .w-cap .w-capline.cap-measure, .w-cap .w-capline.cap-measure > *{height:auto;max-height:none;overflow:visible;flex:none;}
   .w-cap .w-capline{padding:10px 16px 12px;border-radius:12px;background:rgba(0,0,0,.72);}
   .w-cap .w-capline, .w-cap .w-capline .w-text, .w-cap .w-capline > .w-tr{color:#ffffff;}
   .w-cap .w-capline{text-shadow:0 2px 6px rgba(0,0,0,.8);}
@@ -6287,7 +6288,7 @@ function watchCapRange(stage, cap) {
   return [ 72, Math.max(72, ctl.offsetTop - 16 - h) ];
 }
 
-window.addEventListener("resize", () => watch && placeWatchCap());
+window.addEventListener("resize", () => watch && (placeWatchCap(), capSettle()));
 
 function watchEdgeAt(e) {
   const line = watch && document.querySelector("#watchPop .w-cap .w-capline:not([hidden])");
@@ -6346,6 +6347,7 @@ function watchCapSave(cap) {
   const h = cap.parentElement.clientHeight;
   watch.prefs.capY = h ? Math.round(cap.offsetTop / h * 1000) / 1000 : null;
   saveWatchPrefs();
+  capSettle();
 }
 
 function capTouchDrag(root, find) {
@@ -6440,6 +6442,24 @@ capTouchDrag(document.getElementById("watchPop"), target => {
   };
 });
 
+function capFit(line) {
+  const cap = line && line.closest(".w-cap");
+  if (!cap || line.hidden) return;
+  line.style.zoom = "";
+  if (watchPhone()) return;
+  line.classList.add("cap-measure");
+  const h = Math.max(line.offsetHeight, line.scrollHeight);
+  line.classList.remove("cap-measure");
+  const top = cap.style.top, bottom = cap.style.bottom;
+  cap.style.top = cap.style.bottom = "";
+  const room = cap.clientHeight, end = cap.getBoundingClientRect().bottom;
+  cap.style.top = top;
+  cap.style.bottom = bottom;
+  if (h > room && room > 0) line.style.zoom = String(Math.floor(room / h * 100) / 100);
+  const over = Math.round(line.getBoundingClientRect().bottom - end);
+  if (top && over > 0) cap.style.top = Math.max(0, parseInt(top, 10) - over) + "px";
+}
+
 function capFade(line) {
   if (!line) return;
   [ line, ...line.children ].forEach(el => {
@@ -6455,7 +6475,13 @@ document.addEventListener("scroll", e => {
   if (line) capFade(line);
 }, true);
 
-new ResizeObserver(() => capFade(document.querySelector("#watchPop .w-capline"))).observe(document.getElementById("watchPop"));
+function capSettle() {
+  const line = document.querySelector("#watchPop .w-capline");
+  capFit(line);
+  capFade(line);
+}
+
+new ResizeObserver(capSettle).observe(document.getElementById("watchPop"));
 
 function paintWatchLine(scroll) {
   const box = document.getElementById("watchPop"), r = watch.lines[watch.at];
@@ -6489,7 +6515,7 @@ function paintWatchLine(scroll) {
     top: Math.round(on.offsetTop),
     behavior: reducedMotion() ? "auto" : "smooth"
   });
-  requestAnimationFrame(() => capFade(document.querySelector("#watchPop .w-capline")));
+  requestAnimationFrame(capSettle);
 }
 
 function fmtTime(t) {
