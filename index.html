@@ -5762,7 +5762,20 @@ function watchOneLine() {
 
 window.addEventListener("resize", () => watch && watchOneLine());
 
+function vocabNudgeWatch() {
+  const all = !!watch && !watch.prefs.cabin && watch.lines.length > 0 && watch.lines.every(x => x.ymark);
+  if (!all) {
+    if (watch) watch.nudged = false;
+    return;
+  }
+  if (watch.nudged) return;
+  watch.nudged = true;
+  const v = readLocal(VOCAB_NUDGE_KEY), id = watch.lines[0].srcLessonId || currentLessonId;
+  if (!v || v.id !== id) vocabNudgeSet(id); else vocabNudgePaint();
+}
+
 function paintWatchList() {
+  vocabNudgeWatch();
   const box = document.getElementById("watchPop"), lb = box.querySelector(".w-listbox"), idx = new Map(watch.lines.map((r, i) => [ r.id, i ]));
   if (!watch.rowHtml) watch.rowHtml = new Map;
   const graded = watch.graded || new Set, ids = watch.queue.filter(id => idx.has(id)).concat([ ...graded ].filter(id => idx.has(id) && !watch.queue.includes(id))).sort((a, b) => watch.lines[idx.get(a)].time - watch.lines[idx.get(b)].time), cur = watch.lines[watch.at];
@@ -5967,7 +5980,7 @@ function pillMark(id, isAgain, anim) {
   if (line && line.ymark !== (isAgain ? "again" : "good")) {
     line.ymark = isAgain ? "again" : "good";
     scheduleAutoSave();
-    if (!watch.prefs.cabin && watch.lines.every(x => x.ymark)) vocabNudgeSet(line.srcLessonId || currentLessonId);
+    vocabNudgeWatch();
   }
   const row = document.querySelector(`#watchPop .w-row[data-id="${id}"]`), t = row && row.querySelector(".w-t");
   if (!row || !t) return;
