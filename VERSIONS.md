@@ -445,7 +445,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-329 | `e2e59ac` | Phụ đề trên video (máy tính): không còn cuộn hay tràn; dài quá thì cả khung thu nhỏ vừa chỗ, khung đã kéo xuống thấp thì được đẩy lên trước |
 | THEATER-330 | `7652bba` | Theater hết thẻ (⏳/🎉): video luôn dừng, bấm phát cũng không chạy. |
 | THEATER-331 | `bba0609` | Bong bóng 📖: bấm vào là vào học thẻ Vocabulary luôn, không dừng ở danh sách. |
-| THEATER-332 | (this commit) | Bong bóng 📖 chỉ cho bài đang mở: sang bài khác ở Lessons thì mất; theater trộn nhiều bài không hiện. |
+| THEATER-332 | `6fa1a74` | Bong bóng 📖 chỉ cho bài đang mở: sang bài khác ở Lessons thì mất; theater trộn nhiều bài không hiện. |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
