@@ -951,7 +951,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-101 | `ecb72e6` | Bỏ hẳn tính năng 💣 tự hủy bài (cài đặt, ngòi trên thư mục, huy hiệu, chip Today, ưu tiên cứu bài) |
 | DATA-102 | `73474ef` | Bài từ YouTube: chọn 简/繁 thì luôn chuyển chữ, kể cả khi phụ đề chỉ ghi "tiếng Trung" mà thật ra là phồn thể |
 | DATA-103 | `0284089` | Hộp YouTube: bấm đúp 简/繁 = chuyển chữ rồi tạo bài không nghĩa (như Subtitles only), giống bấm đúp ở trang Add |
-| DATA-104 | (this commit) | Hộp YouTube: với phụ đề tiếng Trung, cặp 简|繁 thay chỗ nút Subtitles only (bấm đúp = tạo bài không nghĩa), không còn ở cạnh danh sách phụ đề |
+| DATA-104 | `5a9e437` | Hộp YouTube: với phụ đề tiếng Trung, cặp 简|繁 thay chỗ nút Subtitles only (bấm đúp = tạo bài không nghĩa), không còn ở cạnh danh sách phụ đề |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
