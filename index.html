@@ -2084,6 +2084,7 @@ window.onYouTubeIframeAPIReady = function(){
   html.touch .od-term.od-lp > .od-lp-x{display:block;}
   .od-lens-in{flex:1 0 100%;min-width:0;max-width:100%;min-height:32px;box-sizing:border-box;padding:3px 0;border:0;outline:none;background:none;color:var(--od-mean, var(--text));font-size:18px;line-height:26px;overflow-wrap:anywhere;cursor:text;}
   .od-lensrow:not(.typing):has(.od-lp) .od-lens-in{display:none;}
+  .od-lensrow.swap .od-lp-list{display:none;}
   .od-lensrow .od-pos.od-lens{cursor:pointer;}
   .od-lens-in:empty::before{content:attr(data-placeholder);color:var(--placeholder);font-family:"Doto", system-ui, sans-serif;font-weight:800;}
   .od-float .od-mean-in.od-src{display:none;}
@@ -15722,7 +15723,7 @@ function odDrop(pop, olds) {
   olds.forEach(t => l.some(x => foldMeaning(x) === foldMeaning(t)) || l.push(t));
 }
 
-function odDropPaint(card, after, parts) {
+function odDropPaint(card, after, parts, swap) {
   const pop = card.closest(".od-float"), c = pop && pop.ctx;
   if (!after) return;
   let row = card.querySelector(".od-free");
@@ -15741,7 +15742,7 @@ function odDropPaint(card, after, parts) {
   }
   row.querySelectorAll(".od-old-t").forEach(x => x.remove());
   const f = foldMeaning, dict = [ ...card.querySelectorAll(".od-main, .od-term:not(.od-lp)") ].map(b => f(b.dataset.m || ""));
-  const l = c && c.dropped ? c.dropped.filter(t => !parts.some(x => f(x) === f(t)) && !dict.includes(f(t))) : [];
+  const l = (swap ? parts : []).concat(c && c.dropped || []).filter((t, i, a) => (swap || !parts.some(x => f(x) === f(t))) && !dict.includes(f(t)) && a.findIndex(x => f(x) === f(t)) === i);
   row.firstChild.insertAdjacentHTML("beforeend", l.map(t => `<span role="button" tabindex="0" class="od-term od-old-t" data-m="${escapeAttr(t)}" title="Make this the meaning again">${escapeHtml(t)}</span>`).join(""));
   row.hidden = !row.firstChild.children.length;
 }
@@ -16231,8 +16232,10 @@ function paintOwnDictFloat() {
   const sync = () => {
     const parts = meaningLines(input.value), now = parts.join("\n");
     if (parts.length) card.classList.remove("od-need");
-    odDropPaint(card, lensRow, parts);
-    card.querySelectorAll(".od-term:not(.od-lp)").forEach(b => b.classList.toggle("od-cur", parts.includes(b.dataset.m)));
+    const swap = !!lensRow && lensRow.classList.contains("typing") && !!lensLines(lensRow.querySelector(".od-lens-in")).length;
+    if (lensRow) lensRow.classList.toggle("swap", swap);
+    odDropPaint(card, lensRow, parts, swap);
+    card.querySelectorAll(".od-term:not(.od-lp)").forEach(b => b.classList.toggle("od-cur", !swap && parts.includes(b.dataset.m)));
     paintLensPills(lensRow, parts);
     alignPosLabels(card);
     if (!save) return;
@@ -16241,6 +16244,7 @@ function paintOwnDictFloat() {
     card.querySelector(".od-done").hidden = false;
   };
   input.addEventListener("input", sync);
+  if (lensRow) lensRow.querySelector(".od-lens-in").addEventListener("input", sync);
   if (notes) notes.addEventListener("input", sync);
   sync();
   if (focused || lensFocused) {
