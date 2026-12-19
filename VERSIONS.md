@@ -987,6 +987,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-33 | `ea1c245` | Nhận ngôn ngữ theo phần lớn chữ trong câu (영원한 (eternal) là Hàn, I love 김치 là Anh, kana làm chữ Hán thành Nhật); thẻ, bình nghe, giọng đọc dùng chung một hàm; dòng video giữ cờ giọng |
 | BAR-34 | `82652e7` | Số New/Due/Done chỉ lăn khi đổi ngay trước mắt (chấm, thêm, xoá); vào bài, quay lại, đổi mode, tải lại thì hiện ngay số thật, không đếm từ 0; bỏ bộ nhớ số cũ |
 | BAR-35 | `805887a` | Bể nghe đầy thì nước dâng sát miệng và sóng sánh qua lại, không tràn (mọi mode); YouTube chấm hết mọi câu thì bể đầy sóng sánh |
+| BAR-36 | (this commit) | Bể đầy: thêm 3 ngôi sao vàng nháy lần lượt quanh miệng bể (vẫn sóng sánh, không tràn) |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
