@@ -15720,41 +15720,19 @@ function odDrop(pop, olds) {
 }
 
 function odSeen(root) {
-  return root ? new Set([ ...root.querySelectorAll(".od-term, .od-lp, .od-group, .od-ex") ].filter(e => e.getClientRects().length).map(e => e.className.split(" ")[0] + "\u0001" + (e.dataset.m || e.textContent))) : null;
+  return root ? new Set([ ...root.querySelectorAll(".od-term, .od-lp, .od-pos, .od-ex") ].filter(e => e.getClientRects().length).map(e => e.dataset.m || e.textContent)) : null;
 }
 
-function odAppear(root, seen, box) {
+function odAppear(root, seen) {
   if (!root || !seen || reducedMotion()) return;
-  const fresh = [ ...root.querySelectorAll(".od-term, .od-lp, .od-group, .od-ex") ].filter(e => e.getClientRects().length && !seen.has(e.className.split(" ")[0] + "\u0001" + (e.dataset.m || e.textContent)) && !(e.parentElement && e.parentElement.closest(".od-group, .od-ex") && fresh0(e)));
-  function fresh0(e) {
-    const g = e.parentElement.closest(".od-group, .od-ex");
-    return !seen.has(g.className.split(" ")[0] + "\u0001" + (g.dataset.m || g.textContent));
-  }
-  fresh.forEach(e => e.animate([ {
-    opacity: 0,
-    transform: "translateY(4px)"
+  [ ...root.querySelectorAll(".od-term, .od-lp, .od-pos, .od-ex") ].filter(e => e.getClientRects().length && !seen.has(e.dataset.m || e.textContent)).forEach(e => e.animate([ {
+    opacity: 0
   }, {
-    opacity: 1,
-    transform: "none"
+    opacity: 1
   } ], {
     duration: 300,
     easing: "ease-out"
   }));
-  if (!box) return;
-  const now = root.getBoundingClientRect();
-  if (Math.abs(now.height - box.height) < 2 && Math.abs(now.top - box.top) < 2) return;
-  root.animate([ {
-    height: Math.round(box.height) + "px",
-    transform: `translateY(${Math.round(box.top - now.top)}px)`,
-    overflow: "hidden"
-  }, {
-    height: Math.round(now.height) + "px",
-    transform: "none",
-    overflow: "hidden"
-  } ], {
-    duration: 250,
-    easing: "ease-out"
-  });
 }
 
 function odDropPaint(card, after, parts, swap) {
@@ -16219,7 +16197,7 @@ function paintOwnDictFloat() {
   pop.notedLine = noted ? noted.lineHtml : "";
   const entry = ownDictEntry(shown.lang, w);
   const wasSub = pop.querySelector(".od-sub[data-dirty]"), keepSub = wasSub && [ wasSub.querySelector(".od-sub-t").innerHTML, wasSub.querySelector(".od-sub-m").innerHTML ];
-  const seenAll = pop.painted ? odSeen(pop) : null, boxWas = pop.painted ? pop.getBoundingClientRect() : null;
+  const seenAll = pop.painted ? odSeen(pop) : null;
   pop.innerHTML = ownDictCardHtml(shown.lang, w, shown);
   const subBox = keepSub && pop.querySelector(".od-sub");
   if (subBox) {
@@ -16268,23 +16246,30 @@ function paintOwnDictFloat() {
   });
   if (lensRow) lensRow.lensDrop = olds => odDrop(pop, olds);
   const sync = () => {
-    const seen = card.dataset.live ? odSeen(pop) : null, boxNow = seen && pop.getBoundingClientRect();
+    const seen = card.dataset.live ? odSeen(pop) : null;
     const parts = meaningLines(input.value), now = parts.join("\n");
     if (parts.length) card.classList.remove("od-need");
-    const swap = !!lensRow && lensRow.classList.contains("typing") && !!lensLines(lensRow.querySelector(".od-lens-in")).length;
+    const swap = !!lensRow && lensRow.classList.contains("typing");
     if (lensRow) lensRow.classList.toggle("swap", swap);
     odDropPaint(card, lensRow, parts, swap);
     card.querySelectorAll(".od-term:not(.od-lp)").forEach(b => b.classList.toggle("od-cur", !swap && parts.includes(b.dataset.m)));
     paintLensPills(lensRow, parts);
     alignPosLabels(card);
-    odAppear(pop, seen, boxNow);
+    odAppear(pop, seen);
     if (!save) return;
     const changed = now !== (found ? found.meaning : "") || !!notes && notes.innerHTML !== oldNotes;
     save.hidden = !changed;
     card.querySelector(".od-done").hidden = false;
   };
   input.addEventListener("input", sync);
-  if (lensRow) lensRow.querySelector(".od-lens-in").addEventListener("input", sync);
+  if (lensRow) {
+    lensRow.querySelector(".od-lens-in").addEventListener("input", sync);
+    let open = lensRow.classList.contains("typing");
+    new MutationObserver(() => open !== lensRow.classList.contains("typing") && (open = !open, sync())).observe(lensRow, {
+      attributes: true,
+      attributeFilter: [ "class" ]
+    });
+  }
   if (notes) notes.addEventListener("input", sync);
   sync();
   if (focused || lensFocused) {
@@ -16307,7 +16292,7 @@ function paintOwnDictFloat() {
   top = Math.max(edge, Math.min(top, viewH() - edge - box.height));
   pop.style.left = Math.round(Math.max(8, Math.min(r.left, window.innerWidth - box.width - 8))) + "px";
   pop.style.top = Math.round(top) + "px";
-  odAppear(pop, seenAll, boxWas);
+  odAppear(pop, seenAll);
   pop.painted = true;
   card.dataset.live = "1";
 }
