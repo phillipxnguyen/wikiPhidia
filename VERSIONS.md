@@ -849,7 +849,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-76 | `6df8798` | Vòng nháy của pill về đúng màu ban đầu (màu nghĩa, như trước mọi lần sửa); viền pill vẫn đổi xanh lá. |
 | DICT-77 | `7ae8f2d` | Vòng nháy của pill cùng màu xanh lá với viền (cỡ vòng mảnh như bản đầu, 2 nhịp). |
 | DICT-78 | `202efa3` | Popup từ: hiệu ứng chỉ còn mờ dần, chỉ cho thứ mới xuất hiện (không trượt, không giãn popup, nghĩa chỉ di chuyển thì không hiệu ứng); mở ô gõ nghĩa là pill cũ xuống hàng gợi ý ngay, không còn dính dưới ô. |
-| DICT-79 | (this commit) | Vòng nháy của pill chỉ lan ra 1 nhịp. |
+| DICT-79 | `1f74d6e` | Vòng nháy của pill chỉ lan ra 1 nhịp. |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
