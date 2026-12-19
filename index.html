@@ -5354,7 +5354,8 @@ function watchDelete(r) {
   clearRowSelection();
   if (!reducedMotion() && watch.prefs.cabin) playCut(theaterCutLayer(), "cut", "");
   const top = undoStack[undoStack.length - 1], q = watch.queue || [];
-  const nextId = q.find(id => id !== r.id);
+  const at = watch.lines.indexOf(r), near = watch.lines[at + 1] || watch.lines[at - 1];
+  const nextId = watch.prefs.cabin ? q.find(id => id !== r.id) : near && near.id;
   if (current) watch.cutting = true;
   deleteRow(r.id);
   if (undoStack[undoStack.length - 1] !== top) undoStack[undoStack.length - 1].watchAt = r.id;
@@ -5592,7 +5593,7 @@ function viSwitchMode() {
     watchPrefChanged("cabin");
     placeTheater();
     stopAllSound();
-    watchSeek(Math.max(0, watch.at), false, true);
+    watchSeek(Math.max(0, watch.at));
   };
   if (!document.startViewTransition || reducedMotion()) return go();
   box.classList.add("w-morph");
@@ -6560,7 +6561,7 @@ document.getElementById("watchPop").addEventListener("click", e => {
     if (capl) capl.classList.remove("reveal");
     hideTooltip();
     watchPrefChanged("cabin");
-    return watchSeek(Math.max(0, watch.at), false, true);
+    return watchSeek(Math.max(0, watch.at));
   }
   if (k === "trpick" || k === "trans") return viTrMenu(b);
   if (k === "sub" && watchOneView()) return viSwitchMode();
@@ -6570,7 +6571,7 @@ document.getElementById("watchPop").addEventListener("click", e => {
   if (k === "loop") setSoundLoop(watch.prefs.loop);
   if (k === "cabin") {
     stopAllSound();
-    watchSeek(Math.max(0, watch.at), false, true);
+    watchSeek(Math.max(0, watch.at));
   }
 });
 
@@ -16363,8 +16364,7 @@ document.addEventListener("click", e => {
   if (chip && input) {
     if (chip.isContentEditable) return;
     if (chip.classList.contains("od-cur")) return editMeaningPill(chip, e);
-    const have = meaningLines(input.value);
-    input.value = fl.querySelector(".od-lensrow") ? have.concat(have.includes(chip.dataset.m) ? [] : [ chip.dataset.m ]).join("\n") : chip.dataset.m;
+    input.value = chip.dataset.m;
     input.dataset.dirty = "1";
     input.dispatchEvent(new Event("input", {
       bubbles: true
@@ -32875,10 +32875,11 @@ function renderVocab() {
   }
   if (!studying.length) {
     badges.innerHTML = "";
+    document.getElementById("vocabFlag").hidden = true;
     document.getElementById("vocabToolbar").classList.add("tb-done");
     const next = items.map(i => vocabStateOf(i)).filter(st => st.reps).map(st => st.due).sort((a, b) => a - b)[0];
-    const due = items.filter(i => vocabStateOf(i).due <= now);
-    const more = heldMore(due, limitVocab(due), vocabStateOf);
+    const due = items.filter(i => vocabStudyable(i) && vocabStateOf(i).due <= now);
+    const more = heldMore(capWordCards(due), limitVocab(due), vocabStateOf);
     const held = more.total;
     const text = finishText(held, studiedToday(vocabSource(), true), next, "card", items.map(vocabStateOf));
     if (!stage.querySelector(".session-complete")) stopVocabSound();

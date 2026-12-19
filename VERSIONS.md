@@ -439,6 +439,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-323 | `805887a` | Danh sách theater (máy tính): bấm câu khác là phát câu đó, bấm câu đang phát mới mở sửa; bỏ viền chọn trắng |
 | THEATER-324 | `6963e87` | Huy hiệu giọng ở góc cờ bài YouTube bỏ icon loa 🔊: chỉ còn lá cờ nhỏ của giọng (cờ của bài khi giọng giống phụ đề), cách chọn giọng giữ nguyên |
 | THEATER-325 | `695766d` | Bỏ hẳn huy hiệu giọng ở góc cờ bài YouTube (tự thêm hôm 14/12, không được yêu cầu): cờ bài như trước; giọng vẫn tự nhận khi nhập qua extension |
+| THEATER-326 | (this commit) | Xoá câu đang chọn ở YouTube sang câu kế tiếp trong video (trước nhảy về câu 1); chuyển Interpreter ↔ YouTube tự phát lại câu |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -701,6 +702,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-250 | `d223518` | Bể nước cờ: phao xanh lá khi nước xanh dương, xanh dương khi nước xanh lá; hiệu ứng +1 (nước bắn, giọt, +1) chỉ khi còn đếm lượt nghe (n/20), nghe đủ (3 vòng) thì không |
 | FLASH-251 | `14287b6` | Sidebar Vocabulary có lại thư mục bài: dưới thẻ Vocabulary (các ngôn ngữ English, 한국어…) là lưới thư mục các bài có từ, đếm và nước theo từ; bấm vào học riêng từ của bài đó, còn bấm ngôn ngữ thì học chung; khoảng cách sidebar đều 12px (Today → thẻ Vocabulary → thư mục, cả bên Lessons Today → thư mục, trước 18px) |
 | FLASH-252 | `02847a1` | Sidebar: lưới thư mục bài thẳng mép trái/phải với Today và thẻ Vocabulary (bỏ 6px thụt mỗi bên), Lessons và Vocabulary, máy tính và phone |
+| FLASH-253 | (this commit) | Vocabulary học xong: Daily limit chỉ đếm thẻ bị giới hạn ngày giữ lại (không đếm trứng 🥚, không đếm thẻ quá 3 lần/từ), Study N more luôn học được; ẩn lá cờ thừa |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -825,6 +827,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-61 | `7280ce0` | Popup từ: ô gõ nghĩa và viên nghĩa đang sửa xuống dòng khi dài; Shift+Enter sang nghĩa tiếp theo, Enter lưu; bấm ra ngoài giữ cả nghĩa đang gõ dở |
 | DICT-62 | `66a8502` | Popup từ: chữ từ ở dòng đầu (dòng main) chỉ để xem, không gõ được; mọi ô gõ được (câu, bản dịch, Notes…) hiện con trỏ chữ I, mọi chỗ bấm được hiện bàn tay; Speaking: notes và nhân vật hiện bàn tay thay vì dấu hỏi |
 | DICT-63 | `805887a` | Popup từ chỉ khớp đúng chữ (funded không còn lấy nghĩa và ✓ của fund); bong bóng nghĩa chia dòng đều, rộng vừa dòng dài nhất (cả extension 1.6.95); pill nháy khi lưu bằng Enter |
+| DICT-64 | (this commit) | Chọn nghĩa trong popup từ: bấm pill luôn thay nghĩa cũ, không bao giờ cộng thêm nghĩa |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
