@@ -7423,11 +7423,6 @@ function heardOf(st) {
 }
 
 function heardLegacy(src, st) {
-  heardOldDue(src, st);
-  if (typeof src.passed !== "number") st.passed = (st.dueGood || 0) > 0 || isDoneState(st) ? 1 : 0;
-}
-
-function heardOldDue(src, st) {
   if (typeof src.heard !== "number" && st.reps && st.lastGrade !== GRADE_AGAIN && (st.streak || 0) >= 5) st.heard = OLD_HEARD;
   if (typeof src.dueGood === "number") return;
   st.extra = 0;
@@ -7461,7 +7456,6 @@ function newSrsState() {
     heard: 0,
     extra: 0,
     dueGood: 0,
-    passed: 0,
     retire: 0
   };
 }
@@ -7526,10 +7520,9 @@ function scheduleReview(st, g, now) {
     st.streak = 0;
     st.lapses++;
     st.dueGood = 0;
-    if (wasDone) st.heard = st.extra = st.passed = 0; else if (!ready) st.extra = Math.max(0, st.extra || 0) + HEARD_STEP;
+    if (wasDone) st.heard = st.extra = 0; else if (!ready) st.extra = Math.max(0, st.extra || 0) + HEARD_STEP;
   } else {
     st.streak++;
-    if (ready) st.passed = 1;
     if (wasDone) st.retire = 1; else if (ready) st.dueGood = (st.dueGood || 0) + 1; else {
       const less = Math.max(0, (st.extra || 0) - HEARD_STEP);
       if (heardOf(st) < heardTarget() + less) st.extra = less;
@@ -12347,10 +12340,6 @@ function heardFlag(ctx) {
   return cc && FLAG_SVGS[cc] ? flagUrl(cc) : "none";
 }
 
-function heardPassed(st) {
-  return !!st && (!!st.passed || isDoneState(st));
-}
-
 function heardNumber(el, n, t, same, goods, rings) {
   const box = el.querySelector(".hp-n"), key = rings ? "g" + goods : n + "/" + t;
   if (box.dataset.key === key) return;
@@ -12404,7 +12393,13 @@ function heardPaint(pulse) {
   const lang = ctxLang(ctx);
   if (LANG_COUNTRY[lang] && shownFlags !== LANG_COUNTRY[lang]) showFlags([ lang ]);
   const bar = flags[0] || null;
-  const n = heardOf(ctx.st), t = heardGoal(ctx.st), flag = heardFlag(ctx);
+  const n = heardOf(ctx.st), flag = heardFlag(ctx);
+  if (el._st !== ctx.st) el._show = {
+    t: heardGoal(ctx.st),
+    rings: heardOf(ctx.st) >= heardGoal(ctx.st),
+    goods: isDoneState(ctx.st) ? DONE_GOODS : Math.min(DONE_GOODS, ctx.st.dueGood || 0)
+  };
+  const t = el._show.t, rings = el._show.rings, goods = el._show.goods;
   const brim = n >= t || !!watch && !watch.prefs.cabin && watch.lines.length > 0 && watch.lines.every(x => x.ymark), lv = (brim ? 34 : Math.round((t ? Math.min(1, n / t) : 1) * 28)) + "px";
   document.querySelectorAll(".flag-set.tank-hide").forEach(x => x !== bar && x.classList.remove("tank-hide"));
   if (bar) {
@@ -12432,10 +12427,10 @@ function heardPaint(pulse) {
     el.dataset.flag = flag;
     el.querySelector(".tk-flag").style.setProperty("--flag", flag);
   }
-  heardNumber(el, Math.min(n, t), t, same, isDoneState(ctx.st) ? DONE_GOODS : Math.min(DONE_GOODS, ctx.st.dueGood || 0), n >= t && heardPassed(ctx.st));
+  heardNumber(el, Math.min(n, t), t, same, goods, rings);
   setClass(el, "full", brim);
   setClass(el, "no-count", !!watch && !watch.prefs.cabin);
-  const title = n < t ? `Heard ${n} of ${t} times: New until then` : !heardPassed(ctx.st) ? `Heard ${t} of ${t} times: Good moves it to Due` : isDoneState(ctx.st) ? "Done: one more Good removes it" : `Good ${Math.min(DONE_GOODS, ctx.st.dueGood || 0)} of ${DONE_GOODS} in a row: then Done`;
+  const title = !rings ? `Heard ${Math.min(n, t)} of ${t} times: New until then` : goods >= DONE_GOODS ? "Done: one more Good removes it" : `Good ${goods} of ${DONE_GOODS} in a row: then Done`;
   if (el.title !== title) el.title = title;
   if (!bar) {
   const r = host.getBoundingClientRect(), w = el.offsetWidth;
