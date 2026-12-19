@@ -17114,6 +17114,29 @@ function qMirrorSync(el) {
   m.scrollTop = el.scrollTop;
 }
 
+function markEdgeOut() {
+  const sel = getSelection();
+  if (!sel.rangeCount || !sel.isCollapsed) return;
+  const n = sel.anchorNode, el = n && (n.nodeType === 1 ? n : n.parentElement), mk = el && el.closest && el.closest("mark.vocab-own, mark.vocab-hit");
+  if (!mk || !mk.isContentEditable) return;
+  const pre = document.createRange();
+  pre.setStart(mk, 0);
+  pre.setEnd(n, sel.anchorOffset);
+  const at = pre.toString().length, end = at === mk.textContent.length;
+  if (at && !end) return;
+  const t = document.createTextNode("\u2063");
+  end ? mk.after(t) : mk.before(t);
+  const r = document.createRange();
+  r.setStart(t, end ? 1 : 0);
+  sel.removeAllRanges();
+  sel.addRange(r);
+}
+
+[ "beforeinput", "compositionstart" ].forEach(t => document.addEventListener(t, e => {
+  if (t === "beforeinput" && !/^insert(Text|CompositionText|FromPaste|ReplacementText)$/.test(e.inputType)) return;
+  if (e.target && e.target.isContentEditable) markEdgeOut();
+}, true));
+
 [ "input", "focusin", "keyup", "scroll" ].forEach(t => document.addEventListener(t, e => {
   if (e.target && e.target.matches && e.target.matches(Q_BOXES)) requestAnimationFrame(() => qMirrorSync(e.target));
 }, true));
