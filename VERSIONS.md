@@ -846,7 +846,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-73 | `6e69fbf` | Popup từ: vừa gõ nghĩa mới là pill cũ xuống ngay hàng gợi ý bên dưới (xóa hết chữ thì về lại), không đợi Enter/Save. |
 | DICT-74 | `cf032d8` | Popup từ: gợi ý về muộn, pill xuống/lên hàng hiện dần và popup giãn mượt; hàng gợi ý không nhãn bắt đầu từ đầu dòng; nghĩa chính của từ điển về muộn vẫn hiện ở hàng gợi ý. |
 | DICT-75 | `7eb988c` | Hiệu ứng pill khi tạo/lưu: viền chuyển xanh lá rồi nhạt dần về, kèm vòng mảnh như bản đầu lan ra 2 nhịp; bỏ phồng và tô nền. |
-| DICT-76 | (this commit) | Vòng nháy của pill về đúng màu ban đầu (màu nghĩa, như trước mọi lần sửa); viền pill vẫn đổi xanh lá. |
+| DICT-76 | `6df8798` | Vòng nháy của pill về đúng màu ban đầu (màu nghĩa, như trước mọi lần sửa); viền pill vẫn đổi xanh lá. |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
