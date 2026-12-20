@@ -864,6 +864,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-85 | `18f1034` | Popup từ: thêm danh sách các câu khác trong bài có từ đó, bấm để nghe (theater nhảy video, Lessons phát đoạn, câu chữ thì đọc). |
 | DICT-86 | `8ca0abe` | Danh sách câu trong popup: cùng cỡ chữ, lề 12 px và khoảng cách như ô câu và các phần khác. |
 | DICT-87 | `1841823` | Danh sách câu trong popup: mỗi câu một ô giống hệt ô câu, cách nhau 10 px. |
+| DICT-88 | (this commit) | Danh sách câu trong popup: chung một ô như ô câu, các câu cách 10 px có đường kẻ mảnh. |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
