@@ -2062,6 +2062,7 @@ window.onYouTubeIframeAPIReady = function(){
   .od-py .od-rd{outline:none;}
   .od-py .od-rm{margin-left:12px;font-weight:500;color:var(--text-2);}
   :is(.od-ex, .ed-ctx-s, .od-more-s) .py-line{margin-bottom:2px;line-height:18px;}
+  .od-list .od-more-s .py-line{display:none;}
   .od-ex .od-ex-tr{display:block;margin-top:-2px;color:var(--tr-ink);font-size:16px;line-height:26px;}
   .od-float .od-ex p:has(.rd), .ed-card .ed-ctx > .ed-ctx-s:has(.rd){line-height:36px;text-box:trim-end cap alphabetic;}
   :is(.od-ex, .ed-ctx-s) .rd{white-space:nowrap;}
@@ -16222,6 +16223,7 @@ let ownDictFloat = null;
 
 function closeOwnDictFloat() {
   if (!ownDictFloat) return;
+  if (hoverTooltip && ownDictFloat.contains(hoverTooltip.anchor)) hideTooltip();
   ownDictFloat.remove();
   ownDictFloat = null;
   if (watch && watch.jaStale) {
@@ -16577,7 +16579,11 @@ document.addEventListener("click", e => {
   if (!fl) return;
   if (e.target.closest(".od-say")) return soundWaitOn(e.target.closest(".od-say")), ownDictSay(fl.dataset.w);
   if (e.target.closest(".od-done")) return void ownDictFloatDelete();
-  if (e.target.closest(".od-more-s")) return odMorePlay(e.target.closest(".od-more-s"));
+  if (e.target.closest(".od-more-s")) {
+    const s = e.target.closest(".od-more-s");
+    if (matchMedia("(hover: none)").matches) odMoreReading(s);
+    return odMorePlay(s);
+  }
   const chip = e.target.closest(".od-term:not(.od-lp)"), input = fl.querySelector(".od-mean-in");
   if (chip && e.target.closest(".od-t-x")) {
     odHide(fl, chip.dataset.m || "");
@@ -17174,6 +17180,25 @@ function ownDictSay(w) {
   if (playWordAudio(w, ownDictLang(w), null, () => ownDictTts(w))) return;
   ownDictTts(w);
 }
+
+function odMoreReading(el) {
+  const t = el.dataset.t || "";
+  if (t && (!hoverTooltip || hoverTooltip.anchor !== el || hoverTooltip.style.display !== "block")) showReading(el, t, null, "el:" + t);
+}
+
+document.addEventListener("mouseover", e => {
+  const el = e.target.closest && e.target.closest(".od-float .od-more-s");
+  if (el) odMoreReading(el);
+});
+
+document.addEventListener("scroll", e => {
+  if (e.target.classList && e.target.classList.contains("od-list") && hoverTooltip && e.target.contains(hoverTooltip.anchor)) hideTooltip();
+}, true);
+
+document.addEventListener("mouseout", e => {
+  const el = e.target.closest && e.target.closest(".od-float .od-more-s");
+  if (el && !matchMedia("(hover: none)").matches && !(e.relatedTarget && el.contains(e.relatedTarget)) && hoverTooltip && hoverTooltip.anchor === el) hideTooltip();
+});
 
 function odMorePlay(el) {
   const id = Number(el.dataset.id), r = el.dataset.id && !watch ? rows.find(x => x.id === id) : null;
