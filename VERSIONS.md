@@ -865,6 +865,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-86 | `8ca0abe` | Danh sách câu trong popup: cùng cỡ chữ, lề 12 px và khoảng cách như ô câu và các phần khác. |
 | DICT-87 | `1841823` | Danh sách câu trong popup: mỗi câu một ô giống hệt ô câu, cách nhau 10 px. |
 | DICT-88 | `a0df78e` | Danh sách câu trong popup: chung một ô như ô câu, các câu cách 10 px có đường kẻ mảnh. |
+| DICT-89 | (this commit) | Popup: câu gốc và các câu khác chung một khung, không gạch ngang, không sửa được, không dịch; bấm là nghe. |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
