@@ -2104,7 +2104,12 @@ window.onYouTubeIframeAPIReady = function(){
   .od-sub .od-sub-m{outline:none;}
   .od-sub .od-sub-m:empty::before{content:attr(data-placeholder);color:var(--placeholder);}
   .od-ex p{margin:0;font-size:18px;line-height:26px;color:var(--text);}
-  .od-ex mark{padding:0 2px;border-radius:4px;background:var(--word-mark);color:inherit;font-weight:700;}
+  .od-ex mark, .od-more mark{padding:0 2px;border-radius:4px;background:var(--word-mark);color:inherit;font-weight:700;}
+  .od-more{display:flex;flex-direction:column;gap:2px;max-height:240px;overflow-y:auto;}
+  .od-more-s{margin:0;padding:8px 12px;border-radius:12px;font-size:16px;line-height:24px;color:var(--text);cursor:pointer;}
+  .od-more-s .py-line{display:block;margin-bottom:2px;line-height:18px;}
+  .od-more-s.on{background:rgba(90,120,170,.14);}
+  @media (hover:hover){.od-more-s:hover{background:rgba(90,120,170,.1);}}
   @media (prefers-reduced-motion: reduce){.od-card, .od-add{animation:none;transition:none;}}
   @media (max-width:600px){.od-word b{font-size:24px;line-height:32px;}}
   .le-dict.on{margin-top:16px;height:var(--dict-h, 360px);}
@@ -16127,9 +16132,14 @@ function ownDictCardHtml(lang, w, ctx) {
   if (sub && !sub.m && !subMt && navigator.onLine) mtFetch([ sub.t ]).then(got => got && ownDictFloat && ownDictFloat.dataset.w === w && paintOwnDictFloat());
   const subHtml = sub ? `<div class="od-ex od-sub"><p>${sub.kind === "def" && sub.p ? `<span class="ed-sub-pos od-sub-p" contenteditable="false">${escapeHtml(sub.p)}</span>` : ""}<span class="od-sub-t" contenteditable="true" spellcheck="false" aria-label="${sub.kind === "def" ? "The definition" : "The example"}">${escapeHtml(sub.t)}</span><span class="od-ex-tr od-sub-m" contenteditable="true" spellcheck="false" data-placeholder="Translation" data-was="${escapeAttr(sub.m ? "" : subMt)}" aria-label="Its translation">${escapeHtml(sub.m || subMt)}</span></p></div>` : "";
   const exHtml = sub ? subHtml : one ? `<div class="od-ex" data-was="${escapeAttr(one)}" data-tr="${escapeAttr(oneTr)}"><p><span class="od-ex-s" contenteditable="true" spellcheck="false" aria-label="The sentence">${vocabSentenceHtml(one, w, row).replace(/<span class="py-line"/g, '<span class="py-line" contenteditable="false"')}</span><span class="od-ex-tr" contenteditable="true" spellcheck="false" data-placeholder="Translation" aria-label="Its translation">${escapeHtml(oneTr)}</span></p></div>` : "";
+  const mine = oneLine(one), more = sub ? [] : (watch ? watch.lines : rows).filter(r => r.uid !== EXTRA_UID && r !== row).map(r => ({
+    r: r,
+    t: oneLine(r.q || "")
+  })).filter(x => x.t && x.t !== mine && x.t.length <= 300 && findTermIn(x.t, w)).slice(0, 20);
+  const moreHtml = more.length ? `<div class="od-more">${more.map(x => `<p class="od-more-s" data-id="${x.r.id}" role="button" tabindex="0" title="Listen">${vocabSentenceHtml(x.t, w, x.r)}</p>`).join("")}</div>` : "";
   const say = `<button type="button" class="od-say" data-say="${escapeAttr(w)}" aria-label="Listen" title="Listen">${OD_SPEAK}</button>`;
   const top = odLong(w) ? `${act}<div class="od-word">${say}<b>${escapeHtml(w)}</b></div>` : `<div class="od-word${/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(w) ? " cjk" : ""}"><b>${escapeHtml(w)}</b></div><div class="od-right">${levelHtml(lang, w)}${say}${act}</div>`;
-  return `<article class="od-card${odLong(w) ? " od-long" : ""}" data-w="${escapeAttr(w)}"><header class="od-top">${top}</header>${py ? `<div class="od-py">${py}</div>` : ""}<div class="od-body">${chips}</div>${exHtml}</article>`;
+  return `<article class="od-card${odLong(w) ? " od-long" : ""}" data-w="${escapeAttr(w)}"><header class="od-top">${top}</header>${py ? `<div class="od-py">${py}</div>` : ""}<div class="od-body">${chips}</div>${exHtml}${moreHtml}</article>`;
 }
 
 function wordStems(key) {
@@ -16618,6 +16628,7 @@ document.addEventListener("click", e => {
   if (!fl) return;
   if (e.target.closest(".od-say")) return soundWaitOn(e.target.closest(".od-say")), ownDictSay(fl.dataset.w);
   if (e.target.closest(".od-done")) return void ownDictFloatDelete();
+  if (e.target.closest(".od-more-s")) return odMorePlay(e.target.closest(".od-more-s"));
   const chip = e.target.closest(".od-term:not(.od-lp)"), input = fl.querySelector(".od-mean-in");
   if (chip && e.target.closest(".od-t-x")) {
     odHide(fl, chip.dataset.m || "");
@@ -17213,6 +17224,16 @@ function ownDictSay(w) {
   soundHeard = true;
   if (playWordAudio(w, ownDictLang(w), null, () => ownDictTts(w))) return;
   ownDictTts(w);
+}
+
+function odMorePlay(el) {
+  const id = Number(el.dataset.id), src = watch ? watch.lines : rows, r = src.find(x => x.id === id);
+  if (!r) return;
+  el.parentElement.querySelectorAll(".od-more-s.on").forEach(x => x.classList.remove("on"));
+  el.classList.add("on");
+  if (watch) return watchSeek(src.indexOf(r));
+  if (r.time != null && ytHasVideo) return startLoop(r);
+  ownDictTts(oneLine(r.q || ""));
 }
 
 function ownDictTts(w) {

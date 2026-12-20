@@ -861,6 +861,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-82 | `f597ee5` | Popup từ: nghĩa cũ bị thay được giữ ở hàng dưới cả khi mở lại (lưu theo từ, 8 cái gần nhất). |
 | DICT-83 | `0a34d42` | Popup từ: gợi ý đã hiện ở hàng dưới được lưu cùng từ, mở lại hiện ngay không chờ tải. |
 | DICT-84 | `0980a70` | Popup từ: mọi pill gợi ý có ✕ để xóa hẳn (không hiện lại với từ đó). |
+| DICT-85 | (this commit) | Popup từ: thêm danh sách các câu khác trong bài có từ đó, bấm để nghe (theater nhảy video, Lessons phát đoạn, câu chữ thì đọc). |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
