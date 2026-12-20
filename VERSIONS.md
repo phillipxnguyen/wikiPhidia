@@ -1067,6 +1067,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-42 | `c0a4eb2` | Bài video: thẻ từ (học bên Vocabulary) không còn bị đếm vào Lessons ở màn kết thúc, số đếm, thư mục bài và Today; hết cảnh "Daily limit reached" mà bấm Study N more vẫn không học được |
 | TODAY-43 | `68e1bf4` | Today học trộn: thẻ tiếp theo không bao giờ là cùng từ/câu vừa học nếu còn thẻ khác (trước đây một từ nhiều thẻ như caveat hiện liền nhau) |
 | TODAY-44 | `5a0813e` | ⚙️ Cards a day: tên và các mức nằm một hàng, bỏ mức 150 (còn 30, 50, 100, 200). |
+| TODAY-45 | (this commit) | ⚙️ Cards a day: bỏ chữ, chỉ 🎯 và 5 mức 30 · 50 · 100 · 150 · 200 trên một hàng. |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
