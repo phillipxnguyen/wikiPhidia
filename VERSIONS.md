@@ -898,6 +898,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-106 | `954cb97` | Notes của từ: chỉ lấy dòng Notes làm câu khi thẻ chưa có câu; thẻ có câu thì Notes giữ nguyên |
 | DICT-107 | `ec1b318` | Popup từ: số câu là nút tròn (vòng sound tròn), khoảng trước/sau số cân (13/9px), câu chỉ hover từng từ như ngoài, bỏ click tạo popup và bỏ pinyin cả câu (cả tiếng Nhật) |
 | DICT-108 | `bbdfa1b` | Popup từ: câu đang phát chạy karaoke như Speaking (chữ đang đọc sáng nền, theo giọng hoặc thời gian video), bỏ vòng quanh số |
+| DICT-109 | `pending` | Popup từ: hàng 🔍 và các nhóm verb/adv… đều cách 10px, mở 🔍 gõ không còn dồn lên (ô pill lẻ ẩn làm mất margin) |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
