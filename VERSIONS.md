@@ -91,6 +91,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-64 | `4be51cf` | Câu trả lời tiếng Trung/Nhật chia thành nhiều bong bóng tại 。！？ như tiếng Anh; bong bóng ghi chú "…" và đuôi là một khối liền một bóng, mở ra mượt thành chính nó, chữ xếp sẵn khổ cuối rồi lộ ra, chấm mờ dần khi chữ hiện |
 | SPEAK-65 | `c3a938d` | Trang sổ tay (☰ Full bài text): chữ Hàn/Nhật/Trung dùng font không chân của hệ thống như mọi danh sách khác, chữ Latin vẫn Georgia |
 | SPEAK-66 | `ffb030e` | Số thứ tự trong notes của Speaking và số dòng Interpreter đổi sang màu chữ, không còn xám |
+| SPEAK-67 | `pending` | Notes Speaking: số canh phải, dòng xuống hàng thụt thẳng dưới chữ, 10. trở lên không đẩy lệch chữ |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
@@ -718,6 +719,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-254 | `80cf640` | Bỏ luật trứng 20 câu: từ mới học được ngay, trứng 🥚 vẫn thu thập câu như cũ |
 | FLASH-255 | `417eb4d` | Bỏ thẻ học định nghĩa: định nghĩa từ điển chỉ còn để xem (popup, ô sửa, ☰ List), không bao giờ thành thẻ; thẻ ví dụ và Synonym/Antonym/Phrases giữ nguyên |
 | FLASH-256 | `ffb030e` | ☰ List: số 1. 2. của nghĩa đổi sang màu chữ (bỏ xám); dấu chấm ở Examples nằm giữa dòng chữ, cả câu tiếng Trung |
+| FLASH-257 | `pending` | ☰ List: số canh phải, cột rộng theo số dài nhất (10. 11. 12.), chữ mọi dòng bắt đầu thẳng hàng |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
