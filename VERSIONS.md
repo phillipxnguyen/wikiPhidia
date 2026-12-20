@@ -853,6 +853,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-78 | `202efa3` | Popup từ: hiệu ứng chỉ còn mờ dần, chỉ cho thứ mới xuất hiện (không trượt, không giãn popup, nghĩa chỉ di chuyển thì không hiệu ứng); mở ô gõ nghĩa là pill cũ xuống hàng gợi ý ngay, không còn dính dưới ô. |
 | DICT-79 | `1f74d6e` | Vòng nháy của pill chỉ lan ra 1 nhịp. |
 | DICT-80 | `62eaf93` | Popup từ: bỏ hiệu ứng mờ dần khi pill/gợi ý xuất hiện, chỉ giữ nháy khi lưu. |
+| DICT-81 | (this commit) | Nghĩa từ và dịch máy: từ/câu tiếng Anh → tiếng Việt, mọi ngôn ngữ khác → tiếng Anh (bỏ qua bản lưu cũ tiếng Việt). |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 

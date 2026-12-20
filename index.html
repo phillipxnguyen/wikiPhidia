@@ -4355,13 +4355,22 @@ function rowParts(r) {
 }
 
 function rowMt(r) {
-  if (r.mt && r.mtq === oneLine(r.q || "")) return r.mt;
+  if (r.mt && r.mtq === mtKey(oneLine(r.q || ""))) return r.mt;
   const got = rowParts(r).map(machineTr);
   return got.length && got.every(Boolean) ? got.join(" ") : "";
 }
 
+function mtTo(text) {
+  const l = detectLang(text || "").split("-")[0];
+  return l === "en" ? "vi" : "en";
+}
+
+function mtKey(text) {
+  return /^(en|vi)/.test(detectLang(text || "")) ? text : "en\u0001" + text;
+}
+
 function machineTr(text) {
-  return plainEntities(mtRead()[text] || "");
+  return plainEntities(mtRead()[mtKey(text)] || "");
 }
 
 const entityBox = document.createElement("textarea");
@@ -4487,9 +4496,9 @@ async function translateIntoMeanings() {
   const need = todo.filter(i => !pick(i)).map(i => i.term);
   if (need.length && navigator.onLine) {
     for (let k = 0; k < need.length; k += 8) {
-      const part = need.slice(k, k + 8), res = await translateBatch(part, detectLang(part[0]) === "vi-VN" ? "en" : "vi").catch(() => []), st = mtRead();
+      const part = need.slice(k, k + 8), res = await translateBatch(part, mtTo(part[0])).catch(() => []), st = mtRead();
       part.forEach((t, n) => {
-        if (res[n] && res[n] !== t) st[t] = res[n];
+        if (res[n] && res[n] !== t) st[mtKey(t)] = res[n];
       });
       try {
         localStorage.setItem(MT_KEY, JSON.stringify(st));
@@ -4626,11 +4635,11 @@ function preloadTranslations() {
 function keepRowMt(lines) {
   let changed = false;
   lines.forEach(r => {
-    if (r.mt && r.mtq === oneLine(r.q || "")) return;
+    if (r.mt && r.mtq === mtKey(oneLine(r.q || ""))) return;
     const got = rowMt(r);
     if (got) {
       r.mt = got;
-      r.mtq = oneLine(r.q || "");
+      r.mtq = mtKey(oneLine(r.q || ""));
       changed = true;
     }
   });
@@ -4638,17 +4647,17 @@ function keepRowMt(lines) {
 }
 
 async function mtFill(lines) {
-  const todo = lines.filter(r => !(r.mt && r.mtq === oneLine(r.q || "")));
+  const todo = lines.filter(r => !(r.mt && r.mtq === mtKey(oneLine(r.q || ""))));
   keepRowMt(todo);
   const need = [ ...new Set(todo.filter(r => !rowMt(r)).flatMap(rowParts).filter(t => t && !machineTr(t) && !mtPending.has(t))) ];
   if (!need.length || !navigator.onLine) return;
   need.forEach(t => mtPending.add(t));
-  const to = detectLang(need[0]) === "vi-VN" ? "en" : "vi";
+  const to = mtTo(need[0]);
   for (let i = 0; i < need.length; i += 8) {
     const part = need.slice(i, i + 8), res = await translateBatch(part, to), st = mtRead();
     part.forEach((t, k) => {
       mtPending.delete(t);
-      if (res[k] && res[k] !== t) st[t] = res[k];
+      if (res[k] && res[k] !== t) st[mtKey(t)] = res[k];
     });
     const keys = Object.keys(st);
     if (keys.length > MT_MAX) keys.slice(0, keys.length - MT_MAX).forEach(k => delete st[k]);
@@ -4672,11 +4681,11 @@ async function mtFetch(texts) {
   const need = list.filter(t => !trOff(t) && !machineTr(t) && !mtJobs.has(t) && !mtPending.has(t) && !mtTried.has(t));
   if (need.length && navigator.onLine) {
     need.forEach(t => mtTried.add(t));
-    const job = translateBatch(need, detectLang(need[0]) === "vi-VN" ? "en" : "vi").catch(() => []).then(res => {
+    const job = translateBatch(need, mtTo(need[0])).catch(() => []).then(res => {
       const st = mtRead();
       need.forEach((t, k) => {
         if (st[t]) return;
-        if (res[k] && res[k] !== t) st[t] = res[k]; else setTimeout(() => mtTried.delete(t), 6e4);
+        if (res[k] && res[k] !== t) st[mtKey(t)] = res[k]; else setTimeout(() => mtTried.delete(t), 6e4);
       });
       const keys = Object.keys(st);
       if (keys.length > MT_MAX) keys.slice(0, keys.length - MT_MAX).forEach(k => delete st[k]);
@@ -8826,7 +8835,7 @@ function openReadCard(found) {
   termEl.value = found.text;
   sentEl.value = sentence;
   $(".rc-into").textContent = "Into " + (lesson && lesson.name || "this lesson");
-  const to = () => detectLang(termEl.value) === "vi-VN" ? "en" : "vi";
+  const to = () => mtTo(termEl.value);
   const paintSentence = () => {
     const text = sentEl.value.replace(/\s+/g, " ").trim(), t = termEl.value.trim();
     const at = t ? text.toLowerCase().indexOf(t.toLowerCase()) : -1;
@@ -14965,7 +14974,7 @@ function ownDictEcho(e, w) {
 
 function ownDictEntry(lang, w) {
   const e = ownDictRead()[lang + "|" + normalizeVocabText(w)];
-  return e && !ownDictEcho(e, w) ? e : null;
+  return e && !ownDictEcho(e, w) && (e.to || (lang === "vi" ? "en" : "vi")) === (lang === "en" ? "vi" : "en") ? e : null;
 }
 
 const OD_POS = {
@@ -15344,7 +15353,7 @@ async function wordViPump() {
   }
   if (!pick) return;
   wordViBusy = true;
-  const lang = detectLang(pick.term).split("-")[0], to = lang === "vi" ? "en" : "vi", first = idx.get(pick.tkey);
+  const lang = detectLang(pick.term).split("-")[0], to = lang === "en" ? "vi" : "en", first = idx.get(pick.tkey);
   let groups = first && first.vd ? first.vg || [] : null;
   if (!groups) {
     const od = await ownDictFetch(lang, pick.term).catch(() => null);
@@ -15616,24 +15625,18 @@ function dictSrcSentences(lang, w) {
 }
 
 function ownDictFetch(lang, w, full) {
-  const key = lang + "|" + normalizeVocabText(w), have = ownDictEntry(lang, w), wantDefs = !!full && lang === "en" && !odLong(w) && !/\s/.test(w.trim()), wantEn = lang !== "en" && lang !== "vi";
-  if (have && have.groups && (!wantDefs || have.defs) && (!wantEn || have.en)) return Promise.resolve(have);
+  const key = lang + "|" + normalizeVocabText(w), have = ownDictEntry(lang, w), wantDefs = !!full && lang === "en" && !odLong(w) && !/\s/.test(w.trim());
+  if (have && have.groups && (!wantDefs || have.defs)) return Promise.resolve(have);
   const pkey = key + (wantDefs ? "+" : "");
   if (ownDictPending.has(pkey)) return ownDictPending.get(pkey);
-  const to = lang === "vi" ? "en" : "vi";
+  const to = lang === "en" ? "vi" : "en";
   const base = have && have.groups ? Promise.resolve(have) : ownDictLookup(w, to).then(entry => ownDictEcho(entry, w) ? ownDictLookup(w, to === "vi" ? "en" : "vi") : entry);
-  const job = Promise.all([ base, wantDefs ? enDictLookup(w) : null, wantEn && !(have && have.en) ? ownDictLookup(w, "en").catch(() => null) : null ]).then(([entry, extra, en]) => {
+  const job = Promise.all([ base, wantDefs ? enDictLookup(w) : null ]).then(([entry, extra]) => {
     if (ownDictEcho(entry, w)) entry = {
       m: "",
       groups: []
     };
-    if (wantEn) entry.en = en ? (en.groups || []).map((g, i) => ({
-      pos: g.pos,
-      terms: (i || !en.m || g.terms.includes(en.m) ? g.terms : [ en.m ].concat(g.terms)).filter(t => normalizeVocabText(t) !== normalizeVocabText(w))
-    })).filter(g => g.terms.length).concat(en.m && !(en.groups || []).length && normalizeVocabText(en.m) !== normalizeVocabText(w) ? [ {
-      pos: "",
-      terms: [ en.m ]
-    } ] : []) : have && have.en || entry.en;
+    if (!entry.to) entry.to = to;
     if (extra) {
       entry.defs = extra.defs;
       if (extra.audio) entry.audio = extra.audio;
@@ -15970,7 +15973,7 @@ function ownDictCardHtml(lang, w, ctx) {
     pos: "",
     terms: e.alts
   } ] : []) : [];
-  const body = (!e ? "" : `<button type="button" class="od-main" data-m="${escapeAttr(e.m)}" title="Add with this meaning">${escapeHtml(e.m)}</button>`) + groups.map(g => `<div class="od-group">${g.pos ? `<span class="od-pos">${escapeHtml(g.pos)}</span>` : ""}<div class="od-terms">${g.terms.map(t => `<span role="button" tabindex="0" class="od-term" data-m="${escapeAttr(t)}" title="Make this the meaning; click it again to change it">${escapeHtml(t)}</span>`).join("")}</div></div>`).join("") + (e && e.en || []).map(g => `<div class="od-group">${g.pos ? `<span class="od-pos">${escapeHtml(g.pos)}</span>` : ""}<div class="od-terms">${g.terms.map(t => `<span role="button" tabindex="0" class="od-term" data-m="${escapeAttr(t)}" title="Make this the meaning; click it again to change it">${escapeHtml(t)}</span>`).join("")}</div></div>`).join("");
+  const body = (!e ? "" : `<button type="button" class="od-main" data-m="${escapeAttr(e.m)}" title="Add with this meaning">${escapeHtml(e.m)}</button>`) + groups.map(g => `<div class="od-group">${g.pos ? `<span class="od-pos">${escapeHtml(g.pos)}</span>` : ""}<div class="od-terms">${g.terms.map(t => `<span role="button" tabindex="0" class="od-term" data-m="${escapeAttr(t)}" title="Make this the meaning; click it again to change it">${escapeHtml(t)}</span>`).join("")}</div></div>`).join("");
   const act = '<span class="od-acts"></span>', chips = onceChips(body);
   const pool = appSentencesFor(w, ctx && ctx.row, 30), zt = ctx && ctx.zoneText || "", spot = t => zt.indexOf(oneLine(t));
   const seen = zt ? pool.filter(t => spot(t) >= 0).sort((a, b) => spot(a) - spot(b)) : [];
@@ -21940,7 +21943,7 @@ function carryStretchEdits(c, back, was) {
   }
   if (one && c.mt && c.mt !== was.mt) {
     one.mt = c.mt;
-    one.mtq = oneLine(one.q || "");
+    one.mtq = mtKey(oneLine(one.q || ""));
   }
 }
 
@@ -22048,7 +22051,7 @@ function joinLessonLines(keep) {
     const trs = group.map(c => rowMt(c));
     if (trs.every(Boolean)) {
       m.mt = trs.join(" ");
-      m.mtq = oneLine(m.q || "");
+      m.mtq = mtKey(oneLine(m.q || ""));
     }
     if (kept) m.srs = mergeModeSrs(normalizeSrs(kept));
     if (group[0].srcLessonId) m.srcLessonId = group[0].srcLessonId;
@@ -28584,7 +28587,7 @@ function currentVocabItem() {
 
 function wordViGroups(tkey, term) {
   const st = tkey && wordDictIndex().get(tkey);
-  if (st && st.vd) return st.vg || [];
+  if (st && st.vd && /^(en|vi)/.test(detectLang(term))) return st.vg || [];
   const e = ownDictEntry(detectLang(term).split("-")[0], term);
   return e ? e.groups || (e.alts && e.alts.length ? [ {
     pos: "",
