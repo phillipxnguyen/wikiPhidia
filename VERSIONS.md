@@ -888,6 +888,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-100 | `d87b2d8` | Nhãn từ loại xám luôn ngắn (aux thay auxiliary verb, num, mw…), rê chuột thấy tên đầy đủ; cả popup, ô sửa và mặt sau thẻ |
 | DICT-101 | `9e51edb` | Popup từ: pill lẻ luôn nối tiếp trên hàng 🔍/nghĩa chính (cả lúc đang gõ hay chưa có nghĩa), chỉ xuống dòng khi hết chỗ |
 | DICT-102 | `985eebb` | Popup từ: ô gõ nghĩa cạnh 🔍 chỉ hiện … cho gọn (rê chuột thấy Type the meaning) |
+| DICT-103 | `pending` | Popup từ: ô gõ nghĩa cạnh 🔍 hiện Typing… thay cho … |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
