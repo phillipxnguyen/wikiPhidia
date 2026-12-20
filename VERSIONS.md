@@ -92,7 +92,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-65 | `c3a938d` | Trang sổ tay (☰ Full bài text): chữ Hàn/Nhật/Trung dùng font không chân của hệ thống như mọi danh sách khác, chữ Latin vẫn Georgia |
 | SPEAK-66 | `ffb030e` | Số thứ tự trong notes của Speaking và số dòng Interpreter đổi sang màu chữ, không còn xám |
 | SPEAK-67 | `de102ab` | Notes Speaking: số canh phải, dòng xuống hàng thụt thẳng dưới chữ, 10. trở lên không đẩy lệch chữ |
-| SPEAK-68 | `pending` | Speaking: thẻ không cần nghe /10, học thẳng 3 chấm (Good đầu tiên là chấm 1) |
+| SPEAK-68 | `bef3d73` | Speaking: thẻ không cần nghe /10, học thẳng 3 chấm (Good đầu tiên là chấm 1) |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
@@ -728,7 +728,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-260 | `d87b2d8` | Mặt sau thẻ: nhãn từ loại của định nghĩa rút gọn như popup |
 | FLASH-261 | `20ab6fe` | Mặt sau thẻ Vocabulary: Notes chỉ để xem, không sửa ngay trên thẻ (sửa trong popup/editor) |
 | FLASH-262 | `2541946` | Mặt sau thẻ: Notes không in pinyin nữa (như tiếng Nhật), bullet nằm đúng dòng chữ |
-| FLASH-263 | `pending` | Vocabulary: còn /10 thì mặt trước là Podcast (nghe), đủ nghe mới sang 3 chấm với mặt trước là bản dịch, như theater |
+| FLASH-263 | `bef3d73` | Vocabulary: còn /10 thì mặt trước là Podcast (nghe), đủ nghe mới sang 3 chấm với mặt trước là bản dịch, như theater |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
