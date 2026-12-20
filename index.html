@@ -15758,6 +15758,11 @@ function ownDictFetch(lang, w, full) {
       entry.defs = extra.defs;
       if (extra.audio) entry.audio = extra.audio;
     }
+    const mine = ownDictRead()[key];
+    if (mine && mine.mine && mine !== entry) Object.assign(entry, {
+      m: mine.m,
+      mine: true
+    });
     if (entry.m) {
       ownDictRead()[key] = entry;
       ownDictSave();
@@ -16206,6 +16211,17 @@ function ownDictFindWord(w, lang) {
   return null;
 }
 
+function odKeepMeaning(lang, w, l) {
+  const st = ownDictRead(), k = lang + "|" + normalizeVocabText(w), e = st[k] && !ownDictEcho(st[k], w) ? st[k] : {
+    groups: [],
+    to: lang === "en" ? "vi" : "en"
+  };
+  e.m = l.join("\n");
+  e.mine = true;
+  st[k] = e;
+  ownDictSave();
+}
+
 function ownDictSetMeaning(found, meaning) {
   if (!found || meaningText(meaning) === meaningText(found.meaning)) return false;
   if (found.li) {
@@ -16381,6 +16397,7 @@ function paintOwnDictFloat() {
   wireLens(lensRow, () => meaningLines(input.value), l => {
     input.value = l.join("\n");
     input.dataset.dirty = "1";
+    if (!have) odKeepMeaning(shown.lang, w, l);
     input.dispatchEvent(new Event("input", {
       bubbles: true
     }));

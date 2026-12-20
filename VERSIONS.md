@@ -881,6 +881,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-94 | `9131958` | Popup từ: pill nghĩa chính có nền màu nhạt để khác pill đang rê chuột; số 1. 2. cùng cỡ chữ và ngang dòng đầu của câu |
 | DICT-95 | `f71fec7` | Popup từ: số 1. 2. viết liền như một phần của câu, cùng kiểu chữ, cỡ và màu |
 | DICT-96 | `79e878f` | Popup từ: mỗi câu đánh số là một khối, số cùng chữ với câu, dòng sau thẳng hàng chữ không chui xuống dưới số |
+| DICT-97 | `pending` | Popup từ: nghĩa bạn chốt cho từ chưa có thẻ được lưu ngay (mở lại vẫn còn, ở mọi nơi), không cần + Add; + Add chỉ để tạo thẻ |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
