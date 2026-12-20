@@ -4807,7 +4807,7 @@ let trLangLoose = "";
 
 function trTarget() {
   const l = library.find(x => x.id === currentLessonId), pick = l ? l.trLang : trLangLoose, own = lessonOwnLang(), t = VI_TR_LANGS.includes(pick) && pick !== own ? pick : "";
-  return own === "vi" ? t : t || (own === "vi" ? "en" : "vi");
+  return own === "vi" ? t : t || (own === "en" ? "vi" : "en");
 }
 
 function viTrLang() {
@@ -6533,7 +6533,7 @@ document.getElementById("watchPop").addEventListener("click", e => {
   }
   if (trMenu && !trMenu.contains(e.target) && !e.target.closest('[data-w="trpick"]')) trMenu.remove();
   const b = e.target.closest("[data-w]"), cap = !watch.prefs.cabin || e.target.closest(".w-capline.reveal") ? e.target.closest(".w-capline[data-id]") : null, row = e.target.closest(".w-row") || cap;
-  const mk = row && e.target.closest("mark.vocab-hit, mark.vocab-own");
+  const wu = row && e.target.closest(".w-u"), mk = row && (e.target.closest("mark.vocab-hit, mark.vocab-own") || wu && wu.querySelector("mark.vocab-hit, mark.vocab-own"));
   if (mk && getSelection().isCollapsed) {
     holdPlayback();
     hideTooltip();
@@ -15720,22 +15720,6 @@ function odDrop(pop, olds) {
   olds.forEach(t => l.some(x => foldMeaning(x) === foldMeaning(t)) || l.push(t));
 }
 
-function odSeen(root) {
-  return root ? new Set([ ...root.querySelectorAll(".od-term, .od-lp, .od-pos, .od-ex") ].filter(e => e.getClientRects().length).map(e => e.dataset.m || e.textContent)) : null;
-}
-
-function odAppear(root, seen) {
-  if (!root || !seen || reducedMotion()) return;
-  [ ...root.querySelectorAll(".od-term, .od-lp, .od-pos, .od-ex") ].filter(e => e.getClientRects().length && !seen.has(e.dataset.m || e.textContent)).forEach(e => e.animate([ {
-    opacity: 0
-  }, {
-    opacity: 1
-  } ], {
-    duration: 300,
-    easing: "ease-out"
-  }));
-}
-
 function odDropPaint(card, after, parts, swap) {
   const pop = card.closest(".od-float"), c = pop && pop.ctx;
   if (!after) return;
@@ -16197,7 +16181,6 @@ function paintOwnDictFloat() {
   pop.notedLine = noted ? noted.lineHtml : "";
   const entry = ownDictEntry(shown.lang, w);
   const wasSub = pop.querySelector(".od-sub[data-dirty]"), keepSub = wasSub && [ wasSub.querySelector(".od-sub-t").innerHTML, wasSub.querySelector(".od-sub-m").innerHTML ];
-  const seenAll = pop.painted ? odSeen(pop) : null;
   pop.innerHTML = ownDictCardHtml(shown.lang, w, shown);
   const subBox = keepSub && pop.querySelector(".od-sub");
   if (subBox) {
@@ -16246,7 +16229,6 @@ function paintOwnDictFloat() {
   });
   if (lensRow) lensRow.lensDrop = olds => odDrop(pop, olds);
   const sync = () => {
-    const seen = card.dataset.live ? odSeen(pop) : null;
     const parts = meaningLines(input.value), now = parts.join("\n");
     if (parts.length) card.classList.remove("od-need");
     const swap = !!lensRow && lensRow.classList.contains("typing");
@@ -16255,7 +16237,6 @@ function paintOwnDictFloat() {
     card.querySelectorAll(".od-term:not(.od-lp)").forEach(b => b.classList.toggle("od-cur", !swap && parts.includes(b.dataset.m)));
     paintLensPills(lensRow, parts);
     alignPosLabels(card);
-    odAppear(pop, seen);
     if (!save) return;
     const changed = now !== (found ? found.meaning : "") || !!notes && notes.innerHTML !== oldNotes;
     save.hidden = !changed;
@@ -16292,9 +16273,6 @@ function paintOwnDictFloat() {
   top = Math.max(edge, Math.min(top, viewH() - edge - box.height));
   pop.style.left = Math.round(Math.max(8, Math.min(r.left, window.innerWidth - box.width - 8))) + "px";
   pop.style.top = Math.round(top) + "px";
-  odAppear(pop, seenAll);
-  pop.painted = true;
-  card.dataset.live = "1";
 }
 
 function openOwnDictFloat(el, mode, word, ctx) {
