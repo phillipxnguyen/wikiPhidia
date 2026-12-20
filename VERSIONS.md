@@ -870,7 +870,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-91 | `f4c5480` | Popup từ: bỏ pinyin trên các câu; rê chuột vào câu (điện thoại: chạm) mới hiện pinyin trong ô nhỏ |
 | DICT-92 | `181fe25` | Popup từ: các pill lẻ (không có từ loại) nhảy lên cùng hàng với nghĩa chính nếu còn chỗ, hết chỗ thì xuống dòng; nghĩa chính vẫn giữ màu |
 | DICT-93 | `18a4ab5` | Popup từ: đánh số 1., 2., … cho các câu khi có từ 2 câu trở lên |
-| DICT-94 | `pending` | Popup từ: pill nghĩa chính có nền màu nhạt để khác pill đang rê chuột; số 1. 2. cùng cỡ chữ và ngang dòng đầu của câu |
+| DICT-94 | `9131958` | Popup từ: pill nghĩa chính có nền màu nhạt để khác pill đang rê chuột; số 1. 2. cùng cỡ chữ và ngang dòng đầu của câu |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
