@@ -8114,11 +8114,11 @@ function clearMedia() {
   render();
 }
 
-function applyMediaUrl(auto) {
+function applyMediaUrl(auto, quiet) {
   const urlInput = document.getElementById("mediaUrl").value.trim();
   const videoId = urlInput ? extractYouTubeId(urlInput) : null;
   if (videoId) {
-    stopSequenceLoop();
+    stopSequenceLoop(quiet);
     createYtPlayer(videoId);
     return;
   }
@@ -10832,7 +10832,7 @@ function startSequenceLoop(auto) {
   playNextSequenceStep();
 }
 
-function stopSequenceLoop() {
+function stopSequenceLoop(quiet) {
   passThen = null;
   retryPlay = null;
   retryLoop = null;
@@ -10849,7 +10849,7 @@ function stopSequenceLoop() {
   pauseVideoProgrammatically();
   fullVolume();
   updateSequenceBtnUI();
-  render();
+  if (!quiet) render();
 }
 
 function playFace(face, sizer = "🔊") {
@@ -11830,10 +11830,12 @@ let rowFill = null;
 function rowsNeeded(tbody, list) {
   const at = new Map(list.map((r, i) => [ String(r.id), i ]));
   let need = 120;
-  [ ...tbody.querySelectorAll("tr[data-id]") ].forEach(el => {
+  const els = tbody.getClientRects().length ? tbody.querySelectorAll("tr[data-id]") : [], h = viewH();
+  for (const el of els) {
+    if (el.getBoundingClientRect().top >= h) break;
     const i = at.get(el.dataset.id);
-    if (i !== undefined && i + 80 > need && el.getBoundingClientRect().top < viewH()) need = i + 80;
-  });
+    if (i !== undefined && i + 80 > need) need = i + 80;
+  }
   [ selectedRowId, loopingRowId, pinnedCardId ].forEach(id => {
     const i = id == null ? undefined : at.get(String(id));
     if (i !== undefined) need = Math.max(need, i + 40);
@@ -14946,8 +14948,19 @@ function loadJieba() {
   return jiebaJob;
 }
 
+const cutMemo = new Map, cutSeg = new Map;
+
 function cutWords(text, lang) {
   lang = (lang || "").split("-")[0];
+  const k = lang + (jieba ? "+" : "") + "\u0001" + text, got = cutMemo.get(k);
+  if (got) return got;
+  if (cutMemo.size > 4e3) cutMemo.clear();
+  const out = cutWordsNow(text, lang);
+  cutMemo.set(k, out);
+  return out;
+}
+
+function cutWordsNow(text, lang) {
   if (lang === "zh" && jieba) {
     let at = 0;
     try {
@@ -14963,9 +14976,14 @@ function cutWords(text, lang) {
     } catch (e) {}
   }
   if (lang === "zh") loadJieba();
-  return [ ...new Intl.Segmenter(lang || undefined, {
+  if (!cutSeg.has(lang)) cutSeg.set(lang, new Intl.Segmenter(lang || undefined, {
     granularity: "word"
-  }).segment(text) ];
+  }));
+  return [ ...cutSeg.get(lang).segment(text) ].map(x => ({
+    segment: x.segment,
+    index: x.index,
+    isWordLike: x.isWordLike
+  }));
 }
 
 function ownDictEcho(e, w) {
@@ -20305,7 +20323,9 @@ function startTts(field, onlyId = null) {
 }
 
 function oneLine(text) {
-  return (text || "").replace(/(\S)\s*\n\s*(?=(\S))/g, (...m) => m[1] + (UNSPACED_RE.test(m[1]) && UNSPACED_RE.test(m[2]) ? "" : " ")).replace(/\s+/g, " ").trim();
+  text = text || "";
+  if (!text.includes("\n")) return /[^\S ]| {2}|^ | $/.test(text) ? text.replace(/\s+/g, " ").trim() : text;
+  return text.replace(/(\S)\s*\n\s*(?=(\S))/g, (...m) => m[1] + (UNSPACED_RE.test(m[1]) && UNSPACED_RE.test(m[2]) ? "" : " ")).replace(/\s+/g, " ").trim();
 }
 
 function dictCap(text, max) {
@@ -22745,7 +22765,7 @@ function openLesson(lesson) {
   renderLinkList();
   if (taskRun && isVirtualId(lesson.id)) {} else if (lesson.mediaUrl) {
     document.getElementById("mediaUrl").value = lesson.mediaUrl;
-    applyMediaUrl(true);
+    applyMediaUrl(true, true);
   } else {
     document.getElementById("mediaUrl").value = "";
     destroyYtPlayer();
