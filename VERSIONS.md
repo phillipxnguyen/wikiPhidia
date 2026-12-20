@@ -868,6 +868,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-89 | `1361594` | Popup: câu gốc và các câu khác chung một khung, không gạch ngang, không sửa được, không dịch; bấm là nghe. |
 | DICT-90 | `bc505b1` | Popup từ: bấm câu nào phát ngay câu đó; trong theater đọc to câu đó, theater không nhảy sang dòng khác |
 | DICT-91 | `f4c5480` | Popup từ: bỏ pinyin trên các câu; rê chuột vào câu (điện thoại: chạm) mới hiện pinyin trong ô nhỏ |
+| DICT-92 | `pending` | Popup từ: các pill lẻ (không có từ loại) nhảy lên cùng hàng với nghĩa chính nếu còn chỗ, hết chỗ thì xuống dòng; nghĩa chính vẫn giữ màu |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
