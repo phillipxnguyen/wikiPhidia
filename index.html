@@ -2074,6 +2074,10 @@ window.onYouTubeIframeAPIReady = function(){
   .od-lp-t{outline:none;}
   @media (hover:hover){.od-term.od-lp:hover > .od-lp-x{display:block;}}
   html.touch .od-term.od-lp > .od-lp-x{display:block;}
+  .od-term:has(> .od-t-x){position:relative;}
+  @media (hover:hover){.od-term:hover > .od-t-x{display:block;}}
+  html.touch .od-term > .od-t-x{display:block;}
+  .od-term.od-cur > .od-t-x, .od-term[contenteditable=true] > .od-t-x{display:none;}
   .od-lens-in{flex:1 0 100%;min-width:0;max-width:100%;min-height:32px;box-sizing:border-box;padding:3px 0;border:0;outline:none;background:none;color:var(--od-mean, var(--text));font-size:18px;line-height:26px;overflow-wrap:anywhere;cursor:text;}
   .od-lensrow:not(.typing):has(.od-lp) .od-lens-in{display:none;}
   .od-lensrow.swap .od-lp-list{display:none;}
@@ -15813,7 +15817,39 @@ function odOld(pop) {
   const c = pop && pop.ctx;
   if (!c || !pop.dataset.w) return [];
   if (!odOldStore) odOldStore = readLocal(OD_OLD_KEY) || {};
-  return odOldStore[c.lang + "|" + normalizeVocabText(pop.dataset.w)] || [];
+  const off = odOff(pop);
+  return (odOldStore[c.lang + "|" + normalizeVocabText(pop.dataset.w)] || []).filter(t => !off.includes(foldMeaning(t)));
+}
+
+const OD_OFF_KEY = "flashcards.odOff";
+
+let odOffStore = null;
+
+function odOff(pop) {
+  const c = pop && pop.ctx;
+  if (!c || !pop.dataset.w) return [];
+  if (!odOffStore) odOffStore = readLocal(OD_OFF_KEY) || {};
+  return odOffStore[c.lang + "|" + normalizeVocabText(pop.dataset.w)] || [];
+}
+
+function odHide(pop, t) {
+  const c = pop && pop.ctx, k = c && pop.dataset.w && c.lang + "|" + normalizeVocabText(pop.dataset.w);
+  if (!k) return;
+  odOffStore[k] = odOff(pop).concat(foldMeaning(t)).slice(-40);
+  try {
+    localStorage.setItem(OD_OFF_KEY, JSON.stringify(odOffStore));
+  } catch (e) {}
+}
+
+function odHideOff(card) {
+  const pop = card.closest(".od-float"), off = odOff(pop);
+  card.querySelectorAll(".od-term:not(.od-lp)").forEach(b => {
+    if (off.includes(foldMeaning(b.dataset.m || ""))) return b.remove();
+    if (!b.querySelector(":scope > .od-t-x")) b.insertAdjacentHTML("beforeend", '<button type="button" class="vl-pill-x od-t-x" aria-label="Remove this suggestion" title="Remove"></button>');
+  });
+  card.querySelectorAll(".od-group:not(.od-lensrow)").forEach(g => {
+    if (!g.querySelector(".od-term")) g.classList.contains("od-free") ? g.hidden = true : g.remove();
+  });
 }
 
 function odDrop(pop, olds) {
@@ -15851,6 +15887,7 @@ function odDropPaint(card, after, parts, swap) {
   const l = (swap ? parts : []).concat(main, odOld(pop)).filter((t, i, a) => (swap || !parts.some(x => f(x) === f(t))) && !dict.includes(f(t)) && a.findIndex(x => f(x) === f(t)) === i);
   row.firstChild.insertAdjacentHTML("beforeend", l.map(t => `<span role="button" tabindex="0" class="od-term od-old-t" data-m="${escapeAttr(t)}" title="Make this the meaning again">${escapeHtml(t)}</span>`).join(""));
   row.hidden = !row.firstChild.children.length;
+  odHideOff(card);
 }
 
 function lensFlash(row, from, count) {
@@ -16582,6 +16619,10 @@ document.addEventListener("click", e => {
   if (e.target.closest(".od-say")) return soundWaitOn(e.target.closest(".od-say")), ownDictSay(fl.dataset.w);
   if (e.target.closest(".od-done")) return void ownDictFloatDelete();
   const chip = e.target.closest(".od-term:not(.od-lp)"), input = fl.querySelector(".od-mean-in");
+  if (chip && e.target.closest(".od-t-x")) {
+    odHide(fl, chip.dataset.m || "");
+    return odHideOff(chip.closest(".od-card") || fl);
+  }
   if (e.target.closest(".od-lensrow")) return;
   if (chip && input) {
     if (chip.isContentEditable) return;

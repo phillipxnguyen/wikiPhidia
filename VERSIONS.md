@@ -860,6 +860,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-81 | `a5b293d` | Nghĩa từ và dịch máy: từ/câu tiếng Anh → tiếng Việt, mọi ngôn ngữ khác → tiếng Anh (bỏ qua bản lưu cũ tiếng Việt). |
 | DICT-82 | `f597ee5` | Popup từ: nghĩa cũ bị thay được giữ ở hàng dưới cả khi mở lại (lưu theo từ, 8 cái gần nhất). |
 | DICT-83 | `0a34d42` | Popup từ: gợi ý đã hiện ở hàng dưới được lưu cùng từ, mở lại hiện ngay không chờ tải. |
+| DICT-84 | (this commit) | Popup từ: mọi pill gợi ý có ✕ để xóa hẳn (không hiện lại với từ đó). |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
