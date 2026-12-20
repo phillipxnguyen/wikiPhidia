@@ -447,7 +447,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-331 | `bba0609` | Bong bóng 📖: bấm vào là vào học thẻ Vocabulary luôn, không dừng ở danh sách. |
 | THEATER-332 | `6fa1a74` | Bong bóng 📖 chỉ cho bài đang mở: sang bài khác ở Lessons thì mất; theater trộn nhiều bài không hiện. |
 | THEATER-333 | `62eaf93` | Theater: click pinyin trên một từ mở popup từ như click chữ; dịch mặc định: bài tiếng Anh → tiếng Việt, bài tiếng khác → tiếng Anh. |
-| THEATER-334 | (this commit) | Ghi chú của từ lưu từ popup hiện ngay trong danh sách/thẻ, không phải chờ lần vẽ lại sau. |
+| THEATER-334 | `965a690` | Ghi chú của từ lưu từ popup hiện ngay trong danh sách/thẻ, không phải chờ lần vẽ lại sau. |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
