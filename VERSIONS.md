@@ -893,7 +893,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-103 | `11c0b98` | Popup từ: ô gõ nghĩa cạnh 🔍 hiện Typing… thay cho … |
 | DICT-104 | `c26d145` | Popup từ: dấu … của Typing… chạy lần lượt như Translating… |
 | DICT-105 | `078c13c` | Notes của từ: dòng dán vào có chứa từ đó (vd 拉小提琴: kéo đàn) không bị lấy làm câu của thẻ nữa, ở lại trong Notes |
-| DICT-106 | `pending` | Notes của từ: chỉ lấy dòng Notes làm câu khi thẻ chưa có câu; thẻ có câu thì Notes giữ nguyên |
+| DICT-106 | `954cb97` | Notes của từ: chỉ lấy dòng Notes làm câu khi thẻ chưa có câu; thẻ có câu thì Notes giữ nguyên |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
