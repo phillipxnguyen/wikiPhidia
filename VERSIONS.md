@@ -724,6 +724,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-257 | `de102ab` | ☰ List: số canh phải, cột rộng theo số dài nhất (10. 11. 12.), chữ mọi dòng bắt đầu thẳng hàng |
 | FLASH-258 | `b891596` | ☰ List: số nghĩa cùng độ đậm với chữ, dấu chấm Examples và notes đổi sang màu chữ (bỏ xám), giống Lessons |
 | FLASH-259 | `39e2f37` | Mọi danh sách đánh số (☰ List, popup, notes mọi nơi, ô soạn notes): số canh trái, 9. và 10. bắt đầu cùng chỗ, chữ thẳng hàng |
+| FLASH-260 | `pending` | Mặt sau thẻ: nhãn từ loại của định nghĩa rút gọn như popup |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -884,6 +885,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-97 | `082f7fe` | Popup từ: nghĩa bạn chốt cho từ chưa có thẻ được lưu ngay (mở lại vẫn còn, ở mọi nơi), không cần + Add; + Add chỉ để tạo thẻ |
 | DICT-98 | `a7e361b` | Popup từ: số 1. 2. (hoặc loa khi chỉ 1 câu) là nút phát, viền chạy như nút 🔊; câu chỉ đổi màu khi đang phát; bấm chữ trong câu mở popup chữ đó để thêm từ |
 | DICT-99 | `21f7b3e` | Popup từ: hộp câu cân lề 4 phía (khoảng 12px tính từ chữ), số sát lề trái, không còn lề trái phải rộng hơn trên dưới |
+| DICT-100 | `pending` | Nhãn từ loại xám luôn ngắn (aux thay auxiliary verb, num, mw…), rê chuột thấy tên đầy đủ; cả popup, ô sửa và mặt sau thẻ |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 

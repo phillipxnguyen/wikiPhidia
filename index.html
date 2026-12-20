@@ -15112,6 +15112,40 @@ const OD_POS = {
   suffix: "suffix"
 };
 
+const POS_SHORT = {
+  "auxiliary verb": "aux",
+  auxiliary: "aux",
+  "modal verb": "modal",
+  numeral: "num",
+  number: "num",
+  "measure word": "mw",
+  classifier: "mw",
+  determiner: "det",
+  article: "art",
+  exclamation: "excl",
+  "proper noun": "name",
+  "phrasal verb": "verb",
+  phrase: "phr",
+  "noun phrase": "phr",
+  "verb phrase": "phr",
+  "prepositional phrase": "phr",
+  prefix: "pref",
+  suffix: "suf",
+  onomatopoeia: "onom",
+  "adjective satellite": "adj",
+  postposition: "post",
+  contraction: "contr",
+  character: "char",
+  symbol: "sym"
+};
+
+function posShort(p) {
+  const k = String(p || "").toLowerCase().replace(/\s+/g, " ").trim();
+  const got = POS_SHORT[k] || OD_POS[k];
+  if (got) return POS_SHORT[got] || got;
+  return k.length <= 6 ? k : k.split(" ")[0].slice(0, 4);
+}
+
 async function ownDictLookup(w, to) {
   try {
     const res = await fetch("https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&dt=t&dt=bd&dj=1&tl=" + encodeURIComponent(to) + "&q=" + encodeURIComponent(w));
@@ -16146,7 +16180,7 @@ function ownDictCardHtml(lang, w, ctx) {
     pos: "",
     terms: e.alts
   } ] : []) : [];
-  const body = (!e ? "" : `<button type="button" class="od-main" data-m="${escapeAttr(e.m)}" title="Add with this meaning">${escapeHtml(e.m)}</button>`) + groups.map(g => `<div class="od-group">${g.pos ? `<span class="od-pos">${escapeHtml(g.pos)}</span>` : ""}<div class="od-terms">${g.terms.map(t => `<span role="button" tabindex="0" class="od-term" data-m="${escapeAttr(t)}" title="Make this the meaning; click it again to change it">${escapeHtml(t)}</span>`).join("")}</div></div>`).join("");
+  const body = (!e ? "" : `<button type="button" class="od-main" data-m="${escapeAttr(e.m)}" title="Add with this meaning">${escapeHtml(e.m)}</button>`) + groups.map(g => `<div class="od-group">${g.pos ? `<span class="od-pos" title="${escapeAttr(g.pos)}">${escapeHtml(posShort(g.pos))}</span>` : ""}<div class="od-terms">${g.terms.map(t => `<span role="button" tabindex="0" class="od-term" data-m="${escapeAttr(t)}" title="Make this the meaning; click it again to change it">${escapeHtml(t)}</span>`).join("")}</div></div>`).join("");
   const act = '<span class="od-acts"></span>', chips = onceChips(body);
   const pool = appSentencesFor(w, ctx && ctx.row, 30), zt = ctx && ctx.zoneText || "", spot = t => zt.indexOf(oneLine(t));
   const seen = zt ? pool.filter(t => spot(t) >= 0).sort((a, b) => spot(a) - spot(b)) : [];
@@ -16154,7 +16188,7 @@ function ownDictCardHtml(lang, w, ctx) {
   const one = own || seen[0] || pool[0] || dictSrcSentences(lang, w)[0] || "";
   const sub = ctx && ctx.sub && ctx.sub.sub, subMt = sub ? (sub.kind === "ex" ? sub.tr : "") || machineTr(sub.t) || machineTr(oneLine(sub.t)) || "" : "";
   if (sub && !sub.m && !subMt && navigator.onLine) mtFetch([ sub.t ]).then(got => got && ownDictFloat && ownDictFloat.dataset.w === w && paintOwnDictFloat());
-  const subHtml = sub ? `<div class="od-ex od-sub"><p>${sub.kind === "def" && sub.p ? `<span class="ed-sub-pos od-sub-p" contenteditable="false">${escapeHtml(sub.p)}</span>` : ""}<span class="od-sub-t" contenteditable="true" spellcheck="false" aria-label="${sub.kind === "def" ? "The definition" : "The example"}">${escapeHtml(sub.t)}</span><span class="od-ex-tr od-sub-m" contenteditable="true" spellcheck="false" data-placeholder="Translation" data-was="${escapeAttr(sub.m ? "" : subMt)}" aria-label="Its translation">${escapeHtml(sub.m || subMt)}</span></p></div>` : "";
+  const subHtml = sub ? `<div class="od-ex od-sub"><p>${sub.kind === "def" && sub.p ? `<span class="ed-sub-pos od-sub-p" contenteditable="false" title="${escapeAttr(sub.p)}">${escapeHtml(posShort(sub.p))}</span>` : ""}<span class="od-sub-t" contenteditable="true" spellcheck="false" aria-label="${sub.kind === "def" ? "The definition" : "The example"}">${escapeHtml(sub.t)}</span><span class="od-ex-tr od-sub-m" contenteditable="true" spellcheck="false" data-placeholder="Translation" data-was="${escapeAttr(sub.m ? "" : subMt)}" aria-label="Its translation">${escapeHtml(sub.m || subMt)}</span></p></div>` : "";
   const mine = oneLine(one), more = sub ? [] : (watch ? watch.lines : rows).filter(r => r.uid !== EXTRA_UID && r !== row).map(r => ({
     r: r,
     t: oneLine(r.q || "")
@@ -32428,7 +32462,7 @@ function fillVocabCard(el, item) {
     const noted = noteSentence(item), notes = noted ? noted.rest.replace(/^(\s|<br\s*\/?>|<div>\s*<\/div>)+/i, "") : wordNotesOf(item);
     const sub = item.sub || {}, d = item.sub ? sub.t : el.dataset.owndef;
     const defText = lookupOthers(escapeHtml(d), item);
-    const defHead = `${sub.h ? `<span class="vc-def-g">${escapeHtml(sub.h)}</span>` : ""}${sub.p ? `<button type="button" class="own-ts say-ts vc-pos-say" data-say="${escapeAttr(d)}" title="Play the definition" aria-label="Play the definition">${escapeHtml(sub.p)}</button>` : ""}`;
+    const defHead = `${sub.h ? `<span class="vc-def-g">${escapeHtml(sub.h)}</span>` : ""}${sub.p ? `<button type="button" class="own-ts say-ts vc-pos-say" data-say="${escapeAttr(d)}" title="Play the definition" aria-label="Play the definition">${escapeHtml(posShort(sub.p))}</button>` : ""}`;
     const asked = el.dataset.defx || "";
     let askTr = asked ? sentenceTrFor(item, asked, el) : "";
     if (asked && !askTr && navigator.onLine) mtFetch([ asked ]).then(done => done !== null && el.isConnected && el.dataset.lookKey === item.key && fillVocabCard(el, item));
@@ -32804,7 +32838,7 @@ function subEditorHtml(item) {
     if (own) own.classList.add("vem-w");
     return own || !span ? box.innerHTML : vocabEditLineHtml(item, t, span);
   };
-  const pill = item.sub.kind === "def" && item.sub.p ? `<span class="ed-sub-pos" contenteditable="false">${escapeHtml(item.sub.p)}</span>` : "";
+  const pill = item.sub.kind === "def" && item.sub.p ? `<span class="ed-sub-pos" contenteditable="false" title="${escapeAttr(item.sub.p)}">${escapeHtml(posShort(item.sub.p))}</span>` : "";
   const parent = subParentItem(item);
   const wm = parent ? `<div class="vem-wm" contenteditable="true" data-placeholder="Type the meaning" data-was="${escapeAttr(parent.meaning || "")}">${meaningLines(parent.meaning || "").map(l => `<div>${escapeHtml(l)}</div>`).join("")}</div>` : "";
   const card = `<div id="vocabEditMain" class="rich-editor sub-card" contenteditable="true" aria-label="This card: its text, then its meaning"><div class="vem-t${odLong(it.term) ? " long" : ""}" data-placeholder="Word" contenteditable="false">${escapeHtml(it.term)}</div>${wm}${head}<div class="ed-sub-row" contenteditable="false">${pill}<div id="vocabEditSubText" class="sub-text" lang="${detectLang(item.sub.t).split("-")[0]}" contenteditable="true" aria-label="${item.sub.kind === "def" ? "The definition" : "The example"}">${subLine(item.sub.t)}</div></div>${item.sub.kind === "def" ? "" : `<div class="vem-a" data-placeholder="Type the meaning"${!item.sub.m && headMeaning(item) ? ` data-mt="${escapeAttr(headMeaning(item))}"` : ""}>${escapeHtml(it.meaning || headMeaning(item) || "")}</div>`}</div>`;
