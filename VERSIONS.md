@@ -897,6 +897,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-105 | `078c13c` | Notes của từ: dòng dán vào có chứa từ đó (vd 拉小提琴: kéo đàn) không bị lấy làm câu của thẻ nữa, ở lại trong Notes |
 | DICT-106 | `954cb97` | Notes của từ: chỉ lấy dòng Notes làm câu khi thẻ chưa có câu; thẻ có câu thì Notes giữ nguyên |
 | DICT-107 | `ec1b318` | Popup từ: số câu là nút tròn (vòng sound tròn), khoảng trước/sau số cân (13/9px), câu chỉ hover từng từ như ngoài, bỏ click tạo popup và bỏ pinyin cả câu (cả tiếng Nhật) |
+| DICT-108 | `pending` | Popup từ: câu đang phát chạy karaoke như Speaking (chữ đang đọc sáng nền, theo giọng hoặc thời gian video), bỏ vòng quanh số |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 

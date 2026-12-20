@@ -9875,6 +9875,7 @@ function soundProgressLoop() {
     };
     const hold = !chosen && !listenRun && ringHold && ringHold.el.offsetParent && performance.now() < ringHold.until && soundStillOn() ? ringHold.el : null;
     all.forEach(([ el, p ]) => {
+      if (el.classList.contains("od-more-n")) return odKara(el, chosen && chosen[0] === el && !chosen[2] ? p : el === hold ? 1 : null);
       if (chosen && chosen[0] === el) paintRing(el, p); else if (el === hold) paintRing(el, 1); else dropRing(el);
     });
     let topWait = false;
@@ -16202,7 +16203,7 @@ function ownDictCardHtml(lang, w, ctx) {
     r: own && row && row.uid !== EXTRA_UID ? row : null,
     t: one
   } ] : []).concat(more);
-  const exHtml = sub ? subHtml : list.length ? `<div class="od-ex od-list">${list.map((x, i) => `<p class="od-more-s"${x.r ? ` data-id="${x.r.id}"` : ""} data-t="${escapeAttr(oneLine(x.t))}"><button type="button" class="od-more-n"${x.r ? ` data-id="${x.r.id}"` : ""} aria-label="Listen" title="Listen">${list.length > 1 ? i + 1 + "." : OD_SPEAK}</button>${vocabSentenceHtml(x.t, w, x.r || row)}</p>`).join("")}</div>` : "";
+  const exHtml = sub ? subHtml : list.length ? `<div class="od-ex od-list">${list.map((x, i) => `<p class="od-more-s"${x.r ? ` data-id="${x.r.id}"` : ""} data-t="${escapeAttr(oneLine(x.t))}"><button type="button" class="od-more-n"${x.r ? ` data-id="${x.r.id}"` : ""} aria-label="Listen" title="Listen">${list.length > 1 ? i + 1 + "." : OD_SPEAK}</button><span class="od-more-t">${vocabSentenceHtml(x.t, w, x.r || row)}</span></p>`).join("")}</div>` : "";
   const say = `<button type="button" class="od-say" data-say="${escapeAttr(w)}" aria-label="Listen" title="Listen">${OD_SPEAK}</button>`;
   const top = odLong(w) ? `${act}<div class="od-word">${say}<b>${escapeHtml(w)}</b></div>` : `<div class="od-word${/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/.test(w) ? " cjk" : ""}"><b>${escapeHtml(w)}</b></div><div class="od-right">${levelHtml(lang, w)}${say}${act}</div>`;
   return `<article class="od-card${odLong(w) ? " od-long" : ""}" data-w="${escapeAttr(w)}"><header class="od-top">${top}</header>${py ? `<div class="od-py">${py}</div>` : ""}<div class="od-body">${chips}</div>${exHtml}</article>`;
@@ -17263,6 +17264,46 @@ function ownDictSay(w) {
 document.addEventListener("scroll", e => {
   if (e.target.classList && e.target.classList.contains("od-list") && hoverTooltip && e.target.contains(hoverTooltip.anchor)) hideTooltip();
 }, true);
+
+function odKara(n, p) {
+  const box = n.parentElement && n.parentElement.querySelector(":scope > .od-more-t");
+  if (!box) return;
+  if (p == null) {
+    if (box.karaHtml != null) {
+      box.innerHTML = box.karaHtml;
+      box.karaHtml = null;
+    }
+    return;
+  }
+  if (box.karaHtml == null) {
+    box.karaHtml = box.innerHTML;
+    let len = 0;
+    const walk = node => [ ...node.childNodes ].forEach(c => {
+      if (c.nodeType === 1) return c.matches("rt, rp, .py-line") || walk(c);
+      if (c.nodeType !== 3) return;
+      const frag = document.createDocumentFragment();
+      (/[぀-ヿ㐀-鿿]/.test(c.data) ? c.data.split(/([぀-ヿ㐀-鿿]|\s+)/) : c.data.split(/(\s+)/)).forEach(part => {
+        if (!part) return;
+        if (!/\S/.test(part)) {
+          len += part.length;
+          return frag.append(part);
+        }
+        const w = document.createElement("span");
+        w.className = "sp-w";
+        w.dataset.at = len;
+        len += part.length;
+        w.dataset.end = len;
+        w.textContent = part;
+        frag.append(w);
+      });
+      c.replaceWith(frag);
+    });
+    walk(box);
+    box.karaLen = len;
+  }
+  const at = Math.min(box.karaLen - 1, Math.floor(p * box.karaLen));
+  box.querySelectorAll(".sp-w").forEach(w => w.classList.toggle("on", Number(w.dataset.at) <= at && at < Number(w.dataset.end)));
+}
 
 function odMorePlay(el) {
   const id = Number(el.dataset.id), r = el.dataset.id && !watch ? rows.find(x => x.id === id) : null, n = el.querySelector(".od-more-n");
