@@ -1547,6 +1547,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-170 | `704ec32` | Gõ ngay trước/sau từ tô xanh (từ của bạn, từ lookup) trong ô gõ không còn bị xanh theo; lưu ra vẫn sạch. |
 | LOOKUP-171 | `e9e92a1` | Dán Notes có danh sách: bỏ khối đoạn văn bọc trong mỗi gạch đầu dòng, chữ nằm cùng dòng với dấu chấm (sửa cả ghi chú đã dán trước). |
 | LOOKUP-172 | `4c2d7b4` | Extension 1.6.96: chữ đã là ngôn ngữ nghĩa (vd. tiếng Việt) thì dịch sang ngôn ngữ thứ hai chọn trong Settings (mặc định English); ngoại ngữ vẫn dịch sang ngôn ngữ nghĩa |
+| LOOKUP-173 | `pending` | Extension 1.6.97: Settings đổi tên thành Translate into và Reverse; chữ trong các ô chọn căn giữa |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
