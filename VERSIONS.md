@@ -1145,6 +1145,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-66 | `5610f30` | Rê chuột vào thư mục bài: số ⏳ đếm mọi thẻ đang học (đến hạn + chưa đến hạn), ba số cộng lại bằng tổng; thanh vẫn tách cam/xám. |
 | LAYOUT-67 | `b08bced` | Bỏ nước ở thẻ ngôn ngữ của Vocabulary, giống thư mục bài; xóa luôn code nước không còn dùng. |
 | LAYOUT-68 | `a47c318` | Ô rê chuột của thư mục bài: các nhóm số (tổng, 🆕, ⏳, ✅) cách đều nhau. |
+| LAYOUT-69 | (this commit) | Ô thông tin thư mục: các nhóm số cách nhau một khoảng trống thường. |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
