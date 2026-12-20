@@ -726,7 +726,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-259 | `39e2f37` | Mọi danh sách đánh số (☰ List, popup, notes mọi nơi, ô soạn notes): số canh trái, 9. và 10. bắt đầu cùng chỗ, chữ thẳng hàng |
 | FLASH-260 | `d87b2d8` | Mặt sau thẻ: nhãn từ loại của định nghĩa rút gọn như popup |
 | FLASH-261 | `20ab6fe` | Mặt sau thẻ Vocabulary: Notes chỉ để xem, không sửa ngay trên thẻ (sửa trong popup/editor) |
-| FLASH-262 | `pending` | Mặt sau thẻ: Notes không in pinyin nữa (như tiếng Nhật), bullet nằm đúng dòng chữ |
+| FLASH-262 | `2541946` | Mặt sau thẻ: Notes không in pinyin nữa (như tiếng Nhật), bullet nằm đúng dòng chữ |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
