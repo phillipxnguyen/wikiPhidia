@@ -7552,6 +7552,7 @@ function heardTarget() {
 }
 
 function heardGoal(st) {
+  if (st && TALK_ST.has(st)) return 0;
   return heardTarget() + Math.max(0, st && st.extra || 0);
 }
 
@@ -7615,9 +7616,12 @@ function newSrs() {
   };
 }
 
+const TALK_ST = new WeakSet;
+
 function srsOf(r) {
   if (!r.srs) r.srs = newSrs();
   if (!r.srs.Table) r.srs.Table = newSrsState();
+  if (r.time == null) TALK_ST.add(r.srs.Table); else TALK_ST.delete(r.srs.Table);
   return r.srs.Table;
 }
 
@@ -32333,14 +32337,15 @@ function fillVocabCard(el, item) {
     el.dataset.owndef = useOd ? od[Math.floor(Math.random() * od.length)] : "";
     el.dataset.other = other;
     const xs = ex === "def" && item.sub ? item.sub.xs || [] : [];
-    el.dataset.defx = xs.length && Math.random() < .5 ? xs[Math.floor(Math.random() * xs.length)] : "";
+    const st = vocabStateOf(item), fresh = !viewOnly && heardOf(st) < heardGoal(st);
+    el.dataset.defx = xs.length && !fresh && Math.random() < .5 ? xs[Math.floor(Math.random() * xs.length)] : "";
     const look = "plain";
     el.dataset.lookKey = item.key;
     el.dataset.look = look;
     el.dataset.ex = ex;
     const wholeTr = whole && !!(meaningLines(item.meaning || "").length || sentenceTrFor(item, sentence, el));
     if (whole && !wholeTr && sentence) mtFetch([ sentence ]);
-    el.dataset.listen = "speechSynthesis" in window && (whole && !wholeTr || ex === "def" && !el.dataset.defx || ex === "word" && !viewOnly) ? "1" : "";
+    el.dataset.listen = "speechSynthesis" in window && (fresh || whole && !wholeTr || ex === "def" && !el.dataset.defx || ex === "word" && !viewOnly) ? "1" : "";
     el.dataset.scene = el.dataset.listen ? wordSceneFor(item, el.dataset.scene || null) : "";
     delete el.dataset.said;
     delete el.dataset.listenText;
