@@ -446,7 +446,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-330 | `7652bba` | Theater hết thẻ (⏳/🎉): video luôn dừng, bấm phát cũng không chạy. |
 | THEATER-331 | `bba0609` | Bong bóng 📖: bấm vào là vào học thẻ Vocabulary luôn, không dừng ở danh sách. |
 | THEATER-332 | `6fa1a74` | Bong bóng 📖 chỉ cho bài đang mở: sang bài khác ở Lessons thì mất; theater trộn nhiều bài không hiện. |
-| THEATER-333 | (this commit) | Theater: click pinyin trên một từ mở popup từ như click chữ; dịch mặc định: bài tiếng Anh → tiếng Việt, bài tiếng khác → tiếng Anh. |
+| THEATER-333 | `62eaf93` | Theater: click pinyin trên một từ mở popup từ như click chữ; dịch mặc định: bài tiếng Anh → tiếng Việt, bài tiếng khác → tiếng Anh. |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -852,7 +852,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-77 | `7ae8f2d` | Vòng nháy của pill cùng màu xanh lá với viền (cỡ vòng mảnh như bản đầu, 2 nhịp). |
 | DICT-78 | `202efa3` | Popup từ: hiệu ứng chỉ còn mờ dần, chỉ cho thứ mới xuất hiện (không trượt, không giãn popup, nghĩa chỉ di chuyển thì không hiệu ứng); mở ô gõ nghĩa là pill cũ xuống hàng gợi ý ngay, không còn dính dưới ô. |
 | DICT-79 | `1f74d6e` | Vòng nháy của pill chỉ lan ra 1 nhịp. |
-| DICT-80 | (this commit) | Popup từ: bỏ hiệu ứng mờ dần khi pill/gợi ý xuất hiện, chỉ giữ nháy khi lưu. |
+| DICT-80 | `62eaf93` | Popup từ: bỏ hiệu ứng mờ dần khi pill/gợi ý xuất hiện, chỉ giữ nháy khi lưu. |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
