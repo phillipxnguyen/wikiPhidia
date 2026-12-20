@@ -450,6 +450,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-334 | `965a690` | Ghi chú của từ lưu từ popup hiện ngay trong danh sách/thẻ, không phải chờ lần vẽ lại sau. |
 | THEATER-335 | `8cd959d` | Tăng tốc: mở bài không vẽ danh sách hai lần, danh sách ẩn chỉ vẽ trước 120 dòng, nhớ kết quả tách từ (theater vẽ lại nhanh gấp đôi), oneLine nhanh hơn. |
 | THEATER-336 | `a249ad6` | Danh sách theater chỉ dựng đầy đủ các dòng gần dòng đang phát, dòng xa dựng khi cuộn tới (mở/vẽ lại nhanh gấp 2–3 lần, cuộn không giật). |
+| THEATER-337 | (this commit) | Nút 📖 Vocabulary luôn có ở mọi chế độ Lessons khi bài có từ để học, không cần nghe hết video. |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
