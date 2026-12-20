@@ -882,6 +882,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-95 | `f71fec7` | Popup từ: số 1. 2. viết liền như một phần của câu, cùng kiểu chữ, cỡ và màu |
 | DICT-96 | `79e878f` | Popup từ: mỗi câu đánh số là một khối, số cùng chữ với câu, dòng sau thẳng hàng chữ không chui xuống dưới số |
 | DICT-97 | `082f7fe` | Popup từ: nghĩa bạn chốt cho từ chưa có thẻ được lưu ngay (mở lại vẫn còn, ở mọi nơi), không cần + Add; + Add chỉ để tạo thẻ |
+| DICT-98 | `pending` | Popup từ: số 1. 2. (hoặc loa khi chỉ 1 câu) là nút phát, viền chạy như nút 🔊; câu chỉ đổi màu khi đang phát; bấm chữ trong câu mở popup chữ đó để thêm từ |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
