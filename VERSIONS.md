@@ -887,6 +887,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-99 | `21f7b3e` | Popup từ: hộp câu cân lề 4 phía (khoảng 12px tính từ chữ), số sát lề trái, không còn lề trái phải rộng hơn trên dưới |
 | DICT-100 | `d87b2d8` | Nhãn từ loại xám luôn ngắn (aux thay auxiliary verb, num, mw…), rê chuột thấy tên đầy đủ; cả popup, ô sửa và mặt sau thẻ |
 | DICT-101 | `9e51edb` | Popup từ: pill lẻ luôn nối tiếp trên hàng 🔍/nghĩa chính (cả lúc đang gõ hay chưa có nghĩa), chỉ xuống dòng khi hết chỗ |
+| DICT-102 | `pending` | Popup từ: ô gõ nghĩa cạnh 🔍 chỉ hiện … cho gọn (rê chuột thấy Type the meaning) |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
