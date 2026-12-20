@@ -259,7 +259,7 @@ Only YouTube gives a lesson video times; any other link changes nothing, so a le
 
 **A card never marks itself.** On a Vocabulary flashcard whose word is a whole sentence (`That may have caused it.`), the sentence is not shaded as its own word (the full stop or other punctuation no longer hides that it is the same text); only the other words inside it show, as lookups.
 
-**No pinyin printed in ☰ List.** The yellow-marked word in a word's notes in Vocabulary's ☰ List is shown without pinyin or readings above it; pointing at the line shows them, as everywhere. The flashcard's back keeps its readings above the sentence while you study.
+**No pinyin printed in ☰ List.** The yellow-marked word in a word's notes in Vocabulary's ☰ List is shown without pinyin or readings above it; pointing at the line shows them, as everywhere. The flashcard's back keeps its readings above the sentence while you study, but its Notes print no pinyin either (Chinese the same as Japanese), so a bullet always sits on its own line of text.
 
 **One toolbar for every mode, as in a task.** Lessons work like Vocabulary: a lesson has one way to study it (the theater for a video, Speaking otherwise), so there are no ☰ 🎧 🗒️ buttons side by side any more. In ☰ Full a single ☰ starts studying the lesson; while you study it gives way to the lesson's language flag at the left of the toolbar, the same flag a task shows, and clicking the flag (or M) goes back to ☰ Full. The flag sits as far from what follows it as the buttons on the right sit from each other. When nothing is left to study the ☰ is not shown.
 
