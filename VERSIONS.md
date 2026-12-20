@@ -889,6 +889,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-101 | `9e51edb` | Popup từ: pill lẻ luôn nối tiếp trên hàng 🔍/nghĩa chính (cả lúc đang gõ hay chưa có nghĩa), chỉ xuống dòng khi hết chỗ |
 | DICT-102 | `985eebb` | Popup từ: ô gõ nghĩa cạnh 🔍 chỉ hiện … cho gọn (rê chuột thấy Type the meaning) |
 | DICT-103 | `11c0b98` | Popup từ: ô gõ nghĩa cạnh 🔍 hiện Typing… thay cho … |
+| DICT-104 | `pending` | Popup từ: dấu … của Typing… chạy lần lượt như Translating… |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
@@ -1568,6 +1569,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | LIVES-3 | `5e8de05` | Chỉ một ngôn ngữ trong cảnh, bỏ hết tiếng Việt; chọn ngôn ngữ bằng cờ (🇬🇧, 🇨🇳); 76 cảnh tiếng Trung viết theo văn hoá Trung Quốc; giọng đọc và micro theo ngôn ngữ; lượt của bạn không gợi ý, Show mới hiện câu; bỏ chấm % và Good/Again, cuối cảnh chỉ còn Diễn lại / Xong |
 | LIVES-4 | `2ecd697` | Thêm 🇯🇵 tiếng Nhật và 🇰🇷 tiếng Hàn, mỗi thứ tiếng đủ 76 cảnh viết theo văn hoá (kính ngữ, 존댓말/반말, お盆, 추석, 敷金・礼金, 보증금·월세…); giọng đọc và micro ja-JP / ko-KR; nút trong cảnh bằng tiếng đó; trên điện thoại chỉ hiện cờ |
 | LIVES-5 | `818a820` | Nhân vật đa dạng hơn: kính, mũ, râu, khuyên tai, nơ, áo cổ; bác sĩ mặc áo blouse |
+| LIVES-6 | `pending` | Lives: Listening… trên nút mic và bong bóng có dấu … chạy |
 
 ### HATCH: Ấp trứng · đọc đủ 50 câu rồi mới học
 | Mã | Commit | Là gì |
