@@ -900,6 +900,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-108 | `bbdfa1b` | Popup từ: câu đang phát chạy karaoke như Speaking (chữ đang đọc sáng nền, theo giọng hoặc thời gian video), bỏ vòng quanh số |
 | DICT-109 | `970e4fc` | Popup từ: hàng 🔍 và các nhóm verb/adv… đều cách 10px, mở 🔍 gõ không còn dồn lên (ô pill lẻ ẩn làm mất margin) |
 | DICT-110 | `95aa8d7` | Popup từ: câu đơn (có loa) tràn dòng về sát lề trái; ô gõ nghĩa có chữ thì viền như pill, chữ đúng vị trí pill sau khi lưu |
+| DICT-111 | `pending` | Popup từ: mọi phần cách nhau 16px; kính lúp hóa Typing… khi gõ, chữ gõ không còn viền |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
