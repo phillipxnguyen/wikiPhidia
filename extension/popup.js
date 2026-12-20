@@ -1,5 +1,6 @@
 const DEFAULTS = {
   lang: "vi",
+  alt: "en",
   lessonId: "",
   lessonName: "",
   highlight: true,
@@ -64,6 +65,7 @@ function paintRecent() {
 function paintSettings() {
   const s = state.settings;
   $("lang").value = s.lang;
+  $("alt").value = s.alt;
   $("highlight").checked = !!s.highlight;
   $("enabled").checked = s.enabled !== false;
   document.body.classList.toggle("off", s.enabled === false);
@@ -131,6 +133,7 @@ $("enabled").addEventListener("change", e => saveSettings({ enabled: e.target.ch
 $("ytMinutes").addEventListener("change", e => saveSettings({ ytMinutes: Number(e.target.value) || 0 }));
 document.querySelectorAll(".pick-mode").forEach(b => b.addEventListener("click", () => saveSettings({ pick: b.dataset.pick }).then(paintSettings)));
 $("lang").addEventListener("change", e => saveSettings({ lang: e.target.value }));
+$("alt").addEventListener("change", e => saveSettings({ alt: e.target.value }));
 $("appUrl").addEventListener("change", e => saveSettings({ appUrl: e.target.value.trim() || DEFAULTS.appUrl }));
 $("lesson").addEventListener("change", e => {
   const v = e.target.value;

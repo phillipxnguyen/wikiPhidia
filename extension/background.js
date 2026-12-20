@@ -1,5 +1,6 @@
 const DEFAULTS = {
   lang: "vi",
+  alt: "en",
   lessonId: "",
   lessonName: "",
   highlight: true,
@@ -38,7 +39,7 @@ async function translate(text, to) {
 }
 
 async function translateBackup(text, to) {
-  const from = /[\u3040-\u30ff]/.test(text) ? "ja" : /[\u3400-\u9fff]/.test(text) ? "zh-CN" : /[\uac00-\ud7af]/.test(text) ? "ko" : "en";
+  const from = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(text) ? "vi" : /[\u3040-\u30ff]/.test(text) ? "ja" : /[\u3400-\u9fff]/.test(text) ? "zh-CN" : /[\uac00-\ud7af]/.test(text) ? "ko" : "en";
   if (from === to) return { text: text, alts: [], src: from };
   const res = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) + "&langpair=" + encodeURIComponent(from + "|" + to));
   if (!res.ok) throw new Error("HTTP " + res.status);
@@ -50,6 +51,19 @@ async function translateBackup(text, to) {
     if (t && t.length < 60 && t.toLowerCase() !== main.toLowerCase() && !alts.includes(t)) alts.push(t);
   });
   return { text: main, alts: alts.slice(0, 6), src: from };
+}
+
+const sameLang = (a, b) => {
+  const x = String(a || "").toLowerCase(), y = String(b || "").toLowerCase();
+  return !!x && !!y && (x === y || !/^zh/.test(x) && x.split("-")[0] === y.split("-")[0]);
+};
+
+async function translateFor(text, to) {
+  const go = l => translate(text, l).catch(() => translateBackup(text, l));
+  const r = await go(to);
+  if (!sameLang(r.src, to)) return r;
+  const s = await settings(), alt = s.alt && !sameLang(s.alt, to) ? s.alt : sameLang(to, "en") ? "vi" : "en";
+  return Object.assign(await go(alt), { to: alt });
 }
 
 function sameApp(tabUrl, appUrl) {
@@ -410,7 +424,7 @@ chrome.runtime.onMessage.addListener((msg, sender, reply) => {
   }
   if (msg && msg.type === "translate") {
     const text = cleanPunct(msg.text) || msg.text;
-    translate(text, msg.to).catch(() => translateBackup(text, msg.to)).then(r => reply({ ok: true, ...r }), e => reply({ ok: false, error: String(e && e.message || e) }));
+    translateFor(text, msg.to).then(r => reply({ ok: true, ...r }), e => reply({ ok: false, error: String(e && e.message || e) }));
     return true;
   }
   if (msg && msg.type === "youtube") {
