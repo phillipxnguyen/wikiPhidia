@@ -5763,8 +5763,8 @@ function watchQueueSync() {
   return watch.queue.join(",") !== before;
 }
 
-function watchOneLine() {
-  const list = [ ...document.querySelectorAll("#watchPop .w-row") ], first = list.find(row => row.firstElementChild), lh = first ? parseFloat(getComputedStyle(first.firstElementChild).lineHeight) * 1.5 : 0;
+function watchOneLine(rows) {
+  const list = rows || [ ...document.querySelectorAll("#watchPop .w-row:not(.w-lazy)") ], first = list.find(row => row.firstElementChild), lh = first ? parseFloat(getComputedStyle(first.firstElementChild).lineHeight) * 1.5 : 0;
   list.map(row => {
     const t = row.firstElementChild;
     return row.children.length === 1 && !!t && t.offsetHeight <= lh;
@@ -5796,23 +5796,22 @@ function paintWatchList() {
     const pos = ids.findIndex(id => watch.lines[idx.get(id)].time > cur.time);
     if (pos < 0) ids.push(cur.id); else ids.splice(pos, 0, cur.id);
   }
-  const items = ids.map(id => {
-    const i = idx.get(id), r = watch.lines[i];
-    let html = watch.rowHtml.get(r.id);
-    if (html === undefined) {
-      html = watchLineHtml(r) + watchNotesHtml(r);
-      watch.rowHtml.set(r.id, html);
-    }
-    const ts = `<span class="w-t">${fmtTime(r.time)}<svg class="w-ring" aria-hidden="true"><path pathLength="100"/></svg></span>`;
+  const c = cur ? Math.max(0, ids.indexOf(cur.id)) : 0, filled = watch.filled || (watch.filled = new Set);
+  const parts = ids.map((id, p) => {
+    const i = idx.get(id), r = watch.lines[i], lazy = Math.abs(p - c) > 30 && !watch.rowHtml.has(r.id) && !filled.has(r.id);
+    if (!lazy) filled.add(r.id);
     const ym = !watch.prefs.cabin && r.ymark, mark = !watch.prefs.cabin ? ym === "again" ? " yagain" : ym === "good" ? " ygood" : "" : graded.has(r.id) && !(watch.pillWait && watch.pillWait.has(r.id)) ? watch.again && watch.again.has(r.id) ? " graded-again" : " graded-good" : "";
-    return `<div class="w-row${r.id === watch.extraId ? " extra" : ""}${mark}" data-i="${i}" data-id="${r.id}">${html.includes('<div class="w-py">') ? html.replace('<div class="w-py">', '<div class="w-py">' + ts) : html.replace(/<div class="w-text( w-ruby)?">/, m => m + ts)}</div>`;
-  }).join("");
+    return [ `<div class="w-row${r.id === watch.extraId ? " extra" : ""}${mark}${lazy ? " w-lazy" : ""}" data-i="${i}" data-id="${r.id}">`, lazy ? `<div class="w-text">${watchStamp(r)}${escapeHtml(oneLine(r.q || ""))}</div>` : watchRowInner(r) ];
+  }), items = parts.map(x => x[0] + x[1] + "</div>").join("");
   const oldList = lb.querySelector(".w-list"), listHtml = `<div class="w-list">${items || '<div class="w-empty">Nothing left to study in this video today. It still plays; what you answered Again comes back here when it is due.</div>'}</div>`;
   if (!oldList || watch.listHtml !== listHtml) {
     const keep = oldList ? oldList.scrollTop : 0, anchor = watchRowAnchor(), keepDone = lb.querySelector(".w-done");
     lb.innerHTML = listHtml;
     watch.listHtml = listHtml;
+    watch.listParts = parts;
+    watch.listIds = ids;
     lb.querySelector(".w-list").scrollTop = keep;
+    watchLazyWatch(lb.querySelector(".w-list"));
     watchOneLine();
     watchKeepRow(anchor);
     if (keepDone) lb.appendChild(keepDone);
@@ -5821,6 +5820,65 @@ function paintWatchList() {
   paintWatchCounts();
   paintWatchLine(false);
   paintWatchDone();
+}
+
+function watchStamp(r) {
+  return `<span class="w-t">${fmtTime(r.time)}<svg class="w-ring" aria-hidden="true"><path pathLength="100"/></svg></span>`;
+}
+
+function watchRowInner(r) {
+  let html = watch.rowHtml.get(r.id);
+  if (html === undefined) {
+    html = watchLineHtml(r) + watchNotesHtml(r);
+    watch.rowHtml.set(r.id, html);
+  }
+  const ts = watchStamp(r);
+  return html.includes('<div class="w-py">') ? html.replace('<div class="w-py">', '<div class="w-py">' + ts) : html.replace(/<div class="w-text( w-ruby)?">/, m => m + ts);
+}
+
+function watchFillRow(el) {
+  const r = watch && el.classList.contains("w-lazy") && watch.lines[Number(el.dataset.i)];
+  if (!r) return false;
+  el.classList.remove("w-lazy");
+  el.innerHTML = watchRowInner(r);
+  watch.filled.add(r.id);
+  const p = watch.listIds ? watch.listIds.indexOf(r.id) : -1, x = p < 0 ? null : watch.listParts[p];
+  if (x) {
+    x[0] = x[0].replace(" w-lazy", "");
+    x[1] = watchRowInner(r);
+  }
+  return true;
+}
+
+function watchListSync() {
+  if (watch && watch.listParts) watch.listHtml = `<div class="w-list">${watch.listParts.map(y => y[0] + y[1] + "</div>").join("")}</div>`;
+}
+
+const watchAnchors = typeof CSS !== "undefined" && CSS.supports("overflow-anchor", "auto");
+
+function watchLazyWatch(list) {
+  if (!list || !list.querySelector(".w-lazy")) return;
+  const io = new IntersectionObserver(es => {
+    if (!watch || !list.isConnected) return io.disconnect();
+    const top = list.getBoundingClientRect().top, keep = !watchAnchors && !(performance.now() < watch.glideUntil);
+    const got = es.filter(e => e.isIntersecting).map(e => e.target).filter(el => el.classList.contains("w-lazy")).map(el => ({
+      el: el,
+      h: keep && el.getBoundingClientRect().top < top ? el.offsetHeight : -1
+    }));
+    if (!got.length) return;
+    got.forEach(x => {
+      io.unobserve(x.el);
+      watchFillRow(x.el);
+    });
+    const d = got.filter(x => x.h >= 0).reduce((a, x) => a + x.el.offsetHeight - x.h, 0);
+    if (d) list.scrollTop += d;
+    watchOneLine(got.map(x => x.el));
+    watchListSync();
+  }, {
+    root: list,
+    rootMargin: "1200px 0px"
+  });
+  list.querySelectorAll(".w-lazy").forEach(el => io.observe(el));
 }
 
 function paintWatchDone() {
@@ -6512,6 +6570,18 @@ function paintWatchLine(scroll) {
   box.querySelectorAll(".w-row.on").forEach(el => el.classList.remove("on"));
   const on = box.querySelector(`.w-row[data-i="${watch.at}"]`), list = box.querySelector(".w-list");
   if (on) {
+    const near = [ on ];
+    let a = on, b = on;
+    for (let k = 0; k < 8; k++) {
+      a = a && a.previousElementSibling;
+      b = b && b.nextElementSibling;
+      near.push(a, b);
+    }
+    const made = near.filter(el => el && watchFillRow(el));
+    if (made.length) {
+      watchOneLine(made);
+      watchListSync();
+    }
     on.classList.add("on");
     const t = on.querySelector(".w-t"), svg = t && t.querySelector(".w-ring");
     if (svg && !svg.dataset.made) {
@@ -6521,6 +6591,7 @@ function paintWatchLine(scroll) {
       svg.dataset.made = "1";
     }
   }
+  if (scroll && on && list) watch.glideUntil = performance.now() + 1200;
   if (scroll && on && list) list.scrollTo({
     top: Math.round(on.offsetTop),
     behavior: reducedMotion() ? "auto" : "smooth"
