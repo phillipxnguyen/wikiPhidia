@@ -453,7 +453,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-335 | `8cd959d` | Tăng tốc: mở bài không vẽ danh sách hai lần, danh sách ẩn chỉ vẽ trước 120 dòng, nhớ kết quả tách từ (theater vẽ lại nhanh gấp đôi), oneLine nhanh hơn. |
 | THEATER-336 | `a249ad6` | Danh sách theater chỉ dựng đầy đủ các dòng gần dòng đang phát, dòng xa dựng khi cuộn tới (mở/vẽ lại nhanh gấp 2–3 lần, cuộn không giật). |
 | THEATER-337 | `f95e593` | Nút 📖 Vocabulary luôn có ở mọi chế độ Lessons khi bài có từ để học, không cần nghe hết video. |
-| THEATER-338 | `pending` | Notes trong list dòng của theater: danh sách đánh số giờ hiện số 1. 2. (trước bị ẩn), canh phải, chữ thẳng hàng |
+| THEATER-338 | `b891596` | Notes trong list dòng của theater: danh sách đánh số giờ hiện số 1. 2. (trước bị ẩn), canh phải, chữ thẳng hàng |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -721,7 +721,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-255 | `417eb4d` | Bỏ thẻ học định nghĩa: định nghĩa từ điển chỉ còn để xem (popup, ô sửa, ☰ List), không bao giờ thành thẻ; thẻ ví dụ và Synonym/Antonym/Phrases giữ nguyên |
 | FLASH-256 | `ffb030e` | ☰ List: số 1. 2. của nghĩa đổi sang màu chữ (bỏ xám); dấu chấm ở Examples nằm giữa dòng chữ, cả câu tiếng Trung |
 | FLASH-257 | `de102ab` | ☰ List: số canh phải, cột rộng theo số dài nhất (10. 11. 12.), chữ mọi dòng bắt đầu thẳng hàng |
-| FLASH-258 | `pending` | ☰ List: số nghĩa cùng độ đậm với chữ, dấu chấm Examples và notes đổi sang màu chữ (bỏ xám), giống Lessons |
+| FLASH-258 | `b891596` | ☰ List: số nghĩa cùng độ đậm với chữ, dấu chấm Examples và notes đổi sang màu chữ (bỏ xám), giống Lessons |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
