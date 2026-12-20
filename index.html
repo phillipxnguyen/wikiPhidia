@@ -15911,6 +15911,15 @@ function odHide(pop, t) {
   } catch (e) {}
 }
 
+function odUnhide(pop, l) {
+  const c = pop && pop.ctx, k = c && pop.dataset.w && c.lang + "|" + normalizeVocabText(pop.dataset.w), f = l.map(foldMeaning), off = odOff(pop);
+  if (!k || !off.some(t => f.includes(t))) return;
+  odOffStore[k] = off.filter(t => !f.includes(t));
+  try {
+    localStorage.setItem(OD_OFF_KEY, JSON.stringify(odOffStore));
+  } catch (e) {}
+}
+
 function odHideOff(card) {
   const pop = card.closest(".od-float"), off = odOff(pop);
   card.querySelectorAll(".od-term:not(.od-lp)").forEach(b => {
@@ -15997,6 +16006,7 @@ function wireLens(row, get, set, onEnterEmpty) {
     typed.textContent = "";
     typed.dispatchEvent(new Event("input"));
     row.classList.remove("typing");
+    if (row.lensBack) row.lensBack(l);
     if (row.lensDrop) row.lensDrop(get());
     set(l);
     lensFlash(row, 0, l.length);
@@ -16012,8 +16022,8 @@ function wireLens(row, get, set, onEnterEmpty) {
     if (x) {
       e.preventDefault();
       e.stopPropagation();
-      const l = get();
-      l.splice(Number(x.parentElement.dataset.i), 1);
+      const l = get(), gone = l.splice(Number(x.parentElement.dataset.i), 1);
+      if (row.lensGone) row.lensGone(gone);
       set(l);
       if (!l.length) typeHere();
       return;
@@ -16040,8 +16050,8 @@ function wireLens(row, get, set, onEnterEmpty) {
     const done = () => {
       t.removeEventListener("keydown", key);
       t.contentEditable = "false";
-      const v = lensLines(t), l = get(), i = Number(pill.dataset.i);
-      l.splice(i, 1, ...v);
+      const v = lensLines(t), l = get(), i = Number(pill.dataset.i), gone = l.splice(i, 1, ...v);
+      if (row.lensGone) row.lensGone(gone.filter(g => !v.some(y => foldMeaning(y) === foldMeaning(g))));
       set(l);
       lensFlash(row, i, v.length);
       if (!l.length) setTimeout(() => row.isConnected && (!document.activeElement || document.activeElement === document.body) && typeHere(), 0);
@@ -16424,7 +16434,10 @@ function paintOwnDictFloat() {
   const card = pop.querySelector(".od-card"), acts = card.querySelector(".od-acts");
   const inBook = have && ownDictBookOf(found);
   acts.innerHTML = have ? inBook ? `<span class="od-done book" role="button" title="${escapeAttr(inBook + ": click to move it to the book's archive")}">✓ ${escapeHtml(inBook)}</span>` + '<button type="button" class="od-add od-save" hidden>Save</button>' : '<span class="od-done" role="button" title="In your words: click to delete it again">✓ In your words</span><button type="button" class="od-add od-save" hidden>Save</button>' : '<button type="button" class="od-add" title="Add" aria-label="Add"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg><span>Add</span></button>';
-  const raw = have ? found ? found.meaning : "" : entry ? entry.m : "";
+  const had = found ? bareMeaning({
+    term: w,
+    meaning: found.meaning
+  }) : "", raw = have ? had : entry ? entry.m : "";
   const value = typed != null ? typed : odLong(w) ? raw.replace(/\s+/g, " ").trim() : meaningLines(raw).join("\n");
   const field = `<div class="od-mean-in" contenteditable="true" spellcheck="false" role="textbox" aria-multiline="true" aria-label="Meaning" title="One meaning per line; change it if it is not right" data-placeholder="${pop.loading && !value ? "Translating" : "Type the meaning"}">${meanLinesHtml(value)}</div>`, main = card.querySelector(".od-main");
   const lensy = !odLong(w), fieldHtml = lensy ? field.replace('class="od-mean-in"', 'class="od-mean-in od-src"') + lensRowHtml() : field;
@@ -16454,7 +16467,11 @@ function paintOwnDictFloat() {
     pop.lensTyped = e.target.innerText;
     if (pop.waitPaint && !lensLines(e.target).length) setTimeout(() => ownDictFloat === pop && paintOwnDictFloat(), 0);
   });
-  if (lensRow) lensRow.lensDrop = olds => odDrop(pop, olds);
+  if (lensRow) {
+    lensRow.lensDrop = olds => odDrop(pop, olds);
+    lensRow.lensGone = gone => gone.forEach(t => odHide(pop, t));
+    lensRow.lensBack = l => odUnhide(pop, l);
+  }
   const sync = () => {
     const parts = meaningLines(input.value), now = parts.join("\n");
     if (parts.length) card.classList.remove("od-need");
@@ -16465,7 +16482,7 @@ function paintOwnDictFloat() {
     paintLensPills(lensRow, parts);
     alignPosLabels(card);
     if (!save) return;
-    const changed = now !== (found ? found.meaning : "") || !!notes && notes.innerHTML !== oldNotes;
+    const changed = now !== had || !!notes && notes.innerHTML !== oldNotes;
     save.hidden = !changed;
     card.querySelector(".od-done").hidden = false;
   };
