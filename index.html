@@ -15716,11 +15716,26 @@ function lensCommit(pop) {
   if (row && row.lensAdd) row.lensAdd();
 }
 
+const OD_OLD_KEY = "flashcards.oldMeanings";
+
+let odOldStore = null;
+
+function odOld(pop) {
+  const c = pop && pop.ctx;
+  if (!c || !pop.dataset.w) return [];
+  if (!odOldStore) odOldStore = readLocal(OD_OLD_KEY) || {};
+  return odOldStore[c.lang + "|" + normalizeVocabText(pop.dataset.w)] || [];
+}
+
 function odDrop(pop, olds) {
   const c = pop && pop.ctx;
-  if (!c) return;
-  const l = c.dropped || (c.dropped = []);
-  olds.forEach(t => l.some(x => foldMeaning(x) === foldMeaning(t)) || l.push(t));
+  if (!c || !pop.dataset.w) return;
+  const l = odOld(pop).slice();
+  olds.forEach(t => t && !l.some(x => foldMeaning(x) === foldMeaning(t)) && l.push(t));
+  odOldStore[c.lang + "|" + normalizeVocabText(pop.dataset.w)] = l.slice(-8);
+  try {
+    localStorage.setItem(OD_OLD_KEY, JSON.stringify(odOldStore));
+  } catch (e) {}
 }
 
 function odDropPaint(card, after, parts, swap) {
@@ -15743,7 +15758,7 @@ function odDropPaint(card, after, parts, swap) {
   row.querySelectorAll(".od-old-t").forEach(x => x.remove());
   const f = foldMeaning, dict = [ ...card.querySelectorAll(".od-main, .od-term:not(.od-lp)") ].map(b => f(b.dataset.m || ""));
   const e = c && ownDictEntry(c.lang, pop.dataset.w), main = e && e.m ? meaningLines(e.m) : [];
-  const l = (swap ? parts : []).concat(main, c && c.dropped || []).filter((t, i, a) => (swap || !parts.some(x => f(x) === f(t))) && !dict.includes(f(t)) && a.findIndex(x => f(x) === f(t)) === i);
+  const l = (swap ? parts : []).concat(main, odOld(pop)).filter((t, i, a) => (swap || !parts.some(x => f(x) === f(t))) && !dict.includes(f(t)) && a.findIndex(x => f(x) === f(t)) === i);
   row.firstChild.insertAdjacentHTML("beforeend", l.map(t => `<span role="button" tabindex="0" class="od-term od-old-t" data-m="${escapeAttr(t)}" title="Make this the meaning again">${escapeHtml(t)}</span>`).join(""));
   row.hidden = !row.firstChild.children.length;
 }
