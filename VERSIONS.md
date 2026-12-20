@@ -872,6 +872,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-93 | `18a4ab5` | Popup từ: đánh số 1., 2., … cho các câu khi có từ 2 câu trở lên |
 | DICT-94 | `9131958` | Popup từ: pill nghĩa chính có nền màu nhạt để khác pill đang rê chuột; số 1. 2. cùng cỡ chữ và ngang dòng đầu của câu |
 | DICT-95 | `f71fec7` | Popup từ: số 1. 2. viết liền như một phần của câu, cùng kiểu chữ, cỡ và màu |
+| DICT-96 | `pending` | Popup từ: mỗi câu đánh số là một khối, số cùng chữ với câu, dòng sau thẳng hàng chữ không chui xuống dưới số |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
