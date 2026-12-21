@@ -904,7 +904,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-112 | `84925e6` | Popup từ: pill đã xóa không quay lại; nghĩa dòng Notes kiểu 'jǔjué – nhai' chỉ hiện 'nhai' |
 | DICT-113 | `fbc004b` | Popup từ: gõ nghĩa ngay trong ô xám của kính lúp; khoảng 16px đều theo phần nhìn thấy (chữ, đuôi g/j/q/y, chữ Hán) |
 | DICT-114 | `aebf57d` | Popup từ: nghĩa thành thẻ trắng đánh số 1, 2… có ✕ và dòng gõ nghĩa mới, gợi ý thành dải chip bên dưới; gõ là thêm nghĩa chứ không thay; ✕ xóa được ngay cả khi đang gõ hay đang sửa nghĩa đó; câu đang phát màu hổ phách, không trùng xanh |
-| DICT-115 | `pending` | Karaoke câu trong popup gạch chân màu đang phát (không trùng nền vàng của từ); phát xong trong theater nút và chữ về bình thường; pinyin của từ trong dòng Notes (放心: fàngxīn – yên tâm) bị bỏ hẳn khỏi dữ liệu nên sửa được |
+| DICT-115 | `8958e61` | Karaoke câu trong popup gạch chân màu đang phát (không trùng nền vàng của từ); phát xong trong theater nút và chữ về bình thường; pinyin của từ trong dòng Notes (放心: fàngxīn – yên tâm) bị bỏ hẳn khỏi dữ liệu nên sửa được |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
@@ -1620,7 +1620,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-18 | `85492ec` | Bỏ tự gom câu cho trứng khi rảnh (cho mượt) |
 | HATCH-19 | `0eef96e` | Trứng nở sau 20 câu thay vì 50 |
 | HATCH-20 | `31c3716` | Số trứng 🥚 đếm lại lúc trình duyệt rảnh, gộp nhiều lần thành một, không còn chạy ngay sau mỗi lần chấm hay dựng sidebar |
-| HATCH-21 | `pending` | Nest: nút ngắn (▶ Read, ⚡ Hatch all, 🔨 Smash), hover không đổi màu nút (cả dark), trứng nở chỉ hiện từ |
+| HATCH-21 | `8958e61` | Nest: nút ngắn (▶ Read, ⚡ Hatch all, 🔨 Smash), hover không đổi màu nút (cả dark), trứng nở chỉ hiện từ |
 
 ### BOOKS: Library · sách từ vựng
 | Mã | Commit | Là gì |
