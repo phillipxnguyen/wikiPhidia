@@ -932,6 +932,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-140 | `df89b8b` | Popup: chữ Hán → pinyin và chân pinyin → pill đều 14px |
 | DICT-141 | `40f8629` | Popup: pinyin nằm chính giữa chữ Hán và phần nghĩa, đo theo nét chữ thật trên từng máy (trên = dưới) |
 | DICT-142 | `3265463` | Popup: nghĩa mới gõ hoặc chọn lên đầu thành nghĩa chính (xanh), các nghĩa khác xám; Enter xong ẩn Typing… |
+| DICT-143 | `pending` | Popup: ô Typing… rộng đúng bằng chữ, 🔍 → Typing… và … → pill đều 6px |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
@@ -1329,6 +1330,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-86 | `6ed9b45` | Thẻ Vocabulary co lại và đẩy lên mượt theo dải phụ đề từng khung hình, không còn khựng giữa chừng rồi nhảy ở cuối (viewH theo độ cao dải đang chạy) |
 | FOCUS-87 | `8b4af03` | Camera và trứng (cùng menu, bản ghi, trứng bay, màn nở) luôn nằm trên dải phụ đề nói, click và kéo được cả khi đè lên dải |
 | FOCUS-88 | `087a5d1` | Dải chữ camera khi mất mạng chỉ ghi "⚡ No connection…" (bỏ "trying again", dấu ba chấm liền sau connection) |
+| FOCUS-89 | `pending` | Bể nước trong theater (YouTube) dâng dần theo số dòng đã đánh dấu xanh/đỏ, đủ hết thì đầy |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
@@ -1609,6 +1611,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-171 | `e9e92a1` | Dán Notes có danh sách: bỏ khối đoạn văn bọc trong mỗi gạch đầu dòng, chữ nằm cùng dòng với dấu chấm (sửa cả ghi chú đã dán trước). |
 | LOOKUP-172 | `4c2d7b4` | Extension 1.6.96: chữ đã là ngôn ngữ nghĩa (vd. tiếng Việt) thì dịch sang ngôn ngữ thứ hai chọn trong Settings (mặc định English); ngoại ngữ vẫn dịch sang ngôn ngữ nghĩa |
 | LOOKUP-173 | `c42fa32` | Extension 1.6.97: Settings đổi tên thành Translate into và Reverse; chữ trong các ô chọn căn giữa |
+| LOOKUP-174 | `pending` | Extension 1.6.98: ô chọn trong Settings chỉ rộng vừa lựa chọn đang hiện |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
