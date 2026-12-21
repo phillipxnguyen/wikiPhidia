@@ -926,6 +926,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-134 | `f52a94d` | Popup: chưa có nghĩa thì hiện sẵn Typing…; gõ dài thì chữ chạy ngay sau 🔍, xuống dòng về sát lề trái |
 | DICT-135 | `a9486e3` | Popup: bỏ nền xám của vùng nghĩa và thanh trắng chứa 🔍; pill giữ nguyên |
 | DICT-136 | `5151c4b` | Popup sau khi bỏ nền: dòng gợi ý cuối → khung câu và dòng 🔍 khi chưa có nghĩa đều cách 16px như các vùng khác |
+| DICT-137 | `pending` | Popup: pill gợi ý có lại nền xám nhạt sau khi bỏ khung; bỏ các chỉnh khoảng cách cho dòng chữ trơn |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
