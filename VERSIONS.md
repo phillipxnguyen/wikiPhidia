@@ -457,7 +457,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-338 | `b891596` | Notes trong list dòng của theater: danh sách đánh số giờ hiện số 1. 2. (trước bị ẩn), canh phải, chữ thẳng hàng |
 | THEATER-339 | `39e2f37` | Notes trong list dòng của theater: số canh trái như mọi danh sách khác |
 | THEATER-340 | `bd6b5c1` | Seen once: dòng nào video chạy qua đều được đếm (cả dòng ngắn, cả khi tab chạy nền); tooltip đổi thành 👀 x/x |
-| THEATER-341 | `pending` | Seen once: dòng đã chấm Good/Again (cả chấm từ trước) đều tính là đã xem |
+| THEATER-341 | `33b7797` | Seen once: dòng đã chấm Good/Again (cả chấm từ trước) đều tính là đã xem |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
