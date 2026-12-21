@@ -946,6 +946,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-145 | `211ac69` | Đổi giới hạn ngày làm buổi học kết thúc thì không còn bóng hàng 🆕 ⏳ ✅ nổi lên 2 giây |
 | DICT-146 | `040b75b` | Popup từ: khung câu ví dụ và Notes cách các phần xung quanh 14 px (trước 16 px) |
 | DICT-147 | `16f64cb` | Popup từ: câu ví dụ tiếng Nhật không hiện furigana trên câu, giống tiếng Trung không hiện pinyin |
+| DICT-148 | `pending` | Popup từ: di chuột vào câu ví dụ không còn làm popup trượt đi; khung câu và Notes cách 15 px |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
