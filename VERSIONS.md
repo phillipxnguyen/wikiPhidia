@@ -908,6 +908,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-116 | `0a73a10` | Popup: nghĩa đã chọn là pill xanh nằm ngay trong dòng loại từ của nó (✕ ở góc, bấm để sửa tại chỗ); 🔍 để gõ nghĩa mới; mỗi loại từ một dòng, nhãn đầu dòng, pill chạy tiếp và xuống dòng sát mép trái |
 | DICT-117 | `8f8399b` | Câu đang phát trong popup màu xanh lá; karaoke trở lại kiểu nền như cũ, đổi sang xanh lá nhạt (khác vàng của từ); hover số câu không còn nền tròn |
 | DICT-118 | `7f82d8d` | Popup trở lại kiểu thẻ nghĩa đánh số (B+C), dòng gõ nghĩa mới có kính lúp 🔍; gợi ý mỗi loại từ (NOUN, VERB…) bắt đầu một dòng riêng, nhãn đầu dòng, pill chạy tiếp và xuống dòng sát mép trái |
+| DICT-119 | `pending` | Popup: nghĩa đã chọn là pill xanh nằm sau kính lúp 🔍 (không còn thẻ trắng đánh số), ✕ ở góc pill, bấm để sửa; bấm 🔍 mở ô hình pill để gõ thêm; gợi ý mỗi loại từ vẫn một dòng |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
