@@ -123,6 +123,7 @@ async function grabTracks() {
       const j = await (await fetch(url + "&fmt=json3")).json();
       return (j.events || []).filter(e => e.segs).map(e => ({
         t: e.tStartMs / 1e3,
+        d: (e.dDurationMs || 0) / 1e3,
         s: e.segs.map(x => x.utf8).join("").replace(/\s+/g, " ").trim()
       })).filter(e => e.s);
     } catch {
