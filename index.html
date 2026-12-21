@@ -801,9 +801,9 @@ window.onYouTubeIframeAPIReady = function(){
   .vocab-card.fill .cloze-mean{text-box-trim:trim-both;text-box-edge:cap alphabetic;}
   .vocab-card.fill .cloze-head + .cloze-body .vc-sent{text-box-trim:trim-start;text-box-edge:cap alphabetic;}
   .vocab-card.fill .cloze-head{display:flex;flex-direction:column;align-items:center;gap:1em;gap:round(1em, 1px);margin:0 0 1em;margin:0 0 round(1em, 1px);font-size:inherit;line-height:inherit;font-weight:inherit;font-style:normal;}
-  .vocab-card.fill .cloze-main ruby{ruby-position:over;}
-  .vocab-card.fill .cloze-main ruby.rb-ja rt{padding-bottom:6px;}
-  .vocab-card.fill .cloze-main rt{padding-bottom:2px;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;font-size:.3em;font-size:max(12px, round(.3em, 1px));font-weight:600;font-style:normal;line-height:1;opacity:.75;}
+  .vocab-card.fill :is(.cloze-main, .vc-word) ruby{ruby-position:over;}
+  .vocab-card.fill :is(.cloze-main, .vc-word) ruby.rb-ja rt{padding-bottom:6px;}
+  .vocab-card.fill :is(.cloze-main, .vc-word) rt{padding-bottom:2px;font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;font-size:.3em;font-size:max(12px, round(.3em, 1px));font-weight:600;font-style:normal;line-height:1;opacity:.75;}
   .vocab-card.fill .cloze-main{font-size:2em;font-size:round(2em, 1px);line-height:1.3;line-height:round(1.3em, 1px);font-weight:800;color:var(--accent);}
   .vocab-card[data-look] .vocab-back > .vocab-back-main .vocab-word-notes, .vocab-card[data-look].fill .cloze-notes{color:var(--nc);}
   .vocab-card[data-look].fill .cloze-mean{color:var(--mc);}
@@ -13784,6 +13784,7 @@ function refreshJapaneseReadings() {
   const tip = hoverTooltip;
   if (tip && tip.style.display === "block" && tip.anchor && tip.anchor.isConnected && tip.textContent === "Loading readings…") (tip.anchor.matches(".cell") ? showCellPinyin : showElementPinyin)(tip.anchor);
   if (currentView !== "vocab" || vocabEditingKey) return;
+  refreshVocabRuby();
   const item = currentVocabItem();
   const back = document.querySelector("#vocabCard .vocab-back-main");
   if (!item || !back) return;
@@ -32256,6 +32257,34 @@ function rubyWord(term, card) {
   }
 }
 
+function wholeWordHtml(item, text) {
+  if (/[.!?。！？]$/.test(text.trim()) || !cjkScriptFor(text, item.card)) return lookupOthers(escapeHtml(text), item);
+  const html = rubyWord(text, item.card);
+  return `<span class="vc-word" data-w="${escapeAttr(text)}">${html.includes("<ruby") ? html : lookupOthers(escapeHtml(text), item)}</span>`;
+}
+
+function refreshVocabRuby() {
+  const deck = document.querySelector("#vocabStage .vocab-deck");
+  if (!deck || !vocabSession && !taskRun) return;
+  const items = lessonVocabItems(vocabSource());
+  let changed = false;
+  deck.querySelectorAll(".vocab-card[data-key]").forEach(el => {
+    const it = items.find(i => i.key === el.dataset.key);
+    if (!it) return;
+    el.querySelectorAll(".cloze-main, .vc-word").forEach(z => {
+      const html = rubyWord(z.dataset.w || it.term, it.card);
+      if (html.includes("<ruby") && z.innerHTML !== html) {
+        z.innerHTML = html;
+        changed = true;
+      }
+    });
+  });
+  if (changed) {
+    deck.querySelectorAll(".vocab-card").forEach(alignPills);
+    fitVocabCards();
+  }
+}
+
 function askSignHtml() {
   return '<span class="vc-sign vs-def" title="Definition"><span class="vs-face vs-info"><small>Definition</small></span><span class="vs-pole"></span></span>';
 }
@@ -32540,13 +32569,13 @@ function fillVocabCard(el, item) {
     const text = sentence || item.term, tr = meaningLines(bareMeaning(item)).join(" ") || sentenceTrFor(item, text, el);
     el.dataset.trfront = tr;
     el.classList.add("tr-front");
-    const src = `<span class="cloze-src">${linePillHtml(item, text, true, "cloze-pill")}${lookupOthers(escapeHtml(text), item)}</span>`;
+    const src = `<span class="cloze-src">${linePillHtml(item, text, true, "cloze-pill")}${wholeWordHtml(item, text)}</span>`;
     el.querySelector(".vocab-term").innerHTML = `<span class="cloze-body">${trFrontHtml(item, el, escapeHtml(tr))}${src}<span class="cloze-more cloze-notes vc-sub-tr">${escapeHtml(tr)}</span></span>`;
     el.classList.add("fill");
     el.classList.remove("listen");
   } else if (ex === "sent" && whole && el.dataset.listen) {
     const text = sentence || item.term;
-    const sent = `<span class="vc-sent">${linePillHtml(item, text, true, "cloze-pill")}${lookupOthers(escapeHtml(text), item)}</span>`;
+    const sent = `<span class="vc-sent">${linePillHtml(item, text, true, "cloze-pill")}${wholeWordHtml(item, text)}</span>`;
     el.querySelector(".vocab-term").innerHTML = `<span class="cloze-body"><span class="vc-stack"><span class="vc-art" aria-hidden="true">${sceneArt(el.dataset.scene)}<span class="vc-time"><i></i></span></span>${sent}</span>${item.meaning ? `<span class="cloze-more cloze-notes">${meaningHtml(item.meaning)}</span>` : ""}</span>`;
     el.classList.add("fill", "listen");
   } else {
