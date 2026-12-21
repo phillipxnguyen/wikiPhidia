@@ -944,6 +944,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-143 | `67ff148` | Popup: ô Typing… rộng đúng bằng chữ, 🔍 → Typing… và … → pill đều 6px |
 | DICT-144 | `b1800ce` | Pill nghĩa toàn app cao 32px, bo 16px, lề 12px, chữ 17px (popup và ô sửa từ như nhau) |
 | DICT-145 | `211ac69` | Đổi giới hạn ngày làm buổi học kết thúc thì không còn bóng hàng 🆕 ⏳ ✅ nổi lên 2 giây |
+| DICT-146 | `pending` | Popup từ: khung câu ví dụ và Notes cách các phần xung quanh 14 px (trước 16 px) |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
