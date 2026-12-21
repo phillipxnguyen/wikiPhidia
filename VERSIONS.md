@@ -922,7 +922,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-130 | `484c064` | Popup: trở lại căn đều kiểu Word như ảnh (dòng cuối bên trái); đã đo chữ cân đều trên-dưới, trái-phải trong pill |
 | DICT-131 | `d6c9bf7` | Popup: ô gõ Typing… chỉ hiện khi bấm 🔍; Typing… cùng một kiểu căn dòng nên không còn nhảy dòng khi có/không có chuột |
 | DICT-132 | `2e0c4f0` | Khung nghĩa trong popup: mọi khoảng đều 6px (lề, ô trắng → loại từ, giữa các dòng, giữa các pill); kính lúp cách đều 10px trong ô trắng |
-| DICT-133 | `pending` | Popup: bỏ 4px bù đuôi chữ dưới pinyin, khung nghĩa cách pinyin 16px như các vùng khác |
+| DICT-133 | `67edf21` | Popup: bỏ 4px bù đuôi chữ dưới pinyin, khung nghĩa cách pinyin 16px như các vùng khác |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
