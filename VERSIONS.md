@@ -1069,6 +1069,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-38 | `2abeb95` | Mặc định 🎧 Listening là 10 lần nghe (trước là 20); máy đang để 20 được chuyển sang 10 một lần |
 | BAR-39 | `5c3a42a` | Bể nước: số hay ba vòng (và số vòng đã tô) chốt lúc thẻ hiện ra, lần học sau mới đổi; bỏ dấu passed của BAR-37 |
 | BAR-40 | `0dff716` | Bể nước đầy: ba ngôi sao to hơn, vàng đậm, phát sáng. |
+| BAR-41 | `pending` | Backspace trễ của bộ gõ tiếng Việt (e … e → ê) không còn thành Delete |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
@@ -1195,6 +1196,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-67 | `b08bced` | Bỏ nước ở thẻ ngôn ngữ của Vocabulary, giống thư mục bài; xóa luôn code nước không còn dùng. |
 | LAYOUT-68 | `a47c318` | Ô rê chuột của thư mục bài: các nhóm số (tổng, 🆕, ⏳, ✅) cách đều nhau. |
 | LAYOUT-69 | `61fd51f` | Ô thông tin thư mục: các nhóm số cách nhau một khoảng trống thường. |
+| LAYOUT-70 | `pending` | Ô bài: thanh mảnh 'đã xem một lượt' và nhãn ✓ Checked khi xem hết |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 

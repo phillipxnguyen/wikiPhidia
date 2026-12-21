@@ -902,6 +902,12 @@ window.onYouTubeIframeAPIReady = function(){
   .lesson-tile-bar .later{background:var(--border-strong);}
   .lesson-tile-bar .done{background:var(--done-color);}
   .lesson-tile-bar .egg{background:#e8a33d;}
+  .lesson-tile-chk{display:flex;flex:none;margin-top:2px;gap:1px;height:2px;overflow:hidden;border-radius:2px;}
+  .lesson-tile-chk > span{flex-basis:0;min-width:2px;}
+  .lesson-tile-chk .seen{background:var(--text-2);}
+  .lesson-tile-chk .unseen{background:var(--surface-3);}
+  .lesson-thumb{position:relative;}
+  .lesson-thumb > span.tile-chk{position:absolute;right:6px;bottom:6px;display:block;width:auto;padding:2px 8px;border-radius:10px;background:#2e9e5b;color:#fff;font-size:12px;line-height:16px;font-weight:700;pointer-events:none;}
   .lesson-item.tile .lesson-tile-bar{position:relative;z-index:2;}
   .sidebar-footer{display:flex;justify-content:space-between;align-items:center;gap:2px;padding:6px;border-radius:var(--radius);background:var(--accent-soft);}
   .sidebar-footer button{display:flex;align-items:center;justify-content:center;flex:1 1 0;min-width:0;height:40px;padding:0;border-radius:8px;font-size:20px;line-height:1;}
@@ -4134,7 +4140,7 @@ const cam = {
 
 
 
-let lastOtherKeyAt = 0, imeBurstAt = -1e9, imeKeyTimer = 0, imeLast = null;
+let lastOtherKeyAt = 0, imeBurstAt = -1e9, imeKeyTimer = 0, imeLast = null, imeDel = null, imeDelTimer = 0;
 
 const imeEchoes = new WeakSet;
 
@@ -4156,14 +4162,48 @@ function imeIntendedKey(ch) {
 window.addEventListener("keydown", e => {
   if (imeEchoes.has(e)) return;
   if (e.key === "Backspace" || e.key === "Delete") {
-    if (!isTypingInField() && (e.repeat || e.isComposing || e.keyCode === 229 || !e.code || performance.now() - lastOtherKeyAt < 500)) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
+    if (isTypingInField()) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (e.repeat || e.isComposing || e.keyCode === 229 || !e.code || performance.now() - lastOtherKeyAt < 500) {
       imeBurstAt = performance.now();
+      return;
     }
+    clearTimeout(imeDelTimer);
+    imeDel = {
+      key: e.key,
+      code: e.code,
+      shiftKey: e.shiftKey,
+      ctrlKey: e.ctrlKey,
+      altKey: e.altKey,
+      metaKey: e.metaKey,
+      target: e.target
+    };
+    imeDelTimer = setTimeout(() => {
+      const d = imeDel;
+      imeDel = null;
+      if (!d) return;
+      const ev = new KeyboardEvent("keydown", {
+        key: d.key,
+        code: d.code,
+        shiftKey: d.shiftKey,
+        ctrlKey: d.ctrlKey,
+        altKey: d.altKey,
+        metaKey: d.metaKey,
+        bubbles: true,
+        cancelable: true
+      });
+      imeEchoes.add(ev);
+      (d.target && d.target.isConnected ? d.target : document.body).dispatchEvent(ev);
+    }, 80);
     return;
   }
   if (/^(Shift|Control|Alt|Meta|CapsLock)$/.test(e.key)) return;
+  if (imeDel && e.key.length === 1) {
+    clearTimeout(imeDelTimer);
+    imeDel = null;
+    imeBurstAt = performance.now();
+  }
   const burst = performance.now() - imeBurstAt < 150, odd = e.key.length === 1 && /[đĐ]|[\u0306\u0309\u031b\u0323]/.test(e.key.normalize("NFD"));
   if (!isTypingInField() && !e.metaKey && !e.ctrlKey && !e.altKey && e.key.length === 1 && (burst || odd && imeIntendedKey(e.key))) {
     e.preventDefault();
@@ -6597,6 +6637,7 @@ function paintWatchLine(scroll) {
     line.hidden = !line.innerHTML;
     requestAnimationFrame(placeWatchCap);
     if (r) setTimeout(() => [ r, watch && watch.lines[watch.at + 1] ].forEach(preloadCardDict), 600);
+    if (r) markChecked(r.srcLessonId || currentLessonId, r.uid);
   }
   const cur = watch.lines[watch.at];
   if (cur && box.querySelector(".w-list") && (!box.querySelector(`.w-row[data-i="${watch.at}"]`) && !(watch.graded && watch.graded.has(cur.id)) || watch.extraId != null && watch.extraId !== cur.id)) return paintWatchList();
@@ -12761,6 +12802,7 @@ function renderSingleCard(visibleRows) {
   const firstShow = lastShownCardId !== row.id;
   if (firstShow) {
     lastShownCardId = row.id;
+    markChecked(row.srcLessonId || currentLessonId, row.uid);
     row.qHidden = entryHidden(row).q;
     row.aHidden = entryHidden(row).a;
   }
@@ -24180,18 +24222,50 @@ function escapeAttr(s) {
 }
 
 function lessonCountsFor(lesson) {
-  return appMode === "vocab" ? vocabCounts(lessonVocabItems(lessonCardsWithExtras(lesson))) : lessonCounts(lesson);
+  const items = appMode === "vocab" ? lessonVocabItems(lessonCardsWithExtras(lesson)) : null, c = items ? vocabCounts(items) : lessonCounts(lesson);
+  const seen = new Set(checkedOf(lesson.id)), keys = items ? items.map(i => "v:" + i.key) : lesson.cards.map(x => x.uid);
+  c.chk = keys.filter(k => seen.has(k)).length;
+  c.all = keys.length;
+  return c;
+}
+
+const CHECKED_KEY = "flashcards.checked";
+
+let checkedStore = null, checkedTimer = 0;
+
+function checkedOf(id) {
+  if (!checkedStore) checkedStore = readLocal(CHECKED_KEY) || {};
+  return checkedStore[id] || [];
+}
+
+function markChecked(id, key) {
+  if (!id || !key || isVirtualId(id)) return;
+  const l = checkedOf(id);
+  if (l.includes(key)) return;
+  checkedStore[id] = l.concat(key);
+  try {
+    localStorage.setItem(CHECKED_KEY, JSON.stringify(checkedStore));
+  } catch (e) {}
+  clearTimeout(checkedTimer);
+  checkedTimer = setTimeout(() => {
+    const l = library.find(x => x.id === id);
+    if (l) updateLessonListItem(l);
+  }, 800);
+}
+
+function tileChkHtml(c) {
+  return c.all && c.chk >= c.all ? '<span class="tile-chk" title="Every line seen once">✓ Checked</span>' : "";
 }
 
 function lessonTileTip(name, c) {
   const gap = " ";
-  return name + "\n" + c.total + gap + "|" + gap + "🆕 " + c.fresh + gap + "⏳ " + Math.max(0, c.total - c.fresh - c.done) + gap + "✅ " + c.done;
+  return name + "\n" + c.total + gap + "|" + gap + "🆕 " + c.fresh + gap + "⏳ " + Math.max(0, c.total - c.fresh - c.done) + gap + "✅ " + c.done + (c.all ? "\n👀 Seen once: " + c.chk + " / " + c.all : "");
 }
 
 function lessonTileBar(c) {
   const later = Math.max(0, c.total - c.fresh - c.due - c.done);
   const part = (cls, n) => n ? `<span class="${cls}" style="flex-grow:${n}"></span>` : "";
-  return `<span class="lesson-tile-bar">${part("new", c.fresh)}${part("due", c.due)}${part("later", later)}${part("done", c.done)}</span>`;
+  return `<span class="lesson-tile-bar">${part("new", c.fresh)}${part("due", c.due)}${part("later", later)}${part("done", c.done)}</span>` + (c.all ? `<span class="lesson-tile-chk" title="Seen once: ${c.chk} / ${c.all}">${part("seen", c.chk)}${part("unseen", c.all - c.chk)}</span>` : "");
 }
 
 
@@ -24233,7 +24307,10 @@ function updateLessonListItem(lesson) {
     item.dataset.tip = tip;
     item.setAttribute("aria-label", tip.replace("\n", ", "));
     const bar = item.querySelector(".lesson-tile-bar");
+    item.querySelectorAll(".lesson-tile-chk, .tile-chk").forEach(x => x.remove());
     if (bar) bar.outerHTML = lessonTileBar(c);
+    const th = item.querySelector(".lesson-thumb");
+    if (th) th.insertAdjacentHTML("beforeend", tileChkHtml(c));
   }
   const all = document.querySelector("#lessonList [data-today-pad]");
   if (all) all.outerHTML = todayItemHtml();
@@ -24316,7 +24393,7 @@ function buildLessonList() {
     const name = l.name || "Untitled lesson";
     const c = lessonCountsFor(l);
     const tip = lessonTileTip(name, c);
-    return `<button class="lesson-item tile${active ? " active" : ""}" data-lesson-id="${escapeAttr(l.id)}" data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}>` + lessonThumbHtml(l) + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + lessonTileBar(c) + "</button>";
+    return `<button class="lesson-item tile${active ? " active" : ""}" data-lesson-id="${escapeAttr(l.id)}" data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}>` + lessonThumbHtml(l).replace(/<\/span>$/, tileChkHtml(c) + "</span>") + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + lessonTileBar(c) + "</button>";
   };
   const fresh = items.filter(l => l.unseen && l.id !== currentLessonId).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   const recent = recentLessonIds().map(id => items.find(l => l.id === id)).filter(l => l && !fresh.includes(l));
@@ -32374,6 +32451,7 @@ function fillVocabCard(el, item) {
   const sentence = vocabContext(item).sentence || "", gap = !viewOnly && sentence && !wholeSentenceCard(item, sentence) ? findWordForm(sentence, item.term) : null;
   const whole = !viewOnly && wholeSentenceCard(item, sentence);
   if (el.dataset.lookKey !== item.key) {
+    if (!viewOnly) markChecked(item.card.srcLessonId || currentLessonId, "v:" + item.key);
     const other = item.sub && item.sub.kind === "ex" ? item.sub.t : "";
     const od = !item.sub && !viewOnly && !whole && "speechSynthesis" in window ? ownDefLines(item) : [], useOd = od.length > 0 && Math.random() < .5;
     let ex = item.sub && item.sub.kind === "def" || useOd ? "def" : whole ? "sent" : other && findWordForm(other, item.term) ? "other" : gap ? "cloze" : "word";
