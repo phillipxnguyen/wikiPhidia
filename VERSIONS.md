@@ -782,7 +782,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-2 | `21c73f3` | Trang ngôn ngữ: mọi khối cách nhau 32px; From the web bỏ khung, tiêu đề như Waiting for you |
 | WORDS-3 | `68530e5` | List: dòng Similar/Opposite/Phrases có ✕ xoá; bóng xoá bọc đúng hàng và mang nội dung hàng bay đi |
 | WORDS-4 | `fb7f3ee` | Similar/Opposite đổi thành Synonym/Antonym |
-| WORDS-5 | `pending` | Seen once bên Vocabulary: từ đã chấm (cả chấm từ trước) cũng tính là đã xem, giống Lessons |
+| WORDS-5 | `a0dc845` | Seen once bên Vocabulary: từ đã chấm (cả chấm từ trước) cũng tính là đã xem, giống Lessons |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
