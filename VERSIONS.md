@@ -910,6 +910,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-118 | `7f82d8d` | Popup trở lại kiểu thẻ nghĩa đánh số (B+C), dòng gõ nghĩa mới có kính lúp 🔍; gợi ý mỗi loại từ (NOUN, VERB…) bắt đầu một dòng riêng, nhãn đầu dòng, pill chạy tiếp và xuống dòng sát mép trái |
 | DICT-119 | `6d7d92a` | Popup: nghĩa đã chọn là pill xanh nằm sau kính lúp 🔍 (không còn thẻ trắng đánh số), ✕ ở góc pill, bấm để sửa; bấm 🔍 mở ô hình pill để gõ thêm; gợi ý mỗi loại từ vẫn một dòng |
 | DICT-120 | `7f69dd7` | Popup: pill nghĩa nằm trong khung trắng; chỗ gõ (Typing…) đứng ngay sau 🔍, trước các pill, rộng cố định để pill không xê dịch khi gõ |
+| DICT-121 | `pending` | Popup: chỗ gõ chỉ rộng bằng chữ Typing…, không còn khoảng trống thừa trước pill |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
