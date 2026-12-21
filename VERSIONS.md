@@ -1067,6 +1067,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-105 | `8d7e251` | Nhập YouTube từ extension: bảng luôn hiện (cả khi đang ở Vocabulary), bấm lại cùng video thì bảng hiện lại thay vì im lặng |
 | DATA-106 | `93166a1` | Dọn dữ liệu cũ của bộ đếm Seen once (không dùng nữa) khỏi bộ nhớ trình duyệt |
 | DATA-107 | `c698192` | Xóa toàn bộ code chỉ dành cho dữ liệu cũ: chuyển đổi tiến độ kiểu cũ, các lần dọn dẹp một lần khi mở app, khóa từ cũ, cài đặt giới hạn kiểu cũ |
+| DATA-108 | `pending` | Mỗi thẻ chỉ còn lưu một bộ tiến độ (bỏ 2 bộ Listen/Write không bao giờ dùng); xóa 2 hàm và 1 cài đặt không còn dùng |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 

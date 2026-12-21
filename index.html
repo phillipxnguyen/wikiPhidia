@@ -7648,7 +7648,7 @@ function showToast(message) {
   }, Math.min(7e3, Math.max(1600, message.length * 45)));
 }
 
-const MODES = [ "Table", "Listen", "Write" ];
+const MODES = [ "Table", "Listen" ];
 
 const DAY_MS = 24 * 60 * 60 * 1e3;
 
@@ -7657,16 +7657,11 @@ const STUDY_RULES_KEY = "flashcards.studyRules";
 const STUDY_RULE_DEFAULTS = {
   order: "reviews",
   again: 30,
-  doneAfter: 5,
   doneEvery: 7,
   doneHeard: 10
 };
 
 let studyRules = Object.assign({}, STUDY_RULE_DEFAULTS, readLocal(STUDY_RULES_KEY) || {});
-
-function againDelayMs() {
-  return DAY_MS;
-}
 
 const DONE_GOODS = 3;
 
@@ -7731,9 +7726,7 @@ function resetSrsState(at) {
 
 function newSrs() {
   return {
-    Table: newSrsState(),
-    Listen: newSrsState(),
-    Write: newSrsState()
+    Table: newSrsState()
   };
 }
 
@@ -7744,10 +7737,6 @@ function srsOf(r) {
   if (!r.srs.Table) r.srs.Table = newSrsState();
   if (r.time == null) TALK_ST.add(r.srs.Table); else TALK_ST.delete(r.srs.Table);
   return r.srs.Table;
-}
-
-function goodDelayMs(streak) {
-  return streak < doneStreak() ? DAY_MS : doneEveryMs();
 }
 
 function doneSpacing(st) {
@@ -21998,15 +21987,11 @@ function logReview(r, mode, grade, now, fresh, word) {
 const VALID_STUDY_LANGS = [ "auto", "zh-CN", "zh-TW", "ko", "ja", "en", "vi" ];
 
 function normalizeSrs(srs) {
-  const out = newSrs();
-  MODES.forEach(mode => {
-    const st = srs && srs[mode];
-    if (!st || typeof st !== "object") return;
-    Object.keys(out[mode]).forEach(k => {
-      if (typeof st[k] === "number" && isFinite(st[k])) out[mode][k] = st[k];
-    });
-    doneSpacing(out[mode]);
+  const out = newSrs(), st = srs && srs.Table;
+  if (st && typeof st === "object") Object.keys(out.Table).forEach(k => {
+    if (typeof st[k] === "number" && isFinite(st[k])) out.Table[k] = st[k];
   });
+  doneSpacing(out.Table);
   return out;
 }
 
@@ -23930,9 +23915,7 @@ function resetLessonProgress() {
   const at = Date.now();
   rows.forEach(r => {
     r.srs = {
-      Table: resetSrsState(at),
-      Listen: resetSrsState(at),
-      Write: resetSrsState(at)
+      Table: resetSrsState(at)
     };
     r.vocab = keepVocabAdded(r.vocab, at);
     r.shuffleKeyTable = Math.random();
@@ -25014,7 +24997,7 @@ function respaceDone() {
     if (st && st.reps && isDoneState(st) && st.last) st.due = st.last + doneEveryMs();
   };
   const fixCard = c => {
-    if (c.srs) MODES.forEach(m => fix(c.srs[m]));
+    if (c.srs) fix(c.srs.Table);
     Object.values(c.vocab || {}).forEach(fix);
   };
   library.filter(l => !isVirtualId(l.id)).forEach(l => {
@@ -25116,7 +25099,6 @@ function celebrateStreak() {
 
 function cardInMode(c, mode, lang, video) {
   if (mode === "Listen") return c.time != null;
-  if (mode === "Write") return hasAnswer(c) && ([ "zh-CN", "zh-TW", "ja" ].includes(lang) || CJK_CHAR_RE.test((c.q || "") + (c.a || "")));
   return video ? hasAnswer(c) : speakable(c);
 }
 
@@ -25328,7 +25310,7 @@ function renderStats() {
     l.cards.forEach(c => {
       const modes = MODES.filter(m => cardInMode(c, m, l.studyLang));
       const buckets = modes.map(m => cardBucket(c, m, now));
-      if (!MODES.some(m => srsOf(c, m).reps)) newCards++;
+      if (!srsOf(c).reps) newCards++;
       if (buckets.includes("due")) dueCards++;
       if (buckets.includes("done")) doneCards++;
       if (!cardInMode(c, mode, l.studyLang, video)) return;
@@ -26882,11 +26864,9 @@ function mergeLessons(a, b) {
     if (!o) return c;
     const w = (o.textAt || 0) > (c.textAt || 0) ? o : c, l = w === c ? o : c;
     if (!o.srs || !c.srs) return mergeCardWords(Object.assign({}, w), l);
-    const srs = {};
-    MODES.forEach(m => {
-      const x = c.srs[m], y = o.srs[m];
-      srs[m] = y && (!x || srsStamp(y) > srsStamp(x)) ? y : x;
-    });
+    const x = c.srs.Table, y = o.srs.Table, srs = {
+      Table: y && (!x || srsStamp(y) > srsStamp(x)) ? y : x
+    };
     const vocab = Object.assign({}, o.vocab, c.vocab);
     Object.keys(o.vocab || {}).forEach(k => {
       const x = c.vocab && c.vocab[k], y = o.vocab[k];
