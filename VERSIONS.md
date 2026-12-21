@@ -915,7 +915,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-123 | `cf2a217` | Popup: chỗ gõ chiếm phần trống dòng đầu nên pill dòng đầu dồn về cuối; gõ dài mới đẩy pill xuống; pill tràn xuống dòng sát mép trái |
 | DICT-124 | `9ce6c1e` | Popup: mọi pill (nghĩa và gợi ý) dàn đều kín dòng, chữ nằm giữa pill; chỗ gõ rộng bằng Typing…; bỏ CSS thừa |
 | DICT-125 | `19af649` | Popup: pill giữ độ rộng tự nhiên (không giãn), chữ căn giữa trong pill, nghĩa dài nhiều dòng căn giữa từng dòng |
-| DICT-126 | `pending` | Màu khi phát ngược màu chính: Lessons (xanh dương) phát xanh lá, Vocabulary (xanh lá) phát xanh dương; karaoke tô nền nhạt cùng màu đó |
+| DICT-126 | `c757a62` | Màu khi phát ngược màu chính: Lessons (xanh dương) phát xanh lá, Vocabulary (xanh lá) phát xanh dương; karaoke tô nền nhạt cùng màu đó |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
