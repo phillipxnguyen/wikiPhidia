@@ -905,6 +905,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-113 | `fbc004b` | Popup từ: gõ nghĩa ngay trong ô xám của kính lúp; khoảng 16px đều theo phần nhìn thấy (chữ, đuôi g/j/q/y, chữ Hán) |
 | DICT-114 | `aebf57d` | Popup từ: nghĩa thành thẻ trắng đánh số 1, 2… có ✕ và dòng gõ nghĩa mới, gợi ý thành dải chip bên dưới; gõ là thêm nghĩa chứ không thay; ✕ xóa được ngay cả khi đang gõ hay đang sửa nghĩa đó; câu đang phát màu hổ phách, không trùng xanh |
 | DICT-115 | `8958e61` | Karaoke câu trong popup gạch chân màu đang phát (không trùng nền vàng của từ); phát xong trong theater nút và chữ về bình thường; pinyin của từ trong dòng Notes (放心: fàngxīn – yên tâm) bị bỏ hẳn khỏi dữ liệu nên sửa được |
+| DICT-116 | `pending` | Popup: nghĩa đã chọn là pill xanh nằm ngay trong dòng loại từ của nó (✕ ở góc, bấm để sửa tại chỗ); 🔍 để gõ nghĩa mới; mỗi loại từ một dòng, nhãn đầu dòng, pill chạy tiếp và xuống dòng sát mép trái |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
