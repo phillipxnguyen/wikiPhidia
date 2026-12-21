@@ -788,7 +788,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-3 | `68530e5` | List: dòng Similar/Opposite/Phrases có ✕ xoá; bóng xoá bọc đúng hàng và mang nội dung hàng bay đi |
 | WORDS-4 | `fb7f3ee` | Similar/Opposite đổi thành Synonym/Antonym |
 | WORDS-5 | `a0dc845` | Seen once bên Vocabulary: từ đã chấm (cả chấm từ trước) cũng tính là đã xem, giống Lessons |
-| WORDS-6 | `pending` | Pinyin/furigana cách chữ chính 8–9 px ở mọi nơi: furigana trên từ tiếng Nhật ở thẻ Vocabulary nâng lên, dòng pinyin trên câu hạ xuống |
+| WORDS-6 | `14bef6c` | Pinyin/furigana cách chữ chính 8–9 px ở mọi nơi: furigana trên từ tiếng Nhật ở thẻ Vocabulary nâng lên, dòng pinyin trên câu hạ xuống |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
