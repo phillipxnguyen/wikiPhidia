@@ -1124,7 +1124,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-39 | `5c3a42a` | Bể nước: số hay ba vòng (và số vòng đã tô) chốt lúc thẻ hiện ra, lần học sau mới đổi; bỏ dấu passed của BAR-37 |
 | BAR-40 | `0dff716` | Bể nước đầy: ba ngôi sao to hơn, vàng đậm, phát sáng. |
 | BAR-41 | `1633c51` | Backspace trễ của bộ gõ tiếng Việt (e … e → ê) không còn thành Delete |
-| BAR-42 | `pending` | Bể nước không còn chớp ra cờ thường khi xóa nhanh nhiều câu hay chuyển thẻ trong task |
+| BAR-42 | `74bfbe4` | Bể nước không còn chớp ra cờ thường khi xóa nhanh nhiều câu hay chuyển thẻ trong task |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
