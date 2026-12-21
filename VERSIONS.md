@@ -791,7 +791,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-5 | `a0dc845` | Seen once bên Vocabulary: từ đã chấm (cả chấm từ trước) cũng tính là đã xem, giống Lessons |
 | WORDS-6 | `14bef6c` | Pinyin/furigana cách chữ chính 8–9 px ở mọi nơi: furigana trên từ tiếng Nhật ở thẻ Vocabulary nâng lên, dòng pinyin trên câu hạ xuống |
 | WORDS-7 | `43c41e5` | Thẻ Vocabulary: bỏ dòng pinyin trên câu tiếng Trung, giống câu tiếng Nhật không có furigana |
-| WORDS-8 | `pending` | Thẻ từ: furigana/pinyin trên thẻ mà cả dòng là chính từ đó; cách đọc tải muộn vẫn hiện lên thẻ đang mở |
+| WORDS-8 | `a137924` | Thẻ từ: furigana/pinyin trên thẻ mà cả dòng là chính từ đó; cách đọc tải muộn vẫn hiện lên thẻ đang mở |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
