@@ -920,6 +920,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-128 | `8ca2de8` | Popup: chữ trong pill căn đều kiểu Word (Ctrl+J): các dòng kín hai bên, dòng cuối nằm bên trái |
 | DICT-129 | `d2d5aba` | Popup: mọi pill một kiểu căn: căn đều và nằm giữa (dòng kín hai bên, dòng cuối và nghĩa một dòng ở giữa) |
 | DICT-130 | `484c064` | Popup: trở lại căn đều kiểu Word như ảnh (dòng cuối bên trái); đã đo chữ cân đều trên-dưới, trái-phải trong pill |
+| DICT-131 | `pending` | Popup: ô gõ Typing… chỉ hiện khi bấm 🔍; Typing… cùng một kiểu căn dòng nên không còn nhảy dòng khi có/không có chuột |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
