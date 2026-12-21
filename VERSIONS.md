@@ -913,7 +913,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-121 | `4e01179` | Popup: chỗ gõ chỉ rộng bằng chữ Typing…, không còn khoảng trống thừa trước pill |
 | DICT-122 | `c5e66ef` | Popup: chỗ gõ Typing… sát ngay sau 🔍, pill chạy tiếp và xuống dòng sát mép trái (dưới cả 🔍) như các dòng NOUN |
 | DICT-123 | `cf2a217` | Popup: chỗ gõ chiếm phần trống dòng đầu nên pill dòng đầu dồn về cuối; gõ dài mới đẩy pill xuống; pill tràn xuống dòng sát mép trái |
-| DICT-124 | `pending` | Popup: mọi pill (nghĩa và gợi ý) dàn đều kín dòng, chữ nằm giữa pill; chỗ gõ rộng bằng Typing…; bỏ CSS thừa |
+| DICT-124 | `9ce6c1e` | Popup: mọi pill (nghĩa và gợi ý) dàn đều kín dòng, chữ nằm giữa pill; chỗ gõ rộng bằng Typing…; bỏ CSS thừa |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
