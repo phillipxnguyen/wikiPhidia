@@ -729,7 +729,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-261 | `20ab6fe` | Mặt sau thẻ Vocabulary: Notes chỉ để xem, không sửa ngay trên thẻ (sửa trong popup/editor) |
 | FLASH-262 | `2541946` | Mặt sau thẻ: Notes không in pinyin nữa (như tiếng Nhật), bullet nằm đúng dòng chữ |
 | FLASH-263 | `bef3d73` | Vocabulary: còn /10 thì mặt trước là Podcast (nghe), đủ nghe mới sang 3 chấm với mặt trước là bản dịch, như theater |
-| FLASH-264 | `pending` | Thẻ Vocabulary: Notes kéo lên 0.1em, câu → Notes bằng chữ → nghĩa |
+| FLASH-264 | `b1800ce` | Thẻ Vocabulary: Notes kéo lên 0.1em, câu → Notes bằng chữ → nghĩa |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -934,7 +934,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-141 | `40f8629` | Popup: pinyin nằm chính giữa chữ Hán và phần nghĩa, đo theo nét chữ thật trên từng máy (trên = dưới) |
 | DICT-142 | `3265463` | Popup: nghĩa mới gõ hoặc chọn lên đầu thành nghĩa chính (xanh), các nghĩa khác xám; Enter xong ẩn Typing… |
 | DICT-143 | `67ff148` | Popup: ô Typing… rộng đúng bằng chữ, 🔍 → Typing… và … → pill đều 6px |
-| DICT-144 | `pending` | Pill nghĩa toàn app cao 32px, bo 16px, lề 12px, chữ 17px (popup và ô sửa từ như nhau) |
+| DICT-144 | `b1800ce` | Pill nghĩa toàn app cao 32px, bo 16px, lề 12px, chữ 17px (popup và ô sửa từ như nhau) |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
