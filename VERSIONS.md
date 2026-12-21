@@ -1199,7 +1199,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-70 | `1633c51` | Ô bài: thanh mảnh 'đã xem một lượt' và nhãn ✓ Checked khi xem hết |
 | LAYOUT-71 | `2b1710f` | Bỏ thanh thứ 2; 'đã xem một lượt' thành dải bookmark góc trên phải ảnh, xanh dần, xem hết thì xanh hẳn có ✓ |
 | LAYOUT-72 | `ff9f2aa` | Bookmark 'đã xem' đẹp hơn: gấp mép, đuôi V, bóng đổ, xanh dần, xem hết thành vàng có ✓ |
-| LAYOUT-73 | `pending` | Bookmark 'đã xem' theo 4 màu nhà: Ravenclaw <25%, Hufflepuff <50%, Slytherin <100%, Gryffindor khi xem hết có ✓ vàng |
+| LAYOUT-73 | `b1a59a8` | Bookmark 'đã xem' theo 4 màu nhà: Ravenclaw <25%, Hufflepuff <50%, Slytherin <100%, Gryffindor khi xem hết có ✓ vàng |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
