@@ -1198,6 +1198,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-69 | `61fd51f` | Ô thông tin thư mục: các nhóm số cách nhau một khoảng trống thường. |
 | LAYOUT-70 | `1633c51` | Ô bài: thanh mảnh 'đã xem một lượt' và nhãn ✓ Checked khi xem hết |
 | LAYOUT-71 | `2b1710f` | Bỏ thanh thứ 2; 'đã xem một lượt' thành dải bookmark góc trên phải ảnh, xanh dần, xem hết thì xanh hẳn có ✓ |
+| LAYOUT-72 | `pending` | Bookmark 'đã xem' đẹp hơn: gấp mép, đuôi V, bóng đổ, xanh dần, xem hết thành vàng có ✓ |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
