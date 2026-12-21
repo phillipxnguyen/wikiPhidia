@@ -1202,7 +1202,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-73 | `b1a59a8` | Bookmark 'đã xem' theo 4 màu nhà: Ravenclaw <25%, Hufflepuff <50%, Slytherin <100%, Gryffindor khi xem hết có ✓ vàng |
 | LAYOUT-74 | `3104968` | Đổi thứ tự màu bookmark: Ravenclaw → Slytherin → Hufflepuff → Gryffindor |
 | LAYOUT-75 | `0b4931d` | Thêm giao diện Wizard (🪄): nền giấy da / lâu đài đêm, chữ khắc Cinzel, chọn 1 trong 4 nhà để đổi màu chính của app |
-| LAYOUT-76 | `pending` | Wizard thành cả thế giới phù thủy: cảnh lâu đài trên Today, khung vàng đôi, nút dấu sáp, chữ khắc thay chữ chấm, con trỏ đũa phép có tia lấp lánh, icon 📜🗝️🔮🪄⚡📖 |
+| LAYOUT-76 | `a3ad362` | Wizard thành cả thế giới phù thủy: cảnh lâu đài trên Today, khung vàng đôi, nút dấu sáp, chữ khắc thay chữ chấm, con trỏ đũa phép có tia lấp lánh, icon 📜🗝️🔮🪄⚡📖 |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
