@@ -1066,7 +1066,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-104 | `5a9e437` | Hộp YouTube: với phụ đề tiếng Trung, cặp 简|繁 thay chỗ nút Subtitles only (bấm đúp = tạo bài không nghĩa), không còn ở cạnh danh sách phụ đề |
 | DATA-105 | `8d7e251` | Nhập YouTube từ extension: bảng luôn hiện (cả khi đang ở Vocabulary), bấm lại cùng video thì bảng hiện lại thay vì im lặng |
 | DATA-106 | `93166a1` | Dọn dữ liệu cũ của bộ đếm Seen once (không dùng nữa) khỏi bộ nhớ trình duyệt |
-| DATA-107 | `pending` | Xóa toàn bộ code chỉ dành cho dữ liệu cũ: chuyển đổi tiến độ kiểu cũ, các lần dọn dẹp một lần khi mở app, khóa từ cũ, cài đặt giới hạn kiểu cũ |
+| DATA-107 | `c698192` | Xóa toàn bộ code chỉ dành cho dữ liệu cũ: chuyển đổi tiến độ kiểu cũ, các lần dọn dẹp một lần khi mở app, khóa từ cũ, cài đặt giới hạn kiểu cũ |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
