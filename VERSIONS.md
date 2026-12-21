@@ -459,6 +459,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-340 | `bd6b5c1` | Seen once: dòng nào video chạy qua đều được đếm (cả dòng ngắn, cả khi tab chạy nền); tooltip đổi thành 👀 x/x |
 | THEATER-341 | `33b7797` | Seen once: dòng đã chấm Good/Again (cả chấm từ trước) đều tính là đã xem |
 | THEATER-342 | `0655774` | Seen once chỉ tính dòng/từ đã chấm Good/Again; phát qua hay hiện lên không tính |
+| THEATER-343 | `pending` | Ruy băng 👀 chỉ cho bài YouTube, chỉ đếm dòng đã đánh dấu xanh/đỏ trong list YouTube; Vocabulary và bài khác không có |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
