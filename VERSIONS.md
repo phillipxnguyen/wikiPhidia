@@ -1200,6 +1200,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-71 | `2b1710f` | Bỏ thanh thứ 2; 'đã xem một lượt' thành dải bookmark góc trên phải ảnh, xanh dần, xem hết thì xanh hẳn có ✓ |
 | LAYOUT-72 | `ff9f2aa` | Bookmark 'đã xem' đẹp hơn: gấp mép, đuôi V, bóng đổ, xanh dần, xem hết thành vàng có ✓ |
 | LAYOUT-73 | `b1a59a8` | Bookmark 'đã xem' theo 4 màu nhà: Ravenclaw <25%, Hufflepuff <50%, Slytherin <100%, Gryffindor khi xem hết có ✓ vàng |
+| LAYOUT-74 | `pending` | Đổi thứ tự màu bookmark: Ravenclaw → Slytherin → Hufflepuff → Gryffindor |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
