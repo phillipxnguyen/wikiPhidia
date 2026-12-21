@@ -1121,7 +1121,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-43 | `68e1bf4` | Today học trộn: thẻ tiếp theo không bao giờ là cùng từ/câu vừa học nếu còn thẻ khác (trước đây một từ nhiều thẻ như caveat hiện liền nhau) |
 | TODAY-44 | `5a0813e` | ⚙️ Cards a day: tên và các mức nằm một hàng, bỏ mức 150 (còn 30, 50, 100, 200). |
 | TODAY-45 | `bcd70b4` | ⚙️ Cards a day: bỏ chữ, chỉ 🎯 và 5 mức 30 · 50 · 100 · 150 · 200 trên một hàng. |
-| TODAY-46 | `pending` | Chip ngôn ngữ/chế độ đang chọn trên Today: nền theo theme, hết chữ sáng trên nền kem ở chế độ tối |
+| TODAY-46 | `5d6e6a7` | Chip ngôn ngữ/chế độ đang chọn trên Today: nền theo theme, hết chữ sáng trên nền kem ở chế độ tối |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -1205,7 +1205,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-75 | `0b4931d` | Thêm giao diện Wizard (🪄): nền giấy da / lâu đài đêm, chữ khắc Cinzel, chọn 1 trong 4 nhà để đổi màu chính của app |
 | LAYOUT-76 | `a3ad362` | Wizard thành cả thế giới phù thủy: cảnh lâu đài trên Today, khung vàng đôi, nút dấu sáp, chữ khắc thay chữ chấm, con trỏ đũa phép có tia lấp lánh, icon 📜🗝️🔮🪄⚡📖 |
 | LAYOUT-77 | `3ae7a1a` | Wizard look thành cả thế giới phù thủy: bỏ ô chọn nhà, 4 nhà cùng hiện (khiên 4 màu, 4 cờ nhà trên Today, Ravenclaw = Lessons, Slytherin = Vocab/New, Hufflepuff = Due, Gryffindor = Again), nến bay, snitch bay qua, cánh snitch ở vòng thẻ, góc sách phép, dấu sáp, icon vàng, khung theater vàng |
-| LAYOUT-78 | `pending` | Wizard: ô cỡ chữ/tốc độ trong theater hết nền sáng chữ sáng; con trỏ đũa vẽ lại, đầu đũa chỉ lên trái đúng điểm bấm; nến không còn đè dải chụp ảnh và quầng Focus; dọn luật CSS thừa, xóa khóa house cũ |
+| LAYOUT-78 | `5d6e6a7` | Wizard: ô cỡ chữ/tốc độ trong theater hết nền sáng chữ sáng; con trỏ đũa vẽ lại, đầu đũa chỉ lên trái đúng điểm bấm; nến không còn đè dải chụp ảnh và quầng Focus; dọn luật CSS thừa, xóa khóa house cũ |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
