@@ -93,6 +93,7 @@ Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLo
 | SPEAK-66 | `ffb030e` | Số thứ tự trong notes của Speaking và số dòng Interpreter đổi sang màu chữ, không còn xám |
 | SPEAK-67 | `de102ab` | Notes Speaking: số canh phải, dòng xuống hàng thụt thẳng dưới chữ, 10. trở lên không đẩy lệch chữ |
 | SPEAK-68 | `bef3d73` | Speaking: thẻ không cần nghe /10, học thẳng 3 chấm (Good đầu tiên là chấm 1) |
+| SPEAK-69 | `pending` | Xóa thẻ trong Speaking dừng ngay cuộc hội thoại của thẻ đó, không đọc tiếp câu của thẻ đã xóa |
 
 Hàm chính: `speakRoleHtml`, `speakRun`, `speakGrow`, `speakLine`, `speakWrap`, `speakMark`, `speakToggle`, `speakFit`, `speakScene`, `speakSegs`, `speakSay`, `ieltsFrontHtml`, `entryHidden`, `revealAction`, `render` (nhánh `groupViewStyle === "ielts"`). Cùng `ieltsHints`, `ieltsHintNext`, `ieltsHintId` (Hint).
 
