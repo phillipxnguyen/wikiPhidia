@@ -12601,6 +12601,9 @@ function heardPaint(pulse) {
   let el = document.getElementById("heardHp");
   const ctx = heardCtx(), host = ctx && [ ...document.querySelectorAll(".progress-badges") ].find(b => b.getClientRects().length && b.getBoundingClientRect().width > 0);
   const flags = [ ...document.querySelectorAll(".flag-set.toolbar-flag") ].filter(f => !f.hidden && (f.classList.contains("tank-hide") ? !!f.parentElement && f.parentElement.getClientRects().length > 0 : f.getClientRects().length > 0));
+  const going = !!el && !el.hidden && (!!taskRun || currentView === "vocab" && vocabStudying || currentView === "study" && !!(watch || groupState));
+  if (!ctx && going && performance.now() - (el._seenAt || 0) < 1e3) return;
+  if (ctx) el && (el._seenAt = performance.now());
   if (!ctx || !host && !flags.length) {
     if (el) el.hidden = true;
     document.querySelectorAll(".flag-set.tank-hide").forEach(f => f.classList.remove("tank-hide"));
@@ -12692,6 +12695,21 @@ setInterval(() => {
   heardPaint(false);
   if (cam.el && !cam.el.hidden) camLangPaint();
 }, 400);
+
+let heardFrame = 0;
+
+new MutationObserver(list => {
+  if (heardFrame || list.every(m => m.target.closest && m.target.closest("#heardHp") || m.target.parentElement && m.target.parentElement.closest("#heardHp"))) return;
+  heardFrame = requestAnimationFrame(() => {
+    heardFrame = 0;
+    heardPaint(false);
+  });
+}).observe(document.body, {
+  subtree: true,
+  childList: true,
+  attributes: true,
+  attributeFilter: [ "hidden", "class" ]
+});
 
 function speakFit() {
   const role = document.querySelector(".sp-role");
