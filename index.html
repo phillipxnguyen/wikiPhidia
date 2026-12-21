@@ -4444,21 +4444,27 @@ function watchNotesHtml(r) {
   box.innerHTML = sanitizeHtml(r.notesHtml || escapeHtml(r.notes || "").replace(/\n/g, "<br>"), "br");
   const out = [];
   let loose = "";
+  const blank = "<div><br></div>";
   const flush = () => {
-    htmlLines(loose).forEach(x => out.push(`<div>${x.h}</div>`));
+    if (loose) loose.replace(/<br\s*\/?>$/i, "").split(/<br\s*\/?>/i).forEach(h => {
+      const line = document.createElement("div");
+      line.innerHTML = h;
+      out.push(line.textContent.trim() ? `<div>${line.innerHTML.trim()}</div>` : blank);
+    });
     loose = "";
   };
   [ ...box.childNodes ].forEach(n => {
     if (n.nodeType === 1 && /^(UL|OL)$/.test(n.nodeName)) {
       flush();
       if (n.textContent.trim()) out.push(n.outerHTML);
-    } else if (n.nodeType === 1 && /^(DIV|P)$/.test(n.nodeName) && !n.querySelector("div, p, ul, ol, br")) {
+    } else if (n.nodeType === 1 && /^(DIV|P)$/.test(n.nodeName) && (!n.querySelector("div, p, ul, ol, br") || !n.textContent.trim() && !n.querySelector("div, p, ul, ol"))) {
       flush();
-      const t = n.textContent.replace(/\s+/g, " ").trim();
-      if (t) out.push(`<div>${n.innerHTML}</div>`);
+      out.push(n.textContent.trim() ? `<div>${n.innerHTML}</div>` : blank);
     } else loose += n.nodeType === 1 ? /^(DIV|P)$/.test(n.nodeName) ? n.innerHTML + "<br>" : n.outerHTML : escapeHtml(n.nodeValue || "");
   });
   flush();
+  while (out[0] === blank) out.shift();
+  while (out.length && out[out.length - 1] === blank) out.pop();
   return out.length ? `<div class="w-nt">${out.join("")}</div>` : "";
 }
 

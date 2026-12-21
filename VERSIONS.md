@@ -463,6 +463,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-344 | `1d826c5` | YouTube: chấm xong nhảy tới dòng chưa chấm kế tiếp (từ trên xuống), hết thì tới dòng đỏ, bỏ qua dòng xanh |
 | THEATER-345 | `6088284` | Theater: dòng có dòng sau bị xóa thì dừng ở chỗ đã xóa; YouTube nhảy qua đoạn đã xóa, Interpreter dừng đúng cuối dòng |
 | THEATER-346 | `97d52d7` | Mỗi dòng chỉ phát đúng đoạn của nó: nhập YouTube lưu độ dài câu từ phụ đề, bài cũ ước theo độ dài chữ; YouTube nhảy sang dòng kế, Interpreter dừng đúng chỗ |
+| THEATER-347 | `pending` | Notes trong list theater giữ dòng trống như trong khung sửa |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
