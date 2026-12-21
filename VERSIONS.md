@@ -924,7 +924,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-132 | `2e0c4f0` | Khung nghĩa trong popup: mọi khoảng đều 6px (lề, ô trắng → loại từ, giữa các dòng, giữa các pill); kính lúp cách đều 10px trong ô trắng |
 | DICT-133 | `67edf21` | Popup: bỏ 4px bù đuôi chữ dưới pinyin, khung nghĩa cách pinyin 16px như các vùng khác |
 | DICT-134 | `f52a94d` | Popup: chưa có nghĩa thì hiện sẵn Typing…; gõ dài thì chữ chạy ngay sau 🔍, xuống dòng về sát lề trái |
-| DICT-135 | `pending` | Popup: bỏ nền xám của vùng nghĩa và thanh trắng chứa 🔍; pill giữ nguyên |
+| DICT-135 | `a9486e3` | Popup: bỏ nền xám của vùng nghĩa và thanh trắng chứa 🔍; pill giữ nguyên |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
