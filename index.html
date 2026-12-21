@@ -5359,7 +5359,7 @@ function paintWatchSound(state) {
     if (wait) kickSoundLoop();
   }
   const playing = hidden ? speechBusy() || !!watch.waitSince : state === 1 || state === 3 || !!watch.waitSince;
-  if (p == null && state === 1 && r) p = Math.max(0, Math.min(1, (watchTime() - r.time) / ((next ? next.time : r.time + 8) - r.time || 1)));
+  if (p == null && state === 1 && r) p = Math.max(0, Math.min(1, (watchTime() - r.time) / (lineStop(r, next) - r.time || 1)));
   const on = playing;
   if (btn.dataset.on !== String(on) || btn.dataset.tts !== String(tts)) {
     btn.dataset.on = on;
@@ -5444,7 +5444,8 @@ function watchTick() {
     dur = watch.player.getDuration() || 0;
   } catch (e) {}
   const last = L[L.length - 1], lastEnd = last ? Math.min(last.time + 8, last.end > last.time ? last.end : Infinity, last.time + speechSec(last.q)) : Infinity;
-  const ended = watch.at === L.length - 1 && !!L[watch.at] && (state === 0 || dur > 0 && t >= dur - .35 || state === 1 && t >= lastEnd), past = i > watch.at || ended;
+  const cur = L[watch.at], over = state === 1 && i === watch.at && !!cur && !!L[watch.at + 1] && cur.end > cur.time && t >= cur.end && L[watch.at + 1].time > cur.end + .3;
+  const ended = watch.at === L.length - 1 && !!L[watch.at] && (state === 0 || dur > 0 && t >= dur - .35 || state === 1 && t >= lastEnd), past = i > watch.at || ended || over;
   if (past && watch.from === watch.at && L[watch.at]) {
     watch.from = -1;
     if (watch.prefs.cabin && watchShownFront() && !watchBackTts()) heardRow(L[watch.at]);
@@ -5464,7 +5465,13 @@ function watchTick() {
     } catch (e) {}
     return;
   }
-  if (watch.prefs.cabin && watch.at >= 0 && i > watch.at && watch.pausedAt !== watch.at) {
+  if (over && !watch.prefs.cabin) {
+    try {
+      watch.player.seekTo(L[watch.at + 1].time, true);
+    } catch (e) {}
+    return;
+  }
+  if (watch.prefs.cabin && watch.at >= 0 && (i > watch.at || over) && watch.pausedAt !== watch.at) {
     watch.pausedAt = watch.at;
     try {
       watch.player.pauseVideo();
@@ -5486,7 +5493,7 @@ function watchTick() {
   }
   const ring = document.querySelector("#watchPop .w-row.on .w-ring path"), next = L[i + 1];
   if (ring && L[i]) {
-    const done = Math.round(Math.max(0, Math.min(1, (t - L[i].time) / ((next ? next.time : L[i].time + 8) - L[i].time || 1))) * 100);
+    const done = Math.round(Math.max(0, Math.min(1, (t - L[i].time) / (lineStop(L[i], next) - L[i].time || 1))) * 100);
     setDash(ring, done);
   }
 }
@@ -5783,7 +5790,7 @@ function cabinReveal() {
   let going = false;
   if (watchOneView() || watch.frontClip) try {
     const r = watch.lines[watch.at], next = watch.lines[watch.at + 1], t = watchTime(), st = watch.player.getPlayerState();
-    going = !!r && (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING) && t >= r.time - .5 && t < (next ? next.time : r.time + 8);
+    going = !!r && (st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING) && t >= r.time - .5 && t < lineStop(r, next);
   } catch (e) {}
   if (!going) watchSeek(Math.max(0, watch.at), true);
   line.classList.add("reveal");
@@ -42104,8 +42111,12 @@ function cardClip(card) {
   return {
     id: id,
     start: Math.max(0, Math.floor(card.time)),
-    end: Math.ceil(next ? next.time : card.time + 8)
+    end: Math.ceil(lineStop(card, next))
   };
+}
+
+function lineStop(r, next) {
+  return Math.min(next ? next.time : r.time + 8, r.end > r.time ? r.end : Infinity);
 }
 
 const LIBRARY_ON_KEY = "flashcards.libraryOn";
