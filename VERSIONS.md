@@ -903,7 +903,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-111 | `0db54f2` | Popup từ: mọi phần cách nhau 16px; kính lúp hóa Typing… khi gõ, chữ gõ không còn viền |
 | DICT-112 | `84925e6` | Popup từ: pill đã xóa không quay lại; nghĩa dòng Notes kiểu 'jǔjué – nhai' chỉ hiện 'nhai' |
 | DICT-113 | `fbc004b` | Popup từ: gõ nghĩa ngay trong ô xám của kính lúp; khoảng 16px đều theo phần nhìn thấy (chữ, đuôi g/j/q/y, chữ Hán) |
-| DICT-114 | `pending` | Popup từ: nghĩa thành thẻ trắng đánh số 1, 2… có ✕ và dòng gõ nghĩa mới, gợi ý thành dải chip bên dưới; gõ là thêm nghĩa chứ không thay; ✕ xóa được ngay cả khi đang gõ hay đang sửa nghĩa đó; câu đang phát màu hổ phách, không trùng xanh |
+| DICT-114 | `aebf57d` | Popup từ: nghĩa thành thẻ trắng đánh số 1, 2… có ✕ và dòng gõ nghĩa mới, gợi ý thành dải chip bên dưới; gõ là thêm nghĩa chứ không thay; ✕ xóa được ngay cả khi đang gõ hay đang sửa nghĩa đó; câu đang phát màu hổ phách, không trùng xanh |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
