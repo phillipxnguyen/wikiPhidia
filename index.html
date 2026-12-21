@@ -15996,6 +15996,28 @@ function odLong(w) {
 
 const OD_LENS = '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5"/><path d="M12.5 12.5L17 17"/></svg>';
 
+function odCenterPy(card) {
+  const py = card && card.querySelector(":scope > .od-top + .od-py"), w = py && card.querySelector(":scope > .od-top .od-word b"), rd = py && (py.querySelector(".od-rd") || py), body = py && py.nextElementSibling;
+  if (!w || !body || !body.matches(".od-body") || !card.isConnected || card.matches(".od-long")) return;
+  py.style.marginTop = body.style.marginTop = "";
+  const c = odCenterPy.c || (odCenterPy.c = document.createElement("canvas").getContext("2d"));
+  const ink = el => {
+    const t = el.textContent.trim(), cs = getComputedStyle(el), r = document.createRange();
+    r.selectNodeContents(el);
+    const box = r.getClientRects()[0];
+    if (!t || !box) return null;
+    c.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const m = c.measureText(t), base = box.top + m.fontBoundingBoxAscent;
+    return [ base - m.actualBoundingBoxAscent, base + m.actualBoundingBoxDescent ];
+  };
+  const a = ink(w), b = ink(rd), k = card.getBoundingClientRect().height / card.offsetHeight || 1;
+  if (!a || !b) return;
+  const d = Math.round((body.getBoundingClientRect().top - b[1] - (b[0] - a[1])) / 2 / k);
+  if (!d) return;
+  py.style.marginTop = parseFloat(getComputedStyle(py).marginTop) + d + "px";
+  body.style.marginTop = parseFloat(getComputedStyle(body).marginTop) - d + "px";
+}
+
 function lensRowHtml() {
   return `<div class="od-group od-lensrow"><span class="od-pos od-lens" title="The meanings">${OD_LENS}</span><div class="od-terms"><span class="od-lens-in" contenteditable="true" spellcheck="false" autocapitalize="off" autocorrect="off" role="textbox" aria-label="Add a meaning" title="Type the meaning" data-placeholder="Typing"></span><span class="od-lp-list"></span></div></div>`;
 }
@@ -16581,6 +16603,8 @@ function paintOwnDictFloat() {
   }
   const card = pop.querySelector(".od-card"), acts = card.querySelector(".od-acts");
   card.querySelectorAll(".od-top .od-word b, .od-py").forEach(el => (el.closest(".od-top") || el).classList.toggle("od-desc", /[gjpqyçŋ]/.test(el.textContent)));
+  odCenterPy(card);
+  document.fonts && document.fonts.ready.then(() => odCenterPy(card));
   const inBook = have && ownDictBookOf(found);
   acts.innerHTML = have ? inBook ? `<span class="od-done book" role="button" title="${escapeAttr(inBook + ": click to move it to the book's archive")}">✓ ${escapeHtml(inBook)}</span>` + '<button type="button" class="od-add od-save" hidden>Save</button>' : '<span class="od-done" role="button" title="In your words: click to delete it again">✓ In your words</span><button type="button" class="od-add od-save" hidden>Save</button>' : '<button type="button" class="od-add" title="Add" aria-label="Add"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg><span>Add</span></button>';
   const had = found ? bareMeaning({

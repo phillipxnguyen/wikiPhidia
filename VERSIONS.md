@@ -930,6 +930,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-138 | `ea4dd65` | Popup: chữ Hán → pinyin 10px, đuôi chữ pinyin → pill 16px như các vùng khác |
 | DICT-139 | `bce0087` | Popup: chữ Hán → pinyin 12px, chân pinyin → pill 16px, pinyin cân giữa |
 | DICT-140 | `df89b8b` | Popup: chữ Hán → pinyin và chân pinyin → pill đều 14px |
+| DICT-141 | `pending` | Popup: pinyin nằm chính giữa chữ Hán và phần nghĩa, đo theo nét chữ thật trên từng máy (trên = dưới) |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
