@@ -928,6 +928,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-136 | `5151c4b` | Popup sau khi bỏ nền: dòng gợi ý cuối → khung câu và dòng 🔍 khi chưa có nghĩa đều cách 16px như các vùng khác |
 | DICT-137 | `b2264e1` | Popup: pill gợi ý có lại nền xám nhạt sau khi bỏ khung; bỏ các chỉnh khoảng cách cho dòng chữ trơn |
 | DICT-138 | `ea4dd65` | Popup: chữ Hán → pinyin 10px, đuôi chữ pinyin → pill 16px như các vùng khác |
+| DICT-139 | `pending` | Popup: chữ Hán → pinyin 12px, chân pinyin → pill 16px, pinyin cân giữa |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
