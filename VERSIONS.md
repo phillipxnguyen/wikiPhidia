@@ -918,7 +918,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-126 | `c757a62` | Màu khi phát ngược màu chính: Lessons (xanh dương) phát xanh lá, Vocabulary (xanh lá) phát xanh dương; karaoke tô nền nhạt cùng màu đó |
 | DICT-127 | `6e8b2ac` | Popup: chữ trong pill căn đều hai bên (nghĩa nhiều dòng), dòng cuối và nghĩa một dòng căn giữa |
 | DICT-128 | `8ca2de8` | Popup: chữ trong pill căn đều kiểu Word (Ctrl+J): các dòng kín hai bên, dòng cuối nằm bên trái |
-| DICT-129 | `pending` | Popup: mọi pill một kiểu căn: căn đều và nằm giữa (dòng kín hai bên, dòng cuối và nghĩa một dòng ở giữa) |
+| DICT-129 | `d2d5aba` | Popup: mọi pill một kiểu căn: căn đều và nằm giữa (dòng kín hai bên, dòng cuối và nghĩa một dòng ở giữa) |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
