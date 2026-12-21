@@ -1061,6 +1061,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-102 | `73474ef` | Bài từ YouTube: chọn 简/繁 thì luôn chuyển chữ, kể cả khi phụ đề chỉ ghi "tiếng Trung" mà thật ra là phồn thể |
 | DATA-103 | `0284089` | Hộp YouTube: bấm đúp 简/繁 = chuyển chữ rồi tạo bài không nghĩa (như Subtitles only), giống bấm đúp ở trang Add |
 | DATA-104 | `5a9e437` | Hộp YouTube: với phụ đề tiếng Trung, cặp 简|繁 thay chỗ nút Subtitles only (bấm đúp = tạo bài không nghĩa), không còn ở cạnh danh sách phụ đề |
+| DATA-105 | `pending` | Nhập YouTube từ extension: bảng luôn hiện (cả khi đang ở Vocabulary), bấm lại cùng video thì bảng hiện lại thay vì im lặng |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
