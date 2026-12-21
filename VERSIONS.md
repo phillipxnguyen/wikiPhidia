@@ -931,7 +931,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-139 | `bce0087` | Popup: chữ Hán → pinyin 12px, chân pinyin → pill 16px, pinyin cân giữa |
 | DICT-140 | `df89b8b` | Popup: chữ Hán → pinyin và chân pinyin → pill đều 14px |
 | DICT-141 | `40f8629` | Popup: pinyin nằm chính giữa chữ Hán và phần nghĩa, đo theo nét chữ thật trên từng máy (trên = dưới) |
-| DICT-142 | `pending` | Popup: nghĩa mới gõ hoặc chọn lên đầu thành nghĩa chính (xanh), các nghĩa khác xám; Enter xong ẩn Typing… |
+| DICT-142 | `3265463` | Popup: nghĩa mới gõ hoặc chọn lên đầu thành nghĩa chính (xanh), các nghĩa khác xám; Enter xong ẩn Typing… |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
