@@ -911,7 +911,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-119 | `6d7d92a` | Popup: nghĩa đã chọn là pill xanh nằm sau kính lúp 🔍 (không còn thẻ trắng đánh số), ✕ ở góc pill, bấm để sửa; bấm 🔍 mở ô hình pill để gõ thêm; gợi ý mỗi loại từ vẫn một dòng |
 | DICT-120 | `7f69dd7` | Popup: pill nghĩa nằm trong khung trắng; chỗ gõ (Typing…) đứng ngay sau 🔍, trước các pill, rộng cố định để pill không xê dịch khi gõ |
 | DICT-121 | `4e01179` | Popup: chỗ gõ chỉ rộng bằng chữ Typing…, không còn khoảng trống thừa trước pill |
-| DICT-122 | `pending` | Popup: chỗ gõ Typing… sát ngay sau 🔍, pill chạy tiếp và xuống dòng sát mép trái (dưới cả 🔍) như các dòng NOUN |
+| DICT-122 | `c5e66ef` | Popup: chỗ gõ Typing… sát ngay sau 🔍, pill chạy tiếp và xuống dòng sát mép trái (dưới cả 🔍) như các dòng NOUN |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
