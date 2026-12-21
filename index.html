@@ -18,7 +18,6 @@ try {
   if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
   if (localStorage.getItem("flashcards.pixel") === "true") document.documentElement.classList.add("pixel");
   if (localStorage.getItem("flashcards.wizard") === "true") document.documentElement.classList.add("wizard");
-  localStorage.removeItem("flashcards.house");
 } catch (e) {}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.21.1/dist/index.js"></script>
@@ -7665,32 +7664,6 @@ const STUDY_RULE_DEFAULTS = {
 
 let studyRules = Object.assign({}, STUDY_RULE_DEFAULTS, readLocal(STUDY_RULES_KEY) || {});
 
-if (!studyRules.again30) {
-  if (studyRules.again === 10) studyRules.again = 30;
-  studyRules.again30 = true;
-  try {
-    localStorage.setItem(STUDY_RULES_KEY, JSON.stringify(studyRules));
-  } catch (e) {}
-}
-
-const OLD_HEARD = studyRules.heard20 ? 50 : studyRules.doneHeard || 50;
-
-if (!studyRules.heard20) {
-  studyRules.doneHeard = 20;
-  studyRules.heard20 = true;
-  try {
-    localStorage.setItem(STUDY_RULES_KEY, JSON.stringify(studyRules));
-  } catch (e) {}
-}
-
-if (!studyRules.heard10) {
-  studyRules.doneHeard = 10;
-  studyRules.heard10 = true;
-  try {
-    localStorage.setItem(STUDY_RULES_KEY, JSON.stringify(studyRules));
-  } catch (e) {}
-}
-
 function againDelayMs() {
   return DAY_MS;
 }
@@ -7714,14 +7687,6 @@ function heardGoal(st) {
 
 function heardOf(st) {
   return st && typeof st.heard === "number" ? st.heard : 0;
-}
-
-function heardLegacy(src, st) {
-  if (typeof src.heard !== "number" && st.reps && st.lastGrade !== GRADE_AGAIN && (st.streak || 0) >= 5) st.heard = OLD_HEARD;
-  if (typeof src.dueGood === "number") return;
-  st.extra = 0;
-  const old = st.reps && st.lastGrade === GRADE_GOOD && heardOf(st) >= Math.max(10, OLD_HEARD + (Number(src.extra) || 0));
-  st.dueGood = old ? DONE_GOODS : heardOf(st) >= heardGoal(st) && st.lastGrade === GRADE_GOOD ? Math.min(DONE_GOODS - 1, st.streak || 0) : 0;
 }
 
 function stageOf(st, now) {
@@ -7781,20 +7746,6 @@ function srsOf(r) {
   return r.srs.Table;
 }
 
-function mergeModeSrs(srs) {
-  const states = MODES.map(m => srs[m]).filter(st => st && st.reps);
-  if (states.length > 1 || states.length === 1 && states[0] !== srs.Table) {
-    const latest = states.reduce((a, b) => (b.last || 0) > (a.last || 0) ? b : a);
-    srs.Table = Object.assign({}, latest, {
-      reps: states.reduce((sum, st) => sum + st.reps, 0),
-      lapses: states.reduce((sum, st) => sum + (st.lapses || 0), 0)
-    });
-  }
-  srs.Listen = newSrsState();
-  srs.Write = newSrsState();
-  return srs;
-}
-
 function goodDelayMs(streak) {
   return streak < doneStreak() ? DAY_MS : doneEveryMs();
 }
@@ -7826,31 +7777,6 @@ function scheduleReview(st, g, now) {
     }
   }
   st.due = now + (isDoneState(st) ? doneEveryMs() : DAY_MS);
-}
-
-function migrateLegacySrs(c) {
-  const srs = newSrs();
-  MODES.forEach(mode => {
-    const due = c["nextDueAt" + mode] != null ? c["nextDueAt" + mode] : c.nextDueAt || 0;
-    if (!due) return;
-    const again = c["againCount" + mode] != null ? c["againCount" + mode] : c.againCount || 0;
-    const streak = c["goodStreak" + mode] || 0;
-    Object.assign(srs[mode], {
-      due: due,
-      streak: streak,
-      reps: Math.max(1, streak + again),
-      lapses: again,
-      last: Math.max(0, due - (streak > 0 ? goodDelayMs(streak) : againDelayMs())),
-      lastGrade: streak > 0 ? GRADE_GOOD : GRADE_AGAIN
-    });
-  });
-  return srs;
-}
-
-function fromFsrsState(raw, st) {
-  if (!st.reps) return;
-  if (st.lastGrade === GRADE_AGAIN) st.streak = 0; else st.streak = raw.s >= 21 ? doneStreak() : Math.max(1, Math.min(doneStreak() - 1, st.reps - st.lapses));
-  if (st.last) st.due = st.last + (st.lastGrade === GRADE_AGAIN ? againDelayMs() : goodDelayMs(st.streak));
 }
 
 function makeUid() {
@@ -10743,7 +10669,7 @@ const limitOn = k => studyLimits[k] != null;
 
 try {
   const saved = JSON.parse(localStorage.getItem(LIMITS_KEY) || "null");
-  if (saved) [ "fresh", "review" ].forEach(k => studyLimits[k] = saved[k] == null || saved[k] === "" || !saved.v && !Number(saved[k]) ? null : Math.max(0, Math.floor(Number(saved[k]) || 0)));
+  if (saved) [ "fresh", "review" ].forEach(k => studyLimits[k] = saved[k] == null || saved[k] === "" ? null : Math.max(0, Math.floor(Number(saved[k]) || 0)));
   if (saved) studyLimits.day = saved.day || localDayKey(Date.now());
 } catch (e) {}
 
@@ -15541,7 +15467,7 @@ async function wordDictPump() {
   let pick = null;
   for (const w of Object.keys(worlds)) {
     if (![ "en", "zh", "ja", "ko" ].includes(w)) continue;
-    pick = worlds[w].find(i => !i.sub && (i.meaning || "").trim() && ((idx.get(i.tkey) || {}).v || 0) < 2 && !wordDictTried.has(w + "|" + i.tkey) && !odLong(i.term));
+    pick = worlds[w].find(i => !i.sub && (i.meaning || "").trim() && !idx.get(i.tkey) && !wordDictTried.has(w + "|" + i.tkey) && !odLong(i.term));
     if (pick) {
       pick.world = w;
       break;
@@ -22079,8 +22005,6 @@ function normalizeSrs(srs) {
     Object.keys(out[mode]).forEach(k => {
       if (typeof st[k] === "number" && isFinite(st[k])) out[mode][k] = st[k];
     });
-    if (typeof st.streak !== "number") fromFsrsState(st, out[mode]);
-    heardLegacy(st, out[mode]);
     doneSpacing(out[mode]);
   });
   return out;
@@ -22103,7 +22027,7 @@ function normalizeCard(c) {
     ...(time != null && c.end != null && Number(c.end) > time ? {
       end: Number(c.end)
     } : {}),
-    srs: mergeModeSrs(c.srs ? normalizeSrs(c.srs) : migrateLegacySrs(c)),
+    srs: normalizeSrs(c.srs),
     vocab: normalizeVocabSrs(c.vocab),
     merged: !!c.merged,
     kept: !!c.kept,
@@ -22161,22 +22085,6 @@ function normalizeCard(c) {
   return withWordKeys(card);
 }
 
-function legacyStudyLang(data) {
-  if (data.studyLang != null) return VALID_STUDY_LANGS.includes(data.studyLang) ? data.studyLang : "auto";
-  const oldFlagMap = {
-    "🇨🇳": "zh-CN",
-    "🇹🇼": "zh-TW",
-    "🇯🇵": "ja",
-    "🇰🇷": "ko",
-    "🇬🇧": "en",
-    "🇻🇳": "vi"
-  };
-  if (data.learningFlag && oldFlagMap[data.learningFlag]) return oldFlagMap[data.learningFlag];
-  if (data.scriptMode === "zh") return "zh-CN";
-  if (data.scriptMode === "ja") return "ja";
-  return "auto";
-}
-
 function normalizeLesson(data, fileName) {
   const now = Date.now();
   return {
@@ -22185,7 +22093,7 @@ function normalizeLesson(data, fileName) {
     id: typeof data.id === "string" && /^[\w-]{1,64}$/.test(data.id) ? data.id : makeUid(),
     name: cleanText(data.lesson || data.name || (fileName || "").replace(/\.json$/i, "")) || "Untitled lesson",
     mediaUrl: typeof data.mediaUrl === "string" ? data.mediaUrl : "",
-    studyLang: legacyStudyLang(data),
+    studyLang: VALID_STUDY_LANGS.includes(data.studyLang) ? data.studyLang : "auto",
     importHistory: Array.isArray(data.importHistory) ? data.importHistory.filter(h => h && typeof h === "object" && h.date) : [],
     createdAt: Number(data.createdAt) || now,
     updatedAt: Number(data.updatedAt) || now,
@@ -22545,7 +22453,7 @@ function joinLessonLines(keep) {
       m.mt = trs.join(" ");
       m.mtq = mtKey(oneLine(m.q || ""));
     }
-    if (kept) m.srs = mergeModeSrs(normalizeSrs(kept));
+    if (kept) m.srs = normalizeSrs(kept);
     if (group[0].srcLessonId) m.srcLessonId = group[0].srcLessonId;
     list[list.indexOf(group[0])] = m;
     group.slice(1).forEach(c => list.splice(list.indexOf(c), 1));
@@ -24411,10 +24319,6 @@ function lessonCountsFor(lesson) {
 
 let checkedTimer = 0;
 
-try {
-  localStorage.removeItem("flashcards.checked");
-} catch (e) {}
-
 function markChecked(id) {
   if (!id || isVirtualId(id)) return;
   clearTimeout(checkedTimer);
@@ -25016,9 +24920,7 @@ function limitsApply() {
 
 function saveStudyLimits() {
   try {
-    localStorage.setItem(LIMITS_KEY, JSON.stringify(Object.assign({
-      v: 2
-    }, studyLimits)));
+    localStorage.setItem(LIMITS_KEY, JSON.stringify(studyLimits));
     localStorage.setItem(LIMITS_EXTRA_KEY, JSON.stringify(limitsExtra));
   } catch (e) {}
 }
@@ -26985,7 +26887,6 @@ function mergeLessons(a, b) {
       const x = c.srs[m], y = o.srs[m];
       srs[m] = y && (!x || srsStamp(y) > srsStamp(x)) ? y : x;
     });
-    mergeModeSrs(srs);
     const vocab = Object.assign({}, o.vocab, c.vocab);
     Object.keys(o.vocab || {}).forEach(k => {
       const x = c.vocab && c.vocab[k], y = o.vocab[k];
@@ -27033,8 +26934,6 @@ function mergeLessons(a, b) {
     updatedAt: Date.now()
   });
   keepExtraStamps(out, xr);
-  delete out.held;
-  delete out.level;
   return out;
 }
 
@@ -28164,10 +28063,6 @@ function startReaderBridge() {
   }, "*");
 }
 
-const NOTES_CLEAN_KEY = "flashcards.notesClean1";
-
-const PINYIN_FIX_KEY = "flashcards.pinyinFix1";
-
 const TONE_RE = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/;
 
 function stripCopiedPinyin(text) {
@@ -28213,16 +28108,6 @@ function pinyinJobs(homes) {
     }))));
   });
   return jobs;
-}
-
-const LIST_NUM_FIX_KEY = "flashcards.listNumFix1", TRACK_SCRAP_KEY = "flashcards.trackScrap1";
-
-function trackScrap(c) {
-  if (c.time == null || (c.a || "").trim() || /<(ul|ol|li|b|strong)\b/i.test(c.notesHtml || "")) return false;
-  const t = plainTextOf(c.notesHtml || escapeHtml(c.notes || ""), "\n").trim();
-  if (!t || t.includes("\n") || /[:：]/.test(t)) return false;
-  const other = !/\p{L}/u.test(t) || detectLang(t).split("-")[0] !== detectLang(c.q || "").split("-")[0];
-  return other && !trFits(c.q, t);
 }
 
 async function sortLessonLangs() {
@@ -28293,66 +28178,6 @@ async function sortLessonLangs() {
   if (said.length) showToast(said.join(". "));
 }
 
-async function fixTrackScraps() {
-  if (readLocal(TRACK_SCRAP_KEY)) return;
-  let n = 0;
-  for (const l of library) {
-    const hit = l.cards.filter(trackScrap);
-    if (!hit.length) continue;
-    hit.forEach(c => {
-      c.notes = "";
-      c.notesHtml = "";
-    });
-    n += hit.length;
-    l.updatedAt = Date.now();
-    await dbPut("lessons", l).catch(() => {});
-  }
-  if (n) showToast("Cleared leftover subtitle bits from the notes of " + countOf(n, "line"));
-  try {
-    localStorage.setItem(TRACK_SCRAP_KEY, "true");
-  } catch (e) {}
-}
-
-async function fixListNumbers() {
-  if (readLocal(LIST_NUM_FIX_KEY)) return;
-  let n = 0;
-  for (const l of library) {
-    const hit = l.cards.filter(c => LIST_NUM_RE.test(c.q || ""));
-    if (hit.length < 2) continue;
-    hit.forEach(c => {
-      const num = c.q.match(LIST_NUM_RE)[0].trim();
-      c.q = c.q.replace(LIST_NUM_RE, "$1");
-      if (c.qHtml) c.qHtml = dropLeadingText(c.qHtml, num) || textHtml(c.q);
-    });
-    n += hit.length;
-    l.updatedAt = Date.now();
-    await dbPut("lessons", l).catch(() => {});
-  }
-  if (n) showToast("Took the list numbers off the start of " + countOf(n, "sentence"));
-  try {
-    localStorage.setItem(LIST_NUM_FIX_KEY, "true");
-  } catch (e) {}
-}
-
-async function fixCopiedPinyin() {
-  if (readLocal(PINYIN_FIX_KEY)) return;
-  const jobs = pinyinJobs(library.map(l => ({
-    lesson: l,
-    cards: l.cards
-  })));
-  if (jobs.length) {
-    jobs.forEach(j => j.fix());
-    for (const l of new Set(jobs.map(j => j.home.lesson))) {
-      l.updatedAt = Date.now();
-      await dbPut("lessons", l).catch(() => {});
-    }
-    showToast("Took copied pinyin out of " + countOf(jobs.length, "sentence") + " (a backup was downloaded first)");
-  }
-  try {
-    localStorage.setItem(PINYIN_FIX_KEY, "true");
-  } catch (e) {}
-}
-
 function copiedNoteLines(item) {
   const card = item.card, flat = t => oneLine(t || "").normalize("NFC").toLowerCase().replace(/[\s"'“”‘’.,!?;:…—–-]+/g, " ").trim();
   if (card.uid === EXTRA_UID || !(card.q || "").trim()) return null;
@@ -28386,54 +28211,13 @@ function copiedNoteLines(item) {
   };
 }
 
-async function cleanCopiedNotes() {
-  if (readLocal(NOTES_CLEAN_KEY)) return;
-  const jobs = [];
-  library.forEach(l => l.cards.forEach(card => vocabEntriesOf(card).forEach(e => {
-    const item = Object.assign({
-      card: card
-    }, e), got = copiedNoteLines(item);
-    if (got) jobs.push({
-      lesson: l,
-      card: card,
-      key: e.key,
-      got: got
-    });
-  })));
-  if (jobs.length) {
-    const touched = new Set;
-    let lines = 0;
-    jobs.forEach(j => {
-      if (!setWordNotes(j.card, j.key, j.got.html)) return;
-      lines += j.got.count;
-      touched.add(j.lesson);
-    });
-    for (const l of touched) {
-      l.updatedAt = Date.now();
-      await dbPut("lessons", l).catch(() => {});
-    }
-    if (lines) showToast("Removed " + countOf(lines, "copied note line") + " (a backup was downloaded first)");
-  }
-  try {
-    localStorage.setItem(NOTES_CLEAN_KEY, "true");
-  } catch (e) {}
-}
-
 async function initApp() {
   updateThemeButton();
   await claimActiveTab();
   await openDb();
   library = (await dbGetLessons()).filter(l => l && l.id && Array.isArray(l.cards));
-  library.forEach(l => l.cards.forEach(c => {
-    if (c.srs && MODES.some(m => c.srs[m] && typeof c.srs[m].streak !== "number")) c.srs = normalizeSrs(c.srs);
-    if (c.srs && (c.srs.Listen && c.srs.Listen.reps || c.srs.Write && c.srs.Write.reps)) c.srs = mergeModeSrs(normalizeSrs(c.srs));
-  }));
   reviewLog = (await dbGetAll("reviews")).filter(e => e && isFinite(e.ts)).sort((a, b) => a.ts - b.ts);
   renderStreakChip();
-  await cleanCopiedNotes();
-  await fixCopiedPinyin();
-  await fixListNumbers();
-  await fixTrackScraps();
   await sortLessonLangs();
   await openDefaultLesson();
   startReaderBridge();
@@ -28871,7 +28655,6 @@ function subItemsOf(item, entry, tk) {
     const defTs = new Set((entry.defs || []).filter(d => d && d.t).map(d => d.t));
     defs.forEach(d => tmpl.push({
       key: "x:" + tk + "|d" + (d.k || textHash(d.t)),
-      oldKey: "x:" + item.key + "|d" + (d.k || textHash(d.t)),
       base: item.key,
       sub: {
         kind: "def",
@@ -28890,7 +28673,6 @@ function subItemsOf(item, entry, tk) {
     }));
     (entry.ex || []).forEach(x => x && x.t && !defTs.has(x.of) && findWordForm(x.t, item.term) && tmpl.push({
       key: "x:" + tk + "|e" + (x.k || textHash(x.t)),
-      oldKey: "x:" + item.key + "|e" + (x.k || textHash(x.t)),
       base: item.key,
       sub: {
         kind: "ex",
@@ -28906,7 +28688,7 @@ function subItemsOf(item, entry, tk) {
     if (subCache.size > 4000) subCache.clear();
     subCache.set(ck, tmpl);
   }
-  const v = item.card.vocab || {}, st = x => v[x.key] || v[x.oldKey];
+  const v = item.card.vocab || {}, st = x => v[x.key];
   return tmpl.filter(x => !(st(x) && st(x).due >= SUB_GONE)).map(x => Object.assign({}, item, x));
 }
 
@@ -28959,7 +28741,7 @@ function keepVocabAdded(vocab, at = Date.now()) {
 function vocabStateOf(item) {
   const card = item.card;
   if (!card.vocab) card.vocab = {};
-  if (item.sub) return card.vocab[item.key] || item.oldKey && card.vocab[item.oldKey] || newSrsState();
+  if (item.sub) return card.vocab[item.key] || newSrsState();
   return card.vocab[item.key] || withWordKeys(card).vocab[item.key] || newSrsState();
 }
 
@@ -28973,7 +28755,6 @@ function normalizeVocabSrs(vocab) {
     Object.keys(clean).forEach(f => {
       if (typeof st[f] === "number" && isFinite(st[f])) clean[f] = st[f];
     });
-    heardLegacy(st, clean);
     doneSpacing(clean);
     if (typeof st.added === "number" && isFinite(st.added)) clean.added = st.added;
     if (Array.isArray(st.reads)) {
