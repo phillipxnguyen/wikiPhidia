@@ -947,7 +947,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-146 | `040b75b` | Popup từ: khung câu ví dụ và Notes cách các phần xung quanh 14 px (trước 16 px) |
 | DICT-147 | `16f64cb` | Popup từ: câu ví dụ tiếng Nhật không hiện furigana trên câu, giống tiếng Trung không hiện pinyin |
 | DICT-148 | `ea14c5f` | Popup từ: di chuột vào câu ví dụ không còn làm popup trượt đi; khung câu và Notes cách 15 px |
-| DICT-149 | `pending` | Popup từ không nhảy lên góc trên khi chữ đã bấm bị vẽ lại (phụ đề đổi dòng) |
+| DICT-149 | `03ee70e` | Popup từ không nhảy lên góc trên khi chữ đã bấm bị vẽ lại (phụ đề đổi dòng) |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
