@@ -1358,7 +1358,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-87 | `8b4af03` | Camera và trứng (cùng menu, bản ghi, trứng bay, màn nở) luôn nằm trên dải phụ đề nói, click và kéo được cả khi đè lên dải |
 | FOCUS-88 | `087a5d1` | Dải chữ camera khi mất mạng chỉ ghi "⚡ No connection…" (bỏ "trying again", dấu ba chấm liền sau connection) |
 | FOCUS-89 | `67ff148` | Bể nước trong theater (YouTube) dâng dần theo số dòng đã đánh dấu xanh/đỏ, đủ hết thì đầy |
-| FOCUS-90 | `pending` | Phụ đề camera: khi app đang phát tiếng thì không nghe, hiện sóng âm; im 0,4 giây thì nghe lại |
+| FOCUS-90 | `60d8277` | Phụ đề camera: khi app đang phát tiếng thì không nghe, hiện sóng âm; im 0,4 giây thì nghe lại |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
