@@ -472,6 +472,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-352 | `4233e57` | Máy bay list YouTube: bỏ cánh quạt đỏ ở mũi |
 | THEATER-353 | `6d8a234` | Rate xong list YouTube: máy bay chở khách to đùng bay qua, rải pháo giấy |
 | THEATER-354 | `f2e6877` | Máy bay chúc mừng: bỏ chữ trên thân |
+| THEATER-355 | `pending` | Máy bay chúc mừng bay nhanh hơn (3 giây) |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
