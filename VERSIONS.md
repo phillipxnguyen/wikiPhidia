@@ -473,7 +473,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-353 | `6d8a234` | Rate xong list YouTube: máy bay chở khách to đùng bay qua, rải pháo giấy |
 | THEATER-354 | `f2e6877` | Máy bay chúc mừng: bỏ chữ trên thân |
 | THEATER-355 | `bd9b5a0` | Máy bay chúc mừng bay nhanh hơn (3 giây) |
-| THEATER-356 | `pending` | Máy bay chúc mừng bay qua trong 2 giây |
+| THEATER-356 | `e6972de` | Máy bay chúc mừng bay qua trong 2 giây |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
