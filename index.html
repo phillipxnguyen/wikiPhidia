@@ -3701,6 +3701,13 @@ window.onYouTubeIframeAPIReady = function(){
   .heard-hp .tk-water{position:absolute;left:0;right:0;bottom:0;height:var(--lv, 0px);background:linear-gradient(#63b0f2, #2f78c8);transform-origin:50% 100%;transition:height .9s cubic-bezier(.3, .8, .3, 1), background .6s;}
   .heard-hp .tk-water::before{content:"";position:absolute;left:-44px;top:-4px;width:132px;height:6px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 6'%3E%3Cpath d='M0 4Q5.5 0 11 4T22 4V6H0Z' fill='%2363b0f2'/%3E%3C/svg%3E") 0 0 / 22px 6px repeat-x;animation:tkWave 1.6s linear infinite;will-change:transform;}
   .heard-hp.full .tk-water{background:linear-gradient(#6fd39a, #2f9c63);}
+  .tube-flood{position:fixed;left:0;right:0;bottom:0;z-index:29000;height:100vh;height:100dvh;pointer-events:none;transform:translateY(calc(100% + 40px));animation:tfRise 1.8s cubic-bezier(.45, 0, .35, 1) forwards;}
+  .tube-flood .tf-body{position:absolute;left:0;right:0;top:0;bottom:0;background:linear-gradient(color-mix(in srgb, #6fd39a 42%, transparent), color-mix(in srgb, #2f9c63 52%, transparent));}
+  .tube-flood .tf-wave{position:absolute;left:-200px;right:-200px;top:-24px;height:24px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24'%3E%3Cpath d='M0 16Q50 0 100 16T200 16V24H0Z' fill='%236fd39a'/%3E%3C/svg%3E") 0 0 / 200px 24px repeat-x;opacity:.42;animation:tfSurf 1.2s linear infinite;}
+  .tube-flood .tf-back{top:-30px;height:24px;opacity:.24;animation-duration:1.9s;animation-direction:reverse;}
+  @keyframes tfRise{0%{transform:translateY(calc(100% + 40px));}40%, 55%{transform:translateY(0);}100%{transform:translateY(calc(100% + 40px));}}
+  @keyframes tfSurf{to{transform:translateX(200px);}}
+  @media (prefers-reduced-motion:reduce){.tube-flood{transform:none;opacity:0;animation:tfFade 1.2s ease forwards;}.tube-flood .tf-wave{display:none;}@keyframes tfFade{0%, 100%{opacity:0;}40%, 55%{opacity:1;}}}
   .heard-hp.full .tk-water::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 6'%3E%3Cpath d='M0 4Q5.5 0 11 4T22 4V6H0Z' fill='%236fd39a'/%3E%3C/svg%3E");}
   .heard-hp .tk-buoy{position:absolute;left:4px;bottom:clamp(2px, calc(var(--lv, 0px) - 2px), 8px);width:40px;height:32px;transform-origin:50% 100%;transition:bottom .9s cubic-bezier(.3, .8, .3, 1);animation:tkBob 2.6s ease-in-out infinite;will-change:transform;}
   .heard-hp .tk-buoy::before{content:"";position:absolute;left:4px;bottom:2px;width:2px;height:30px;border-radius:1px;background:var(--tk-ink);}
@@ -12613,6 +12620,17 @@ function setClass(el, cls, on) {
   if (el.classList.contains(cls) !== !!on) el.classList.toggle(cls, !!on);
 }
 
+function tubeFlood() {
+  document.querySelectorAll(".tube-flood").forEach(x => x.remove());
+  const f = document.createElement("div");
+  f.className = "tube-flood";
+  f.setAttribute("aria-hidden", "true");
+  f.innerHTML = '<i class="tf-wave"></i><i class="tf-wave tf-back"></i><i class="tf-body"></i>';
+  document.body.appendChild(f);
+  f.addEventListener("animationend", e => e.target === f && f.remove());
+  setTimeout(() => f.remove(), 3e3);
+}
+
 function heardPaint(pulse) {
   let el = document.getElementById("heardHp");
   const ctx = heardCtx(), host = ctx && [ ...document.querySelectorAll(".progress-badges") ].find(b => b.getClientRects().length && b.getBoundingClientRect().width > 0);
@@ -12674,6 +12692,10 @@ function heardPaint(pulse) {
   }
   heardNumber(el, Math.min(n, t), t, same, goods, rings);
   setClass(el, "full", brim);
+  const was = el._brimOf === watch && tube ? el._brim : null;
+  el._brimOf = tube ? watch : null;
+  el._brim = brim;
+  if (tube && brim && was === false) tubeFlood();
   setClass(el, "no-count", !!watch && !watch.prefs.cabin);
   const title = !rings ? `Heard ${Math.min(n, t)} of ${t} times: New until then` : goods >= DONE_GOODS ? "Done: one more Good removes it" : `Good ${goods} of ${DONE_GOODS} in a row: then Done`;
   if (el.title !== title) el.title = title;
