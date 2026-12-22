@@ -979,7 +979,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-161 | `0aedcb7` | Popup từ: chữ Typing… to bằng chữ trong pill nghĩa |
 | DICT-162 | `aca8360` | Popup từ: chữ Typing… cỡ 18 px, ngang hàng chữ trong pill |
 | DICT-163 | `da3bc21` | Popup từ: gõ nghĩa mới trong bong bóng nhỏ dưới chữ đầu, lưu xong mới thành pill |
-| DICT-164 | `pending` | Popup từ: chữ Typing… trong bong bóng cỡ bằng chữ pill |
+| DICT-164 | `fc7970b` | Popup từ: chữ Typing… trong bong bóng cỡ bằng chữ pill |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
