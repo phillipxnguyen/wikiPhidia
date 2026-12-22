@@ -467,6 +467,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-347 | `5579bc2` | Notes trong list theater giữ dòng trống như trong khung sửa |
 | THEATER-348 | `471c2e6` | YouTube list: chấm xong câu cuối thì nước xanh của bể dâng phủ cả màn hình rồi rút đi |
 | THEATER-349 | `37e3801` | Theater: kéo phụ đề xuống, câu dài hơn mọc lên trên từ mép dưới, không còn nảy lên |
+| THEATER-350 | `pending` | Theater: thả phụ đề sát đáy video thì nằm yên đó, không còn bị đẩy ngược lên chỗ mặc định |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
