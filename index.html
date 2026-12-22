@@ -5984,7 +5984,7 @@ function paintWatchList() {
   const parts = ids.map((id, p) => {
     const i = idx.get(id), r = watch.lines[i], lazy = Math.abs(p - c) > 30 && !watch.rowHtml.has(r.id) && !filled.has(r.id);
     if (!lazy) filled.add(r.id);
-    const ym = !watch.prefs.cabin && r.ymark, mark = !watch.prefs.cabin ? ym === "again" ? " yagain" : ym === "good" ? " ygood" : "" : graded.has(r.id) && !(watch.pillWait && watch.pillWait.has(r.id)) ? watch.again && watch.again.has(r.id) ? " graded-again" : " graded-good" : "";
+    const ym = !watch.prefs.cabin && (watch.pillPrev && watch.pillPrev.has(r.id) ? watch.pillPrev.get(r.id) : r.ymark), mark = !watch.prefs.cabin ? ym === "again" ? " yagain" : ym === "good" ? " ygood" : "" : graded.has(r.id) && !(watch.pillWait && watch.pillWait.has(r.id)) ? watch.again && watch.again.has(r.id) ? " graded-again" : " graded-good" : "";
     return [ `<div class="w-row${r.id === watch.extraId ? " extra" : ""}${mark}${lazy ? " w-lazy" : ""}" data-i="${i}" data-id="${r.id}">`, lazy ? `<div class="w-text">${watchStamp(r)}${escapeHtml(oneLine(r.q || ""))}</div>` : watchRowInner(r) ];
   }), items = parts.map(x => x[0] + x[1] + "</div>").join("");
   const oldList = lb.querySelector(".w-list"), listHtml = `<div class="w-list">${items || '<div class="w-empty">Nothing left to study in this video today. It still plays; what you answered Again comes back here when it is due.</div>'}</div>`;
@@ -6227,10 +6227,22 @@ function watchNextMark(i) {
   return red != null ? red : i + 1 >= n ? i : i + 1;
 }
 
+function setYmark(line, isAgain) {
+  const v = isAgain ? "again" : "good";
+  if (line.ymark === v) return;
+  line.ymark = v;
+  line.ymarkAt = Date.now();
+  markChecked(line.srcLessonId || currentLessonId);
+  scheduleAutoSave();
+  vocabNudgeWatch();
+}
+
 function watchMark(r, isAgain) {
-  const i = watch.lines.indexOf(r), motion = !reducedMotion() && !watchPhone();
+  const i = watch.lines.indexOf(r), motion = !reducedMotion() && !watchPhone(), before = r.ymark || "";
+  setYmark(r, isAgain);
   if (motion) {
     (watch.pillWait || (watch.pillWait = new Set)).add(r.id);
+    (watch.pillPrev || (watch.pillPrev = new Map)).set(r.id, before);
     watch.flowUntil = performance.now() + 1200;
   }
   watchSeek(watchNextMark(i));
@@ -6240,12 +6252,8 @@ function watchMark(r, isAgain) {
 
 function pillMark(id, isAgain, anim) {
   const line = watch && watch.lines.find(x => x.id === id);
-  if (line && line.ymark !== (isAgain ? "again" : "good")) {
-    line.ymark = isAgain ? "again" : "good";
-    markChecked(line.srcLessonId || currentLessonId);
-    scheduleAutoSave();
-    vocabNudgeWatch();
-  }
+  if (line) setYmark(line, isAgain);
+  if (watch && watch.pillPrev) watch.pillPrev.delete(id);
   const row = document.querySelector(`#watchPop .w-row[data-id="${id}"]`), t = row && row.querySelector(".w-t");
   if (!row || !t) return;
   row.classList.toggle("yagain", isAgain);
@@ -22136,7 +22144,8 @@ function normalizeCard(c) {
       jsrs: c.jsrs
     } : {}),
     ...(c.ymark === "good" || c.ymark === "again" ? {
-      ymark: c.ymark
+      ymark: c.ymark,
+      ymarkAt: Number(c.ymarkAt) || 0
     } : {}),
     ...(typeof c.mt === "string" && c.mt ? {
       mt: c.mt,
@@ -22647,7 +22656,8 @@ function serializeCard(r) {
       jsrs: r.jsrs
     } : {}),
     ...(r.ymark ? {
-      ymark: r.ymark
+      ymark: r.ymark,
+      ymarkAt: r.ymarkAt || 0
     } : {}),
     ...(r.mt ? {
       mt: r.mt,
@@ -26969,8 +26979,11 @@ function mergeLessons(a, b) {
   const cards = base.cards.map(c => {
     const o = otherCards.get(c.uid);
     if (!o) return c;
-    const w = (o.textAt || 0) > (c.textAt || 0) ? o : c, l = w === c ? o : c;
-    if (!o.srs || !c.srs) return mergeCardWords(Object.assign({}, w), l);
+    const w = (o.textAt || 0) > (c.textAt || 0) ? o : c, l = w === c ? o : c, m = (o.ymarkAt || 0) > (c.ymarkAt || 0) || !c.ymark && o.ymark ? o : c, mark = m.ymark ? {
+      ymark: m.ymark,
+      ymarkAt: m.ymarkAt || 0
+    } : {};
+    if (!o.srs || !c.srs) return mergeCardWords(Object.assign({}, w, mark), l);
     const x = c.srs.Table, y = o.srs.Table, srs = {
       Table: y && (!x || srsStamp(y) > srsStamp(x)) ? y : x
     };
@@ -26987,7 +27000,7 @@ function mergeLessons(a, b) {
     return mergeCardWords(Object.assign({}, w, {
       srs: srs,
       vocab: vocab
-    }), l);
+    }, mark), l);
   });
   const known = new Set(cards.map(c => c.uid));
   other.cards.forEach((c, i) => {
@@ -27058,6 +27071,7 @@ function applyLessonToOpenRows(lesson) {
       r.srs = card.srs;
       r.vocab = card.vocab;
       r.ymark = card.ymark;
+      r.ymarkAt = card.ymarkAt;
     } else {
       r = newRow(card.q, card.a, card.time);
       Object.assign(r, card);
@@ -27136,6 +27150,19 @@ async function readCloudLessonData(id, d) {
   return d.data || "";
 }
 
+function keepNewerMarks(local, remote) {
+  const mine = new Map(local.cards.filter(c => c.ymark).map(c => [ c.uid, c ]));
+  let kept = false;
+  remote.cards.forEach(c => {
+    const m = mine.get(c.uid);
+    if (!m || c.ymark && (c.ymarkAt || 0) >= (m.ymarkAt || 0)) return;
+    c.ymark = m.ymark;
+    c.ymarkAt = m.ymarkAt || 0;
+    kept = true;
+  });
+  return kept;
+}
+
 function flushOpenLesson(id) {
   if (autoSaveDebounceTimer && (id === currentLessonId || isVirtualLesson() && rows.some(r => r.srcLessonId === id))) saveCurrentLesson();
 }
@@ -27184,8 +27211,10 @@ async function receiveCloudLesson(id, d) {
   flushOpenLesson(id);
   const current = library.find(l => l.id === id);
   if (!current || (current.updatedAt || 0) <= syncedAt) {
+    const kept = current ? keepNewerMarks(current, remote) : false;
     applyCloudLesson(remote);
     markSynced(remoteAt);
+    if (kept) cloudPendingLessons.add(id);
     return;
   }
   const merged = mergeLessons(current, remote);

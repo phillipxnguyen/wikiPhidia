@@ -1111,6 +1111,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-109 | `28f4268` | Dán vào Notes: dấu xuống dòng ngay sau dấu : thành dấu cách, từ và nghĩa không bị nhảy dòng |
 | DATA-110 | `7f8863e` | Notes: dòng từ có nghĩa bị xuống dòng sau dấu : giờ hiện trên một dòng ở mọi nơi, cả Notes đã lưu |
 | DATA-111 | `35526a5` | Thêm thẻ bài YouTube: bỏ logo YouTube, ô giờ gọn và thẳng hàng với ô câu |
+| DATA-112 | `pending` | Rate trong list YouTube: lưu ngay lúc bấm, rate mới hơn luôn thắng khi đồng bộ, không mất khi có cập nhật |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
