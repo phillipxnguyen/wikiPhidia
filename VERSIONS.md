@@ -1116,6 +1116,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-113 | `32b76fd` | Ô câu bài YouTube: logo YouTube trở lại, bắt đầu ngay chỗ con trỏ |
 | DATA-114 | `921348b` | Notes tự xóa dòng trùng; bong bóng Typing thành dòng riêng, chữ gợi ý và chữ gõ cùng vị trí |
 | DATA-115 | `c21bf8f` | Notes: cùng từ khác nghĩa gộp thành một mục, mỗi nghĩa một dòng; in đậm chữ đầu không làm mất dòng nghĩa |
+| DATA-116 | `pending` | Bấm lại 字 trên video đã có bài: nối thêm các câu còn thiếu, đủ rồi thì thôi |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 

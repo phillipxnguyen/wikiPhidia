@@ -22284,6 +22284,9 @@ function normalizeLesson(data, fileName) {
     } : {}),
     ...(Object.keys(goneOf(data.extraGone)).length ? {
       extraGone: goneOf(data.extraGone)
+    } : {}),
+    ...(Number(data.ytUpTo) > 0 ? {
+      ytUpTo: Number(data.ytUpTo)
     } : {})
   };
 }
@@ -22757,6 +22760,9 @@ function serializeCurrentLesson() {
     } : {}),
     ...(prev && prev.wordDict ? {
       wordDict: prev.wordDict
+    } : {}),
+    ...(prev && prev.ytUpTo ? {
+      ytUpTo: prev.ytUpTo
     } : {})
   };
 }
@@ -27807,10 +27813,18 @@ async function importFromYouTube(d, translate) {
   const existing = library.find(l => extractYouTubeId(l.mediaUrl || "") === d.id);
   if (appMode === "vocab") setAppMode("cards");
   if (existing) {
-    noteRecentLesson(existing.id);
-    openLesson(existing);
-    showView("study");
-    return finishYouTubeImport("Already in your lessons");
+    commitActiveEdit();
+    await flushAutoSave();
+    const from = Math.max(Number(existing.ytUpTo) || 0, ...existing.cards.map(c => Number(c.time) || 0));
+    d = Object.assign({}, d, {
+      lines: (d.lines || []).filter(l => l && Number(l.t) > from + .05)
+    });
+    if (!d.lines.some(l => typeof l.q === "string" && l.q.trim())) {
+      noteRecentLesson(existing.id);
+      openLesson(existing);
+      showView("study");
+      return finishYouTubeImport("Already in your lessons");
+    }
   }
   const own = YT_STUDY_LANGS[d.lang] || YT_STUDY_LANGS[String(d.lang).split("-")[0]] || "auto", script = d.script === "zh-CN" || d.script === "zh-TW" ? d.script : "";
   const studyLang = VALID_STUDY_LANGS.includes(d.flag) ? d.flag : script || own;
@@ -27835,8 +27849,25 @@ async function importFromYouTube(d, translate) {
     const out = await translateBatch(missing.map(c => c.q), target);
     missing.forEach((c, i) => c.a = out[i] || "");
   }
-  const untranslated = translate && cards.some(c => !c.a);
+  const untranslated = translate && cards.some(c => !c.a), upTo = Math.max(0, ...cards.map(c => c.time));
+  if (existing) {
+    if (!cards.length) return finishYouTubeImport("Already in your lessons");
+    commitActiveEdit();
+    await flushAutoSave();
+    const now = library.find(l => l.id === existing.id) || existing, grown = normalizeLesson(Object.assign({}, now, {
+      cards: now.cards.concat(cards),
+      ytUpTo: Math.max(Number(now.ytUpTo) || 0, upTo),
+      updatedAt: Date.now()
+    }));
+    upsertLibrary(grown);
+    await dbPut("lessons", grown).catch(() => {});
+    noteRecentLesson(grown.id);
+    openLesson(grown);
+    showView("study");
+    return finishYouTubeImport(`${countOf(cards.length, "line")} added to the lesson` + (untranslated ? ", some not translated" : ""));
+  }
   const lesson = normalizeLesson({
+    ytUpTo: upTo,
     name: String(d.title || "YouTube lesson").slice(0, 200),
     mediaUrl: "https://www.youtube.com/watch?v=" + d.id,
     studyLang: studyLang,
