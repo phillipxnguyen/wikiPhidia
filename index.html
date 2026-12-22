@@ -13986,8 +13986,9 @@ function foldWithMap(text) {
     pos += seg.length;
   });
   map.push(pos);
-  const fold = {
-    folded: foldScripts(folded),
+  const f = foldScripts(folded), fold = {
+    folded: f,
+    loose: f.replace(/\p{P}/gu, " "),
     map: map
   };
   foldCache.set(text || "", fold);
@@ -14060,7 +14061,7 @@ function termSpans(folded, raw) {
 function findTermIn(text, term) {
   const fold = foldWithMap(text);
   const key = foldVocab(term);
-  const span = termSpans(fold.folded, key)[0];
+  const span = termSpans(fold.loose, key)[0];
   return span ? [ fold.map[span[0]], fold.map[span[1]] ] : null;
 }
 
@@ -14329,12 +14330,12 @@ function highlightVocabInHtml(html, excludeId, extraTerms, onlyKeys) {
     const fold = foldWithMap(text);
     let words = [];
     const list = termList(terms);
-    for (const i of termsIn(list, fold.folded)) {
+    for (const i of termsIn(list, fold.loose)) {
       const key = list[i], entries = list[i + 1];
-      if (fold.folded.indexOf(list[i + 2]) < 0) continue;
+      if (fold.loose.indexOf(list[i + 2]) < 0) continue;
       if (onlyKeys && !onlyKeys.has(key)) continue;
       if (!entries.some(e => worldFits(e.world, tw))) continue;
-      termSpans(fold.folded, key).forEach(span => {
+      termSpans(fold.loose, key).forEach(span => {
         const a = fold.map[span[0]], b = fold.map[span[1]];
         if (a < b) words.push({
           a: a,
@@ -29760,7 +29761,7 @@ function collectReads(text, src, onlyTk) {
   if (!list.length) return [];
   const hit = [];
   readSentences(text).forEach(s => {
-    const folded = foldWithMap(s).folded, tokens = new Set(folded.split(/[^\p{L}\p{N}]+/u));
+    const fold = foldWithMap(s), folded = fold.loose, tokens = new Set(fold.folded.split(/[^\p{L}\p{N}]+/u));
     list.forEach(w => {
       if (onlyTk && w.tk !== onlyTk || nestSmashed.has(w.tk) || readCount(w.tk) >= READ_GOAL) return;
       const f = termFormsOf(w.term);
