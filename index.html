@@ -7107,7 +7107,7 @@ let ytHasError = false;
 
 let ytCueing = false;
 
-let pendingVideoId = null;
+let pendingVideoId = null, ytCuedId = null;
 
 let ytWatchdog = null;
 
@@ -8144,6 +8144,7 @@ function ensurePlayer() {
 function destroyYtPlayer() {
   ytWarm = false;
   pendingVideoId = null;
+  ytCuedId = null;
   ytHasVideo = false;
   ytCueing = false;
   if (ytPlayer && ytReady && typeof ytPlayer.stopVideo === "function") {
@@ -8158,6 +8159,7 @@ function destroyYtPlayer() {
 let ytApiReloadAt = Date.now();
 
 function createYtPlayer(videoId) {
+  ytCuedId = videoId;
   ytHasError = false;
   ytWarm = false;
   if (ytPlayer && !ytReady && ytRetried && !ytWatchdog) {
@@ -9424,6 +9426,26 @@ function startLoop(row, clip) {
   const from = clip ? clip.t : row.time;
   stopWordAudio();
   if (ytHasError) return;
+  const want = row.srcLessonId ? vocabVideoIdFor(row) : null;
+  if (want && want !== ytCuedId) {
+    document.getElementById("mediaUrl").value = vocabVideoUrlFor(row);
+    const item = currentView === "vocab" && lessonVocabItems(vocabSource()).find(i => i.card === row);
+    if (item) {
+      vocabVideoId = want;
+      vocabPendingKey = item.key;
+      vocabAwaitCue = true;
+      clearTimeout(vocabAwaitCueTimer);
+      vocabAwaitCueTimer = setTimeout(vocabCueDone, 4e3);
+    } else if (currentView === "study") {
+      retryPlay = want;
+      retryLoop = {
+        row: row,
+        clip: clip
+      };
+    }
+    createYtPlayer(want);
+    return;
+  }
   if (!ytPlayer || !ytReady || !ytHasVideo || typeof ytPlayer.seekTo !== "function") {
     if (ytHasVideo && ytReady && !ytCueing || !wakeVideo(true)) {
       if (ytHasVideo) fairyWait(); else showToast("Add a YouTube video first");
@@ -34026,7 +34048,7 @@ function startPendingVocabVideo() {
 
 function preloadVocabVideo(item) {
   const id = vocabVideoIdFor(item.card);
-  if (!id || !item.card.srcLessonId || id === vocabVideoId && ytHasVideo) return;
+  if (!id || !item.card.srcLessonId || id === ytCuedId && ytHasVideo || vocabPendingKey !== null || loopingRowId !== null) return;
   if (preloadVideo(vocabVideoUrlFor(item.card))) vocabVideoId = id;
 }
 
@@ -34046,7 +34068,7 @@ function playVocabSound(item, once, ownClip, thenRestart, fromClip) {
   const shown = item.sub ? pair[0] : ownDefAsked(item) || !ownClip && vc && vc.dataset.lookKey === item.key && vc.dataset.ex === "other" && vc.dataset.other || "";
   const videoId = shown || ytHasError && ownClip ? "" : vocabClipFor(item);
   if (videoId) {
-    if (row.srcLessonId && (vocabVideoId !== videoId || !ytHasVideo)) {
+    if (row.srcLessonId && (ytCuedId !== videoId || !ytHasVideo)) {
       vocabVideoId = videoId;
       vocabAwaitCue = true;
       clearTimeout(vocabAwaitCueTimer);
