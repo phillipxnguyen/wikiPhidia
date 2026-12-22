@@ -1360,7 +1360,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-89 | `67ff148` | Bể nước trong theater (YouTube) dâng dần theo số dòng đã đánh dấu xanh/đỏ, đủ hết thì đầy |
 | FOCUS-90 | `60d8277` | Phụ đề camera: khi app đang phát tiếng thì không nghe, hiện sóng âm; im 0,4 giây thì nghe lại |
 | FOCUS-91 | `7e020a1` | Sóng âm trên dải phụ đề camera kéo dài hết bề ngang dải |
-| FOCUS-92 | `pending` | Sóng âm phụ đề camera ngắn lại (30 vạch) nằm giữa dải |
+| FOCUS-92 | `8c158d6` | Sóng âm phụ đề camera ngắn lại (30 vạch) nằm giữa dải |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
