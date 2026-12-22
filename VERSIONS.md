@@ -469,7 +469,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-349 | `37e3801` | Theater: kéo phụ đề xuống, câu dài hơn mọc lên trên từ mép dưới, không còn nảy lên |
 | THEATER-350 | `e695ddb` | Theater: thả phụ đề sát đáy video thì nằm yên đó, không còn bị đẩy ngược lên chỗ mặc định |
 | THEATER-351 | `9f88714` | List YouTube: chấm xong câu cuối thì máy bay bay qua rải pháo giấy, thay cho nước dâng |
-| THEATER-352 | `pending` | Máy bay list YouTube: bỏ cánh quạt đỏ ở mũi |
+| THEATER-352 | `4233e57` | Máy bay list YouTube: bỏ cánh quạt đỏ ở mũi |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
