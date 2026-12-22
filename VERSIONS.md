@@ -963,7 +963,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-151 | `163c8e9` | Ô gõ nghĩa: bấm vào giữa chữ thì con trỏ đặt đúng chỗ, không nhảy về cuối |
 | DICT-152 | `df20cd4` | Popup từ: nghĩa dài vẫn nằm cạnh kính lúp, xuống dòng trong ô, không tách thành hàng riêng |
 | DICT-153 | `7af91fb` | Popup từ: bấm ✓ chỉ lưu nghĩa của pill có màu (pill đầu), pill xám bên cạnh không lưu |
-| DICT-154 | `pending` | Popup từ: gợi ý không có từ loại (như cause) nằm cùng hàng 🔍, ngay sau pill nghĩa |
+| DICT-154 | `21ed36b` | Popup từ: gợi ý không có từ loại (như cause) nằm cùng hàng 🔍, ngay sau pill nghĩa |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
