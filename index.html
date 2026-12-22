@@ -3155,6 +3155,10 @@ window.onYouTubeIframeAPIReady = function(){
   .cut-tint.lift{background:rgba(37,99,201,.38);}
   .screen-cut:has(> .cut-tint){box-shadow:0 24px 64px rgba(0,0,0,.35);}
   .dz{position:fixed;pointer-events:none;}
+  .dz.tb-flash{border-radius:50%;background:radial-gradient(circle, #ffffff 0, #fff3b0 18%, #ffd35a 34%, #ff8a1a 52%, rgba(255, 77, 46, .6) 64%, rgba(255, 77, 46, 0) 72%);}
+  .dz.tb-ring{box-sizing:border-box;border:6px solid #ffb321;border-radius:50%;box-shadow:0 0 16px #ff8a1a;}
+  .dz.tb-spark{border-radius:50%;box-shadow:0 0 8px #ffb321;}
+  .dz.tb-smoke{border-radius:50%;background:radial-gradient(circle, rgba(70, 60, 55, .55) 0, rgba(70, 60, 55, .3) 45%, rgba(70, 60, 55, 0) 70%);}
   .dz-flash{inset:0;opacity:0;background:rgba(10,14,30,.12);}
   .dz-bit{border-radius:1px;background:#f6f3ea;box-shadow:0 0 0 1px rgba(0,0,0,.12);}
   .dz-chip{border-radius:1px;background:#3a322a;}
@@ -12616,13 +12620,30 @@ function setClass(el, cls, on) {
   if (el.classList.contains(cls) !== !!on) el.classList.toggle(cls, !!on);
 }
 
+function tubeBoom(x, y, R) {
+  const fx = (cls, size, css) => stormFx(cls, 29003, Object.assign({ left: Math.round(x - size / 2) + "px", top: Math.round(y - size / 2) + "px", width: size + "px", height: size + "px" }, css || {}));
+  stormAnim(fx("tb-flash", R * 2), [ { transform: "scale(.15)", opacity: 1 }, { transform: "scale(1)", opacity: 1, offset: .35 }, { transform: "scale(1.25)", opacity: 0 } ], { duration: 620, easing: "cubic-bezier(.1, .8, .3, 1)" });
+  stormAnim(fx("tb-ring", R * 2), [ { transform: "scale(.1)", opacity: 1 }, { transform: "scale(1.6)", opacity: 0 } ], { duration: 700, easing: "cubic-bezier(.1, .7, .3, 1)" });
+  const colors = [ "#fff3b0", "#ffd35a", "#ffb321", "#ff7a1a", "#ff4d2e" ];
+  for (let i = 0, n = 18; i < n; i++) {
+    const a = i / n * Math.PI * 2 + Math.random() * .3, d = Math.round(R * (.9 + Math.random() * 1.1)), sz = 6 + Math.round(Math.random() * 6);
+    const sp = fx("tb-spark", sz, { background: colors[i % colors.length] });
+    stormAnim(sp, [ { transform: "translate(0px, 0px) scale(1)", opacity: 1 }, { transform: `translate(${Math.round(Math.cos(a) * d)}px, ${Math.round(Math.sin(a) * d + R * .4)}px) scale(.3)`, opacity: 0 } ], { duration: 600 + Math.round(Math.random() * 400), easing: "cubic-bezier(.15, .8, .4, 1)" });
+  }
+  for (let i = 0; i < 4; i++) {
+    const ox = Math.round((Math.random() - .5) * R), oy = Math.round((Math.random() - .5) * R * .6), sz = Math.round(R * (.8 + Math.random() * .5));
+    stormAnim(stormFx("tb-smoke", 29002, { left: Math.round(x + ox - sz / 2) + "px", top: Math.round(y + oy - sz / 2) + "px", width: sz + "px", height: sz + "px" }), [ { transform: "scale(.3)", opacity: 0 }, { transform: "scale(1)", opacity: .7, offset: .3 }, { transform: `translate(0px, ${-Math.round(R * .6)}px) scale(1.5)`, opacity: 0 } ], { duration: 1400, delay: 120, easing: "ease-out" });
+  }
+}
+
 function tubeStorm() {
   if (reducedMotion()) return;
-  const W = innerWidth, H = viewH(), kinds = Object.keys(STORM_FX), n = W < 600 ? 12 : 22, reach = Math.round(Math.min(360, Math.max(200, W * .25)));
+  const W = innerWidth, H = viewH(), kinds = Object.keys(STORM_FX), small = W < 600, n = small ? 12 : 22, reach = Math.round(Math.min(420, Math.max(220, W * .3))), R = small ? 70 : 110;
   let last = "";
   for (let i = 0; i < n; i++) setTimeout(() => {
     const kind = last = stormPick(kinds, last), ix = Math.round(W * (.08 + Math.random() * .84)), iy = Math.round(H * (.12 + Math.random() * .76));
-    STORM_FX[kind]({ ix: ix, iy: iy, z: 29000, tone: STORM_TONES[kind], focus: false, box: { l: ix - 120, t: iy - 90, r: ix + 120, b: iy + 90 }, S: W < 600 ? .6 : .8, reach: reach });
+    const at = STORM_FX[kind]({ ix: ix, iy: iy, z: 29000, tone: STORM_TONES[kind], focus: false, box: { l: ix - 120, t: iy - 90, r: ix + 120, b: iy + 90 }, S: small ? .8 : 1, reach: reach });
+    setTimeout(() => tubeBoom(ix, iy, R), at || 0);
   }, Math.round(i * 2400 / n + Math.random() * 120));
 }
 
