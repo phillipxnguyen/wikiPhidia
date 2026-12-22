@@ -13271,6 +13271,19 @@ function sanitizeHtmlNow(html, newlines) {
     if (prev && (prev.nodeType !== 3 || prev.nodeValue.trim()) && prev.nodeName !== "BR") d.before(document.createElement("br"));
     d.replaceWith(...d.childNodes);
   });
+  tpl.content.querySelectorAll("li").forEach(li => {
+    li.querySelectorAll(":scope > br").forEach(br => {
+      let prev = br.previousSibling;
+      while (prev && prev.nodeType === 3 && !prev.nodeValue.trim()) prev = prev.previousSibling;
+      if (prev && /[:：]\s*$/.test(prev.textContent)) br.replaceWith(" ");
+    });
+    const walk = document.createTreeWalker(li, NodeFilter.SHOW_TEXT);
+    while (walk.nextNode()) {
+      const t = walk.currentNode;
+      if (/[:：][^\S\r\n]*[\r\n]/.test(t.nodeValue)) t.nodeValue = t.nodeValue.replace(/([:：])[^\S\r\n]*[\r\n]\s*/g, "$1 ");
+      if (/^\s*[\r\n]/.test(t.nodeValue) && t.previousSibling && /[:：]\s*$/.test(t.previousSibling.textContent)) t.nodeValue = t.nodeValue.replace(/^\s+/, " ");
+    }
+  });
   tidyTextNodes(tpl.content);
   if (!newlines) return tpl.innerHTML;
   const isBlock = n => n && /^(DIV|UL|OL|LI)$/.test(n.nodeName);

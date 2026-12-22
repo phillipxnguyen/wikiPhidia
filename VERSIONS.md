@@ -1093,6 +1093,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-107 | `c698192` | Xóa toàn bộ code chỉ dành cho dữ liệu cũ: chuyển đổi tiến độ kiểu cũ, các lần dọn dẹp một lần khi mở app, khóa từ cũ, cài đặt giới hạn kiểu cũ |
 | DATA-108 | `7c3d9b3` | Mỗi thẻ chỉ còn lưu một bộ tiến độ (bỏ 2 bộ Listen/Write không bao giờ dùng); xóa 2 hàm và 1 cài đặt không còn dùng |
 | DATA-109 | `28f4268` | Dán vào Notes: dấu xuống dòng ngay sau dấu : thành dấu cách, từ và nghĩa không bị nhảy dòng |
+| DATA-110 | `pending` | Notes: dòng từ có nghĩa bị xuống dòng sau dấu : giờ hiện trên một dòng ở mọi nơi, cả Notes đã lưu |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
