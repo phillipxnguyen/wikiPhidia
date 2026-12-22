@@ -474,7 +474,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-354 | `f2e6877` | Máy bay chúc mừng: bỏ chữ trên thân |
 | THEATER-355 | `bd9b5a0` | Máy bay chúc mừng bay nhanh hơn (3 giây) |
 | THEATER-356 | `e6972de` | Máy bay chúc mừng bay qua trong 2 giây |
-| THEATER-357 | `pending` | Rate xong list YouTube: hiệu ứng thiên tai như Delete đánh ngẫu nhiên khắp màn hình thay máy bay |
+| THEATER-357 | `82ebd6c` | Rate xong list YouTube: hiệu ứng thiên tai như Delete đánh ngẫu nhiên khắp màn hình thay máy bay |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
