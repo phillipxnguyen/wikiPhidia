@@ -13265,12 +13265,27 @@ function sanitizeHtmlNow(html, newlines) {
     }
   });
   tpl.content.querySelectorAll("ul, ol").forEach(list => {
-    const seen = new Set;
+    const seen = new Set, heads = new Map;
     [ ...list.children ].forEach(li => {
       if (li.tagName !== "LI") return;
       const key = noteTwinKey(li.textContent);
       if (!key) return;
-      if (seen.has(key)) li.remove(); else seen.add(key);
+      if (seen.has(key)) return li.remove();
+      seen.add(key);
+      const m = li.textContent.normalize("NFC").match(/^\s*([^:：\n]{1,40}?)\s*[:：]\s*([\s\S]*\S)\s*$/);
+      if (!m) return;
+      const head = noteTwinKey(m[1]), first = heads.get(head);
+      if (!first) return heads.set(head, li);
+      const had = new Set(first.innerHTML.split(/<br\s*\/?>/i).map((h, i) => {
+        const t = document.createElement("div");
+        t.innerHTML = h;
+        return noteTwinKey(i ? t.textContent : t.textContent.replace(/^[^:：]*[:：]/, ""));
+      }));
+      m[2].split(/\n+/).map(x => x.trim()).filter(x => x && !had.has(noteTwinKey(x))).forEach(x => {
+        had.add(noteTwinKey(x));
+        first.insertAdjacentHTML("beforeend", "<br>" + escapeHtml(x));
+      });
+      li.remove();
     });
   });
   tidyTextNodes(tpl.content);
@@ -17889,7 +17904,7 @@ function boldVocabItem(li) {
   li.insertBefore(document.createTextNode(": "), li.firstChild);
   li.insertBefore(b, li.firstChild);
   Array.from(li.childNodes).forEach(c => {
-    if (c.nodeType === 1 && c !== b && !/^(UL|OL)$/.test(c.nodeName) && !c.textContent && !c.querySelector("img, br")) c.remove();
+    if (c.nodeType === 1 && c !== b && !/^(UL|OL|BR|IMG)$/.test(c.nodeName) && !c.textContent && !c.querySelector("img, br")) c.remove();
   });
   return true;
 }
