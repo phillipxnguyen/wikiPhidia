@@ -973,6 +973,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-159 | `27268d9` | README: nghĩa đang gõ bắt đầu từ mép trái (không còn 🔍) |
 | DICT-160 | `280107a` | Popup từ: chữ Typing… nằm ngang hàng với chữ trong pill nghĩa |
 | DICT-161 | `0aedcb7` | Popup từ: chữ Typing… to bằng chữ trong pill nghĩa |
+| DICT-162 | `pending` | Popup từ: chữ Typing… cỡ 18 px, ngang hàng chữ trong pill |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
