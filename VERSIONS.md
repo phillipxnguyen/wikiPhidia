@@ -971,7 +971,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-157 | `2f674aa` | Popup từ: bỏ 🔍 ở góc pill; bấm vào chữ đầu popup để gõ nghĩa mới |
 | DICT-158 | `05064a4` | Popup từ: con trỏ bàn tay trên chữ đầu; bỏ hẳn 🔍 khi gõ nghĩa mới, chỉ còn Typing… |
 | DICT-159 | `27268d9` | README: nghĩa đang gõ bắt đầu từ mép trái (không còn 🔍) |
-| DICT-160 | `pending` | Popup từ: chữ Typing… nằm ngang hàng với chữ trong pill nghĩa |
+| DICT-160 | `280107a` | Popup từ: chữ Typing… nằm ngang hàng với chữ trong pill nghĩa |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
