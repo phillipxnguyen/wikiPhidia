@@ -24485,12 +24485,12 @@ function tileChkHtml(c) {
   if (!c.all || !c.chk) return "";
   const full = c.chk >= c.all, pct = Math.round(c.chk / c.all * 100);
   const house = full ? "gryf" : pct >= 50 ? "huff" : pct >= 25 ? "slyth" : "raven";
-  return `<span class="tile-chk ${house}${full ? " full" : ""}" style="--chk:${pct}%" title="👀 ${c.chk}/${c.all}"><i>${full ? "✓" : ""}</i></span>`;
+  return `<span class="tile-chk ${house}${full ? " full" : ""}" style="--chk:${pct}%"><i>${full ? "✓" : ""}</i></span>`;
 }
 
 function lessonTileTip(name, c) {
   const gap = " ";
-  return name + "\n" + c.total + gap + "|" + gap + "🆕 " + c.fresh + gap + "⏳ " + Math.max(0, c.total - c.fresh - c.done) + gap + "✅ " + c.done + (c.all ? "\n👀 " + c.chk + "/" + c.all : "");
+  return name + "\n" + c.total + gap + "|" + gap + "🆕 " + c.fresh + gap + "⏳ " + Math.max(0, c.total - c.fresh - c.done) + gap + "✅ " + c.done + (c.all ? gap + "|" + gap + "👀 " + c.chk : "");
 }
 
 function lessonTileBar(c) {
@@ -24609,6 +24609,7 @@ function renderLessonList() {
   lessonListLate = false;
   buildLessonList();
   placeImportTile(document.getElementById("lessonList"));
+  if (hoverTooltip && hoverTooltip.anchor && !hoverTooltip.anchor.isConnected) retipLessonList();
 }
 
 function buildLessonList() {
@@ -26688,6 +26689,26 @@ document.getElementById("lessonList").addEventListener("mouseover", e => {
   if (tile) {
     if (!hoverTooltip || hoverTooltip.style.display !== "block" || hoverTooltip.anchor !== tile) showTooltip(tile, tile.dataset.tip);
   } else if (hoverTooltip && hoverTooltip.anchor && hoverTooltip.anchor.closest && hoverTooltip.anchor.closest("#lessonList")) hideTooltip();
+});
+
+function retipLessonList() {
+  const tip = hoverTooltip;
+  if (!tip || tip.style.display !== "block" || !tip.anchor || !tip.anchor.classList || !tip.anchor.classList.contains("tile")) return;
+  const under = lastMouse.x >= 0 && document.elementFromPoint(lastMouse.x, lastMouse.y), tile = under && under.closest(".lesson-item.tile");
+  if (tile && tile.closest("#lessonList")) showTooltip(tile, tile.dataset.tip); else hideTooltip();
+}
+
+let retipFrame = 0;
+
+document.addEventListener("scroll", () => {
+  if (retipFrame || !hoverTooltip || hoverTooltip.style.display !== "block") return;
+  retipFrame = requestAnimationFrame(() => {
+    retipFrame = 0;
+    retipLessonList();
+  });
+}, {
+  capture: true,
+  passive: true
 });
 
 document.getElementById("lessonList").addEventListener("mouseleave", () => {
