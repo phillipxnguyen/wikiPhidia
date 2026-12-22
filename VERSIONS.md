@@ -477,7 +477,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-357 | `82ebd6c` | Rate xong list YouTube: hiệu ứng thiên tai như Delete đánh ngẫu nhiên khắp màn hình thay máy bay |
 | THEATER-358 | `25b4e90` | Thiên tai chúc mừng: mỗi cú đánh nổ thành quả cầu lửa, sóng xung kích, tia lửa, khói |
 | THEATER-359 | `de13b66` | Thiên tai chúc mừng: vụ nổ dịu mắt, không lóe trắng |
-| THEATER-360 | `pending` | Thiên tai chúc mừng: nhanh hơn, đánh dồn trong 1 giây |
+| THEATER-360 | `d97f70a` | Thiên tai chúc mừng: nhanh hơn, đánh dồn trong 1 giây |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
