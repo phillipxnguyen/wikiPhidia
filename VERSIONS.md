@@ -1361,7 +1361,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-90 | `60d8277` | Phụ đề camera: khi app đang phát tiếng thì không nghe, hiện sóng âm; im 0,4 giây thì nghe lại |
 | FOCUS-91 | `7e020a1` | Sóng âm trên dải phụ đề camera kéo dài hết bề ngang dải |
 | FOCUS-92 | `8c158d6` | Sóng âm phụ đề camera ngắn lại (30 vạch) nằm giữa dải |
-| FOCUS-93 | `pending` | Sóng âm phụ đề camera tự nhiên hơn: 28 vạch mảnh, cao giữa thấp dần hai đầu, mỗi vạch nhịp riêng, màu dịu |
+| FOCUS-93 | `1e5ba2c` | Sóng âm phụ đề camera tự nhiên hơn: 28 vạch mảnh, cao giữa thấp dần hai đầu, mỗi vạch nhịp riêng, màu dịu |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
