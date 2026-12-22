@@ -9640,6 +9640,8 @@ function speakOnline(root, began) {
       });
     };
     speechAudio = a;
+    a.from = parts.slice(0, k).join(" ").length + (k ? 1 : 0);
+    a.len = parts[k].length;
     a.cut = () => fire("error", {
       error: "canceled"
     });
@@ -9766,6 +9768,11 @@ function trackSpeech(utter, run) {
   return utter;
 }
 
+function onlineSaid() {
+  const a = speechAudio;
+  return a && a.len != null && a.duration > 0 && !a.paused ? a.from + a.len * Math.min(1, a.currentTime / a.duration) : null;
+}
+
 function speechProgress() {
   const track = speechTrack;
   if (track && track.audio) {
@@ -9777,6 +9784,8 @@ function speechProgress() {
   const of = said => Math.max(0, Math.min(.99, (track.base + said) / (track.total || track.len)));
   if (track.next) return performance.now() - track.next < 1500 ? of(track.len) : null;
   if (!speechBusy()) return null;
+  const online = onlineSaid();
+  if (online != null) return of(Math.min(track.len, online));
   const now = performance.now(), spent = now - track.start;
   if (track.at > 0 && track.atT > track.start) {
     const speed = track.at / (track.atT - track.start);
@@ -12390,7 +12399,11 @@ function speakLine(seg, who, tok, next, stop) {
   const guess = () => {
     began = performance.now();
     mouth(true);
-    timer = setInterval(() => heard || over || speakMark(seg, Math.floor((performance.now() - began) / per)), 60);
+    timer = setInterval(() => {
+      if (heard || over) return;
+      const online = onlineSaid();
+      speakMark(seg, Math.floor(online != null ? online : (performance.now() - began) / per));
+    }, 60);
   };
   const safety = setTimeout(() => end(true), 6000 + text.length * per * 2);
   if (!window.speechSynthesis) {
@@ -12411,7 +12424,7 @@ function speakLine(seg, who, tok, next, stop) {
     guess();
   };
   u.onboundary = e => {
-    if (tok !== speakTok || over) return;
+    if (tok !== speakTok || over || speechAudio) return;
     heard = true;
     speakMark(seg, e.charIndex);
     const word = (text.slice(e.charIndex).match(/^\S+/) || [ "" ])[0], cjk1 = /[぀-ヿ㐀-鿿]/.test(word);
@@ -17472,8 +17485,10 @@ function odKara(n, p) {
     walk(box);
     box.karaLen = len;
   }
-  const at = Math.min(box.karaLen - 1, Math.floor(p * box.karaLen));
-  box.querySelectorAll(".sp-w").forEach(w => w.classList.toggle("on", Number(w.dataset.at) <= at && at < Number(w.dataset.end)));
+  const s = n.closest(".od-more-s"), r = s && s.dataset.id && !watch ? rows.find(x => x.id === Number(s.dataset.id)) : null, full = r ? oneLine(r.q || "") : "", t = s ? s.dataset.t || "" : "", off = full && t ? full.indexOf(t) : -1;
+  if (off >= 0 && full.length > t.length) p = (p * full.length - off) / t.length;
+  const at = p < 0 || p > 1 ? -1 : Math.min(box.karaLen - 1, Math.floor(p * box.karaLen));
+  box.querySelectorAll(".sp-w").forEach(w => w.classList.toggle("on", Number(w.dataset.at) <= at && at <= Number(w.dataset.end)));
 }
 
 function odMorePlay(el) {
@@ -44424,7 +44439,10 @@ function livesVoice(who) {
 
 function livesSay(text, who, done) {
   const ch = document.querySelector(`.lv-char[data-who="${who}"]`), words = ch ? [ ...ch.querySelectorAll(".lv-bub-text .w") ] : [];
+  const mark = at => words.forEach(w => w.classList.toggle("on", Number(w.dataset.at) <= at && at <= Number(w.dataset.end)));
+  let tick = 0;
   const stop = () => {
+    clearInterval(tick);
     if (ch) ch.classList.remove("talking");
     words.forEach(w => w.classList.remove("on"));
   };
@@ -44436,11 +44454,17 @@ function livesSay(text, who, done) {
   const voice = livesVoice(who);
   if (voice) u.voice = voice;
   u.rate = .95;
-  u.onstart = () => token === livesToken && ch && ch.classList.add("talking");
-  u.onboundary = e => {
+  u.onstart = () => {
     if (token !== livesToken) return;
-    words.forEach(w => w.classList.toggle("on", Number(w.dataset.at) <= e.charIndex && e.charIndex < Number(w.dataset.end)));
+    if (ch) ch.classList.add("talking");
+    clearInterval(tick);
+    tick = setInterval(() => {
+      if (token !== livesToken) return clearInterval(tick);
+      const online = onlineSaid();
+      if (online != null) mark(online);
+    }, 60);
   };
+  u.onboundary = e => token !== livesToken || speechAudio || mark(e.charIndex);
   u.onend = () => {
     if (token !== livesToken) return;
     stop();
