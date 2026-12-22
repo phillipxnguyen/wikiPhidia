@@ -1165,6 +1165,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-41 | `1633c51` | Backspace trễ của bộ gõ tiếng Việt (e … e → ê) không còn thành Delete |
 | BAR-42 | `74bfbe4` | Bể nước không còn chớp ra cờ thường khi xóa nhanh nhiều câu hay chuyển thẻ trong task |
 | BAR-43 | `dd0f3c3` | Bảng hover thư mục: bám đúng thư mục khi cuộn; số liệu một dòng, số dòng đã chấm ở cuối |
+| BAR-44 | `pending` | Bảng hover thư mục: bỏ biểu tượng 👀 |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
