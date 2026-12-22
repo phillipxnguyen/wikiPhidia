@@ -795,7 +795,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-7 | `43c41e5` | Thẻ Vocabulary: bỏ dòng pinyin trên câu tiếng Trung, giống câu tiếng Nhật không có furigana |
 | WORDS-8 | `a137924` | Thẻ từ: furigana/pinyin trên thẻ mà cả dòng là chính từ đó; cách đọc tải muộn vẫn hiện lên thẻ đang mở |
 | WORDS-9 | `5795c4a` | Từ có gạch nối, dấu nháy, dấu chấm (non-aggressive, don't know) được tô màu trong câu như các từ khác |
-| WORDS-10 | `pending` | Karaoke khớp tiếng: câu là một phần của dòng thì chỉ sáng khi tới đoạn đó; giọng online theo đúng thời gian phát; không chớp giữa các từ (popup, Speaking, Lives) |
+| WORDS-10 | `a7784a8` | Karaoke khớp tiếng: câu là một phần của dòng thì chỉ sáng khi tới đoạn đó; giọng online theo đúng thời gian phát; không chớp giữa các từ (popup, Speaking, Lives) |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
