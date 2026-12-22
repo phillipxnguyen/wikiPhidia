@@ -1617,6 +1617,12 @@ window.onYouTubeIframeAPIReady = function(){
   @media (prefers-reduced-motion:reduce){html:is(.cap-band, .cap-leave){transition:none;}}
   .cam-cap{position:fixed;left:0;right:0;bottom:0;z-index:965;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;display:flex;flex-direction:column;justify-content:flex-end;height:var(--band-h);transform:translateY(calc(var(--band-h) - var(--band)));padding:16px max(24px, calc(50% - 450px));background:transparent;color:var(--band-ink);transition:color .2s;font-size:20px;line-height:28px;text-align:center;cursor:pointer;}
   .cam-cap .cam-cap-in{flex:0 1 auto;min-height:0;}
+  .cam-wave{display:none;align-items:center;justify-content:center;gap:4px;height:28px;}
+  .cam-cap.hush .cam-wave{display:flex;}
+  .cam-cap.hush .cam-cap-in{display:none;}
+  .cam-wave i{display:block;width:4px;height:24px;border-radius:2px;background:currentColor;opacity:.85;transform:scaleY(.25);animation:camWave 960ms ease-in-out infinite;}
+  @keyframes camWave{0%, 100%{transform:scaleY(.25);}50%{transform:scaleY(1);}}
+  @media (prefers-reduced-motion:reduce){.cam-wave i{animation:none;}.cam-wave i:nth-child(odd){transform:scaleY(.5);}.cam-wave i:nth-child(even){transform:scaleY(.83);}}
   .cam-cap p.wait{justify-content:center;}
   @media (max-width:820px), (hover:none) and (pointer:coarse){:root{--band-h:96px;}.cam-cap{padding:12px 16px;font-size:17px;line-height:24px;}.cam-log-list{font-size:17px;line-height:24px;}}
   .cam-cap[hidden]{display:none;}
@@ -30739,7 +30745,7 @@ function camCapEl() {
   box.className = "cam-cap";
   box.hidden = true;
   box.title = "What you say: click to see all of it";
-  box.innerHTML = '<div class="cam-cap-in"></div>';
+  box.innerHTML = '<div class="cam-cap-in"></div><div class="cam-wave" aria-hidden="true">' + [ 0, 120, 240, 360, 480, 360, 240, 120, 0 ].map(d => `<i style="animation-delay:-${d}ms"></i>`).join("") + "</div>";
   document.body.appendChild(box);
   box.firstElementChild.addEventListener("scroll", e => e.target.classList.toggle("cut", e.target.scrollTop > 1), {
     passive: true
@@ -30814,7 +30820,7 @@ setInterval(() => {
   camCapPlace();
   const me = cam.dict;
   if (!me) return;
-  if (!me.rec && !me.waiting && !document.hidden) camDictRun(me, 0);
+  if (!me.rec && !me.waiting && !me.hushed && !document.hidden) camDictRun(me, 0);
   const k = camCardKey();
   if (k !== cam.dictKey) {
     cam.dictKey = k;
@@ -30833,8 +30839,47 @@ setInterval(() => {
   }
 }, 250);
 
+function appAudible() {
+  const yt = pl => {
+    try {
+      return !!pl && pl.getPlayerState() === 1 && !pl.isMuted();
+    } catch (e) {
+      return false;
+    }
+  };
+  return speechBusy() || !!wordAudio && !wordAudio.paused || speakSounding || yt(ytPlayer) || !!watch && watch.player !== ytPlayer && yt(watch.player) || [ ...document.querySelectorAll("audio, video") ].some(a => !a.paused && !a.muted);
+}
+
+setInterval(() => {
+  const me = cam.dict;
+  if (!me) return;
+  const now = performance.now();
+  if (appAudible()) cam.loudAt = now;
+  const hush = now - (cam.loudAt ?? -1e9) < 400;
+  if (hush === me.hushed) return;
+  me.hushed = hush;
+  if (hush) {
+    clearTimeout(me.timer);
+    me.waiting = false;
+    const rec = me.rec;
+    if (rec) {
+      rec.onresult = rec.onend = rec.onerror = null;
+      try {
+        rec.abort();
+      } catch (err) {}
+      camDictKeep(me);
+      me.rec = null;
+    }
+  } else {
+    me.fails = 0;
+    camDictRun(me, 0);
+  }
+  camDictShow();
+}, 100);
+
 function camDictShow() {
   const box = camCapEl();
+  box.classList.toggle("hush", !!cam.dict && cam.dict.hushed);
   const done = camDictFill(box.firstElementChild);
   box.hidden = !cam.dict && !cam.dictNote || !cam.el || cam.el.hidden || cam.el.classList.contains("off") || !camShown();
   camCapPlace();
@@ -30992,8 +31037,10 @@ function camDictStart() {
     last: 0,
     tkey: "",
     relang: false,
-    tmp: ""
+    tmp: "",
+    hushed: appAudible()
   };
+  if (me.hushed) cam.loudAt = performance.now();
   cam.dict = me;
   cam.dictNote = "";
   camDictShow();
@@ -31040,7 +31087,7 @@ function camDictRun(me, wait) {
   me.waiting = true;
   me.timer = setTimeout(() => {
     me.waiting = false;
-    if (cam.dict !== me || document.hidden || me.rec) return;
+    if (cam.dict !== me || document.hidden || me.rec || me.hushed) return;
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = new SR, tidy = t => t.replace(/\s+/g, " ").trim();
     rec.lang = camDictLang();
     rec.continuous = true;
