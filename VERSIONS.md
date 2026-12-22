@@ -958,6 +958,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-149 | `03ee70e` | Popup từ không nhảy lên góc trên khi chữ đã bấm bị vẽ lại (phụ đề đổi dòng) |
 | DICT-150 | `8604dfb` | Ô gõ nghĩa trống: vạch nhấp nháy không còn bị nút kính lúp che |
 | DICT-151 | `163c8e9` | Ô gõ nghĩa: bấm vào giữa chữ thì con trỏ đặt đúng chỗ, không nhảy về cuối |
+| DICT-152 | `pending` | Popup từ: nghĩa dài vẫn nằm cạnh kính lúp, xuống dòng trong ô, không tách thành hàng riêng |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
