@@ -794,7 +794,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-6 | `14bef6c` | Pinyin/furigana cách chữ chính 8–9 px ở mọi nơi: furigana trên từ tiếng Nhật ở thẻ Vocabulary nâng lên, dòng pinyin trên câu hạ xuống |
 | WORDS-7 | `43c41e5` | Thẻ Vocabulary: bỏ dòng pinyin trên câu tiếng Trung, giống câu tiếng Nhật không có furigana |
 | WORDS-8 | `a137924` | Thẻ từ: furigana/pinyin trên thẻ mà cả dòng là chính từ đó; cách đọc tải muộn vẫn hiện lên thẻ đang mở |
-| WORDS-9 | `pending` | Từ có gạch nối, dấu nháy, dấu chấm (non-aggressive, don't know) được tô màu trong câu như các từ khác |
+| WORDS-9 | `5795c4a` | Từ có gạch nối, dấu nháy, dấu chấm (non-aggressive, don't know) được tô màu trong câu như các từ khác |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
