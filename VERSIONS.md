@@ -964,6 +964,7 @@ Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `w
 | DICT-152 | `df20cd4` | Popup từ: nghĩa dài vẫn nằm cạnh kính lúp, xuống dòng trong ô, không tách thành hàng riêng |
 | DICT-153 | `7af91fb` | Popup từ: bấm ✓ chỉ lưu nghĩa của pill có màu (pill đầu), pill xám bên cạnh không lưu |
 | DICT-154 | `21ed36b` | Popup từ: gợi ý không có từ loại (như cause) nằm cùng hàng 🔍, ngay sau pill nghĩa |
+| DICT-155 | `pending` | Popup từ: chữ đang gõ cách đều 6 px hai bên (🔍 và pill) |
 
 Hàm chính: `showDictSite`, `hideDictOverlay`, `dictUrlFor`, `ownDictCardHtml`, `openWordFloat`, `sentenceWordAt`, `ownDictLookup`, `ownDictFetch`, `ownDictPrefetch`.
 
