@@ -779,6 +779,7 @@ Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWor
 | POD-32 | `5aad7d0` | Điện thoại: biển báo không còn đè lên cảnh — biển đứng riêng bên trái, cảnh thu 72% bên cạnh, cách 12px |
 | POD-33 | `f50790c` | Vocabulary/Podcast và giọng đọc Lessons: mở ô sửa từ/popup chỉ tạm dừng, đóng hết thì tự phát tiếp (luật của theater) |
 | POD-34 | `5e7a197` | Giọng đọc tiếng Trung luôn là phổ thông: bỏ hẳn giọng Quảng Đông (Hồng Kông, Macau) ở mọi chế độ |
+| POD-35 | `pending` | Thẻ từ: câu lấy từ phần trả lời/notes không còn phát nhầm clip của dòng video, mà đọc bằng giọng máy |
 
 Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLines`, `blindNext`, `paintBlind`, `paintBlindLive`, `blindPlay`, `blindPlayOne`, `blindPlayLine`, `blindPlayer`, `blindSpeak`, `blindGrade`, `blindUndo`, `blindEdit`, `blindAct`, `blindFly`, `blindArt`, `blindSceneFor`, `blindCountsHtml`, `withLeadTime`, `blindTime`, `BLIND_SCENES`.
 
