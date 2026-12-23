@@ -1170,6 +1170,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-45 | `f59f311` | Thanh bên: chủ đề (ô lớn cả hàng) gom thư mục; kéo thả hoặc menu để chuyển |
 | BAR-46 | `003060c` | Chủ đề thành kệ sách kiểu Library: mỗi thư mục là một bìa sách màu chủ đề |
 | BAR-47 | `c8c1223` | Import/tạo bài mới tự vào chủ đề lần trước; ô chọn chủ đề ở Add và hộp YouTube |
+| BAR-48 | `pending` | Ô chọn chủ đề dùng menu kiểu With translation thay vì danh sách của trình duyệt |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
