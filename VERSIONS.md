@@ -1209,7 +1209,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-83 | `1693efb` | Sách sau trở lại nghiêng nhẹ sang phải như trước |
 | BAR-84 | `a3f26f3` | Sách chủ đề 3D thật (R3), nếp gấp liền, 2 sách sau xếp cùng hướng |
 | BAR-85 | `d7f8b26` | Sách chủ đề khớp mẫu R3: gáy dày hơn, góc xoay và màu gáy như mẫu |
-| BAR-86 | `pending` | Sách chủ đề đúng như mẫu B; sách sau nghiêng nhẹ sang phải như trước |
+| BAR-86 | `050fe32` | Sách chủ đề đúng như mẫu B; sách sau nghiêng nhẹ sang phải như trước |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
