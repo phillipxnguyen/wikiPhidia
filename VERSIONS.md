@@ -1240,7 +1240,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-114 | `98d5822` | Thư mục: bìa xếp trái sang phải, quyển gần nhất ở trước bên trái, chỉ còn một số tổng bài; 3 bìa đầu chủ đề xoè gọn hơn |
 | BAR-115 | `a35e46b` | Số tổng bài quay lại số tròn cam, đặt cân trên góc thư mục, không chạm sách |
 | BAR-116 | `d293213` | Chủ đề 5 bài trở xuống không hiện số tổng bài |
-| BAR-117 | `pending` | Đầu chủ đề: bìa cách tên 16px, cách mép 12px; tên và thanh trên sách bài cách đáy 12px |
+| BAR-117 | `7e31662` | Đầu chủ đề: bìa cách tên 16px, cách mép 12px; tên và thanh trên sách bài cách đáy 12px |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
