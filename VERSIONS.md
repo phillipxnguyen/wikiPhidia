@@ -1214,7 +1214,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-88 | `afe7144` | Sách chủ đề thành chồng 3 cuốn nằm, nhìn từ trên, tên in trên bìa |
 | BAR-89 | `de7ec7c` | Chồng sách: gáy dùng ảnh bìa, kín khe, liền màu với bìa |
 | BAR-90 | `0c816cc` | Chồng sách kiểu bìa mềm như ảnh: không bóng, mép giấy trắng trơn |
-| BAR-91 | `pending` | Chồng sách gọn: bìa một màu, mép trơn, rãnh gập rõ |
+| BAR-91 | `cae543b` | Chồng sách gọn: bìa một màu, mép trơn, rãnh gập rõ |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
