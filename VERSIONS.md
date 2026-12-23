@@ -1180,7 +1180,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-55 | `9b62c5e` | Đầu chủ đề: ‹ và tên cùng hàng, số liệu dàn hết bề ngang bên dưới |
 | BAR-56 | `dc82a58` | Đầu chủ đề: chồng bìa nhỏ nằm trên hàng đầu, không đè dòng nào |
 | BAR-57 | `dee2767` | Đầu chủ đề: chồng bìa to lại, cạnh hai hàng đầu |
-| BAR-58 | `pending` | Đầu chủ đề: đẩy chồng sách lên, không dính hàng số liệu |
+| BAR-58 | `f7e6712` | Đầu chủ đề: đẩy chồng sách lên, không dính hàng số liệu |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
