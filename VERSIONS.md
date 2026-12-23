@@ -1215,7 +1215,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-89 | `de7ec7c` | Chồng sách: gáy dùng ảnh bìa, kín khe, liền màu với bìa |
 | BAR-90 | `0c816cc` | Chồng sách kiểu bìa mềm như ảnh: không bóng, mép giấy trắng trơn |
 | BAR-91 | `cae543b` | Chồng sách gọn: bìa một màu, mép trơn, rãnh gập rõ |
-| BAR-92 | `pending` | Bỏ BAR-91, giữ BAR-90, chỉ cho viền mép giấy cùng màu bìa |
+| BAR-92 | `8c09808` | Bỏ BAR-91, giữ BAR-90, chỉ cho viền mép giấy cùng màu bìa |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
