@@ -1191,7 +1191,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-65 | `ded9791` | Chủ đề thành cuốn sách 3D; căn giữa 🆕⏳✅; bỏ nền nút sau chồng sách |
 | BAR-66 | `754afa5` | Sách chủ đề: bìa ảnh full, ảnh tròn từng bài rê để đổi bìa, bấm để mở bài |
 | BAR-67 | `6d84597` | Sách chủ đề: dây đánh dấu trang thay ảnh tròn để chọn bài |
-| BAR-68 | `pending` | Ô bài thành sách bìa full như chủ đề; sách chủ đề dày hơn |
+| BAR-68 | `002ac48` | Ô bài thành sách bìa full như chủ đề; sách chủ đề dày hơn |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
