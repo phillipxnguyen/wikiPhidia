@@ -1221,6 +1221,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-95 | `d65d936` | Chồng sách: gáy dày đều mọi chỗ, không lồi bậc ở đầu |
 | BAR-96 | `75fdfe2` | Sách: bỏ viền xanh khi chọn; mở/đóng chủ đề không còn trượt, hiện dần |
 | BAR-97 | `2531242` | Chồng sách dày hơn, gáy là ảnh bìa gập qua, mép giấy trắng trơn |
+| BAR-98 | `pending` | Chủ đề: tên và thanh ra dưới chồng sách, ô gọn, nếp gập mềm kiểu Apple Books |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
