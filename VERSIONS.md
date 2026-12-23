@@ -1218,6 +1218,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-92 | `8c09808` | Bỏ BAR-91, giữ BAR-90, chỉ cho viền mép giấy cùng màu bìa |
 | BAR-93 | `3c43b33` | Chồng sách: viền mượt, không răng cưa, viền mép giấy 2px liền |
 | BAR-94 | `a04939a` | Cờ bookmark: bỏ dải đậm ngang ở đầu |
+| BAR-95 | `pending` | Chồng sách: gáy dày đều mọi chỗ, không lồi bậc ở đầu |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
