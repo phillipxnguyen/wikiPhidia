@@ -1173,6 +1173,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-48 | `99ae9ef` | Ô chọn chủ đề dùng menu kiểu With translation thay vì danh sách của trình duyệt |
 | BAR-49 | `1f00712` | Ô chọn chủ đề mở thư viện kệ sách để chọn; chữ trên bìa không bị phóng to; bỏ nền xám khi trỏ sách |
 | BAR-50 | `6350398` | Chủ đề: bìa ảnh phủ kín, nút ⋯, chọn nhiều, ô thả khi kéo, tự gợi ý; bài chưa có chủ đề lên trên |
+| BAR-51 | `pending` | Chủ đề: đầu trang chủ đề mới, menu đẹp hơn, ô tên cạnh thư mục, giữ cuộn ngang, tên 3–4 dòng, hiệu ứng chuyển động |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
