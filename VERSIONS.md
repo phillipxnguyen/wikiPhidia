@@ -1230,7 +1230,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-104 | `b44c285` | Chủ đề thành tủ sách gỗ 2 cột, mỗi ngăn một chủ đề: bài mới nhất quay bìa ra, các bài khác nằm hoặc đứng, tên khắc vào mép gỗ |
 | BAR-105 | `3ef5502` | Tủ sách cách các ô phía trên 20px, bằng khoảng cách sẵn có giữa thẻ Hôm nay và sách |
 | BAR-106 | `9400dee` | Đầu chủ đề: 3 bìa xếp ngang, quyển gần nhất đứng đầu; trong tủ một quyển quay bìa, còn lại đứng thẳng hết, đủ chỗ bao nhiêu xếp bấy nhiêu |
-| BAR-107 | `pending` | Tủ sách cách khung phía trên 12px, bằng khoảng cách giữa các khung khác trên thanh bên |
+| BAR-107 | `4f64831` | Tủ sách cách khung phía trên 12px, bằng khoảng cách giữa các khung khác trên thanh bên |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
