@@ -1241,6 +1241,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-115 | `a35e46b` | Số tổng bài quay lại số tròn cam, đặt cân trên góc thư mục, không chạm sách |
 | BAR-116 | `d293213` | Chủ đề 5 bài trở xuống không hiện số tổng bài |
 | BAR-117 | `7e31662` | Đầu chủ đề: bìa cách tên 16px, cách mép 12px; tên và thanh trên sách bài cách đáy 12px |
+| BAR-118 | `pending` | Chủ đề mở: khung cách khung trên 12px, mở/đóng không nhảy lên đầu, 1 bìa đứng thẳng, bìa luôn cách tên 16px |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
