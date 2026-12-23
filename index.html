@@ -913,13 +913,15 @@ window.onYouTubeIframeAPIReady = function(){
   .tf-name{display:flex;flex:1;align-items:flex-start;justify-content:space-between;gap:4px;min-width:0;padding:0 2px;}
   .tf-name b{min-width:0;overflow:hidden;font-size:14px;line-height:20px;font-weight:800;white-space:nowrap;text-overflow:ellipsis;}
   .tf-name span{flex:none;color:var(--text-2);font-size:12px;line-height:16px;font-weight:700;}
-  @media (hover:hover){.lesson-list .topic-fan .ts-head:hover{background:none;}.topic-fan:hover .tf-fan.n3 .sb-cover:nth-child(1){transform:translateX(-26px) rotate(-14deg);}.topic-fan:hover .tf-fan.n3 .sb-cover:nth-child(3){transform:translateX(26px) rotate(14deg);}}
-  .tf-fan{position:relative;display:block;height:84px;overflow:hidden;border-radius:6px;}
-  .tf-fan .sb-cover.mini{position:absolute;top:12px;left:50%;width:48px;height:64px;margin-left:-24px;box-shadow:inset 4px 0 0 rgba(0, 0, 0, .18), 0 6px 12px rgba(0, 0, 0, .28);transition:transform .2s;}
-  .tf-fan .sb-cover.mini:nth-child(2){z-index:1;top:8px;}
-  .tf-fan.n2 .sb-cover.mini:nth-child(1), .tf-fan.n3 .sb-cover.mini:nth-child(1){transform:translateX(-20px) rotate(-10deg);}
-  .tf-fan.n2 .sb-cover.mini:nth-child(2){top:12px;transform:translateX(14px) rotate(8deg);}
-  .tf-fan.n3 .sb-cover.mini:nth-child(3){transform:translateX(20px) rotate(10deg);}
+  @media (hover:hover){.lesson-list .topic-fan .ts-head:hover{background:none;}.tf-fan:hover .sb-cover.f-l{transform:translateX(-26px) rotate(-14deg);}.tf-fan:hover .sb-cover.f-r{transform:translateX(26px) rotate(14deg);}.tf-fan:hover .sb-cover.f-c{transform:translateY(-4px);}.tf-fan:hover .tf-pos{opacity:1;}}
+  .tf-fan{position:relative;display:block;height:84px;overflow:hidden;border-radius:6px;cursor:pointer;touch-action:pan-y;}
+  .tf-fan .sb-cover.f-c{z-index:2;top:8px;}
+  .tf-fan .sb-cover.f-l{z-index:1;transform:translateX(-20px) rotate(-10deg);}
+  .tf-fan .sb-cover.f-r{z-index:1;transform:translateX(20px) rotate(10deg);}
+  .tf-fan .sb-cover.f-h{opacity:0;transform:scale(.8);pointer-events:none;}
+  .tf-pos{position:absolute;z-index:3;left:4px;bottom:4px;padding:0 6px;border-radius:8px;background:rgba(0, 0, 0, .55);color:#fff;font-style:normal;font-size:12px;line-height:16px;font-weight:700;opacity:0;transition:opacity .15s;pointer-events:none;}
+  html.touch .tf-pos{opacity:1;}
+  .tf-fan .sb-cover.mini{position:absolute;top:12px;left:50%;width:48px;height:64px;margin-left:-24px;box-shadow:inset 4px 0 0 rgba(0, 0, 0, .18), 0 6px 12px rgba(0, 0, 0, .28);transition:transform .15s, opacity .15s;}
   .tf-fan .lesson-thumb.words{color:transparent;}
   .fb-bar{position:absolute;z-index:2;left:8px;right:4px;bottom:4px;display:block;height:4px;overflow:hidden;border-radius:2px;background:rgba(255, 255, 255, .45);box-shadow:0 0 0 1px rgba(0, 0, 0, .15);}
   .fb-bar > i{display:block;height:100%;background:var(--done-color);}
@@ -24867,14 +24869,44 @@ function topicSum(ls) {
 }
 
 function fanBookHtml(l) {
-  const c = lessonCountsFor(l), pct = c.total ? Math.round(c.done * 100 / c.total) : 0;
-  return `<span class="sb-cover mini">${lessonThumbHtml(l)}<i class="fb-bar"><i style="width:${pct}%"></i></i></span>`;
+  const c = lessonCountsFor(l), pct = c.total ? Math.round(c.done * 100 / c.total) : 0, name = (l.name || "").trim() || "Untitled lesson";
+  return `<span class="sb-cover mini" data-book="${escapeAttr(l.id)}" data-tip="${escapeAttr(lessonTileTip(name, c))}">${lessonThumbHtml(l)}<i class="fb-bar"><i style="width:${pct}%"></i></i></span>`;
+}
+
+const fanFront = new Map;
+
+function fanSlots(n, k) {
+  return n < 2 ? [ k ] : n === 2 ? [ k, (k + 1) % 2 ] : [ k, (k + 1) % n, (k - 1 + n) % n ];
+}
+
+function fanClass(i, n, k) {
+  const [ c, r, l ] = fanSlots(n, k);
+  return i === c ? "f-c" : i === r ? "f-r" : i === l ? "f-l" : "f-h";
 }
 
 function topicTileHtml(t, ls) {
-  const [ c1, c2 ] = topicColors(t), books = ls.slice().sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)).slice(0, 3), sum = topicSum(ls);
+  const [ c1, c2 ] = topicColors(t), books = ls.slice().sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)), sum = topicSum(ls), n = books.length;
+  const k = Math.min(fanFront.get(t) || 0, n - 1);
   const active = ls.some(l => l.id === currentLessonId && (currentView === "study" || currentView === "vocab"));
-  return `<div class="topic-tile topic-fan${active ? " active" : ""}" data-topic="${escapeAttr(t)}" data-tip="${escapeAttr(lessonTileTip(t, sum))}" style="--c1:${c1};--c2:${c2}"><button type="button" class="ts-head" aria-label="${escapeAttr(t)}"><span class="tf-fan n${books.length}">${books.map(fanBookHtml).join("")}</span><span class="tf-name"><b>${escapeHtml(t)}</b><span>${ls.length}</span></span>${lessonTileBar(sum)}</button><span class="tile-more" aria-hidden="true">⋯</span>${sum.due ? `<em class="sb-due">${sum.due}</em>` : ""}</div>`;
+  const fan = books.map((l, i) => fanBookHtml(l).replace('class="sb-cover mini"', `class="sb-cover mini ${fanClass(i, n, k)}"`)).join("");
+  return `<div class="topic-tile topic-fan${active ? " active" : ""}" data-topic="${escapeAttr(t)}" data-tip="${escapeAttr(lessonTileTip(t, sum))}" style="--c1:${c1};--c2:${c2}"><button type="button" class="ts-head" aria-label="${escapeAttr(t)}"><span class="tf-fan" title="">${fan}${n > 1 ? `<em class="tf-pos">${k + 1}/${n}</em>` : ""}</span><span class="tf-name"><b>${escapeHtml(t)}</b><span>${n}</span></span>${lessonTileBar(sum)}</button><span class="tile-more" aria-hidden="true">⋯</span>${sum.due ? `<em class="sb-due">${sum.due}</em>` : ""}</div>`;
+}
+
+function setFan(tile, k, tip) {
+  const covers = [ ...tile.querySelectorAll(".tf-fan .sb-cover") ], n = covers.length;
+  if (!n) return null;
+  k = (k % n + n) % n;
+  fanFront.set(tile.dataset.topic, k);
+  covers.forEach((c, i) => c.className = "sb-cover mini " + fanClass(i, n, k));
+  const pos = tile.querySelector(".tf-pos");
+  if (pos) pos.textContent = k + 1 + "/" + n;
+  if (tip && !isTouch()) showTooltip(tile, covers[k].dataset.tip);
+  return covers[k];
+}
+
+function fanFrontId(tile) {
+  const c = tile.querySelector(".tf-fan .sb-cover.f-c");
+  return c && c.dataset.book;
 }
 
 function topicHeadHtml(t, ls) {
@@ -25202,7 +25234,13 @@ function openTileMenu(tile) {
         if (openTopic === t) openTopic = null;
         setLessonTopic(ids, "");
       }
-    } ]);
+    }, {
+      section: ""
+    } ].concat(library.filter(l => topicOf(l) === t && modeLibrary().includes(l)).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)).map(l => ({
+      icon: "📖",
+      label: (l.name || "").trim() || "Untitled lesson",
+      run: () => switchToLesson(l.id)
+    }))));
   }
   const id = tile.dataset.lessonId, l = library.find(x => x.id === id);
   if (!l) return;
@@ -27383,6 +27421,16 @@ document.getElementById("lessonList").addEventListener("click", e => {
       return void syncPickBar();
     }
   }
+  const fanTile = e.target.closest(".tf-fan") && e.target.closest(".topic-fan");
+  if (fanTile) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (fanSwipe.moved) return void (fanSwipe.moved = false);
+    const id = fanFrontId(fanTile);
+    hideTooltip();
+    if (id) switchToLesson(id);
+    return;
+  }
   const back = e.target.closest(".topic-back"), topic = !back && e.target.closest(".ts-head") && e.target.closest(".topic-tile");
   if (!back && !topic) return;
   e.preventDefault();
@@ -27416,9 +27464,57 @@ document.getElementById("lessonList").addEventListener("pointerdown", e => {
 
 document.getElementById("lessonList").addEventListener("pointermove", e => {
   if (tileHold.timer && Math.hypot(e.clientX - tileHold.x, e.clientY - tileHold.y) > 10) clearTimeout(tileHold.timer);
+  if (fanSwipe.tile && e.pointerId === fanSwipe.id) {
+    const dx = e.clientX - fanSwipe.x;
+    if (Math.abs(dx) > 8) fanSwipe.moved = true;
+    if (fanSwipe.moved) setFan(fanSwipe.tile, fanSwipe.k - Math.round(dx / 28));
+    return;
+  }
+  if (e.pointerType !== "mouse" || pickMode) return;
+  const tile = e.target.closest(".topic-fan");
+  if (!tile) return;
+  const fan = e.target.closest(".tf-fan");
+  if (!fan) {
+    if (hoverTooltip && hoverTooltip.anchor === tile && hoverTooltip.textContent !== tile.dataset.tip) showTooltip(tile, tile.dataset.tip);
+    return;
+  }
+  const covers = fan.querySelectorAll(".sb-cover"), r = fan.getBoundingClientRect();
+  const k = Math.max(0, Math.min(covers.length - 1, Math.floor((e.clientX - r.left) / r.width * covers.length)));
+  if (fanFront.get(tile.dataset.topic) !== k || !hoverTooltip || hoverTooltip.textContent !== covers[k].dataset.tip) setFan(tile, k, true);
 });
 
-[ "pointerup", "pointercancel" ].forEach(k => document.getElementById("lessonList").addEventListener(k, () => clearTimeout(tileHold.timer)));
+const fanSwipe = {
+  tile: null,
+  id: 0,
+  x: 0,
+  k: 0,
+  moved: false
+};
+
+document.getElementById("lessonList").addEventListener("pointerdown", e => {
+  const tile = e.pointerType === "touch" && !pickMode && e.target.closest(".tf-fan") && e.target.closest(".topic-fan");
+  fanSwipe.tile = tile || null;
+  fanSwipe.moved = false;
+  if (!tile) return;
+  fanSwipe.id = e.pointerId;
+  fanSwipe.x = e.clientX;
+  fanSwipe.k = fanFront.get(tile.dataset.topic) || 0;
+});
+
+document.getElementById("lessonList").addEventListener("keydown", e => {
+  const tile = (e.key === "ArrowLeft" || e.key === "ArrowRight") && e.target.closest && e.target.closest(".topic-fan .ts-head") && e.target.closest(".topic-fan");
+  if (!tile) return;
+  e.preventDefault();
+  setFan(tile, (fanFront.get(tile.dataset.topic) || 0) + (e.key === "ArrowRight" ? 1 : -1), true);
+});
+
+[ "pointerup", "pointercancel" ].forEach(k => document.getElementById("lessonList").addEventListener(k, e => {
+  clearTimeout(tileHold.timer);
+  if (fanSwipe.tile && e.pointerId === fanSwipe.id) {
+    fanSwipe.tile = null;
+    if (fanSwipe.moved) clearTimeout(tileHold.timer);
+  }
+}));
 
 document.getElementById("lessonList").addEventListener("contextmenu", e => {
   const tile = e.target.closest(".lesson-item.tile[data-lesson-id], .topic-tile");
