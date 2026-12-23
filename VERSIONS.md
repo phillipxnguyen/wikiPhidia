@@ -1206,7 +1206,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-80 | `464a6af` | Sách sau đều nghiêng phải; đỉnh gáy sáng, đặc |
 | BAR-81 | `b8ec995` | Sách kiểu Apple Books; sách chủ đề giữ khối giấy 3D, 2 sách sau xòe phải |
 | BAR-82 | `7ffe6a8` | Sách chủ đề: đỉnh gáy cong tròn, khối giấy trên và phải (gáy kiểu B) |
-| BAR-83 | `pending` | Sách sau trở lại nghiêng nhẹ sang phải như trước |
+| BAR-83 | `1693efb` | Sách sau trở lại nghiêng nhẹ sang phải như trước |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
