@@ -1179,6 +1179,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-54 | `d01689d` | Chủ đề: nút ⋯ sang góc phải; chỉ còn chuyển động khi mở/đóng chủ đề |
 | BAR-55 | `9b62c5e` | Đầu chủ đề: ‹ và tên cùng hàng, số liệu dàn hết bề ngang bên dưới |
 | BAR-56 | `dc82a58` | Đầu chủ đề: chồng bìa nhỏ nằm trên hàng đầu, không đè dòng nào |
+| BAR-57 | `pending` | Đầu chủ đề: chồng bìa to lại, cạnh hai hàng đầu |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
