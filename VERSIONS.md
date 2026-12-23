@@ -1198,6 +1198,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-72 | `8b259f9` | Vẽ lại sách liền khối; chủ đề có 2 sách phía sau; tên không ngắt giữa chữ |
 | BAR-73 | `16a20ed` | Sách vẽ như thật: khối giấy liền bìa ở mép trên và phải (kiểu F) |
 | BAR-74 | `684dc51` | Sách: bìa và khối giấy bo góc khớp nhau, viền mịn |
+| BAR-75 | `pending` | Sách bài nhìn chính diện; chỉ sách chủ đề là 3D |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
