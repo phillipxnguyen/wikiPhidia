@@ -891,7 +891,7 @@ window.onYouTubeIframeAPIReady = function(){
   .set-theme.set-boom button{padding:0;font-size:15px;line-height:24px;font-weight:600;color:var(--text);white-space:nowrap;}
   @media (hover:hover){.lesson-item.tile:hover{background:none;}}
   .lesson-list .lesson-item.tile.active{background:none;box-shadow:none;}
-  .lesson-item.tile .lesson-item-name{display:-webkit-box;overflow:hidden;color:#fff;font-size:15px;line-height:18px;font-weight:900;white-space:normal;overflow-wrap:break-word;text-shadow:0 1px 4px rgba(0, 0, 0, .7);-webkit-line-clamp:3;-webkit-box-orient:vertical;}
+  .lesson-item.tile .lesson-item-name{display:-webkit-box;overflow:hidden;color:#fff;font-size:15px;line-height:18px;font-weight:900;white-space:normal;overflow-wrap:normal;text-shadow:0 1px 4px rgba(0, 0, 0, .7);-webkit-line-clamp:3;-webkit-box-orient:vertical;}
   .lesson-item.tile.active .lesson-item-name{color:#fff;}
   .tb3-cv > .lesson-thumb{position:absolute;z-index:0;inset:0;width:auto;height:auto;aspect-ratio:auto;border-radius:0;}
   .tb3-cv > .lesson-thumb.words{padding:0;color:transparent;background:linear-gradient(150deg, var(--accent), color-mix(in srgb, var(--accent) 60%, #000));}
@@ -915,7 +915,7 @@ window.onYouTubeIframeAPIReady = function(){
   .lesson-item.tile .tb3-pg{right:-4px;width:6px;}
   .tb3-pg{position:absolute;top:4px;bottom:4px;right:-10px;width:12px;background:repeating-linear-gradient(90deg, #f4efe4 0 2px, #ddd5c4 2px 3px);transform:rotateY(70deg);transform-origin:left;}
   .tb3-cv{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:8px 6px 8px 12px;overflow:hidden;border-radius:3px 10px 10px 3px;background:linear-gradient(150deg, var(--c1), var(--c2));box-shadow:8px 8px 16px rgba(0, 0, 0, .3);}
-  .tb3-cv > b{display:-webkit-box;overflow:hidden;font-size:15px;line-height:18px;font-weight:900;overflow-wrap:break-word;text-shadow:0 1px 4px rgba(0, 0, 0, .7);-webkit-line-clamp:3;-webkit-box-orient:vertical;}
+  .tb3-cv > b{display:-webkit-box;overflow:hidden;font-size:15px;line-height:18px;font-weight:900;overflow-wrap:normal;text-shadow:0 1px 4px rgba(0, 0, 0, .7);-webkit-line-clamp:3;-webkit-box-orient:vertical;}
   .tb3-img{position:absolute;z-index:0;inset:0;}
   .tb3-img .lesson-thumb{width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:transparent;}
   .tb3-img .lesson-thumb img{width:100%;height:100%;object-fit:cover;}
@@ -24655,7 +24655,7 @@ function lessonListOff() {
 }
 
 new ResizeObserver(() => {
-  if (lessonListLate && !lessonListOff()) renderLessonList();
+  if (lessonListLate && !lessonListOff()) renderLessonList(); else fitBookNames(document.getElementById("lessonList"));
 }).observe(document.getElementById("lessonList"));
 
 function updateLessonListItem(lesson) {
@@ -24794,6 +24794,7 @@ function buildLessonList() {
     syncPickBar();
   }
   watchThumbWords(list);
+  fitBookNames(list);
 }
 
 let openTopic = null;
@@ -24874,6 +24875,7 @@ function refreshTopicTile(t) {
   el.outerHTML = html;
   if (pickMode) markPicked();
   watchThumbWords(document.getElementById("lessonList"));
+  fitBookNames(document.getElementById("lessonList"));
   return true;
 }
 
@@ -25160,35 +25162,19 @@ function openTileMenu(tile) {
     const t = tile.dataset.topic, ids = library.filter(l => topicOf(l) === t).map(l => l.id);
     return openListMenu(tile, [ {
       icon: "✏️",
-      label: "Rename topic…",
+      label: "Rename",
       run: () => askTopicName(tile, t, name => {
         if (openTopic === t) openTopic = name;
         setLessonTopic(ids, name);
       })
     }, {
-      icon: "☑️",
-      label: "Select its lessons…",
-      run: () => {
-        pickMode = true;
-        picked = new Set(ids);
-        hideTooltip();
-        renderLessonList();
-      }
-    }, {
-      icon: "📤",
-      kind: "soft",
-      label: "Ungroup",
+      icon: "🗑️",
+      label: "Delete",
       run: () => {
         if (openTopic === t) openTopic = null;
         setLessonTopic(ids, "");
       }
-    }, {
-      section: ""
-    } ].concat(library.filter(l => topicOf(l) === t && modeLibrary().includes(l)).sort((a, b) => (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0)).map(l => ({
-      icon: "📖",
-      label: (l.name || "").trim() || "Untitled lesson",
-      run: () => switchToLesson(l.id)
-    }))));
+    } ]);
   }
   const id = tile.dataset.lessonId, l = library.find(x => x.id === id);
   if (!l) return;
@@ -25218,6 +25204,17 @@ function openTileMenu(tile) {
     label: "Select several…",
     run: () => setPickMode(true, id)
   } ]));
+}
+
+function fitBookNames(root) {
+  root.querySelectorAll(".tb3-cv > b, .tb3-cv > .lesson-item-name").forEach(el => {
+    el.style.fontSize = "";
+    el.style.lineHeight = "";
+    for (let size = 14; size >= 11 && el.scrollWidth > el.clientWidth; size--) {
+      el.style.fontSize = size + "px";
+      el.style.lineHeight = size + 3 + "px";
+    }
+  });
 }
 
 function watchThumbWords(list) {
