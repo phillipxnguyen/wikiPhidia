@@ -1186,6 +1186,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-61 | `5b11cd3` | Chủ đề thành ô chồng sách xòe cỡ một thư mục, mỗi sách có thanh tiến độ |
 | BAR-62 | `bdf5117` | Đầu chủ đề: bỏ nút ‹, chồng sách bên trái làm nút quay về |
 | BAR-63 | `65ebab1` | Ô chủ đề: rê chuột/vuốt để lướt sách, bấm sách mở bài ngay, menu ⋯ có danh sách bài |
+| BAR-64 | `pending` | Ô chủ đề: sách xếp ngang, rê chuột vào quyển nào thì quyển đó nhô ra, bấm để mở |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
