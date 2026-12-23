@@ -1232,7 +1232,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-106 | `9400dee` | Đầu chủ đề: 3 bìa xếp ngang, quyển gần nhất đứng đầu; trong tủ một quyển quay bìa, còn lại đứng thẳng hết, đủ chỗ bao nhiêu xếp bấy nhiêu |
 | BAR-107 | `4f64831` | Tủ sách cách khung phía trên 12px, bằng khoảng cách giữa các khung khác trên thanh bên |
 | BAR-108 | `508be41` | Đầu chủ đề: 3 bìa nhỏ hơn xếp vòng cung nhẹ, lệch rõ từng quyển, quyển gần nhất ở đầu |
-| BAR-109 | `pending` | Sách bài to ra, cách nhau đều 12px; 3 bìa đầu chủ đề xoè gọn hơn; tên chủ đề không bị ngắt giữa chữ |
+| BAR-109 | `de87d14` | Sách bài to ra, cách nhau đều 12px; 3 bìa đầu chủ đề xoè gọn hơn; tên chủ đề không bị ngắt giữa chữ |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
