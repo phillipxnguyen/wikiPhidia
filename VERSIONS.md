@@ -1203,6 +1203,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-77 | `2a28627` | Sách chủ đề mỏng hơn, sách sau nghiêng ngẫu nhiên; bỏ nút ⋯ |
 | BAR-78 | `5f62c20` | Sách chủ đề: đỉnh gáy nối liền với khối giấy |
 | BAR-79 | `68de744` | Sách sau nghiêng nhẹ không đè; gáy khớp đường gập; tên co lại không bị ngắt |
+| BAR-80 | `pending` | Sách sau đều nghiêng phải; đỉnh gáy sáng, đặc |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
