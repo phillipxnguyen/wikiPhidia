@@ -1225,6 +1225,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-99 | `473414e` | Chồng sách: nếp gập nhẹ, bình thường |
 | BAR-100 | `caf3cd7` | Chồng sách thêm 1 cuốn mỗi bài, tối đa 4 cuốn |
 | BAR-101 | `697ed71` | Chồng sách: sách mỏng hơn, tối đa 5 cuốn |
+| BAR-102 | `pending` | Thanh bên: lưới có chủ đề nằm trong một khung nền chung bo góc |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
