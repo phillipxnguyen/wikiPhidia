@@ -1204,7 +1204,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-78 | `5f62c20` | Sách chủ đề: đỉnh gáy nối liền với khối giấy |
 | BAR-79 | `68de744` | Sách sau nghiêng nhẹ không đè; gáy khớp đường gập; tên co lại không bị ngắt |
 | BAR-80 | `464a6af` | Sách sau đều nghiêng phải; đỉnh gáy sáng, đặc |
-| BAR-81 | `pending` | Sách kiểu Apple Books; sách chủ đề giữ khối giấy 3D, 2 sách sau xòe phải |
+| BAR-81 | `b8ec995` | Sách kiểu Apple Books; sách chủ đề giữ khối giấy 3D, 2 sách sau xòe phải |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
