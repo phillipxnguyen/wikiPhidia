@@ -905,6 +905,25 @@ window.onYouTubeIframeAPIReady = function(){
   .lesson-tile-bar .done{background:var(--done-color);}
   .lesson-tile-bar .egg{background:#e8a33d;}
   .lesson-thumb{position:relative;}
+  .topic-mosaic{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;background:var(--surface-3);}
+  .topic-mosaic > *{min-width:0;min-height:0;width:100%;height:100%;overflow:hidden;}
+  .topic-mosaic.n1 > *{grid-column:1 / -1;grid-row:1 / -1;}
+  .topic-mosaic.n2 > *{grid-row:1 / -1;}
+  .topic-mosaic.n3 > :first-child{grid-row:1 / -1;}
+  .topic-mosaic .tm-w{display:flex;box-sizing:border-box;align-items:center;justify-content:center;padding:4px 8px;background:var(--surface-2);color:var(--text-2);font-size:14px;line-height:18px;font-weight:700;text-align:center;overflow-wrap:anywhere;}
+  .topic-tile .topic-count{color:var(--text-2);font-weight:700;}
+  .lesson-item.tile.topic-tile .lesson-item-name{min-height:20px;font-size:14px;line-height:20px;font-weight:700;-webkit-line-clamp:1;}
+  .lesson-list .lesson-group.lessons:has(> .topic-tile){grid-auto-flow:row dense;}
+  .lesson-item.tile.topic-tile{grid-column:1 / -1;box-shadow:4px 4px 0 -1px var(--surface), 4px 4px 0 0 var(--border);}
+  .lesson-list .lesson-item.tile.topic-tile.active{box-shadow:4px 4px 0 -1px var(--surface), 4px 4px 0 0 color-mix(in srgb, var(--accent) 35%, transparent);}
+  .topic-head{grid-column:1 / -1;display:flex;align-items:center;gap:4px;min-width:0;height:32px;border-radius:8px;}
+  .topic-back{flex:none;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:var(--accent);font-size:24px;line-height:32px;font-weight:700;}
+  @media (hover:hover){.topic-back:hover{background:var(--surface-2);}}
+  .topic-name{flex:1;min-width:0;overflow:hidden;color:var(--text);font-size:14px;line-height:20px;font-weight:700;white-space:nowrap;text-overflow:ellipsis;}
+  .topic-n{flex:none;padding-right:8px;color:var(--text-2);font-size:12px;line-height:20px;font-weight:700;}
+  .lesson-list .drop-on{outline:2px solid var(--accent);outline-offset:2px;}
+  .lesson-list .dragging{opacity:.5;}
+  .tr-menu.topic-ask input{display:block;box-sizing:border-box;width:220px;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:14px;line-height:20px;}
   .lesson-thumb > span.tile-chk{position:absolute;top:0;right:10px;z-index:1;display:block;width:22px;height:32px;filter:drop-shadow(0 2px 3px rgba(0, 0, 0, .35));pointer-events:none;}
   .tile-chk > i{position:absolute;inset:0;display:block;padding-top:8px;background:linear-gradient(90deg, rgba(255, 255, 255, .28), transparent 45%, rgba(0, 0, 0, .16)), linear-gradient(90deg, var(--h2) 0 3px, transparent 3px 19px, var(--h2) 19px), linear-gradient(to bottom, var(--h1) var(--chk), rgba(255, 255, 255, .8) var(--chk));color:var(--h2);font-style:normal;font-size:13px;line-height:16px;font-weight:900;text-align:center;text-shadow:0 1px 1px rgba(0, 0, 0, .45);clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);}
   .tile-chk > i::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:rgba(0, 0, 0, .3);}
@@ -22287,6 +22306,9 @@ function normalizeLesson(data, fileName) {
     } : {}),
     ...(Number(data.ytUpTo) > 0 ? {
       ytUpTo: Number(data.ytUpTo)
+    } : {}),
+    ...(cleanTopic(data.topic) ? {
+      topic: cleanTopic(data.topic)
     } : {})
   };
 }
@@ -22763,6 +22785,9 @@ function serializeCurrentLesson() {
     } : {}),
     ...(prev && prev.ytUpTo ? {
       ytUpTo: prev.ytUpTo
+    } : {}),
+    ...(prev && prev.topic ? {
+      topic: prev.topic
     } : {})
   };
 }
@@ -24528,6 +24553,7 @@ new ResizeObserver(() => {
 function updateLessonListItem(lesson) {
   if (lessonListLate || lessonListOff()) return renderLessonList();
   const item = Array.from(document.querySelectorAll("#lessonList .lesson-item")).find(el => el.dataset.lessonId === lesson.id);
+  if (!item && lessonShown(lesson) && topicOf(lesson) && openTopic !== topicOf(lesson) && refreshTopicTile(topicOf(lesson))) return;
   if (!item || !lessonShown(lesson)) {
     if (item || lessonShown(lesson)) renderLessonList();
     return;
@@ -24631,15 +24657,175 @@ function buildLessonList() {
     const name = l.name || "Untitled lesson";
     const c = lessonCountsFor(l);
     const tip = lessonTileTip(name, c);
-    return `<button class="lesson-item tile${active ? " active" : ""}" data-lesson-id="${escapeAttr(l.id)}" data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}>` + lessonThumbHtml(l).replace(/<\/span>$/, tileChkHtml(c) + "</span>") + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + lessonTileBar(c) + "</button>";
+    return `<button class="lesson-item tile${active ? " active" : ""}" data-lesson-id="${escapeAttr(l.id)}"${isTouch() ? "" : ' draggable="true"'} data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}>` + lessonThumbHtml(l).replace(/<\/span>$/, tileChkHtml(c) + "</span>") + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + lessonTileBar(c) + "</button>";
   };
+  const ordered = orderLessonTiles(items);
+  if (openTopic && !ordered.some(l => topicOf(l) === openTopic)) openTopic = null;
+  const seen = new Set, tiles = openTopic ? topicHeadHtml(openTopic, ordered.filter(l => topicOf(l) === openTopic).length) + ordered.filter(l => topicOf(l) === openTopic).map(itemHtml).join("") : ordered.map(l => {
+    const t = topicOf(l);
+    if (!t) return itemHtml(l);
+    if (seen.has(t)) return "";
+    seen.add(t);
+    return topicTileHtml(t, ordered.filter(x => topicOf(x) === t));
+  }).join("");
+  list.innerHTML = appMode === "vocab" ? `<div class="lesson-group vocab words-side${tiles ? " with-lessons" : ""}">${todayItemHtml()}${wordPadHtml()}</div>${tiles ? `<div class="lesson-group lessons">${tiles}</div>` : ""}` : `<div class="lesson-group vocab">${todayItemHtml()}</div><div class="lesson-group lessons">${tiles}</div>`;
+  watchThumbWords(list);
+}
+
+let openTopic = null;
+
+function cleanTopic(t) {
+  return typeof t === "string" ? cleanText(t).replace(/\s+/g, " ").trim().slice(0, 60) : "";
+}
+
+function topicOf(l) {
+  return l && typeof l.topic === "string" ? l.topic : "";
+}
+
+function orderLessonTiles(items) {
   const fresh = items.filter(l => l.unseen && l.id !== currentLessonId).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
   const recent = recentLessonIds().map(id => items.find(l => l.id === id)).filter(l => l && !fresh.includes(l));
   const first = fresh.concat(recent);
   const rest = items.filter(l => !first.includes(l)).sort((a, b) => (b.createdAt || b.updatedAt || 0) - (a.createdAt || a.updatedAt || 0));
-  const tiles = first.concat(rest).map(itemHtml).join("");
-  list.innerHTML = appMode === "vocab" ? `<div class="lesson-group vocab words-side${tiles ? " with-lessons" : ""}">${todayItemHtml()}${wordPadHtml()}</div>${tiles ? `<div class="lesson-group lessons">${tiles}</div>` : ""}` : `<div class="lesson-group vocab">${todayItemHtml()}</div><div class="lesson-group lessons">${tiles}</div>`;
-  watchThumbWords(list);
+  return first.concat(rest);
+}
+
+function topicMini(l) {
+  const id = l.mediaUrl ? extractYouTubeId(l.mediaUrl) : null;
+  return id ? `<img src="https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg" alt="" loading="lazy">` : `<span class="tm-w">${escapeHtml(((l.name || "").trim() || "Untitled lesson").slice(0, 24))}</span>`;
+}
+
+function topicTileHtml(t, ls) {
+  const sum = ls.reduce((acc, l) => {
+    const c = lessonCountsFor(l);
+    [ "total", "fresh", "due", "done" ].forEach(k => acc[k] += c[k] || 0);
+    return acc;
+  }, {
+    total: 0,
+    fresh: 0,
+    due: 0,
+    done: 0
+  });
+  const active = ls.some(l => l.id === currentLessonId) && (currentView === "study" || currentView === "vocab");
+  const tip = lessonTileTip(t + "\n" + countOf(ls.length, "lesson"), sum), shown = ls.slice(0, 4);
+  return `<button class="lesson-item tile topic-tile${active ? " active" : ""}" data-topic="${escapeAttr(t)}" data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace(/\n/g, ", "))}"><span class="lesson-thumb topic-mosaic n${shown.length}">${shown.map(topicMini).join("")}</span><span class="lesson-item-name">${escapeHtml(t)} <span class="topic-count">${ls.length}</span></span>${lessonTileBar(sum)}</button>`;
+}
+
+function topicHeadHtml(t, n) {
+  return `<div class="topic-head" data-topic-head="${escapeAttr(t)}"><button class="topic-back" type="button" aria-label="All lessons" title="All lessons">‹</button><span class="topic-name">${escapeHtml(t)}</span><span class="topic-n">${n}</span></div>`;
+}
+
+function refreshTopicTile(t) {
+  const el = [ ...document.querySelectorAll("#lessonList .topic-tile") ].find(x => x.dataset.topic === t);
+  if (!el) return false;
+  const ls = orderLessonTiles(modeLibrary().filter(l => appMode !== "vocab" || !isVocabOnlyLesson(l))).filter(l => topicOf(l) === t);
+  if (!ls.length) return false;
+  const html = topicTileHtml(t, ls);
+  if (el.outerHTML !== html) el.outerHTML = html;
+  return true;
+}
+
+async function setLessonTopic(ids, topic) {
+  topic = cleanTopic(topic);
+  if (currentLessonId && !isVirtualLesson() && ids.includes(currentLessonId)) {
+    commitActiveEdit();
+    await flushAutoSave();
+  }
+  const now = Date.now();
+  for (const id of ids) {
+    const l = library.find(x => x.id === id);
+    if (!l || topicOf(l) === topic) continue;
+    const next = Object.assign({}, l, {
+      updatedAt: now
+    });
+    if (topic) next.topic = topic; else delete next.topic;
+    upsertLibrary(next);
+    await dbPut("lessons", next).catch(() => {});
+  }
+  renderLessonList();
+}
+
+function askTopicName(anchor, def, done) {
+  closeTrMenu();
+  const m = document.createElement("div");
+  m.className = "tr-menu topic-ask";
+  m.innerHTML = `<input type="text" maxlength="60" placeholder="Topic name" aria-label="Topic name" spellcheck="false" autocomplete="off">`;
+  document.body.appendChild(m);
+  placeTrMenu(m, anchor);
+  const input = m.querySelector("input");
+  input.value = def || "";
+  input.addEventListener("keydown", e => {
+    if (e.key !== "Enter" || e.isComposing) return;
+    e.preventDefault();
+    const name = cleanTopic(input.value);
+    closeTrMenu();
+    if (name) done(name);
+  });
+  trMenuEl = m;
+  input.focus();
+  input.select();
+}
+
+function openListMenu(anchor, items) {
+  closeTrMenu();
+  const m = document.createElement("div");
+  m.className = "tr-menu";
+  items.forEach(it => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = it.label;
+    b.onclick = () => {
+      closeTrMenu();
+      it.run();
+    };
+    m.appendChild(b);
+  });
+  document.body.appendChild(m);
+  placeTrMenu(m, anchor);
+  trMenuEl = m;
+}
+
+function placeTrMenu(m, anchor) {
+  const r = anchor.getBoundingClientRect();
+  m.style.left = Math.round(Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8))) + "px";
+  m.style.top = Math.round(r.bottom + 8 + m.offsetHeight > viewH() ? Math.max(8, r.top - 8 - m.offsetHeight) : r.bottom + 8) + "px";
+}
+
+function openTileMenu(tile) {
+  hideTooltip();
+  const all = [ ...new Set(library.map(topicOf).filter(Boolean)) ].sort((a, b) => a.localeCompare(b));
+  if (tile.dataset.topic != null) {
+    const t = tile.dataset.topic, ids = library.filter(l => topicOf(l) === t).map(l => l.id);
+    return openListMenu(tile, [ {
+      label: "Rename topic…",
+      run: () => askTopicName(tile, t, name => {
+        if (openTopic === t) openTopic = name;
+        setLessonTopic(ids, name);
+      })
+    }, {
+      label: "Ungroup",
+      run: () => {
+        if (openTopic === t) openTopic = null;
+        setLessonTopic(ids, "");
+      }
+    } ]);
+  }
+  const id = tile.dataset.lessonId, l = library.find(x => x.id === id);
+  if (!l) return;
+  const own = topicOf(l);
+  openListMenu(tile, all.filter(t => t !== own).map(t => ({
+    label: `Move to “${t}”`,
+    run: () => setLessonTopic([ id ], t)
+  })).concat([ {
+    label: "New topic…",
+    run: () => askTopicName(tile, "", name => {
+      openTopic = null;
+      setLessonTopic([ id ], name);
+    })
+  } ], own ? [ {
+    label: `Take out of “${own}”`,
+    run: () => setLessonTopic([ id ], "")
+  } ] : []));
 }
 
 function watchThumbWords(list) {
@@ -26715,6 +26901,109 @@ document.addEventListener("scroll", () => {
 }, {
   capture: true,
   passive: true
+});
+
+document.getElementById("lessonList").addEventListener("click", e => {
+  if (tileHold.held) {
+    tileHold.held = false;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    return;
+  }
+  const back = e.target.closest(".topic-back"), topic = !back && e.target.closest(".topic-tile");
+  if (!back && !topic) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  hideTooltip();
+  openTopic = back ? null : topic.dataset.topic;
+  renderLessonList();
+  document.getElementById("lessonList").scrollTop = 0;
+}, true);
+
+const tileHold = {
+  timer: 0,
+  held: false,
+  x: 0,
+  y: 0
+};
+
+document.getElementById("lessonList").addEventListener("pointerdown", e => {
+  clearTimeout(tileHold.timer);
+  tileHold.held = false;
+  const tile = e.pointerType === "touch" && e.target.closest(".lesson-item.tile[data-lesson-id], .topic-tile");
+  if (!tile) return;
+  tileHold.x = e.clientX;
+  tileHold.y = e.clientY;
+  tileHold.timer = setTimeout(() => {
+    tileHold.held = true;
+    openTileMenu(tile);
+  }, 500);
+});
+
+document.getElementById("lessonList").addEventListener("pointermove", e => {
+  if (tileHold.timer && Math.hypot(e.clientX - tileHold.x, e.clientY - tileHold.y) > 10) clearTimeout(tileHold.timer);
+});
+
+[ "pointerup", "pointercancel" ].forEach(k => document.getElementById("lessonList").addEventListener(k, () => clearTimeout(tileHold.timer)));
+
+document.getElementById("lessonList").addEventListener("contextmenu", e => {
+  const tile = e.target.closest(".lesson-item.tile[data-lesson-id], .topic-tile");
+  if (!tile) return;
+  e.preventDefault();
+  if (!tileHold.held) openTileMenu(tile);
+});
+
+let tileDrag = null;
+
+function tileDropTarget(e) {
+  const t = tileDrag && e.target.closest && e.target.closest(".topic-tile, .topic-head, .lesson-item.tile[data-lesson-id]");
+  if (!t || t.dataset.lessonId === tileDrag) return null;
+  const l = library.find(x => x.id === tileDrag), own = topicOf(l);
+  if (t.dataset.topic != null && t.dataset.topic === own) return null;
+  if (t.dataset.lessonId && topicOf(library.find(x => x.id === t.dataset.lessonId))) return null;
+  return t;
+}
+
+function clearTileDrop() {
+  document.querySelectorAll("#lessonList .drop-on").forEach(x => x.classList.remove("drop-on"));
+}
+
+document.getElementById("lessonList").addEventListener("dragstart", e => {
+  const tile = e.target.closest && e.target.closest(".lesson-item.tile[data-lesson-id]");
+  if (!tile) return;
+  tileDrag = tile.dataset.lessonId;
+  hideTooltip();
+  e.dataTransfer.effectAllowed = "move";
+  e.dataTransfer.setData("text/plain", tile.querySelector(".lesson-item-name").textContent);
+  tile.classList.add("dragging");
+});
+
+document.getElementById("lessonList").addEventListener("dragover", e => {
+  const t = tileDropTarget(e);
+  if (!t) return clearTileDrop();
+  e.preventDefault();
+  e.dataTransfer.dropEffect = "move";
+  if (!t.classList.contains("drop-on")) {
+    clearTileDrop();
+    t.classList.add("drop-on");
+  }
+});
+
+document.getElementById("lessonList").addEventListener("drop", e => {
+  const t = tileDropTarget(e), id = tileDrag;
+  clearTileDrop();
+  if (!t) return;
+  e.preventDefault();
+  if (t.dataset.topic != null) return void setLessonTopic([ id ], t.dataset.topic);
+  if (t.dataset.topicHead != null) return void setLessonTopic([ id ], "");
+  const other = t.dataset.lessonId;
+  askTopicName(t, "", name => setLessonTopic([ other, id ], name));
+});
+
+document.addEventListener("dragend", () => {
+  tileDrag = null;
+  clearTileDrop();
+  document.querySelectorAll("#lessonList .dragging").forEach(x => x.classList.remove("dragging"));
 });
 
 document.getElementById("lessonList").addEventListener("mouseleave", () => {
