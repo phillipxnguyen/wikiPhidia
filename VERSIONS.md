@@ -1236,7 +1236,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-110 | `58591b2` | Chủ đề quay về thư mục đơn giản cỡ bằng sách bài: tai thư mục dốc như thật, một hàng bìa xếp ngang (bài gần nhất ở trước), nắp trước có tên và số bài |
 | BAR-111 | `362e014` | Thư mục chủ đề: thêm thanh tiến độ dưới tên và số +N cho bài chưa hiện; thanh trạng thái trên sách bài nằm giữa |
 | BAR-112 | `a41aecc` | Số +N gắn vào góc trên phải của quyển sách trước nhất |
-| BAR-113 | `pending` | Thư mục chủ đề hiện 5 bìa, số + khi hơn 5 bài; dọn CSS và hằng số không còn dùng |
+| BAR-113 | `40743d3` | Thư mục chủ đề hiện 5 bìa, số + khi hơn 5 bài; dọn CSS và hằng số không còn dùng |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
