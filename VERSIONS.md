@@ -1211,7 +1211,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-85 | `d7f8b26` | Sách chủ đề khớp mẫu R3: gáy dày hơn, góc xoay và màu gáy như mẫu |
 | BAR-86 | `050fe32` | Sách chủ đề đúng như mẫu B; sách sau nghiêng nhẹ sang phải như trước |
 | BAR-87 | `695692c` | Sách chủ đề: bìa Apple Books chồng lên 2 bìa, bỏ khối giấy và đỉnh gáy |
-| BAR-88 | `pending` | Sách chủ đề thành chồng 3 cuốn nằm, nhìn từ trên, tên in trên bìa |
+| BAR-88 | `afe7144` | Sách chủ đề thành chồng 3 cuốn nằm, nhìn từ trên, tên in trên bìa |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
