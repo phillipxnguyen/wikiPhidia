@@ -1184,6 +1184,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-59 | `2f8a7f9` | Kệ chủ đề thành tủ sách gỗ: khung vân gỗ, bảng tên đồng, lòng tủ tối, ngăn dày |
 | BAR-60 | `1db0835` | Bỏ tủ sách gỗ, kệ về kiểu khung trắng ván mỏng như trước |
 | BAR-61 | `5b11cd3` | Chủ đề thành ô chồng sách xòe cỡ một thư mục, mỗi sách có thanh tiến độ |
+| BAR-62 | `pending` | Đầu chủ đề: bỏ nút ‹, chồng sách bên trái làm nút quay về |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
