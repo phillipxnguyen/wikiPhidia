@@ -1220,7 +1220,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-94 | `a04939a` | Cờ bookmark: bỏ dải đậm ngang ở đầu |
 | BAR-95 | `d65d936` | Chồng sách: gáy dày đều mọi chỗ, không lồi bậc ở đầu |
 | BAR-96 | `75fdfe2` | Sách: bỏ viền xanh khi chọn; mở/đóng chủ đề không còn trượt, hiện dần |
-| BAR-97 | `pending` | Chồng sách dày hơn, gáy là ảnh bìa gập qua, mép giấy trắng trơn |
+| BAR-97 | `2531242` | Chồng sách dày hơn, gáy là ảnh bìa gập qua, mép giấy trắng trơn |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
