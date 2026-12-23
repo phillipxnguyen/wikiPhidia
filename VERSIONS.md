@@ -1192,6 +1192,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-66 | `754afa5` | Sách chủ đề: bìa ảnh full, ảnh tròn từng bài rê để đổi bìa, bấm để mở bài |
 | BAR-67 | `6d84597` | Sách chủ đề: dây đánh dấu trang thay ảnh tròn để chọn bài |
 | BAR-68 | `002ac48` | Ô bài thành sách bìa full như chủ đề; sách chủ đề dày hơn |
+| BAR-69 | `pending` | Sách chủ đề: bìa là bài học gần nhất; bỏ dây đánh dấu và hiệu ứng xoay |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
