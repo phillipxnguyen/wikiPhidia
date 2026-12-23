@@ -1226,7 +1226,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-100 | `caf3cd7` | Chồng sách thêm 1 cuốn mỗi bài, tối đa 4 cuốn |
 | BAR-101 | `697ed71` | Chồng sách: sách mỏng hơn, tối đa 5 cuốn |
 | BAR-102 | `50f7507` | Thanh bên: lưới có chủ đề nằm trong một khung nền chung bo góc |
-| BAR-103 | `pending` | Bỏ mọi hiệu ứng động thêm trong đợt sửa chủ đề hôm nay (bìa nảy, kệ nhấc lên và nghiêng, quạt bìa xoè, menu và ô màu mờ dần) |
+| BAR-103 | `b3ebc5b` | Bỏ mọi hiệu ứng động thêm trong đợt sửa chủ đề hôm nay (bìa nảy, kệ nhấc lên và nghiêng, quạt bìa xoè, menu và ô màu mờ dần) |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
