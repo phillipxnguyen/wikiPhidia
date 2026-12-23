@@ -1223,6 +1223,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-97 | `2531242` | Chồng sách dày hơn, gáy là ảnh bìa gập qua, mép giấy trắng trơn |
 | BAR-98 | `40a2edf` | Chủ đề: tên và thanh ra dưới chồng sách, ô gọn, nếp gập mềm kiểu Apple Books |
 | BAR-99 | `473414e` | Chồng sách: nếp gập nhẹ, bình thường |
+| BAR-100 | `pending` | Chồng sách thêm 1 cuốn mỗi bài, tối đa 4 cuốn |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
