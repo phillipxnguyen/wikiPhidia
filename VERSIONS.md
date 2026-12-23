@@ -1227,7 +1227,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-101 | `697ed71` | Chồng sách: sách mỏng hơn, tối đa 5 cuốn |
 | BAR-102 | `50f7507` | Thanh bên: lưới có chủ đề nằm trong một khung nền chung bo góc |
 | BAR-103 | `b3ebc5b` | Bỏ mọi hiệu ứng động thêm trong đợt sửa chủ đề hôm nay (bìa nảy, kệ nhấc lên và nghiêng, quạt bìa xoè, menu và ô màu mờ dần) |
-| BAR-104 | `pending` | Chủ đề thành tủ sách gỗ 2 cột, mỗi ngăn một chủ đề: bài mới nhất quay bìa ra, các bài khác nằm hoặc đứng, tên khắc vào mép gỗ |
+| BAR-104 | `b44c285` | Chủ đề thành tủ sách gỗ 2 cột, mỗi ngăn một chủ đề: bài mới nhất quay bìa ra, các bài khác nằm hoặc đứng, tên khắc vào mép gỗ |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
