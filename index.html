@@ -938,6 +938,7 @@ window.onYouTubeIframeAPIReady = function(){
   .topic-n{flex:none;padding-right:8px;color:var(--text-2);font-size:12px;line-height:20px;font-weight:700;}
   .lesson-list .drop-on{outline:2px solid var(--accent);outline-offset:2px;}
   .lesson-list .dragging{opacity:.5;}
+  .tr-menu.topic-ask{z-index:20010;}
   .tr-menu.topic-ask input{display:block;box-sizing:border-box;width:220px;height:36px;padding:0 10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:14px;line-height:20px;}
   .lesson-thumb > span.tile-chk{position:absolute;top:0;right:10px;z-index:1;display:block;width:22px;height:32px;filter:drop-shadow(0 2px 3px rgba(0, 0, 0, .35));pointer-events:none;}
   .tile-chk > i{position:absolute;inset:0;display:block;padding-top:8px;background:linear-gradient(90deg, rgba(255, 255, 255, .28), transparent 45%, rgba(0, 0, 0, .16)), linear-gradient(90deg, var(--h2) 0 3px, transparent 3px 19px, var(--h2) 19px), linear-gradient(to bottom, var(--h1) var(--chk), rgba(255, 255, 255, .8) var(--chk));color:var(--h2);font-style:normal;font-size:13px;line-height:16px;font-weight:900;text-align:center;text-shadow:0 1px 1px rgba(0, 0, 0, .45);clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);}
@@ -2329,6 +2330,8 @@ window.onYouTubeIframeAPIReady = function(){
   .dialog-x{position:absolute;top:8px;right:8px;width:44px;height:44px;min-height:0;padding:0;border-radius:22px;font-size:22px;line-height:44px;}
   @media (hover:hover){.dialog-x:hover{background:var(--danger-soft);color:var(--danger);}}
   #ytTrack{display:block;flex:1;min-width:0;width:100%;}
+  #ytTopic{display:block;flex:0 1 auto;min-width:0;max-width:45%;font-weight:600;}
+  .add-target.add-topic{margin-top:-8px;}
   .yt-pick{display:flex;gap:8px;align-items:stretch;margin-bottom:10px;}
   .yt-big-flag{position:fixed;left:0;top:36%;z-index:1;width:272px;height:136px;transform-origin:0 12px;transform:translateX(-12px) rotate(16deg);}
   .paused-overlay.loading .yt-big-flag{display:none;}
@@ -3938,7 +3941,7 @@ window.onYouTubeIframeAPIReady = function(){
     <div class="emoji">🎬</div>
     <h2 id="ytDialogTitle">YouTube subtitles</h2>
     <p id="ytDialogText">Getting the subtitles…</p>
-    <div class="yt-pick"><select id="ytTrack" aria-label="Subtitles language" disabled></select></div>
+    <div class="yt-pick"><select id="ytTrack" aria-label="Subtitles language" disabled></select><select id="ytTopic" aria-label="Topic of the lesson" title="Topic"></select></div>
     <div class="cloud-row yt-btns"><button id="ytOnlySubs" disabled>Subtitles only</button><div id="ytZh" class="split-btn yt-zh" hidden role="group" aria-label="Chinese script"><button type="button" data-yzh="zh-CN" aria-pressed="false" title="Simplified Chinese: click to pick it for With translation; double-click to make the lesson in Simplified at once, without meanings">简</button><button type="button" data-yzh="zh-TW" aria-pressed="false" title="Traditional Chinese: click to pick it for With translation; double-click to make the lesson in Traditional at once, without meanings">繁</button></div><div class="yt-tr"><button id="ytWithTranslation" class="primary" aria-haspopup="menu" aria-expanded="false" disabled>With translation ▾</button><div id="ytTransMenu" class="yt-menu" role="menu" hidden></div></div></div>
   </div>
   <label id="ytFlag" class="yt-big-flag" title="The lesson's flag: click to pick its language"><i class="fp-pole"></i><i class="fp-cloth"></i><select id="ytFlagPick" aria-label="Lesson language"><option value="">🌐 Auto-detect</option><option value="zh-CN">🇨🇳 Simplified</option><option value="zh-TW">🇹🇼 Traditional</option><option value="ko">🇰🇷 Korean</option><option value="ja">🇯🇵 Japanese</option><option value="en">🇬🇧 English</option><option value="vi">🇻🇳 Vietnamese</option></select></label>
@@ -3997,6 +4000,9 @@ window.onYouTubeIframeAPIReady = function(){
   <div id="addForm" class="panel">
     <label class="add-target">Add to
       <select id="addTarget" aria-label="Lesson to add to"></select>
+    </label>
+    <label class="add-target add-topic">Topic
+      <select id="addTopic" aria-label="Topic of the lesson"></select>
     </label>
     <button id="btnSingleCard" class="add-single" aria-label="Add a single card">＋</button>
     <div id="quickAdd" class="vocab-editor quick-add" hidden>
@@ -23413,6 +23419,8 @@ async function createLesson() {
     cards: [],
     vocabOnly: false
   };
+  const topic = defaultTopic();
+  if (topic) lesson.topic = topic;
   upsertLibrary(lesson);
   dbPut("lessons", lesson).catch(() => {});
   noteRecentLesson(lesson.id);
@@ -24366,6 +24374,7 @@ async function restoreBackup(data) {
 }
 
 async function importLessonFiles(files) {
+  const fileTopic = defaultTopic();
   if (!files.length) return;
   stopTts();
   commitActiveEdit();
@@ -24392,6 +24401,7 @@ async function importLessonFiles(files) {
       continue;
     }
     const lesson = normalizeLesson(data, file.name);
+    if (!lesson.topic && fileTopic) lesson.topic = fileTopic;
     const existing = library.find(l => l.id === lesson.id);
     if (existing && !confirm(`"${existing.name}" is already in your library. Replace it with the version in ${file.name}?\n\nCancel keeps both (the file is added as a copy).`)) {
       lesson.id = makeUid();
@@ -24770,6 +24780,34 @@ async function setLessonTopic(ids, topic) {
   renderLessonList();
 }
 
+const TOPIC_NEW = "__newtopic__";
+
+function defaultTopic() {
+  if (openTopic) return openTopic;
+  const newest = library.filter(l => !isVirtualId(l.id) && !l.book && (l.cards || []).length).reduce((a, l) => !a || (l.createdAt || 0) > (a.createdAt || 0) ? l : a, null);
+  return topicOf(newest);
+}
+
+function fillTopicSelect(select, value) {
+  const all = [ ...new Set(library.map(topicOf).concat(value || []).filter(Boolean)) ].sort((a, b) => a.localeCompare(b));
+  select.innerHTML = `<option value="">🗂️ No topic</option>` + all.map(t => `<option value="${escapeAttr(t)}">🗂️ ${escapeHtml(t)}</option>`).join("") + `<option value="${TOPIC_NEW}">＋ New topic…</option>`;
+  select.value = value || "";
+  select.dataset.was = select.value;
+}
+
+function pickTopicFrom(select, done) {
+  if (select.value !== TOPIC_NEW) {
+    select.dataset.was = select.value;
+    return done(select.value);
+  }
+  const was = select.dataset.was || "";
+  select.value = was;
+  askTopicName(select, "", name => {
+    fillTopicSelect(select, name);
+    done(name);
+  });
+}
+
 function askTopicName(anchor, def, done) {
   closeTrMenu();
   const m = document.createElement("div");
@@ -25013,6 +25051,12 @@ function fillAddTarget() {
   }).join("");
   select.classList.toggle("is-new", fresh);
   fitSelect(select);
+  const topic = document.getElementById("addTopic"), own = !isVirtualLesson() && currentLessonId && library.find(l => l.id === currentLessonId);
+  topic.parentNode.hidden = !own;
+  if (own) {
+    fillTopicSelect(topic, topicOf(own));
+    fitSelect(topic);
+  }
 }
 
 function fitSelect(select) {
@@ -25744,6 +25788,15 @@ document.getElementById("heatNext").onclick = () => {
   heatmapPage = Math.max(0, heatmapPage - 1);
   renderHeatmap();
 };
+
+document.getElementById("addTopic").addEventListener("change", e => pickTopicFrom(e.target, t => {
+  fitSelect(e.target);
+  if (currentLessonId && !isVirtualLesson()) setLessonTopic([ currentLessonId ], t);
+}));
+
+document.getElementById("ytTopic").addEventListener("change", e => pickTopicFrom(e.target, t => {
+  if (ytImport) ytImport.topic = t;
+}));
 
 document.getElementById("addTarget").addEventListener("change", e => {
   fitSelect(e.target);
@@ -28192,6 +28245,7 @@ async function importFromYouTube(d, translate) {
     name: String(d.title || "YouTube lesson").slice(0, 200),
     mediaUrl: "https://www.youtube.com/watch?v=" + d.id,
     studyLang: studyLang,
+    topic: ytImport && ytImport.topic != null ? ytImport.topic : defaultTopic(),
     voiceLang: d.voice && voiceOf(d.voice).split("-")[0] !== String(studyLang === "auto" ? d.lang : studyLang).split("-")[0] ? d.voice : "",
     cards: cards
   });
@@ -28539,6 +28593,9 @@ function readerYouTube(d) {
     timer: null
   };
   delete document.getElementById("ytFlag").dataset.shown;
+  const have = library.find(l => extractYouTubeId(l.mediaUrl || "") === d.id), yt = document.getElementById("ytTopic");
+  fillTopicSelect(yt, ytImport.topic != null ? ytImport.topic : have ? topicOf(have) : defaultTopic());
+  yt.disabled = !!have;
   dialog.classList.add("loading");
   dialog.hidden = false;
   receiveYouTubeTracks(d);

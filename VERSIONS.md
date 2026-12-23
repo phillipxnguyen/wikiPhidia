@@ -1169,6 +1169,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-44 | `8da52b8` | Bảng hover thư mục: bỏ biểu tượng 👀 |
 | BAR-45 | `f59f311` | Thanh bên: chủ đề (ô lớn cả hàng) gom thư mục; kéo thả hoặc menu để chuyển |
 | BAR-46 | `003060c` | Chủ đề thành kệ sách kiểu Library: mỗi thư mục là một bìa sách màu chủ đề |
+| BAR-47 | `pending` | Import/tạo bài mới tự vào chủ đề lần trước; ô chọn chủ đề ở Add và hộp YouTube |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
