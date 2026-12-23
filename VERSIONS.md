@@ -1168,7 +1168,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-43 | `dd0f3c3` | Bảng hover thư mục: bám đúng thư mục khi cuộn; số liệu một dòng, số dòng đã chấm ở cuối |
 | BAR-44 | `8da52b8` | Bảng hover thư mục: bỏ biểu tượng 👀 |
 | BAR-45 | `f59f311` | Thanh bên: chủ đề (ô lớn cả hàng) gom thư mục; kéo thả hoặc menu để chuyển |
-| BAR-46 | `pending` | Chủ đề thành kệ sách kiểu Library: mỗi thư mục là một bìa sách màu chủ đề |
+| BAR-46 | `003060c` | Chủ đề thành kệ sách kiểu Library: mỗi thư mục là một bìa sách màu chủ đề |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
