@@ -1238,6 +1238,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-112 | `a41aecc` | Số +N gắn vào góc trên phải của quyển sách trước nhất |
 | BAR-113 | `40743d3` | Thư mục chủ đề hiện 5 bìa, số + khi hơn 5 bài; dọn CSS và hằng số không còn dùng |
 | BAR-114 | `98d5822` | Thư mục: bìa xếp trái sang phải, quyển gần nhất ở trước bên trái, chỉ còn một số tổng bài; 3 bìa đầu chủ đề xoè gọn hơn |
+| BAR-115 | `pending` | Số tổng bài quay lại số tròn cam, đặt cân trên góc thư mục, không chạm sách |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
