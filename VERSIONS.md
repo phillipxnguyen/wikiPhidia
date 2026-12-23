@@ -1237,7 +1237,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-111 | `362e014` | Thư mục chủ đề: thêm thanh tiến độ dưới tên và số +N cho bài chưa hiện; thanh trạng thái trên sách bài nằm giữa |
 | BAR-112 | `a41aecc` | Số +N gắn vào góc trên phải của quyển sách trước nhất |
 | BAR-113 | `40743d3` | Thư mục chủ đề hiện 5 bìa, số + khi hơn 5 bài; dọn CSS và hằng số không còn dùng |
-| BAR-114 | `pending` | Thư mục: bìa xếp trái sang phải, quyển gần nhất ở trước bên trái, chỉ còn một số tổng bài; 3 bìa đầu chủ đề xoè gọn hơn |
+| BAR-114 | `98d5822` | Thư mục: bìa xếp trái sang phải, quyển gần nhất ở trước bên trái, chỉ còn một số tổng bài; 3 bìa đầu chủ đề xoè gọn hơn |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
