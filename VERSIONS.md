@@ -1189,6 +1189,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-63 | `65ebab1` | Ô chủ đề: rê chuột/vuốt để lướt sách, bấm sách mở bài ngay, menu ⋯ có danh sách bài |
 | BAR-64 | `5f3758c` | Ô chủ đề: sách xếp ngang, rê chuột vào quyển nào thì quyển đó nhô ra, bấm để mở |
 | BAR-65 | `ded9791` | Chủ đề thành cuốn sách 3D; căn giữa 🆕⏳✅; bỏ nền nút sau chồng sách |
+| BAR-66 | `pending` | Sách chủ đề: bìa ảnh full, ảnh tròn từng bài rê để đổi bìa, bấm để mở bài |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
