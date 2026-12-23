@@ -1172,7 +1172,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-47 | `c8c1223` | Import/tạo bài mới tự vào chủ đề lần trước; ô chọn chủ đề ở Add và hộp YouTube |
 | BAR-48 | `99ae9ef` | Ô chọn chủ đề dùng menu kiểu With translation thay vì danh sách của trình duyệt |
 | BAR-49 | `1f00712` | Ô chọn chủ đề mở thư viện kệ sách để chọn; chữ trên bìa không bị phóng to; bỏ nền xám khi trỏ sách |
-| BAR-50 | `pending` | Chủ đề: bìa ảnh phủ kín, nút ⋯, chọn nhiều, ô thả khi kéo, tự gợi ý; bài chưa có chủ đề lên trên |
+| BAR-50 | `6350398` | Chủ đề: bìa ảnh phủ kín, nút ⋯, chọn nhiều, ô thả khi kéo, tự gợi ý; bài chưa có chủ đề lên trên |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
