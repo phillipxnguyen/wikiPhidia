@@ -1175,7 +1175,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-50 | `6350398` | Chủ đề: bìa ảnh phủ kín, nút ⋯, chọn nhiều, ô thả khi kéo, tự gợi ý; bài chưa có chủ đề lên trên |
 | BAR-51 | `2e65304` | Chủ đề: đầu trang chủ đề mới, menu đẹp hơn, ô tên cạnh thư mục, giữ cuộn ngang, tên 3–4 dòng, hiệu ứng chuyển động |
 | BAR-52 | `284fdd0` | Chủ đề: bỏ chữ thừa, kệ chỉ còn bìa, tên căn trái lại, nền chủ đề phủ cả thư mục, bỏ con tiên khi Open |
-| BAR-53 | `pending` | Đầu chủ đề: số liệu gọn, hai dòng, không vỡ khi chữ bị phóng to |
+| BAR-53 | `3127e19` | Đầu chủ đề: số liệu gọn, hai dòng, không vỡ khi chữ bị phóng to |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
