@@ -1177,6 +1177,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-52 | `284fdd0` | Chủ đề: bỏ chữ thừa, kệ chỉ còn bìa, tên căn trái lại, nền chủ đề phủ cả thư mục, bỏ con tiên khi Open |
 | BAR-53 | `3127e19` | Đầu chủ đề: số liệu gọn, hai dòng, không vỡ khi chữ bị phóng to |
 | BAR-54 | `d01689d` | Chủ đề: nút ⋯ sang góc phải; chỉ còn chuyển động khi mở/đóng chủ đề |
+| BAR-55 | `pending` | Đầu chủ đề: ‹ và tên cùng hàng, số liệu dàn hết bề ngang bên dưới |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
