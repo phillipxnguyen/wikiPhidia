@@ -1185,7 +1185,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-60 | `1db0835` | Bỏ tủ sách gỗ, kệ về kiểu khung trắng ván mỏng như trước |
 | BAR-61 | `5b11cd3` | Chủ đề thành ô chồng sách xòe cỡ một thư mục, mỗi sách có thanh tiến độ |
 | BAR-62 | `bdf5117` | Đầu chủ đề: bỏ nút ‹, chồng sách bên trái làm nút quay về |
-| BAR-63 | `pending` | Ô chủ đề: rê chuột/vuốt để lướt sách, bấm sách mở bài ngay, menu ⋯ có danh sách bài |
+| BAR-63 | `65ebab1` | Ô chủ đề: rê chuột/vuốt để lướt sách, bấm sách mở bài ngay, menu ⋯ có danh sách bài |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
