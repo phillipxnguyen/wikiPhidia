@@ -1234,6 +1234,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-108 | `508be41` | Đầu chủ đề: 3 bìa nhỏ hơn xếp vòng cung nhẹ, lệch rõ từng quyển, quyển gần nhất ở đầu |
 | BAR-109 | `de87d14` | Sách bài to ra, cách nhau đều 12px; 3 bìa đầu chủ đề xoè gọn hơn; tên chủ đề không bị ngắt giữa chữ |
 | BAR-110 | `58591b2` | Chủ đề quay về thư mục đơn giản cỡ bằng sách bài: tai thư mục dốc như thật, một hàng bìa xếp ngang (bài gần nhất ở trước), nắp trước có tên và số bài |
+| BAR-111 | `pending` | Thư mục chủ đề: thêm thanh tiến độ dưới tên và số +N cho bài chưa hiện; thanh trạng thái trên sách bài nằm giữa |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
