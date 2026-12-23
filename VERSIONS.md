@@ -1195,6 +1195,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-69 | `a0d2f75` | Sách chủ đề: bìa là bài học gần nhất; bỏ dây đánh dấu và hiệu ứng xoay |
 | BAR-70 | `ece73a3` | Sửa: nút ⋯ nằm đúng góc bìa sách và bấm được lại (cả sách chủ đề) |
 | BAR-71 | `de2a45b` | Menu chủ đề chỉ còn Rename, Delete; tên trên sách không ngắt giữa chữ |
+| BAR-72 | `pending` | Vẽ lại sách liền khối; chủ đề có 2 sách phía sau; tên không ngắt giữa chữ |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
