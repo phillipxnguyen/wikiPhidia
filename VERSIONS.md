@@ -1196,6 +1196,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-70 | `ece73a3` | Sửa: nút ⋯ nằm đúng góc bìa sách và bấm được lại (cả sách chủ đề) |
 | BAR-71 | `de2a45b` | Menu chủ đề chỉ còn Rename, Delete; tên trên sách không ngắt giữa chữ |
 | BAR-72 | `8b259f9` | Vẽ lại sách liền khối; chủ đề có 2 sách phía sau; tên không ngắt giữa chữ |
+| BAR-73 | `pending` | Sách vẽ như thật: khối giấy liền bìa ở mép trên và phải (kiểu F) |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
