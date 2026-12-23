@@ -1213,7 +1213,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-87 | `695692c` | Sách chủ đề: bìa Apple Books chồng lên 2 bìa, bỏ khối giấy và đỉnh gáy |
 | BAR-88 | `afe7144` | Sách chủ đề thành chồng 3 cuốn nằm, nhìn từ trên, tên in trên bìa |
 | BAR-89 | `de7ec7c` | Chồng sách: gáy dùng ảnh bìa, kín khe, liền màu với bìa |
-| BAR-90 | `pending` | Chồng sách kiểu bìa mềm như ảnh: không bóng, mép giấy trắng trơn |
+| BAR-90 | `0c816cc` | Chồng sách kiểu bìa mềm như ảnh: không bóng, mép giấy trắng trơn |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
