@@ -1199,7 +1199,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-73 | `16a20ed` | Sách vẽ như thật: khối giấy liền bìa ở mép trên và phải (kiểu F) |
 | BAR-74 | `684dc51` | Sách: bìa và khối giấy bo góc khớp nhau, viền mịn |
 | BAR-75 | `7d07816` | Sách bài nhìn chính diện; chỉ sách chủ đề là 3D |
-| BAR-76 | `pending` | Sách chủ đề mỏng lại 8px, giữ 2 sách phía sau |
+| BAR-76 | `2905e22` | Sách chủ đề mỏng lại 8px, giữ 2 sách phía sau |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
