@@ -1254,7 +1254,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-128 | `178ff32` | Ô đặt tên chủ đề: bỏ gạch ngang thừa (trùng class trang Tasks), lề đều 12px, chữ 16px |
 | BAR-129 | `c77a9c3` | Kệ chọn chủ đề: ô thường, bỏ thanh gỗ nâu bên dưới |
 | BAR-130 | `290e5f8` | Thư viện sách: kệ thường, bỏ thanh gỗ nâu bên dưới |
-| BAR-131 | `pending` | Kéo thả: ô thả chuyển xuống thanh đáy (✕ huỷ, New topic, Take out), không che sách |
+| BAR-131 | `b6f27bf` | Kéo thả: ô thả chuyển xuống thanh đáy (✕ huỷ, New topic, Take out), không che sách |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
