@@ -17586,7 +17586,7 @@ window.addEventListener("keydown", e => {
 }, true);
 
 window.addEventListener("keydown", e => {
-  if (!ownDictFloat || e.key !== "Delete" && e.key !== "Backspace" || e.repeat || e.target.closest && e.target.closest(".od-mean-in, .od-notes, input, textarea, [contenteditable=true]")) return;
+  if (!ownDictFloat || e.key !== "Delete" && e.key !== "Backspace" || e.repeat || e.target.closest && e.target.closest(".od-mean-in, .od-notes, input, textarea, [contenteditable=true]") || (e.metaKey || e.ctrlKey) && noteLineAt(document.elementFromPoint(lastMouse.x, lastMouse.y))) return;
   if (!ownDictFloatDelete()) return;
   e.preventDefault();
   e.stopImmediatePropagation();
@@ -18542,6 +18542,80 @@ document.addEventListener("keydown", e => {
 
 document.addEventListener("paste", e => {
   if (e.target.closest && e.target.closest("#qaNotes, .od-notes")) pasteNotes(e);
+}, true);
+
+const NOTE_BOXES = "#editNotes, #qaNotes, .od-notes", lineDrops = [], lineRedos = [];
+
+function noteLineAt(el) {
+  const li = el && el.closest && el.closest("li"), box = li && li.closest(NOTE_BOXES);
+  return box && box.isContentEditable ? li : null;
+}
+
+function noteLineFree(box) {
+  const act = document.activeElement;
+  return !act || act === document.body || box.contains(act) || !act.matches("input, textarea, select, [contenteditable]:not([contenteditable=false])") || !!act.closest(".od-card") && act.closest(".od-card") === box.closest(".od-card");
+}
+
+function noteLineSet(box, html, from, to) {
+  box.innerHTML = html;
+  to.push({
+    box: box,
+    html: from
+  });
+  if (to.length > 20) to.shift();
+  box.dispatchEvent(new InputEvent("input", {
+    bubbles: true
+  }));
+}
+
+function dropNoteLine(li) {
+  const box = li.closest(NOTE_BOXES), before = box.innerHTML;
+  let list = li.parentElement;
+  li.replaceWith(...[ ...li.children ].filter(x => x.tagName === "UL" || x.tagName === "OL").flatMap(x => [ ...x.children ]));
+  while (list !== box && !list.children.length) {
+    const up = list.parentElement;
+    list.remove();
+    list = up;
+  }
+  const after = box.innerHTML;
+  box.innerHTML = before;
+  lineRedos.length = 0;
+  noteLineSet(box, after, before, lineDrops);
+}
+
+function noteLineStep(e, from, to) {
+  const last = from[from.length - 1], box = last && last.box;
+  if (!box || !box.isConnected || !noteLineFree(box)) return false;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  from.pop();
+  noteLineSet(box, last.html, box.innerHTML, to);
+  return true;
+}
+
+addEventListener("keydown", e => {
+  if (!(e.metaKey || e.ctrlKey) || e.altKey) return;
+  if (e.code === "KeyZ") return void noteLineStep(e, e.shiftKey ? lineRedos : lineDrops, e.shiftKey ? lineDrops : lineRedos);
+  if (e.key !== "Backspace" || e.shiftKey || isTouch()) return;
+  const li = noteLineAt(document.elementFromPoint(lastMouse.x, lastMouse.y));
+  if (!li || !noteLineFree(li.closest(NOTE_BOXES))) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  dropNoteLine(li);
+}, true);
+
+document.addEventListener("mousedown", e => {
+  const li = !e.button && e.target.tagName === "LI" && noteLineAt(e.target);
+  if (!li) return;
+  const r = li.getBoundingClientRect();
+  if (e.clientX >= r.left || e.clientY >= r.top + (parseInt(getComputedStyle(li).lineHeight) || r.height)) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  dropNoteLine(li);
+}, true);
+
+document.addEventListener("input", e => {
+  if (e.isTrusted) lineDrops.length = lineRedos.length = 0;
 }, true);
 
 document.addEventListener("paste", e => {
