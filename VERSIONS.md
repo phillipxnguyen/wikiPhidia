@@ -1246,7 +1246,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-120 | `6fccd38` | Kệ chọn chủ đề gọn một dòng, menu 320px chỉ dựng khi mở; thanh chọn bỏ dòng hướng dẫn, Done đổi thành Cancel |
 | BAR-121 | `dfcc6a3` | Bài vừa tạo hiện ngay ở thanh bên (mở đúng chủ đề); ô đặt tên dùng thư mục nhỏ; mũi tên ▾ căn giữa, cách chữ 8px |
 | BAR-122 | `a96f38a` | Kéo bài lên thư mục: nắp mở ra, sách nhô lên, bỏ viền đứt |
-| BAR-123 | `pending` | Hộp YouTube: video đã có vẫn chọn được chủ đề, báo đã có trong bài nào, kệ hiện tại ghi Now here, chọn chủ đề khác thì chuyển bài sang |
+| BAR-123 | `2303a7c` | Hộp YouTube: video đã có vẫn chọn được chủ đề, báo đã có trong bài nào, kệ hiện tại ghi Now here, chọn chủ đề khác thì chuyển bài sang |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
