@@ -8085,7 +8085,7 @@ function setMediaState(state) {
     c.style.display = "flex";
   }
   syncMediaTitle();
-  pinMediaHead();
+  pinMediaHeadSoon();
 }
 
 function syncMediaTitle() {
@@ -8144,6 +8144,15 @@ function pinMediaHead() {
   const head = document.querySelector("#viewStudy .study-head");
   head.style.top = "";
   if (c.classList.contains("big") && c.style.display === "flex") head.style.top = Math.round((parseFloat(getComputedStyle(head).top) || 0) - c.offsetHeight - (parseFloat(getComputedStyle(c).marginBottom) || 0)) + "px";
+}
+
+let pinFrame = 0;
+
+function pinMediaHeadSoon() {
+  if (!pinFrame) pinFrame = requestAnimationFrame(() => {
+    pinFrame = 0;
+    pinMediaHead();
+  });
 }
 
 window.addEventListener("resize", pinMediaHead);
@@ -23324,7 +23333,7 @@ async function renameHandleIfNeeded(handle, filename, handleKey) {
 function setLessonTitle(name) {
   if (name === "Untitled lesson") name = "";
   document.getElementById("lessonName").value = name;
-  fitTextarea(document.getElementById("lessonName"));
+  fitTextareaSoon(document.getElementById("lessonName"));
   document.title = name ? name + " · Flashcard" : "Flashcard";
 }
 
@@ -24580,11 +24589,15 @@ function modeLibrary(mode) {
   return sortedLibrary().filter(l => lessonShown(l, mode || taskRun && taskRun.homeMode || undefined));
 }
 
+const NAME_ORDER = new Intl.Collator(undefined, {
+  numeric: true,
+  sensitivity: "base"
+}), NUM_ORDER = new Intl.Collator(undefined, {
+  numeric: true
+});
+
 function sortedLibrary() {
-  return library.slice().sort((a, b) => (a.name || "").localeCompare(b.name || "", undefined, {
-    numeric: true,
-    sensitivity: "base"
-  }));
+  return library.slice().sort((a, b) => NAME_ORDER.compare(a.name || "", b.name || ""));
 }
 
 function lessonCounts(lesson) {
@@ -25240,26 +25253,37 @@ function openTileMenu(tile) {
 let bookNameCtx = null;
 
 function fitBookNames(root) {
-  root.querySelectorAll(".tf-name").forEach(el => {
-    el.style.fontSize = "";
-    if (el.scrollWidth <= el.clientWidth) return;
-    const size = Math.max(13, Math.floor(18 * el.clientWidth / el.scrollWidth));
-    if (size < 18) el.style.fontSize = size + "px";
-  });
-  root.querySelectorAll(".tb3-cv > .lesson-item-name").forEach(el => {
+  const names = [ ...root.querySelectorAll(".tf-name") ], covers = [ ...root.querySelectorAll(".tb3-cv > .lesson-item-name") ];
+  names.forEach(el => el.style.fontSize = "");
+  covers.forEach(el => {
     el.style.width = "";
     el.style.transform = "";
     el.classList.remove("hyph");
+  });
+  const ctx = bookNameCtx || (bookNameCtx = document.createElement("canvas").getContext("2d")), fonts = new Map;
+  const nameFit = names.map(el => el.scrollWidth > el.clientWidth ? Math.max(13, Math.floor(18 * el.clientWidth / el.scrollWidth)) : 18);
+  const coverFit = covers.map(el => {
     const room = el.clientWidth;
-    if (room < 20) return;
-    const c = getComputedStyle(el), ctx = bookNameCtx || (bookNameCtx = document.createElement("canvas").getContext("2d"));
-    ctx.font = c.fontWeight + " " + c.fontSize + " " + c.fontFamily;
-    const widest = Math.max(...el.textContent.split(/\s+/).map(w => ctx.measureText(w).width));
-    if (widest <= room) return;
-    const k = Math.max(.7, room / widest);
-    el.style.width = Math.ceil(room / k) + "px";
-    el.style.transform = `scale(${k.toFixed(3)})`;
-    if (k * widest > room + 1) el.classList.add("hyph");
+    if (room < 20) return null;
+    const c = getComputedStyle(el), font = c.fontWeight + " " + c.fontSize + " " + c.fontFamily;
+    if (!fonts.has(font)) fonts.set(font, new Map);
+    const seen = fonts.get(font);
+    ctx.font = font;
+    const widest = Math.max(...el.textContent.split(/\s+/).map(w => {
+      if (!seen.has(w)) seen.set(w, ctx.measureText(w).width);
+      return seen.get(w);
+    }));
+    return widest > room ? [ room, widest ] : null;
+  });
+  names.forEach((el, k) => {
+    if (nameFit[k] < 18) el.style.fontSize = nameFit[k] + "px";
+  });
+  covers.forEach((el, k) => {
+    if (!coverFit[k]) return;
+    const [ room, widest ] = coverFit[k], q = Math.max(.7, room / widest);
+    el.style.width = Math.ceil(room / q) + "px";
+    el.style.transform = `scale(${q.toFixed(3)})`;
+    if (q * widest > room + 1) el.classList.add("hyph");
   });
 }
 
@@ -25958,9 +25982,7 @@ function heatDayHtml(key, today) {
   }
   const total = Array.from(groups.values()).reduce((n, g) => n + g.items.size, 0);
   const label = date.toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric", year: "numeric"}) + " · " + total + " card" + (total === 1 ? "" : "s") + (future ? " due" : " learned");
-  const list = Array.from(groups.values()).sort((a, b) => (a.lesson.name || "").localeCompare(b.lesson.name || "", undefined, {
-    numeric: true
-  })).map(g => `<div class="heat-day-group"><div class="heat-day-lesson">${escapeHtml(g.lesson.name || "Untitled lesson")}</div>` + Array.from(g.items.values()).map(it => `<button class="heat-card" data-lesson-id="${escapeAttr(g.lesson.id)}" data-vocab="${it.vocab ? 1 : ""}"><span>${escapeHtml(it.q || "")}</span><span class="heat-card-a">${escapeHtml(it.a || "")}</span><span class="heat-card-tags">${future ? '<span title="Due">⏳</span>' : (it.vocab ? '<span title="A word, from Vocabulary">字</span>' : "") + (it.good ? '<span title="Last answered Good">✓</span>' : '<span title="Last answered Again">✕</span>')}</span></button>`).join("") + "</div>").join("");
+  const list = Array.from(groups.values()).sort((a, b) => NUM_ORDER.compare(a.lesson.name || "", b.lesson.name || "")).map(g => `<div class="heat-day-group"><div class="heat-day-lesson">${escapeHtml(g.lesson.name || "Untitled lesson")}</div>` + Array.from(g.items.values()).map(it => `<button class="heat-card" data-lesson-id="${escapeAttr(g.lesson.id)}" data-vocab="${it.vocab ? 1 : ""}"><span>${escapeHtml(it.q || "")}</span><span class="heat-card-a">${escapeHtml(it.a || "")}</span><span class="heat-card-tags">${future ? '<span title="Due">⏳</span>' : (it.vocab ? '<span title="A word, from Vocabulary">字</span>' : "") + (it.good ? '<span title="Last answered Good">✓</span>' : '<span title="Last answered Again">✕</span>')}</span></button>`).join("") + "</div>").join("");
   return `<div class="heat-day"><h3 class="heat-day-head">${escapeHtml(label)}</h3>` + (total ? `<div class="heat-day-list">${list}</div>` : `<div class="heat-day-empty">${future ? "Nothing due" : "No cards learned"}</div>`) + "</div>";
 }
 
@@ -26136,9 +26158,7 @@ function renderStats() {
   if (!lessonRows.length) {
     lessonsEl.innerHTML = '<div class="stats-empty">No lessons yet.</div>';
   } else {
-    lessonsEl.innerHTML = '<table class="stats-table"><thead><tr><th>' + totalsHtml + "</th>" + '<th class="num" title="Total cards" aria-label="Total cards">Σ</th><th class="num" title="New — heard fewer than ' + heardTarget() + ' times (10 more for each Again)" aria-label="New">🆕</th><th class="num" title="Due — ready to review now" aria-label="Due">⏳</th><th class="num" title="Done — ' + doneStreak() + ' Good in a row once heard enough" aria-label="Done">✅</th><th class="num" title="Reviews in the last 30 days" aria-label="Reviews in the last 30 days">🔁</th></tr></thead><tbody>' + lessonRows.sort((a, b) => (a.l.name || "").localeCompare(b.l.name || "", undefined, {
-      numeric: true
-    })).map(x => `<tr><td title="${escapeAttr(x.l.name || "Untitled lesson")}"><span class="clamp">${escapeHtml(x.l.name || "Untitled lesson")}</span></td><td class="num">${x.l.cards.length}</td><td class="num">${x.fresh}</td><td class="num">${x.due}</td><td class="num">${x.done}</td><td class="num">${x.reviews30}</td></tr>`).join("") + "</tbody></table>";
+    lessonsEl.innerHTML = '<table class="stats-table"><thead><tr><th>' + totalsHtml + "</th>" + '<th class="num" title="Total cards" aria-label="Total cards">Σ</th><th class="num" title="New — heard fewer than ' + heardTarget() + ' times (10 more for each Again)" aria-label="New">🆕</th><th class="num" title="Due — ready to review now" aria-label="Due">⏳</th><th class="num" title="Done — ' + doneStreak() + ' Good in a row once heard enough" aria-label="Done">✅</th><th class="num" title="Reviews in the last 30 days" aria-label="Reviews in the last 30 days">🔁</th></tr></thead><tbody>' + lessonRows.sort((a, b) => NUM_ORDER.compare(a.l.name || "", b.l.name || "")).map(x => `<tr><td title="${escapeAttr(x.l.name || "Untitled lesson")}"><span class="clamp">${escapeHtml(x.l.name || "Untitled lesson")}</span></td><td class="num">${x.l.cards.length}</td><td class="num">${x.fresh}</td><td class="num">${x.due}</td><td class="num">${x.done}</td><td class="num">${x.reviews30}</td></tr>`).join("") + "</tbody></table>";
   }
 
 }
@@ -46241,9 +46261,7 @@ function wordBuildHtml(world, items) {
   const length = WORD_LENGTHS[p.length] ? p.length : "standard";
   const row = (label, body) => `<div class="ta-row"><span class="ta-row-label">${label}</span><div class="ta-row-body">${body}</div></div>`;
   const now = Date.now();
-  const lessons = [ ...items.lessons.values() ].sort((a, b) => (a.name || "").localeCompare(b.name || "", undefined, {
-    numeric: true
-  }));
+  const lessons = [ ...items.lessons.values() ].sort((a, b) => NUM_ORDER.compare(a.name || "", b.name || ""));
   const opts = `<option value="">All words (${items.length})</option>` + lessons.map(l => `<option value="${escapeAttr(l.id)}"${p.lesson === l.id ? " selected" : ""}>${escapeHtml(l.name || "Untitled lesson")} (${items.filter(i => i.lessonId === l.id).length})</option>`).join("");
   const toggles = WORD_KINDS.map(([ k, label ]) => `<label class="ta-toggle"><input type="checkbox" value="${k}"${kinds.includes(k) ? " checked" : ""}><span>${label} · ${items.filter(i => wordKindOf(i, now) === k).length}</span></label>`).join("");
   return `<section class="ta-build w-${world}" id="wordBuilder"><h3 class="ta-h">Build a session</h3>` + row("Words", `<select id="wordBuildLesson">${opts}</select>`) + row("Which", `<div class="ta-toggles">${toggles}</div>`) + row("Length", `<div class="ta-seg">${Object.keys(WORD_LENGTHS).map(l => `<button class="${l === length ? "on" : ""}" data-act="b-len" data-len="${l}" aria-pressed="${l === length}">${WORD_LENGTHS[l][0]}${WORD_LENGTHS[l][1] ? " · " + WORD_LENGTHS[l][1] : ""}</button>`).join("")}</div>`) + row("When", '<input type="date" id="wordBuildWhen">') + '<div class="ta-build-go"><button class="ta-btn ta-main" data-act="b-start">▶ Start now</button><button class="ta-btn" data-act="b-later">📅 Later</button></div></section>';
