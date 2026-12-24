@@ -4534,7 +4534,6 @@ function watchPrefs() {
   return Object.assign({
     pin: true,
     sub: true,
-    trans: false,
     auto: false,
     loop: false,
     cabin: true,
@@ -4703,9 +4702,7 @@ function plainEntities(text) {
   return entityBox.value.replace(/\s*\n\s*/g, " ").trim();
 }
 
-const LIST_TR_KEY = "flashcards.listTr";
 
-let listTrOn = readLocal(LIST_TR_KEY) === true;
 
 function listTr(r) {
   return r.time == null || hasAnswer(r) ? "" : lineTr(r);
@@ -4772,8 +4769,9 @@ async function translateIntoAnswers() {
   answerFill = new Set(todo.map(r => r.id));
   render();
   if (watch) {
-    if (!watch.prefs.trans) {
-      watch.prefs.trans = true;
+    if (!trOnFor("w")) {
+      setTrOnFor("w", true);
+      scheduleAutoSave();
       watchPrefChanged("trans");
     } else {
       watch.rowHtml = null;
@@ -4991,7 +4989,7 @@ async function mtFill(lines) {
       if (watch.rowHtml) watch.lines.forEach(r => rowParts(r).some(t => part.includes(t)) && watch.rowHtml.delete(r.id));
       paintWatchList();
     }
-    if (listTrOn) paintListTr();
+    if (trOnFor("list")) paintListTr();
     refreshEditTr();
   }
 }
@@ -5146,9 +5144,20 @@ function viTrLang() {
   return lessonViNow() ? t : t === "vi" ? "" : t;
 }
 
+function trOnFor(where) {
+  const l = library.find(x => x.id === currentLessonId), k = where === "list" ? "trList" : "trWatch";
+  if (l && typeof l[k] === "boolean") return l[k];
+  return rows.some(r => r.time != null && hasAnswer(r));
+}
+
+function setTrOnFor(where, on) {
+  const l = library.find(x => x.id === currentLessonId);
+  if (l) l[where === "list" ? "trList" : "trWatch"] = !!on;
+}
+
 function trShownNow(where) {
   if (lessonViNow()) return trTarget();
-  return (where === "list" ? listTrOn : !!watch && !!watch.prefs.trans) ? trTarget() : "";
+  return (where === "list" ? trOnFor("list") : !!watch && trOnFor("w")) ? trTarget() : "";
 }
 
 function trIcon(where) {
@@ -5217,15 +5226,7 @@ function setViTrLang(tl, where) {
     if (keep) l.trLang = keep; else if (lessonViNow()) delete l.trLang;
   } else if (keep || lessonViNow()) trLangLoose = keep;
   if (!lessonViNow()) {
-    if (where === "list") {
-      listTrOn = !!tl;
-      try {
-        localStorage.setItem(LIST_TR_KEY, JSON.stringify(listTrOn));
-      } catch (err) {}
-    } else if (watch) {
-      watch.prefs.trans = !!tl;
-      saveWatchPrefs();
-    }
+    if (where === "list") setTrOnFor("list", !!tl); else if (watch) setTrOnFor("w", !!tl);
   }
   scheduleAutoSave();
   if (watch) paintWatch();
@@ -5292,7 +5293,7 @@ function viTrMenu(btn) {
 function watchLineHtml(r) {
   if (watchVi()) return viLineHtml(r);
   const p = watch.prefs, pin = p.pin && watchChinese() && (watchJa() || typeof pinyinPro !== "undefined") && /[\u3400-\u9fff]/.test(r.q || "");
-  const show = p.trans || !!watch.trFront, tr = show ? lineTr(r) : "", wait = show && !tr && lineTrWait(r);
+  const show = trOnFor("w") || !!watch.trFront, tr = show ? lineTr(r) : "", wait = show && !tr && lineTrWait(r);
   const lang = detectLang(r.q || "").split("-")[0];
   const text = watchWordsHtml(highlightVocabInHtml(r.qHtml || escapeHtml(r.q), r.id), lang, pin);
   return `<div class="w-text${pin ? " w-ruby" : ""}">${text}</div>` + (wait ? '<div class="w-tr tr-wait">Translating<span class="tr-dots">…</span></div>' : tr ? `<div class="w-tr">${escapeHtml(tr)}</div>` : "");
@@ -6028,7 +6029,7 @@ function watchPrefChanged(k) {
     watchKeepRow(anchor);
   });
   if (k === "trans" || k === "cabin" || k === "pin") {
-    if (viTrLang()) viTrFill(); else if (!watchVi() && (p.trans || p.cabin)) mtFill(watch.lines);
+    if (viTrLang()) viTrFill(); else if (!watchVi() && (trOnFor("w") || p.cabin)) mtFill(watch.lines);
     watch.rowHtml = null;
     paintWatchList();
     paintWatchLine();
@@ -6053,7 +6054,7 @@ function paintWatch() {
   box.dataset.size = p.size || 100;
   box.className = "watch-pop" + (p.cabin ? "" : " with-list") + (p.pin && watchChinese() ? " pinned" : "") + (p.cabin ? " cabin" : "") + (p.sub ? " w-sub" : "") + (watchOneView() ? " w-one" : "");
   watchModeTabs();
-  if (viTrLang()) viTrFill(); else if (!watchVi() && (p.trans || p.cabin)) mtFill(watch.lines);
+  if (viTrLang()) viTrFill(); else if (!watchVi() && (trOnFor("w") || p.cabin)) mtFill(watch.lines);
   watch.countSig = "";
   const pill = (k, title, label) => `<button type="button" class="w-pill${p[k] ? " on" : ""}" data-w="${k}" aria-pressed="${!!p[k]}" title="${title}">${label}</button>`;
   const tools = `${pill("sub", "The line over the video", '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="4" width="16" height="12" rx="2"/><path d="M5 12h6M13 12h2M5 9h2M9 9h6"/></svg>')}${watchChinese() ? watchJa() ? pill("pin", "Readings", "あ") : pill("pin", "Pinyin", "拼") : ""}${viTrPill()}<select class="w-size" aria-label="${p.cabin ? "Subtitle size" : "Text size of the list"}" title="${p.cabin ? "Subtitle size" : "Text size of the list"}">${[ 100, 125, 150 ].map(v => `<option value="${v}"${v === (p.size || 100) ? " selected" : ""}>${v}%</option>`).join("")}</select>${pill("loop", "Loop the line being said", '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 9V8a3 3 0 0 1 3-3h8M13 3l2 2-2 2M16 11v1a3 3 0 0 1-3 3H5M7 17l-2-2 2-2"/></svg>')}<select class="w-rate" aria-label="Speed" title="Speed">${[ ...document.getElementById("playbackSpeed").options ].map(o => `<option value="${o.value}"${Number(o.value) === p.rate ? " selected" : ""}>${o.textContent}</option>`).join("")}</select>`;
@@ -11791,13 +11792,13 @@ function buildRowTr(r) {
   if (selectedRowId === r.id) tr.classList.add("row-selected");
   const q = `<div class="cell ${r.qHidden ? "hidden" : "shown"}" data-field="q">${qCellContent(r)}</div>`;
   const wait = !!answerFill && answerFill.has(r.id) && !hasAnswer(r);
-  const vi = r.time != null && !groupState && listVi(), viTr = vi ? listViTr(r) : "", viWait = vi && !viTr && lineTrWait(r);
-  const otl = !vi && listTrOn && r.time != null && !groupState ? viTrLang() : "", oTr = otl ? listViTr(r) : "", oWait = !!otl && !oTr && lineTrWait(r);
-  const trLine = vi || otl ? (vi ? viTr : oTr) || (vi ? viWait : oWait) ? `<div class="cell shown row-tr" data-field="tr" data-id="${r.id}">${vi ? viTr ? escapeHtml(viTr) : '<span class="tr-wait">Translating<span class="tr-dots">…</span></span>' : oTr ? escapeHtml(oTr) : '<span class="tr-wait">Translating<span class="tr-dots">…</span></span>'}</div>` : "" : (listTrOn && r.time != null || wait) && !groupState && !hasAnswer(r) ? `<div class="cell shown row-tr" data-field="tr" data-id="${r.id}">${wait && !listTr(r) ? '<span class="tr-wait">Translating<span class="tr-dots">…</span></span>' : escapeHtml(listTr(r))}</div>` : "";
+  const vi = r.time != null && !groupState && listVi(), viTr = vi ? listViTr(r) : "", viWait = vi && !viTr && lineTrWait(r), trList = !vi && r.time != null && !groupState && trOnFor("list");
+  const otl = !vi && trList && r.time != null && !groupState ? viTrLang() : "", oTr = otl ? listViTr(r) : "", oWait = !!otl && !oTr && lineTrWait(r);
+  const trLine = vi || otl ? (vi ? viTr : oTr) || (vi ? viWait : oWait) ? `<div class="cell shown row-tr" data-field="tr" data-id="${r.id}">${vi ? viTr ? escapeHtml(viTr) : '<span class="tr-wait">Translating<span class="tr-dots">…</span></span>' : oTr ? escapeHtml(oTr) : '<span class="tr-wait">Translating<span class="tr-dots">…</span></span>'}</div>` : "" : (trList && r.time != null || wait) && !groupState && !hasAnswer(r) ? `<div class="cell shown row-tr" data-field="tr" data-id="${r.id}">${wait && !listTr(r) ? '<span class="tr-wait">Translating<span class="tr-dots">…</span></span>' : escapeHtml(listTr(r))}</div>` : "";
   const own = !r.aHidden && !r.qHidden ? cardNotesHtml(r) : "";
   const notes = own;
   const a = trLine || `<div class="cell ${r.aHidden ? "hidden" : "shown"}${r.time != null ? " row-tr" : ""}" data-field="a">${aCellContent(r)}</div>`;
-  const showA = trLine || !vi && !otl && hasAnswer(r) && (r.time == null || listTrOn || !!groupState);
+  const showA = trLine || !vi && !otl && hasAnswer(r) && (r.time == null || trList || !!groupState);
   tr.innerHTML = document.getElementById("cardTable").classList.contains("no-answer-col") ? `<td class="q-col" colspan="2">${q}${showA ? a : ""}${notes}</td>` : r.time == null && !hasAnswer(r) ? `<td class="q-col"></td><td class="a-col one-only">${q}${trLine}${notes}</td>` : `<td class="q-col">${q}</td><td class="a-col">${showA ? a : ""}${notes}</td>`;
   dictPreloadObserver.observe(tr);
   return tr;
@@ -22384,6 +22385,12 @@ function normalizeLesson(data, fileName) {
     ...(VI_TR_LANGS.includes(data.trLang) ? {
       trLang: data.trLang
     } : {}),
+    ...(typeof data.trList === "boolean" ? {
+      trList: data.trList
+    } : {}),
+    ...(typeof data.trWatch === "boolean" ? {
+      trWatch: data.trWatch
+    } : {}),
     ...(voiceOf(data.voiceLang) ? {
       voiceLang: voiceOf(data.voiceLang)
     } : {}),
@@ -22877,6 +22884,12 @@ function serializeCurrentLesson() {
     } : {}),
     ...(prev && VI_TR_LANGS.includes(prev.trLang) ? {
       trLang: prev.trLang
+    } : {}),
+    ...(prev && typeof prev.trList === "boolean" ? {
+      trList: prev.trList
+    } : {}),
+    ...(prev && typeof prev.trWatch === "boolean" ? {
+      trWatch: prev.trWatch
     } : {}),
     ...(voiceLang ? {
       voiceLang: voiceLang

@@ -480,6 +480,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-359 | `de13b66` | Thiên tai chúc mừng: vụ nổ dịu mắt, không lóe trắng |
 | THEATER-360 | `d97f70a` | Thiên tai chúc mừng: nhanh hơn, đánh dồn trong 1 giây |
 | THEATER-361 | `820ca4f` | YouTube: đánh dấu xong dòng cuối thì vỗ tay 👏 thay cho thiên tai |
+| THEATER-362 | `pending` | Bản dịch: bài có sẵn thì bật sẵn, bài chưa có thì tắt (không tự dịch); bật/tắt nhớ theo từng bài |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
