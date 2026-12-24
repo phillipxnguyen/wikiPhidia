@@ -2435,6 +2435,11 @@ window.onYouTubeIframeAPIReady = function(){
   .tps-name span{flex:none;color:var(--text-2);font-size:14px;line-height:18px;font-weight:700;}
   .tp-shelf.on .tps-name::after{content:"✓";margin-left:auto;color:var(--accent);font-weight:800;}
   .tp-shelf.add .tps-name b{color:var(--accent);}
+  .tps-pair{display:grid;flex:none;grid-template-columns:1fr 1fr;gap:8px;}
+  .tps-pair .tp-shelf{min-width:0;gap:8px;padding-left:8px;padding-right:8px;}
+  .tps-pair .tps-row{width:26px;}
+  .tps-pair .tps-home{display:none;}
+  .tps-pair .tp-shelf.on .tps-name::after{position:absolute;top:4px;right:8px;margin:0;font-size:14px;line-height:18px;}
   .tps-home{flex:none;padding:0 8px;border-radius:10px;background:var(--surface-2);color:var(--text-2);font-style:normal;font-size:14px;line-height:20px;font-weight:700;}
   .tp-shelf .ts-plank{position:absolute;left:0;right:0;bottom:0;height:4px;margin:0;}
   .add-target.add-topic{margin-top:-8px;}
@@ -24942,11 +24947,12 @@ function fillTopicPick(el, value) {
 
 function topicMenuHtml(value, home) {
   const all = [ ...new Set(library.map(topicOf).concat(value || []).filter(Boolean)) ].sort((a, b) => a.localeCompare(b));
-  return `<span class="tp-lib-head">Pick a shelf</span>` + [ "" ].concat(all, [ TOPIC_NEW ]).map(v => {
+  const shelf = v => {
     const ls = v && v !== TOPIC_NEW ? recentFirst(library.filter(l => topicOf(l) === v && !isVirtualId(l.id))) : [], [ c1, c2 ] = ls.length ? topicColors(v) : [ "", "" ];
-    const label = v === TOPIC_NEW ? "New topic…" : v || "No topic", row = ls.length ? ls.slice(0, 3).map(l => shelfCoverHtml(l, "mini")).join("") : `<span class="tps-empty">${v === TOPIC_NEW ? "＋" : ""}</span>`;
+    const label = v === TOPIC_NEW ? "New topic" : v || "No topic", row = ls.length ? ls.slice(0, 3).map(l => shelfCoverHtml(l, "mini")).join("") : `<span class="tps-empty">${v === TOPIC_NEW ? "＋" : ""}</span>`;
     return `<button type="button" role="menuitemradio" aria-checked="${v === value}" data-topic="${escapeAttr(v)}" class="tp-shelf${v === TOPIC_NEW ? " add" : ""}${v === value ? " on" : ""}"${c1 ? ` style="--c1:${c1};--c2:${c2}"` : ""}><span class="tps-row">${row}</span><span class="tps-name"><b>${escapeHtml(label)}</b>${ls.length ? `<span>${ls.length}</span>` : ""}${home != null && v === home ? `<em class="tps-home">Now here</em>` : ""}</span><span class="ts-plank"></span></button>`;
-  }).join("");
+  };
+  return `<span class="tp-lib-head">Pick a shelf</span><div class="tps-pair">${shelf("")}${shelf(TOPIC_NEW)}</div>` + all.map(shelf).join("");
 }
 
 window.addEventListener("resize", () => closeTopicPicks());
@@ -28486,7 +28492,7 @@ function syncYouTubeTrackNote() {
   const opts = subs.map(([l, t]) => [ "t:" + d.tracks.indexOf(t), `<span>${escapeHtml(String(t.name || name(l)))}</span>`, l, "sub" ]).concat(langs.map(l => [ "auto:" + l, "Translate automatically → " + name(l), l ]));
   document.getElementById("ytTransMenu").innerHTML = opts.map(([v, label, , kind]) => `<button role="menuitem" data-trans="${v}"${kind ? ` class="${kind}"` : ""}>${label}</button>`).join("");
   const have = library.find(l => extractYouTubeId(l.mediaUrl || "") === d.id);
-  document.getElementById("ytDialogText").textContent = have ? `Already in your lessons as “${have.name || "Untitled lesson"}”${topicOf(have) ? ` in ${topicOf(have)}` : ""}: new lines are added to it, and a topic picked here moves it there.` : "Make a lesson from this video's subtitles.";
+  document.getElementById("ytDialogText").textContent = have ? `Already in your lessons as “${have.name || "Untitled lesson"}”${topicOf(have) ? ` in ${topicOf(have)}` : " with no topic"}: new lines are added to it, and a topic picked here moves it there.` : "Make a lesson from this video's subtitles.";
   const own = YT_STUDY_LANGS[base(track)] || YT_STUDY_LANGS[track.lang] || "", zh = base(track) === "zh", zhBox = document.getElementById("ytZh");
   zhBox.hidden = !zh;
   document.getElementById("ytOnlySubs").hidden = zh;
