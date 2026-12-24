@@ -995,6 +995,10 @@ window.onYouTubeIframeAPIReady = function(){
   .topic-fan .tf-front, .topic-fan .tf-books{transition:transform .15s ease;}
   .lesson-list .topic-fan.drop-on .tf-front{transform:perspective(300px) rotateX(-24deg);transform-origin:50% 100%;}
   .lesson-list .topic-fan.drop-on .tf-books{transform:translateY(-10px);}
+  .tf-b{transition:transform .15s ease;}
+  @media (hover:hover){.lesson-list:not(.drag-on) .topic-fan:hover .tf-books{transform:translateY(-12px);}
+.lesson-list:not(.drag-on) .topic-fan .tf-b:hover{transform:translateY(-6px);}}
+  @media (prefers-reduced-motion:reduce){.tf-b{transition:none;}}
   @media (prefers-reduced-motion: reduce){.topic-fan .tf-front, .topic-fan .tf-books{transition:none;}}
   .topic-head{grid-column:1 / -1;position:relative;display:grid;grid-template-columns:auto minmax(0, 1fr);grid-auto-rows:auto;align-items:center;gap:4px 16px;min-width:0;min-height:96px;padding:12px;overflow:hidden;border-radius:16px;background:radial-gradient(circle at 92% 0, rgba(255, 255, 255, .22), transparent 55%), linear-gradient(135deg, var(--c1), var(--c2));box-shadow:0 10px 22px color-mix(in srgb, var(--c1) 30%, transparent);color:#fff;}
   .topic-back{grid-column:1;grid-row:1 / span 2;padding:0;border:0;border-radius:8px;background:none;cursor:pointer;}
@@ -24896,7 +24900,7 @@ function recentFirst(ls) {
 function topicTileHtml(t, ls) {
   const [ c1, c2 ] = topicColors(t), sum = topicSum(ls), books = recentFirst(ls).slice(0, 5);
   const active = ls.some(l => l.id === currentLessonId && (currentView === "study" || currentView === "vocab"));
-  return `<div class="topic-tile topic-fan${active ? " active" : ""}" data-topic="${escapeAttr(t)}" data-tip="${escapeAttr(lessonTileTip(t, sum))}" style="--c1:${c1};--c2:${c2}"><button type="button" class="ts-head" aria-label="${escapeAttr(t)}"><span class="tf-back"></span><span class="tf-books">${books.map((l, i) => `<span class="tf-b">${lessonThumbHtml(l)}</span>`).join("")}</span><span class="tf-front"><b class="tf-name">${escapeHtml(t)}</b>${lessonTileBar(sum)}</span><span class="tile-pick" aria-hidden="true"></span>${ls.length > 5 ? `<em class="sb-due">${ls.length}</em>` : ""}</button></div>`;
+  return `<div class="topic-tile topic-fan${active ? " active" : ""}" data-topic="${escapeAttr(t)}" data-tip="${escapeAttr(lessonTileTip(t, sum))}" style="--c1:${c1};--c2:${c2}"><button type="button" class="ts-head" aria-label="${escapeAttr(t)}"><span class="tf-back"></span><span class="tf-books">${books.map(l => `<span class="tf-b" data-book="${l.id}" data-tip="${escapeAttr(lessonTileTip(l.name || "Untitled lesson", lessonCountsFor(l)))}">${lessonThumbHtml(l)}</span>`).join("")}</span><span class="tf-front"><b class="tf-name">${escapeHtml(t)}</b>${lessonTileBar(sum)}</span><span class="tile-pick" aria-hidden="true"></span>${ls.length > 5 ? `<em class="sb-due">${ls.length}</em>` : ""}</button></div>`;
 }
 
 function topicHeadHtml(t, ls) {
@@ -27360,7 +27364,7 @@ document.getElementById("lessonList").addEventListener("click", e => {
 
 document.getElementById("lessonList").addEventListener("mouseover", e => {
   if (isTouch()) return;
-  const tile = e.target.closest(".lesson-item.tile, .topic-fan");
+  const tile = e.target.closest(".tf-b[data-book], .lesson-item.tile, .topic-fan");
   if (tile) {
     if (!hoverTooltip || hoverTooltip.style.display !== "block" || hoverTooltip.anchor !== tile) showTooltip(tile, tile.dataset.tip);
   } else if (hoverTooltip && hoverTooltip.anchor && hoverTooltip.anchor.closest && hoverTooltip.anchor.closest("#lessonList")) hideTooltip();
@@ -27368,8 +27372,8 @@ document.getElementById("lessonList").addEventListener("mouseover", e => {
 
 function retipLessonList() {
   const tip = hoverTooltip;
-  if (!tip || tip.style.display !== "block" || !tip.anchor || !tip.anchor.classList || !tip.anchor.matches(".tile, .topic-fan")) return;
-  const under = lastMouse.x >= 0 && document.elementFromPoint(lastMouse.x, lastMouse.y), tile = under && under.closest(".lesson-item.tile, .topic-fan");
+  if (!tip || tip.style.display !== "block" || !tip.anchor || !tip.anchor.classList || !tip.anchor.matches(".tile, .topic-fan, .tf-b")) return;
+  const under = lastMouse.x >= 0 && document.elementFromPoint(lastMouse.x, lastMouse.y), tile = under && under.closest(".tf-b[data-book], .lesson-item.tile, .topic-fan");
   if (tile && tile.closest("#lessonList")) showTooltip(tile, tile.dataset.tip); else hideTooltip();
 }
 
@@ -27427,6 +27431,13 @@ document.getElementById("lessonList").addEventListener("click", e => {
       markPicked();
       return void syncPickBar();
     }
+  }
+  const book = !pickMode && matchMedia("(hover:hover)").matches && e.target.closest(".tf-b[data-book]");
+  if (book) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    hideTooltip();
+    return void switchToLesson(book.dataset.book);
   }
   const back = e.target.closest(".topic-back"), topic = !back && e.target.closest(".ts-head") && e.target.closest(".topic-tile");
   if (!back && !topic) return;
