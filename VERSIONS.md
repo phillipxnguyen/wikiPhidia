@@ -1243,6 +1243,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-117 | `7e31662` | Đầu chủ đề: bìa cách tên 16px, cách mép 12px; tên và thanh trên sách bài cách đáy 12px |
 | BAR-118 | `1e4bd83` | Chủ đề mở: khung cách khung trên 12px, mở/đóng không nhảy lên đầu, 1 bìa đứng thẳng, bìa luôn cách tên 16px |
 | BAR-119 | `2878730` | README: luật chủ đề ghi số bài chỉ hiện khi hơn 5 bài |
+| BAR-120 | `pending` | Kệ chọn chủ đề gọn một dòng, menu 320px chỉ dựng khi mở; thanh chọn bỏ dòng hướng dẫn, Done đổi thành Cancel |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
