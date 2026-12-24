@@ -2423,6 +2423,8 @@ window.onYouTubeIframeAPIReady = function(){
   .tp-menu button.tp-shelf{position:relative;display:flex;flex:none;align-items:center;gap:12px;min-height:0;padding:8px 12px 12px;overflow:hidden;border:1px solid var(--border);border-radius:12px;background:var(--surface);text-align:left;}
   @media (hover:hover){.tp-menu button.tp-shelf:hover{background:var(--surface-2);}}
   .tp-menu button.tp-shelf.on{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent);}
+  .tp-menu button.tp-shelf.home{border-color:var(--danger);box-shadow:inset 0 0 0 1px var(--danger);}
+  .tp-menu button.tp-shelf.on.home{box-shadow:inset 0 0 0 1px var(--danger), 0 0 0 2px var(--accent);}
   .tps-row{display:flex;flex:none;align-items:flex-end;width:48px;height:36px;}
   .tps-row .sb-cover.mini{flex:none;width:26px;height:36px;border-radius:2px 4px 4px 2px;box-shadow:0 2px 4px rgba(0, 0, 0, .25);}
   .tps-row .sb-cover.mini + .sb-cover.mini{margin-left:-15px;}
@@ -24941,12 +24943,12 @@ function fillTopicPick(el, value) {
   el.querySelector(".tp-btn").innerHTML = `<span class="tp-name${value ? "" : " none"}">${escapeHtml(value || "No topic")}</span><i class="dd-caret" aria-hidden="true"></i>`;
 }
 
-function topicMenuHtml(value) {
+function topicMenuHtml(value, home) {
   const all = [ ...new Set(library.map(topicOf).concat(value || []).filter(Boolean)) ].sort((a, b) => a.localeCompare(b));
   const shelf = v => {
     const ls = v && v !== TOPIC_NEW ? recentFirst(library.filter(l => topicOf(l) === v && !isVirtualId(l.id))) : [], [ c1, c2 ] = ls.length ? topicColors(v) : [ "", "" ];
     const label = v === TOPIC_NEW ? "New topic" : v || "No topic", row = ls.length ? ls.slice(0, 3).map(l => shelfCoverHtml(l, "mini")).join("") : `<span class="tps-empty">${v === TOPIC_NEW ? "＋" : ""}</span>`;
-    return `<button type="button" role="menuitemradio" aria-checked="${v === value}" data-topic="${escapeAttr(v)}" class="tp-shelf${v === TOPIC_NEW ? " add" : ""}${v === value ? " on" : ""}"${c1 ? ` style="--c1:${c1};--c2:${c2}"` : ""}><span class="tps-row">${row}</span><span class="tps-name"><b>${escapeHtml(label)}</b>${ls.length ? `<span>${ls.length}</span>` : ""}</span><span class="ts-plank"></span></button>`;
+    return `<button type="button" role="menuitemradio" aria-checked="${v === value}" data-topic="${escapeAttr(v)}" class="tp-shelf${v === TOPIC_NEW ? " add" : ""}${v === value ? " on" : ""}${home != null && v === home ? " home" : ""}"${c1 ? ` style="--c1:${c1};--c2:${c2}"` : ""}><span class="tps-row">${row}</span><span class="tps-name"><b>${escapeHtml(label)}</b>${ls.length ? `<span>${ls.length}</span>` : ""}</span><span class="ts-plank"></span></button>`;
   };
   return `<span class="tp-lib-head">Pick a shelf</span><div class="tps-pair">${shelf("")}${shelf(TOPIC_NEW)}</div>` + all.map(shelf).join("");
 }
@@ -24988,7 +24990,7 @@ document.addEventListener("click", e => {
     closeTopicPicks(el);
     menu.hidden = !menu.hidden;
     if (!menu.hidden) {
-      menu.innerHTML = topicMenuHtml(el.dataset.value || "");
+      menu.innerHTML = topicMenuHtml(el.dataset.value || "", el.dataset.home);
       const r = btn.getBoundingClientRect(), w = menu.offsetWidth, below = viewH() - r.bottom - 16, above = r.top - 16, up = below < menu.offsetHeight && above > below;
       menu.style.maxHeight = Math.round(Math.min(420, Math.max(160, up ? above : below))) + "px";
       menu.style.left = Math.round(Math.max(8, Math.min(el.closest(".pick-bar") ? r.left + r.width / 2 - w / 2 : r.left, innerWidth - w - 8))) + "px";
@@ -29019,6 +29021,7 @@ function readerYouTube(d) {
   delete document.getElementById("ytFlag").dataset.shown;
   const have = library.find(l => extractYouTubeId(l.mediaUrl || "") === d.id), yt = document.getElementById("ytTopic");
   closeTopicPicks();
+  if (have) yt.dataset.home = topicOf(have); else delete yt.dataset.home;
   fillTopicPick(yt, ytImport.topic != null ? ytImport.topic : have ? topicOf(have) : defaultTopic());
   dialog.classList.add("loading");
   dialog.hidden = false;
