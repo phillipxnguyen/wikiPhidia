@@ -1263,6 +1263,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-136 | `b9a7390` | Thanh thả: 2 ô đứt nằm trên thanh công cụ, thanh công cụ giữ nguyên |
 | BAR-137 | `4c8c5b2` | Thư mục chủ đề: rê chuột sách nhô lên, bấm sách mở thẳng bài, bấm bìa trước mở thư mục |
 | BAR-138 | `fb1be8e` | Thư mục: rê chuột sách bung hình cánh cung, quyển đang trỏ nhô cao hơn |
+| BAR-139 | `pending` | Thư mục: chỉ quyển đang trỏ nhô lên, các quyển khác đứng yên |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
