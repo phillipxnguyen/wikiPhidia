@@ -1265,7 +1265,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-138 | `fb1be8e` | Thư mục: rê chuột sách bung hình cánh cung, quyển đang trỏ nhô cao hơn |
 | BAR-139 | `ec1a648` | Thư mục: chỉ quyển đang trỏ nhô lên, các quyển khác đứng yên |
 | BAR-140 | `195f831` | Thư mục: chỉ khi trỏ vào sách thì sách xoè nhẹ, quyển đang trỏ nhô lên |
-| BAR-141 | `pending` | Thư mục: chỉ trỏ đúng quyển sách mới xoè; hết nháy qua lại ở mép hai quyển |
+| BAR-141 | `88f4335` | Thư mục: chỉ trỏ đúng quyển sách mới xoè; hết nháy qua lại ở mép hai quyển |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
