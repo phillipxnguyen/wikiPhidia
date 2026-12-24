@@ -1268,7 +1268,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-140 | `195f831` | Thư mục: chỉ khi trỏ vào sách thì sách xoè nhẹ, quyển đang trỏ nhô lên |
 | BAR-141 | `88f4335` | Thư mục: chỉ trỏ đúng quyển sách mới xoè; hết nháy qua lại ở mép hai quyển |
 | BAR-142 | `32eccda` | Menu bài: New topic, Take out, Select several thành 3 icon cạnh nhau trên đầu |
-| BAR-143 | `pending` | Menu bài: icon Select several là một ô tick đơn giản |
+| BAR-143 | `02d5399` | Menu bài: icon Select several là một ô tick đơn giản |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
