@@ -1247,7 +1247,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-121 | `dfcc6a3` | Bài vừa tạo hiện ngay ở thanh bên (mở đúng chủ đề); ô đặt tên dùng thư mục nhỏ; mũi tên ▾ căn giữa, cách chữ 8px |
 | BAR-122 | `a96f38a` | Kéo bài lên thư mục: nắp mở ra, sách nhô lên, bỏ viền đứt |
 | BAR-123 | `2303a7c` | Hộp YouTube: video đã có vẫn chọn được chủ đề, báo đã có trong bài nào, kệ hiện tại ghi Now here, chọn chủ đề khác thì chuyển bài sang |
-| BAR-124 | `pending` | Kệ chọn chủ đề: No topic và New topic nằm cạnh nhau ở dòng đầu |
+| BAR-124 | `c8ca489` | Kệ chọn chủ đề: No topic và New topic nằm cạnh nhau ở dòng đầu |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
