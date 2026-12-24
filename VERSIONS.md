@@ -1259,6 +1259,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-133 | `fcf4e27` | Thanh thả: bỏ ô ✕ (thả chỗ khác là huỷ); ＋ New topic, dấu + cân giữa |
 | BAR-134 | `6528a89` | Thanh thả: ＋ New topic và Take out rộng bằng nhau, xếp chồng |
 | BAR-135 | `b403aaf` | Thanh thả: một hàng, New topic và Take out rộng bằng nhau, bỏ dấu + |
+| BAR-136 | `pending` | Thanh thả: 2 ô đứt nằm trên thanh công cụ, thanh công cụ giữ nguyên |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
