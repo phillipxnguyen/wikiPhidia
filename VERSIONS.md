@@ -1404,6 +1404,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-78 | `5d6e6a7` | Wizard: ô cỡ chữ/tốc độ trong theater hết nền sáng chữ sáng; con trỏ đũa vẽ lại, đầu đũa chỉ lên trái đúng điểm bấm; nến không còn đè dải chụp ảnh và quầng Focus; dọn luật CSS thừa, xóa khóa house cũ |
 | LAYOUT-79 | `c7229b8` | Tăng tốc: so sánh tên dùng chung, co tên sách đo một lượt, căn đầu trang và tên bài để khung sau |
 | LAYOUT-80 | `2bee380` | Mượt hơn khi rê chuột: chỉ dò chữ trong vùng có chữ, chú thích không còn đánh thức bộ theo dõi toàn trang, nhớ sẵn kiểu màn hình cảm ứng, sách nhô lên êm hơn |
+| LAYOUT-81 | `pending` | Chạy ngầm nhẹ hơn: nhớ sẵn vị trí bong bóng, thanh nghe và vòng camera nghỉ khi tab ẩn |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
