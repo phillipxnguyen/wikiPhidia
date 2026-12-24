@@ -18570,11 +18570,14 @@ function noteLineFree(box) {
   return !act || act === document.body || box.contains(act) || !act.matches("input, textarea, select, [contenteditable]:not([contenteditable=false])") || !!act.closest(".od-card") && act.closest(".od-card") === box.closest(".od-card");
 }
 
-function noteLineSet(box, html, from, to) {
+function noteLineSet(box, html, from, to, at) {
+  const mine = box.contains(document.activeElement) || box === document.activeElement;
   box.innerHTML = html;
+  if (mine) noteCaretAt(box, at);
   to.push({
     box: box,
-    html: from
+    html: from,
+    at: at
   });
   if (to.length > 20) to.shift();
   box.dispatchEvent(new InputEvent("input", {
@@ -18582,8 +18585,26 @@ function noteLineSet(box, html, from, to) {
   }));
 }
 
+function noteCaretAt(box, at) {
+  const walk = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), r = document.createRange();
+  let n, last = null, left = at;
+  while (n = walk.nextNode()) {
+    last = n;
+    if (left <= n.length) break;
+    left -= n.length;
+  }
+  if (n) r.setStart(n, left); else if (last) r.setStart(last, last.length); else r.setStart(box, 0);
+  r.collapse(true);
+  const sel = getSelection();
+  sel.removeAllRanges();
+  sel.addRange(r);
+}
+
 function dropNoteLine(li) {
-  const box = li.closest(NOTE_BOXES), before = box.innerHTML;
+  const box = li.closest(NOTE_BOXES), before = box.innerHTML, head = document.createRange();
+  head.setStart(box, 0);
+  head.setEndBefore(li);
+  const at = head.toString().length;
   let list = li.parentElement;
   li.replaceWith(...[ ...li.children ].filter(x => x.tagName === "UL" || x.tagName === "OL").flatMap(x => [ ...x.children ]));
   while (list !== box && !list.children.length) {
@@ -18594,7 +18615,7 @@ function dropNoteLine(li) {
   const after = box.innerHTML;
   box.innerHTML = before;
   lineRedos.length = 0;
-  noteLineSet(box, after, before, lineDrops);
+  noteLineSet(box, after, before, lineDrops, at);
 }
 
 function noteLineStep(e, from, to) {
@@ -18603,7 +18624,7 @@ function noteLineStep(e, from, to) {
   e.preventDefault();
   e.stopImmediatePropagation();
   from.pop();
-  noteLineSet(box, last.html, box.innerHTML, to);
+  noteLineSet(box, last.html, box.innerHTML, to, last.at);
   return true;
 }
 
