@@ -1245,6 +1245,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-119 | `2878730` | README: luật chủ đề ghi số bài chỉ hiện khi hơn 5 bài |
 | BAR-120 | `6fccd38` | Kệ chọn chủ đề gọn một dòng, menu 320px chỉ dựng khi mở; thanh chọn bỏ dòng hướng dẫn, Done đổi thành Cancel |
 | BAR-121 | `dfcc6a3` | Bài vừa tạo hiện ngay ở thanh bên (mở đúng chủ đề); ô đặt tên dùng thư mục nhỏ; mũi tên ▾ căn giữa, cách chữ 8px |
+| BAR-122 | `pending` | Kéo bài lên thư mục: nắp mở ra, sách nhô lên, bỏ viền đứt |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
