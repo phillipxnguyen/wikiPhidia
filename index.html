@@ -16237,9 +16237,10 @@ function odLong(w) {
 
 
 function odCenterPy(card) {
-  const py = card && card.querySelector(":scope > .od-top + .od-py"), w = py && card.querySelector(":scope > .od-top .od-word b"), rd = py && (py.querySelector(".od-rd") || py), body = py && py.nextElementSibling;
+  const py = card && card.querySelector(":scope > .od-top + .od-py"), w = card && card.querySelector(":scope > .od-top .od-word b"), rd = py && (py.querySelector(".od-rd") || py), body = py ? py.nextElementSibling : card && card.querySelector(":scope > .od-top + .od-body:has(> .od-lensrow)");
   if (!w || !body || !body.matches(".od-body") || !card.isConnected || card.matches(".od-long")) return;
-  py.style.marginTop = body.style.marginTop = "";
+  if (py) py.style.marginTop = "";
+  body.style.marginTop = "";
   const c = odCenterPy.c || (odCenterPy.c = document.createElement("canvas").getContext("2d"));
   const ink = el => {
     const t = el.textContent.trim(), cs = getComputedStyle(el), r = document.createRange();
@@ -16250,7 +16251,15 @@ function odCenterPy(card) {
     const m = c.measureText(t), base = box.top + m.fontBoundingBoxAscent;
     return [ base - m.actualBoundingBoxAscent, base + m.actualBoundingBoxDescent ];
   };
-  const a = ink(w), b = ink(rd), k = card.getBoundingClientRect().height / card.offsetHeight || 1;
+  const a = ink(w), b = py && ink(rd), k = card.getBoundingClientRect().height / card.offsetHeight || 1;
+  if (!py) {
+    const cs = getComputedStyle(w);
+    if (!w.closest(".od-word.cjk")) return;
+    c.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const up = Math.round(c.measureText("国").actualBoundingBoxDescent - c.measureText(w.textContent.trim()).actualBoundingBoxDescent);
+    if (up > 0) body.style.marginTop = parseFloat(getComputedStyle(body).marginTop) - up + "px";
+    return;
+  }
   if (!a || !b) return;
   const d = Math.round((body.getBoundingClientRect().top - b[1] - (b[0] - a[1])) / 2 / k);
   if (!d) return;
