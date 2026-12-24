@@ -1250,7 +1250,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-124 | `c8ca489` | Kệ chọn chủ đề: No topic và New topic nằm cạnh nhau ở dòng đầu |
 | BAR-125 | `c12f9cb` | Kệ chọn chủ đề: bỏ nhãn Now here và dấu tích, chỉ giữ viền xanh |
 | BAR-126 | `529d56c` | Kệ chọn chủ đề YouTube: kệ đang chứa bài của video có viền đỏ |
-| BAR-127 | `pending` | Hộp YouTube viền đỏ khi video đã có; kệ chứa bài chỉ một viền đỏ, không lộ 2 viền |
+| BAR-127 | `83eb9bf` | Hộp YouTube viền đỏ khi video đã có; kệ chứa bài chỉ một viền đỏ, không lộ 2 viền |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
