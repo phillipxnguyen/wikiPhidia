@@ -1790,7 +1790,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-173 | `c42fa32` | Extension 1.6.97: Settings đổi tên thành Translate into và Reverse; chữ trong các ô chọn căn giữa |
 | LOOKUP-174 | `67ff148` | Extension 1.6.98: ô chọn trong Settings chỉ rộng vừa lựa chọn đang hiện |
 | LOOKUP-175 | `97d52d7` | Extension 1.6.99: lấy độ dài từng câu phụ đề YouTube khi tạo bài |
-| LOOKUP-176 | `pending` | Popup từ: chữ kana không có furigana giờ cách pill nghĩa bằng chữ Hán, không còn xa hơn |
+| LOOKUP-176 | `f982cf9` | Popup từ: chữ kana không có furigana giờ cách pill nghĩa bằng chữ Hán, không còn xa hơn |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
