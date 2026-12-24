@@ -1411,7 +1411,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-79 | `c7229b8` | Tăng tốc: so sánh tên dùng chung, co tên sách đo một lượt, căn đầu trang và tên bài để khung sau |
 | LAYOUT-80 | `2bee380` | Mượt hơn khi rê chuột: chỉ dò chữ trong vùng có chữ, chú thích không còn đánh thức bộ theo dõi toàn trang, nhớ sẵn kiểu màn hình cảm ứng, sách nhô lên êm hơn |
 | LAYOUT-81 | `bc3f684` | Chạy ngầm nhẹ hơn: nhớ sẵn vị trí bong bóng, thanh nghe và vòng camera nghỉ khi tab ẩn |
-| LAYOUT-82 | `pending` | Mở bài: vẽ trước 40 dòng thay vì 120, phần còn lại vẽ lúc rảnh; đổi bài trên điện thoại nhanh gần gấp đôi |
+| LAYOUT-82 | `b39f1fe` | Mở bài: vẽ trước 40 dòng thay vì 120, phần còn lại vẽ lúc rảnh; đổi bài trên điện thoại nhanh gần gấp đôi |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
