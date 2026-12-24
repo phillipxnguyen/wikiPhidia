@@ -813,6 +813,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-9 | `5795c4a` | Từ có gạch nối, dấu nháy, dấu chấm (non-aggressive, don't know) được tô màu trong câu như các từ khác |
 | WORDS-10 | `a7784a8` | Karaoke khớp tiếng: câu là một phần của dòng thì chỉ sáng khi tới đoạn đó; giọng online theo đúng thời gian phát; không chớp giữa các từ (popup, Speaking, Lives) |
 | WORDS-11 | `c222a55` | Notes: bấm chấm đầu dòng hoặc trỏ chuột vào dòng rồi bấm ⌘⌫ là xoá cả dòng; ⌘Z lấy lại |
+| WORDS-12 | `pending` | Notes: trỏ vào chấm đầu dòng thì con trỏ thành bàn tay |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
