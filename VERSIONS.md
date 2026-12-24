@@ -814,7 +814,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-10 | `a7784a8` | Karaoke khớp tiếng: câu là một phần của dòng thì chỉ sáng khi tới đoạn đó; giọng online theo đúng thời gian phát; không chớp giữa các từ (popup, Speaking, Lives) |
 | WORDS-11 | `c222a55` | Notes: bấm chấm đầu dòng hoặc trỏ chuột vào dòng rồi bấm ⌘⌫ là xoá cả dòng; ⌘Z lấy lại |
 | WORDS-12 | `01874ed` | Notes: trỏ vào chấm đầu dòng thì con trỏ thành bàn tay |
-| WORDS-13 | `pending` | Notes: xóa dòng xong con trỏ ở ngay chỗ dòng đó, không nhảy lên đầu |
+| WORDS-13 | `4e6dfe4` | Notes: xóa dòng xong con trỏ ở ngay chỗ dòng đó, không nhảy lên đầu |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
