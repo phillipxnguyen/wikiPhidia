@@ -1397,7 +1397,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-76 | `a3ad362` | Wizard thành cả thế giới phù thủy: cảnh lâu đài trên Today, khung vàng đôi, nút dấu sáp, chữ khắc thay chữ chấm, con trỏ đũa phép có tia lấp lánh, icon 📜🗝️🔮🪄⚡📖 |
 | LAYOUT-77 | `3ae7a1a` | Wizard look thành cả thế giới phù thủy: bỏ ô chọn nhà, 4 nhà cùng hiện (khiên 4 màu, 4 cờ nhà trên Today, Ravenclaw = Lessons, Slytherin = Vocab/New, Hufflepuff = Due, Gryffindor = Again), nến bay, snitch bay qua, cánh snitch ở vòng thẻ, góc sách phép, dấu sáp, icon vàng, khung theater vàng |
 | LAYOUT-78 | `5d6e6a7` | Wizard: ô cỡ chữ/tốc độ trong theater hết nền sáng chữ sáng; con trỏ đũa vẽ lại, đầu đũa chỉ lên trái đúng điểm bấm; nến không còn đè dải chụp ảnh và quầng Focus; dọn luật CSS thừa, xóa khóa house cũ |
-| LAYOUT-79 | `pending` | Tăng tốc: so sánh tên dùng chung, co tên sách đo một lượt, căn đầu trang và tên bài để khung sau |
+| LAYOUT-79 | `c7229b8` | Tăng tốc: so sánh tên dùng chung, co tên sách đo một lượt, căn đầu trang và tên bài để khung sau |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
