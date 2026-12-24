@@ -1251,7 +1251,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-125 | `c12f9cb` | Kệ chọn chủ đề: bỏ nhãn Now here và dấu tích, chỉ giữ viền xanh |
 | BAR-126 | `529d56c` | Kệ chọn chủ đề YouTube: kệ đang chứa bài của video có viền đỏ |
 | BAR-127 | `83eb9bf` | Hộp YouTube viền đỏ khi video đã có; kệ chứa bài chỉ một viền đỏ, không lộ 2 viền |
-| BAR-128 | `pending` | Ô đặt tên chủ đề: bỏ gạch ngang thừa (trùng class trang Tasks), lề đều 12px, chữ 16px |
+| BAR-128 | `178ff32` | Ô đặt tên chủ đề: bỏ gạch ngang thừa (trùng class trang Tasks), lề đều 12px, chữ 16px |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
