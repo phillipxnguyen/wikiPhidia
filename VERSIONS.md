@@ -1261,7 +1261,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-134 | `6528a89` | Thanh thả: ＋ New topic và Take out rộng bằng nhau, xếp chồng |
 | BAR-135 | `b403aaf` | Thanh thả: một hàng, New topic và Take out rộng bằng nhau, bỏ dấu + |
 | BAR-136 | `b9a7390` | Thanh thả: 2 ô đứt nằm trên thanh công cụ, thanh công cụ giữ nguyên |
-| BAR-137 | `pending` | Thư mục chủ đề: rê chuột sách nhô lên, bấm sách mở thẳng bài, bấm bìa trước mở thư mục |
+| BAR-137 | `4c8c5b2` | Thư mục chủ đề: rê chuột sách nhô lên, bấm sách mở thẳng bài, bấm bìa trước mở thư mục |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
