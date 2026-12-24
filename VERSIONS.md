@@ -1322,7 +1322,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-44 | `5a0813e` | ⚙️ Cards a day: tên và các mức nằm một hàng, bỏ mức 150 (còn 30, 50, 100, 200). |
 | TODAY-45 | `bcd70b4` | ⚙️ Cards a day: bỏ chữ, chỉ 🎯 và 5 mức 30 · 50 · 100 · 150 · 200 trên một hàng. |
 | TODAY-46 | `5d6e6a7` | Chip ngôn ngữ/chế độ đang chọn trên Today: nền theo theme, hết chữ sáng trên nền kem ở chế độ tối |
-| TODAY-47 | `pending` | Today trên điện thoại hẹp: vòng CARDS luôn tròn, nút Start xuống dưới khi không đủ chỗ |
+| TODAY-47 | `d857a4a` | Today trên điện thoại hẹp: vòng CARDS luôn tròn, nút Start xuống dưới khi không đủ chỗ |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
