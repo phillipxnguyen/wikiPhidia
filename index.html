@@ -954,11 +954,13 @@ window.onYouTubeIframeAPIReady = function(){
   .tsg-btns button{flex:1;height:32px;padding:0 12px;border-radius:8px;font-size:14px;line-height:20px;font-weight:700;}
   .tsg-yes{border:0;background:var(--accent);color:var(--on-accent, #fff);}
   .tsg-no{border:1px solid var(--border);background:var(--surface);color:var(--text-2);}
-  .drop-zones{grid-column:1 / -1;position:sticky;bottom:8px;z-index:6;height:0;margin-top:-6px;}
-  .drop-zones-in{position:absolute;right:0;bottom:0;left:0;display:flex;flex-direction:column;gap:8px;}
-  .drop-zone{display:flex;align-items:center;justify-content:center;min-height:48px;padding:0 12px;border:2px dashed var(--accent);border-radius:12px;background:color-mix(in srgb, var(--accent) 12%, var(--surface));box-shadow:var(--shadow-md);color:var(--accent);font-size:14px;line-height:20px;font-weight:700;text-align:center;}
-  .drop-zone.out{border-color:var(--border-strong);background:var(--surface-2);color:var(--text-2);}
-  .lesson-list .drop-zone.drop-on{outline:0;background:color-mix(in srgb, var(--accent) 22%, var(--surface));}
+  .sidebar-footer{position:relative;}
+  .drag-dock{position:absolute;inset:0;z-index:2;display:flex;gap:6px;padding:6px;border-radius:inherit;background:linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface);}
+  .drop-zone{display:flex;flex:1 1 auto;align-items:center;justify-content:center;min-width:0;padding:0 4px;border:2px dashed var(--accent);border-radius:10px;background:var(--surface);color:var(--accent);font-size:16px;line-height:20px;font-weight:700;text-align:center;white-space:nowrap;}
+  .drop-zone.out{border-color:var(--border-strong);color:var(--text-2);}
+  .drop-zone.cancel{flex:none;width:44px;padding:0;border-style:solid;border-color:var(--border);color:var(--text);}
+  .drop-zone.drop-on{background:color-mix(in srgb, var(--accent) 18%, var(--surface));}
+  .drop-zone.cancel.drop-on{background:var(--surface-2);}
   .pick-bar{position:sticky;bottom:8px;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding:8px;border:1px solid var(--border);border-radius:16px;background:var(--surface);box-shadow:var(--shadow-md);}
   .pick-bar > .topic-pick{flex:1 1 100%;}
   .pick-bar > .topic-pick .tp-btn{width:100%;justify-content:center;}
@@ -24876,7 +24878,7 @@ function topicTileHtml(t, ls) {
 function topicHeadHtml(t, ls) {
   const [ c1, c2 ] = topicColors(t), sum = topicSum(ls);
   const top = recentFirst(ls).slice(0, 3), fan = top.map(l => shelfCoverHtml(l, "mini")).join("");
-  return `<div class="topic-head" data-topic-head="${escapeAttr(t)}" style="--c1:${c1};--c2:${c2}"><button class="topic-back th-fan n${top.length}" type="button" aria-label="All lessons" title="All lessons">${fan}</button><div class="th-main"><b class="topic-name">${escapeHtml(t)}</b><span class="th-meta">${countOf(ls.length, "lesson")}</span><span class="th-meta th-counts"><span>🆕 ${sum.fresh}</span><span>⏳ ${Math.max(0, sum.total - sum.fresh - sum.done)}</span><span>✅ ${sum.done}</span></span>${lessonTileBar(sum)}</div></div>`;
+  return `<div class="topic-head" style="--c1:${c1};--c2:${c2}"><button class="topic-back th-fan n${top.length}" type="button" aria-label="All lessons" title="All lessons">${fan}</button><div class="th-main"><b class="topic-name">${escapeHtml(t)}</b><span class="th-meta">${countOf(ls.length, "lesson")}</span><span class="th-meta th-counts"><span>🆕 ${sum.fresh}</span><span>⏳ ${Math.max(0, sum.total - sum.fresh - sum.done)}</span><span>✅ ${sum.done}</span></span>${lessonTileBar(sum)}</div></div>`;
 }
 
 function refreshTopicTile(t) {
@@ -27444,7 +27446,7 @@ document.getElementById("lessonList").addEventListener("contextmenu", e => {
 let tileDrag = null;
 
 function tileDropTarget(e) {
-  const t = tileDrag && e.target.closest && e.target.closest(".drop-zone, .topic-tile, .topic-head, .lesson-item.tile[data-lesson-id]");
+  const t = tileDrag && e.target.closest && e.target.closest(".drop-zone, .topic-tile, .lesson-item.tile[data-lesson-id]");
   if (!t || t.dataset.lessonId === tileDrag) return null;
   if (t.dataset.drop) return t;
   const l = library.find(x => x.id === tileDrag), own = topicOf(l);
@@ -27454,7 +27456,7 @@ function tileDropTarget(e) {
 }
 
 function clearTileDrop() {
-  document.querySelectorAll("#lessonList .drop-on").forEach(x => x.classList.remove("drop-on"));
+  document.querySelectorAll("#lessonList .drop-on, .drag-dock .drop-on").forEach(x => x.classList.remove("drop-on"));
 }
 
 document.getElementById("lessonList").addEventListener("dragstart", e => {
@@ -27467,14 +27469,14 @@ document.getElementById("lessonList").addEventListener("dragstart", e => {
   tile.classList.add("dragging");
   const own = topicOf(library.find(l => l.id === tileDrag));
   setTimeout(() => {
-    const group = document.querySelector("#lessonList .lesson-group.lessons");
-    if (!tileDrag || !group) return;
+    const foot = document.querySelector(".sidebar-footer");
+    if (!tileDrag || !foot) return;
     document.getElementById("lessonList").classList.add("drag-on");
-    group.insertAdjacentHTML("beforeend", `<div class="drop-zones"><div class="drop-zones-in"><div class="drop-zone" data-drop="new">＋ Drop here for a new topic</div>` + (own ? `<div class="drop-zone out" data-drop="out">Drop here to take it out of “${escapeHtml(own)}”</div>` : "") + "</div></div>");
+    foot.insertAdjacentHTML("beforeend", `<div class="drag-dock"><div class="drop-zone cancel" data-drop="cancel" title="Cancel" aria-label="Cancel">✕</div><div class="drop-zone" data-drop="new">New topic</div>${own ? `<div class="drop-zone out" data-drop="out" title="Take it out of “${escapeAttr(own)}”">Take out</div>` : ""}</div>`);
   }, 0);
 });
 
-document.getElementById("lessonList").addEventListener("dragover", e => {
+function onTileDragOver(e) {
   const t = tileDropTarget(e);
   if (!t) return clearTileDrop();
   e.preventDefault();
@@ -27483,24 +27485,30 @@ document.getElementById("lessonList").addEventListener("dragover", e => {
     clearTileDrop();
     t.classList.add("drop-on");
   }
-});
+}
 
-document.getElementById("lessonList").addEventListener("drop", e => {
+document.getElementById("lessonList").addEventListener("dragover", onTileDragOver);
+document.querySelector(".sidebar-footer").addEventListener("dragover", onTileDragOver);
+
+function onTileDrop(e) {
   const t = tileDropTarget(e), id = tileDrag;
   clearTileDrop();
   if (!t) return;
   e.preventDefault();
+  if (t.dataset.drop === "cancel") return;
   if (t.dataset.drop === "out") return void setLessonTopic([ id ], "");
   if (t.dataset.drop === "new") return void askTopicName(t, "", name => setLessonTopic([ id ], name));
   if (t.dataset.topic != null) return void setLessonTopic([ id ], t.dataset.topic);
-  if (t.dataset.topicHead != null) return void setLessonTopic([ id ], "");
   const other = t.dataset.lessonId;
   askTopicName(t, "", name => setLessonTopic([ other, id ], name));
-});
+}
+
+document.getElementById("lessonList").addEventListener("drop", onTileDrop);
+document.querySelector(".sidebar-footer").addEventListener("drop", onTileDrop);
 
 document.addEventListener("dragend", () => {
   tileDrag = null;
-  document.querySelectorAll("#lessonList .drop-zones").forEach(x => x.remove());
+  document.querySelectorAll(".drag-dock").forEach(x => x.remove());
   document.getElementById("lessonList").classList.remove("drag-on");
   clearTileDrop();
   document.querySelectorAll("#lessonList .dragging").forEach(x => x.classList.remove("dragging"));
