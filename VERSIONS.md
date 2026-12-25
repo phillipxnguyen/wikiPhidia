@@ -1428,6 +1428,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-87 | `5fac554` | Dấu ✓ trên cờ vẽ đúng cỡ từng cờ và nằm giữa; mở thư mục: nắp mở ra rồi nội dung hiện dần |
 | LAYOUT-88 | `1e1e55a` | Mở thư mục/quay lại: vuốt trái/phải, kệ trượt ra khi thư mục trượt vào và ngược lại |
 | LAYOUT-89 | `536b2e3` | Trượt thư mục: thư mục trượt qua dưới chuột đứng yên không còn tự xòe sách |
+| LAYOUT-90 | `pending` | Mở/đóng thư mục giữ nguyên khung Today, không vẽ lại nên hết nháy |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 

@@ -24939,7 +24939,10 @@ function updateLessonListItem(lesson) {
     if (th) th.insertAdjacentHTML("beforeend", tileChkHtml(c));
   }
   const all = document.querySelector("#lessonList [data-today-pad]");
-  if (all) all.outerHTML = todayItemHtml();
+  if (all) {
+    all.outerHTML = todayItemHtml();
+    listHeadHtml = "";
+  }
 }
 
 function lessonThumbHtml(l) {
@@ -25000,6 +25003,8 @@ function fitThumbWords(el) {
 
 let revealLessonId = null;
 
+let listHeadHtml = "";
+
 function renderLessonList() {
   document.querySelector(".shell").classList.toggle("bare", !library.some(l => lessonShown(l, taskRun && taskRun.homeMode || undefined)));
   if (lessonListOff()) return void (lessonListLate = true);
@@ -25041,7 +25046,13 @@ function buildLessonList() {
     return topicTileHtml(t, ordered.filter(x => topicOf(x) === t));
   }).join("");
   const extra = tiles && !openTopic && !pickMode ? topicSuggestHtml() : "", bar = pickMode && tiles ? pickBarHtml() : "";
-  list.innerHTML = (appMode === "vocab" ? `<div class="lesson-group vocab words-side${tiles ? " with-lessons" : ""}">${todayItemHtml()}${wordPadHtml()}</div>${tiles ? `<div class="lesson-group lessons">${extra}${tiles}</div>` : ""}` : `<div class="lesson-group vocab">${todayItemHtml()}</div><div class="lesson-group lessons">${extra}${tiles}</div>`) + bar;
+  const head = appMode === "vocab" ? `<div class="lesson-group vocab words-side${tiles ? " with-lessons" : ""}">${todayItemHtml()}${wordPadHtml()}</div>` : `<div class="lesson-group vocab">${todayItemHtml()}</div>`;
+  const rest = (appMode === "vocab" ? tiles ? `<div class="lesson-group lessons">${extra}${tiles}</div>` : "" : `<div class="lesson-group lessons">${extra}${tiles}</div>`) + bar, kept = list.firstElementChild;
+  if (kept && kept.matches(".lesson-group.vocab") && listHeadHtml === head) {
+    while (kept.nextSibling) kept.nextSibling.remove();
+    kept.insertAdjacentHTML("afterend", rest);
+  } else list.innerHTML = head + rest;
+  listHeadHtml = head;
   list.classList.toggle("pick-on", pickMode && !!tiles);
   shelfHtmlMemo.clear();
   const group = list.querySelector(".lesson-group.lessons");
