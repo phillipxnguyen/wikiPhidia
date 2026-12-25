@@ -1277,6 +1277,7 @@ Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keeps
 | BAR-142 | `32eccda` | Menu bài: New topic, Take out, Select several thành 3 icon cạnh nhau trên đầu |
 | BAR-143 | `02d5399` | Menu bài: icon Select several là một ô tick đơn giản |
 | BAR-144 | `4a1c307` | Bấm sách trong thư mục: cửa sổ hẹp thì đóng sidebar để học; sách không còn xoè lại sau khi bấm |
+| BAR-145 | `pending` | Thanh dưới: sau Show là icon loa (⏸ khi đang phát), đổi ngay khi lật; thêm phím S phát/dừng ở mọi mode |
 
 Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-open`.
 
