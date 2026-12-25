@@ -13274,9 +13274,42 @@ function keepPlayingShown() {
   vocabOnce = false;
 }
 
+const SLOW_CLIP = 3e3;
+
+let slowClipTimer = 0, clipAsk = 0;
+
+function clipSounding(id) {
+  return loopingRowId === id && soundSegment.id === id && !!soundSegment.armed && !!ytPlayer && typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() === YT.PlayerState.PLAYING;
+}
+
+function watchSlowClip(id, still, fallback) {
+  clearInterval(slowClipTimer);
+  const since = Date.now();
+  slowClipTimer = setInterval(() => {
+    if (!still() || clipSounding(id)) return clearInterval(slowClipTimer);
+    if (Date.now() - since < SLOW_CLIP) return;
+    clearInterval(slowClipTimer);
+    fallback();
+  }, 250);
+}
+
 function toggleRowPlay(row) {
   if (vocabVideoIdFor(row)) {
-    if (!ytHasError) toggleLoopForRow(row); else {
+    if (!ytHasError) {
+      const ask = ++clipAsk, was = loopingRowId === row.id;
+      toggleLoopForRow(row);
+      const view = currentView, still = () => currentView === view && ask === clipAsk && !ttsPlaying && !isSequencePlaying && (loopingRowId === null || loopingRowId === row.id) && (!groupState || currentCardRows().includes(row));
+      if (view === "study" && !was && still()) watchSlowClip(row.id, still, () => {
+        clearTimeout(retryTimer);
+        retryPlay = null;
+        retryLoop = null;
+        if (loopingRowId === row.id) stopLoop();
+        startTts("q", row.id);
+        onceIfFront(row);
+        updateSequenceBtnUI();
+        syncRowBadges();
+      });
+    } else {
       retriedVideos.clear();
       retryVideo(true);
     }
@@ -35709,7 +35742,7 @@ function preloadVocabVideo(item) {
 
 let vocabOnce = false;
 
-function playVocabSound(item, once, ownClip, thenRestart, fromClip) {
+function playVocabSound(item, once, ownClip, thenRestart, fromClip, noClip) {
   stopVocabSound();
   vocabRestart = thenRestart ? item : null;
   vocabOnce = !!once || !soundLoopOn();
@@ -35721,7 +35754,7 @@ function playVocabSound(item, once, ownClip, thenRestart, fromClip) {
   const row = item.card, vc = document.getElementById("vocabCard");
   const pair = item.sub ? vocabSession && vocabSession.flipped ? backPair(item) : subPair(item) : null;
   const shown = item.sub ? pair[0] : ownDefAsked(item) || !ownClip && vc && vc.dataset.lookKey === item.key && vc.dataset.ex === "other" && vc.dataset.other || "";
-  const videoId = shown || ytHasError && ownClip ? "" : vocabClipFor(item);
+  const videoId = shown || noClip || ytHasError && ownClip ? "" : vocabClipFor(item);
   if (videoId) {
     if (row.srcLessonId && (ytCuedId !== videoId || !ytHasVideo || ytOtherVideo(videoId))) {
       vocabVideoId = videoId;
@@ -35741,6 +35774,8 @@ function playVocabSound(item, once, ownClip, thenRestart, fromClip) {
     beginSound();
     vocabPendingKey = item.key;
     startPendingVocabVideo();
+    const token = vocabTtsToken;
+    watchSlowClip(row.id, () => token === vocabTtsToken && currentView === "vocab" && vocabShownRowId === row.id, () => playVocabSound(item, once, ownClip, thenRestart, fromClip, true));
     syncVocabSound();
     return;
   }

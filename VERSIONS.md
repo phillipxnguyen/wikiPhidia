@@ -20,6 +20,7 @@ Cột "Hàm chính" là tên hàm hoặc hằng trong `index.html`. Tên không 
 | LISTEN-4 | `326581f` | Task cũng học câu video ở theater (chấm hết câu thì sang từ, ✕ là rời task); bỏ code thẻ nghe trong task |
 | LISTEN-5 | `8c5952b` | Xoá hẳn code thẻ nghe Listening cũ (khung video + câu, lớp che sóng âm, batch, thanh cuộn riêng); Speaking không đổi |
 | LISTEN-6 | `044b041` | Clip luôn phát từ đúng video của nó, không lẫn sang video bài khác (Today nhiều bài) |
+| LISTEN-7 | `pending` | Clip YouTube chưa ra tiếng sau 3 giây thì đọc tạm bằng TTS (Lessons và Vocabulary) |
 
 Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLoop`, `startLoop`, `toggleLoopForRow`, `segmentReached`, `seamTo`, `render`, `gradeCard`, `applyGrade`, `cardInMode`, `modeScopeRows`, `lessonStudyMode`.
 
