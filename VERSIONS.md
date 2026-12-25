@@ -820,6 +820,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-14 | `a2895c0` | Notes: list dán vào thành mục cùng cấp (hết lồng list, hết bullet lệch mép), Shift+Return hai lần lại ra chữ thường; vùng bấm xóa bullet rộng ra cả dải trống bên trái dòng đầu |
 | WORDS-15 | `1999b26` | Đoạn video của từ kiểm tra video player đang thực sự phát (không chỉ video vừa yêu cầu), hết cảnh từ tiếng Anh phát tiếng video Trung |
 | WORDS-16 | `56b5725` | Popup từ: chữ Latin (rhythmic) sát nghĩa hơn, khoảng cách bằng chữ Trung/Nhật/Hàn |
+| WORDS-17 | `pending` | Nghĩa tiếng Trung bỏ pinyin ở đầu ở mọi chỗ: tooltip hover, list, Nest, Search, extension |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
