@@ -1032,8 +1032,12 @@ window.onYouTubeIframeAPIReady = function(){
   .lesson-list .dragging{opacity:.5;}
   .tr-menu.topic-ask{z-index:20010;}
   .tr-menu.topic-ask input{display:block;box-sizing:border-box;width:220px;height:40px;padding:0 12px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text);font-size:16px;line-height:20px;}
-  .lesson-thumb > span.tile-chk{position:absolute;top:0;right:10px;z-index:1;display:block;width:22px;height:32px;filter:drop-shadow(0 2px 3px rgba(0, 0, 0, .35));pointer-events:none;}
-  .tile-chk > i{position:absolute;inset:0;display:block;padding-top:8px;background:linear-gradient(90deg, rgba(255, 255, 255, .28), transparent 45%, rgba(0, 0, 0, .16)), linear-gradient(90deg, var(--h2) 0 3px, transparent 3px 19px, var(--h2) 19px), linear-gradient(to bottom, var(--h1) var(--chk), rgba(255, 255, 255, .8) var(--chk));color:var(--h2);font-style:normal;font-size:13px;line-height:16px;font-weight:900;text-align:center;text-shadow:0 1px 1px rgba(0, 0, 0, .45);clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);}
+  .tile-chk{position:absolute;top:0;right:var(--chk-r, 10px);z-index:1;display:block;width:var(--chk-w, 22px);height:var(--chk-h, 32px);filter:drop-shadow(0 2px 3px rgba(0, 0, 0, .35));pointer-events:none;}
+  .tile-chk > i{position:absolute;inset:0;display:block;padding-top:var(--chk-p, 8px);background:linear-gradient(90deg, rgba(255, 255, 255, .28), transparent 45%, rgba(0, 0, 0, .16)), linear-gradient(90deg, var(--h2) 0 var(--chk-e, 3px), transparent var(--chk-e, 3px) calc(100% - var(--chk-e, 3px)), var(--h2) calc(100% - var(--chk-e, 3px))), linear-gradient(to bottom, var(--h1) var(--chk), rgba(255, 255, 255, .8) var(--chk));color:var(--h2);font-style:normal;font-size:var(--chk-f, 13px);line-height:var(--chk-l, 16px);font-weight:900;text-align:center;text-shadow:0 1px 1px rgba(0, 0, 0, .45);clip-path:polygon(0 0, 100% 0, 100% 100%, 50% 74%, 0 100%);}
+  .tf-front > .tile-chk{--chk-r:12px;--chk-w:18px;--chk-h:26px;--chk-p:6px;--chk-f:11px;--chk-l:14px;}
+  .topic-head > .tile-chk{--chk-r:16px;}
+  .up-thumb{position:relative;}
+  .up-thumb > .tile-chk{--chk-r:4px;--chk-w:12px;--chk-h:18px;--chk-e:2px;--chk-p:2px;--chk-f:8px;--chk-l:10px;filter:drop-shadow(0 1px 2px rgba(0, 0, 0, .35));}
   .tile-chk.raven{--h1:#0e1a40;--h2:#946b2d;}
   .tile-chk.huff{--h1:#ecb939;--h2:#372e29;}
   .tile-chk.slyth{--h1:#1a472a;--h2:#aaaaaa;}
@@ -24797,12 +24801,17 @@ function escapeAttr(s) {
   return escapeHtml(s).replace(/"/g, "&quot;");
 }
 
+function lessonChk(lesson) {
+  const lines = !extractYouTubeId(lesson.mediaUrl || "") ? [] : lesson.cards.filter(x => x.uid !== EXTRA_UID && x.time != null && (x.q || "").trim());
+  return {
+    chk: lines.filter(x => x.ymark === "good" || x.ymark === "again").length,
+    all: lines.length
+  };
+}
+
 function lessonCountsFor(lesson) {
   const items = appMode === "vocab" ? lessonVocabItems(lessonCardsWithExtras(lesson)) : null, c = items ? vocabCounts(items) : lessonCounts(lesson);
-  const lines = items || !extractYouTubeId(lesson.mediaUrl || "") ? [] : lesson.cards.filter(x => x.uid !== EXTRA_UID && x.time != null && (x.q || "").trim());
-  c.chk = lines.filter(x => x.ymark === "good" || x.ymark === "again").length;
-  c.all = lines.length;
-  return c;
+  return Object.assign(c, items ? { chk: 0, all: 0 } : lessonChk(lesson));
 }
 
 let checkedTimer = 0;
@@ -25047,13 +25056,15 @@ function shelfCoverHtml(l, cls) {
 function topicSum(ls) {
   return ls.reduce((acc, l) => {
     const c = lessonCountsFor(l);
-    [ "total", "fresh", "due", "done" ].forEach(k => acc[k] += c[k] || 0);
+    [ "total", "fresh", "due", "done", "chk", "all" ].forEach(k => acc[k] += c[k] || 0);
     return acc;
   }, {
     total: 0,
     fresh: 0,
     due: 0,
-    done: 0
+    done: 0,
+    chk: 0,
+    all: 0
   });
 }
 
@@ -25065,13 +25076,13 @@ function recentFirst(ls) {
 function topicTileHtml(t, ls) {
   const [ c1, c2 ] = topicColors(t), sum = topicSum(ls), books = recentFirst(ls).slice(0, 5);
   const active = ls.some(l => l.id === currentLessonId && (currentView === "study" || currentView === "vocab"));
-  return `<div class="topic-tile topic-fan${active ? " active" : ""}" data-topic="${escapeAttr(t)}" data-tip="${escapeAttr(lessonTileTip(t, sum))}" style="--c1:${c1};--c2:${c2}"><button type="button" class="ts-head" aria-label="${escapeAttr(t)}"><span class="tf-back"></span><span class="tf-books" style="--c:${(books.length - 1) / 2}">${books.map((l, i) => `<span class="tf-b" style="--i:${i}" data-book="${l.id}" data-tip="${escapeAttr(lessonTileTip(l.name || "Untitled lesson", lessonCountsFor(l)))}"><span class="tf-bi">${lessonThumbHtml(l)}</span></span>`).join("")}</span><span class="tf-front"><b class="tf-name">${escapeHtml(t)}</b>${lessonTileBar(sum)}</span><span class="tile-pick" aria-hidden="true"></span>${ls.length > 5 ? `<em class="sb-due">${ls.length}</em>` : ""}</button></div>`;
+  return `<div class="topic-tile topic-fan${active ? " active" : ""}" data-topic="${escapeAttr(t)}" data-tip="${escapeAttr(lessonTileTip(t, sum))}" style="--c1:${c1};--c2:${c2}"><button type="button" class="ts-head" aria-label="${escapeAttr(t)}"><span class="tf-back"></span><span class="tf-books" style="--c:${(books.length - 1) / 2}">${books.map((l, i) => `<span class="tf-b" style="--i:${i}" data-book="${l.id}" data-tip="${escapeAttr(lessonTileTip(l.name || "Untitled lesson", lessonCountsFor(l)))}"><span class="tf-bi">${lessonThumbHtml(l)}</span></span>`).join("")}</span><span class="tf-front"><b class="tf-name">${escapeHtml(t)}</b>${lessonTileBar(sum)}${tileChkHtml(sum)}</span><span class="tile-pick" aria-hidden="true"></span>${ls.length > 5 ? `<em class="sb-due">${ls.length}</em>` : ""}</button></div>`;
 }
 
 function topicHeadHtml(t, ls) {
   const [ c1, c2 ] = topicColors(t), sum = topicSum(ls);
   const top = recentFirst(ls).slice(0, 3), fan = top.map(l => shelfCoverHtml(l, "mini")).join("");
-  return `<div class="topic-head" style="--c1:${c1};--c2:${c2}"><button class="topic-back th-fan n${top.length}" type="button" aria-label="All lessons" title="All lessons">${fan}</button><div class="th-main"><b class="topic-name">${escapeHtml(t)}</b><span class="th-meta">${countOf(ls.length, "lesson")}</span><span class="th-meta th-counts"><span>🆕 ${sum.fresh}</span><span>⏳ ${Math.max(0, sum.total - sum.fresh - sum.done)}</span><span>✅ ${sum.done}</span></span>${lessonTileBar(sum)}</div></div>`;
+  return `<div class="topic-head" style="--c1:${c1};--c2:${c2}"><button class="topic-back th-fan n${top.length}" type="button" aria-label="All lessons" title="All lessons">${fan}</button><div class="th-main"><b class="topic-name">${escapeHtml(t)}</b><span class="th-meta">${countOf(ls.length, "lesson")}</span><span class="th-meta th-counts"><span>🆕 ${sum.fresh}</span><span>⏳ ${Math.max(0, sum.total - sum.fresh - sum.done)}</span><span>✅ ${sum.done}</span></span>${lessonTileBar(sum)}</div>${tileChkHtml(sum)}</div>`;
 }
 
 function refreshTopicTile(t) {
@@ -36670,7 +36681,8 @@ function todayUpNextHtml(tasks) {
   const row = (t, i) => {
     const n = todayTaskCounts(t), again = lessonAgain(t.lesson).now, did = t.did || 0, left = n.due + n.fresh + (n.due + n.fresh ? 0 : again);
     const id = t.lesson.mediaUrl ? extractYouTubeId(t.lesson.mediaUrl) : null;
-    const thumb = id ? `<span class="up-thumb"><img src="https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg" alt="" loading="lazy"></span>` : `<span class="up-thumb words" aria-hidden="true" data-name="${escapeAttr((t.lesson.name || "").trim() || "Untitled lesson")}"><span></span></span>`;
+    const chk = tileChkHtml(lessonChk(t.lesson));
+    const thumb = id ? `<span class="up-thumb"><img src="https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg" alt="" loading="lazy">${chk}</span>` : `<span class="up-thumb words" aria-hidden="true" data-name="${escapeAttr((t.lesson.name || "").trim() || "Untitled lesson")}"><span></span></span>`;
     const sd = todayTaskSides(t), side = sd.side;
     const cn = sd.c || todaySideLeft(t, "c"), vn = sd.v || todaySideLeft(t, "v"), lang = todayLangOf(t.lesson.id, cache);
     const fl = LANG_COUNTRY[lang] ? lang : lang === "zh" ? "zh-CN" : "", flag = fl ? `<i class="up-flag" title="${LANG_NAMES[fl] || ""}">${flagChip(fl)}</i>` : "";
