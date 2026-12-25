@@ -2652,6 +2652,7 @@ window.onYouTubeIframeAPIReady = function(){
   .boss-shelf .pix-boss{width:20px;height:20px;}
   .boss-bar i{display:block;height:100%;border-radius:5px;background:#eb5757;transition:width .3s ease;}
   .boss-peek{position:fixed;right:0;top:50%;z-index:1000;display:flex;flex-direction:column;align-items:center;gap:4px;width:80px;padding:8px 0;border:0;border-radius:16px 0 0 16px;background:transparent;cursor:pointer;transform:translate(16px, -50%);transition:transform .3s ease;}
+  html.gate-on .sidebar, html.gate-on #btnDrawer{display:none;}
   .boss-peek[hidden]{display:none;}
   html.theater-on .boss-peek{display:none;}
   .boss-peek:hover, .boss-peek.out{transform:translate(0, -50%);}
@@ -23728,6 +23729,7 @@ async function discardIfEmptyDraft() {
 }
 
 async function switchToLesson(id) {
+  if (gateHolds() && !taskParts(taskRun).some(p => p.lessonId === id)) return endTask(), false;
   const want = library.find(l => l.id === id);
   if (want && id !== currentLessonId && levelLocked(want)) {
     showToast(levelLockNote(want));
@@ -25774,6 +25776,7 @@ function showListModes() {
 function showView(view) {
   dismissLookups();
   refreshReadCountsSoon();
+  if (gateHolds() && view !== "study" && view !== "vocab") return void endTask();
   if (taskRun && view !== "study" && view !== "vocab") endTask();
   if (view !== currentView) ytWarm = false;
   if (view === "study" && !currentLessonId) view = "empty";
@@ -29835,6 +29838,59 @@ addEventListener("hashchange", () => {
   if (b) startBreak(b);
 });
 
+const GATE_KEY = "flashcards.gateAt", GATE_GAP = 36e5;
+
+let gate = null, gateHidden = 0;
+
+async function startGate() {
+  if (gate || taskRun && (taskRun.brk || taskRun.gate) || Date.now() - (Number(readLocal(GATE_KEY)) || 0) < GATE_GAP) return;
+  if (!todayWordsLeft(routeTasks(todayTasks()))) return gatePass(false);
+  gate = {
+    left: studyRules.breakWords || Infinity,
+    did: 0
+  };
+  document.documentElement.classList.add("gate-on");
+  document.querySelector(".shell").classList.remove("drawer-open");
+  await gateNext();
+}
+
+async function gateNext() {
+  const t = gate && todayOpenTasks(routeTasks(todayTasks())).find(x => x.lesson && todayTaskSides(x).v);
+  if (!gate || gate.left <= 0 || !t) return gatePass(true);
+  if (taskRun) {
+    taskRun.gateEnd = true;
+    endTask();
+  }
+  await leaveLessonPage();
+  if (!await startWordsRun([ t ], gate.left === Infinity ? 0 : gate.left, run => {
+    const n = run.count || 0;
+    gate.did += n;
+    gate.left -= n;
+    if (!n) return gatePass(true);
+    gateNext();
+  })) return gatePass(true);
+  taskRun.gate = true;
+  taskRun.title = `🔒 ${taskRun.title}`;
+  renderTaskBar();
+  showToast(gate.left === Infinity ? "🔒 Today's words first, one lesson at a time, then the app opens" : `🔒 ${gate.left} word${gate.left === 1 ? "" : "s"} first, one lesson at a time, then the app opens`);
+}
+
+function gatePass(shown) {
+  try {
+    localStorage.setItem(GATE_KEY, JSON.stringify(Date.now()));
+  } catch (e) {}
+  const was = gate;
+  gate = null;
+  document.documentElement.classList.remove("gate-on");
+  if (shown && was) showToast(`🔓 Unlocked ✓ ${was.did} word${was.did === 1 ? "" : "s"}`);
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return void (gateHidden = Date.now());
+  if (gateHidden && Date.now() - gateHidden >= GATE_GAP) startGate();
+  gateHidden = 0;
+});
+
 function breakBack(url, text) {
   window.postMessage({
     from: "wikiphidia-app",
@@ -29858,7 +29914,7 @@ async function initApp() {
   setTimeout(refreshReadCounts);
   warmWordLookups(library.slice());
   const brk = readBreak();
-  if (brk) setTimeout(() => startBreak(brk), 600);
+  if (brk) setTimeout(() => startBreak(brk), 600); else setTimeout(startGate, 600);
   if (location.hash === "#nest") {
     history.replaceState(null, "", location.pathname + location.search);
     setTimeout(() => openNest(""), 600);
@@ -31887,6 +31943,7 @@ function bossTitle(b) {
 }
 
 function paintBossPeek() {
+  if (!bossSeen && taskRun && !taskRun.book) bossSeen = bossOf(todayInfo(routeTasks(todayTasks())));
   const b = bossSeen, on = !!taskRun && !taskRun.book && !!b && b.max > 0 && b.day === todayPlan.day && document.documentElement.classList.contains("in-task");
   let el = document.getElementById("bossPeek");
   if (!on) {
@@ -37227,6 +37284,7 @@ async function startDayRun() {
 }
 
 async function openToday() {
+  if (gateHolds()) return endTask();
   await leaveLessonPage();
   showView("today");
 }
@@ -37573,6 +37631,7 @@ function taskRefillDue(run) {
 }
 
 async function finishTask(run) {
+  run.finishing = true;
   if (run.book) {
     await openBooks();
     return showToast("Done for now ✓");
@@ -37598,7 +37657,7 @@ async function finishTask(run) {
   await openToday();
   taskResume = keep.undo.length ? keep : null;
   if (run.brk) return breakBack(run.back, run.count ? `Break done ✓ ${run.count} word${run.count === 1 ? "" : "s"}` : "No words due ✓");
-  if (run.then) return run.then();
+  if (run.then) return run.then(run);
   if (back) return showToast(`Done for now ✓ Cards marked Again come back in ${Math.max(1, Math.ceil((back - Date.now()) / 6e4))} min`);
   return celebrateTaskDone(run.mix ? todayOpenTasks(routeTasks(todayTasks())).length ? "Done ✓" : "Today is done 🎉" : "Lesson done ✓");
 }
@@ -37799,7 +37858,12 @@ function renderTaskBar() {
   bar.querySelector(".task-title").textContent = taskRun.title;
 }
 
+function gateHolds() {
+  return !!gate && !!taskRun && !!taskRun.gate && !taskRun.gateEnd && !taskRun.finishing;
+}
+
 function endTask() {
+  if (gateHolds()) return void showToast(gate.left === Infinity ? "🔒 Finish today's words first" : `🔒 ${Math.max(1, gate.left - (taskRun.count || 0))} more word${gate.left - (taskRun.count || 0) === 1 ? "" : "s"} first`);
   if (!taskRun && !document.documentElement.classList.contains("in-task")) return;
   const home = taskRun && taskRun.homeMode, inTheater = !!taskRun && !!taskRun.theater;
   taskRun = null;
