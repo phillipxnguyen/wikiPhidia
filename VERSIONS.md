@@ -815,7 +815,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-11 | `c222a55` | Notes: bấm chấm đầu dòng hoặc trỏ chuột vào dòng rồi bấm ⌘⌫ là xoá cả dòng; ⌘Z lấy lại |
 | WORDS-12 | `01874ed` | Notes: trỏ vào chấm đầu dòng thì con trỏ thành bàn tay |
 | WORDS-13 | `4e6dfe4` | Notes: xóa dòng xong con trỏ ở ngay chỗ dòng đó, không nhảy lên đầu |
-| WORDS-14 | `pending` | Notes: list dán vào thành mục cùng cấp (hết lồng list, hết bullet lệch mép), Shift+Return hai lần lại ra chữ thường; vùng bấm xóa bullet rộng ra cả dải trống bên trái dòng đầu |
+| WORDS-14 | `a2895c0` | Notes: list dán vào thành mục cùng cấp (hết lồng list, hết bullet lệch mép), Shift+Return hai lần lại ra chữ thường; vùng bấm xóa bullet rộng ra cả dải trống bên trái dòng đầu |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
