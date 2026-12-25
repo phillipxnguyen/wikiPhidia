@@ -1341,7 +1341,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-59 | `0c39135` | Link tải extension và kiểm tra bản mới chuyển sang GitHub Pages vì máy chủ raw của GitHub báo 503 (extension 1.6.105) |
 | TODAY-60 | `08b5d0f` | Boss nấp ở mép phải màn học, to hơn, không nằm trong thanh đếm nữa |
 | TODAY-61 | `8a3aed7` | Khóa app: mở app (hoặc quay lại sau 1 tiếng) là vào học từ ngay, từng bài một, đủ số Web break mới mở được trang khác |
-| TODAY-62 | `pending` | Boss đi lang thang ngẫu nhiên khắp app (cả theater), bấm xuyên qua được |
+| TODAY-62 | `d3e6fd4` | Boss đi lang thang ngẫu nhiên khắp app (cả theater), bấm xuyên qua được |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
