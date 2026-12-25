@@ -1347,6 +1347,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-64 | `e41c7a2` | Boss nằm trong bong bóng kéo thả được như trứng, viền đỏ, số máu; bấm vào mở Today |
 | TODAY-65 | `98eb14d` | Mở app hiện màn khóa với nút 🔓 Unlock; bấm là vào học và thẻ đầu phát tiếng ngay |
 | TODAY-66 | `254e1fe` | Khóa mới: xích pixel bắt chéo trên giao diện app, ổ khóa pixel ở giữa; bấm vào khóa là xích rơi, vào học |
+| TODAY-67 | `pending` | Ổ khóa chỉ phóng to khi rê chuột thật (không kẹt trên điện thoại) |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
