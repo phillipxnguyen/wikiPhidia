@@ -2653,6 +2653,11 @@ window.onYouTubeIframeAPIReady = function(){
   .boss-shelf .pix-boss{width:20px;height:20px;}
   .boss-bar i{display:block;height:100%;border-radius:5px;background:#eb5757;transition:width .3s ease;}
   html.gate-on .sidebar, html.gate-on #btnDrawer{display:none;}
+  .gate-screen{position:fixed;inset:0;z-index:1100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;background:var(--bg);text-align:center;}
+  .gate-screen .gs-lock{font-size:64px;line-height:72px;}
+  .gate-screen h2{margin:0;font-size:24px;line-height:32px;color:var(--text);}
+  .gate-screen p{margin:0;font-size:16px;line-height:24px;color:var(--text-2);}
+  .gate-screen button{min-width:160px;height:48px;padding:0 24px;border-radius:12px;font-size:18px;line-height:24px;}
   .st-row{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px;margin-top:20px;}
   .st-box{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:var(--surface-2);}
   .st-box b{font-size:20px;line-height:24px;font-weight:800;color:var(--text);}
@@ -12700,6 +12705,10 @@ function speakLine(seg, who, tok, next, stop) {
 }
 
 function speakRun(keys) {
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
+    const row = getCurrentSingleCardRow();
+    return afterFirstTouch(() => currentView === "study" && getCurrentSingleCardRow() === row && speakRun(keys));
+  }
   const tok = ++speakTok, find = k => document.querySelector(`.sp-role [data-k="${CSS.escape(k)}"]`);
   if (window.speechSynthesis) speechSynthesis.cancel();
   document.querySelectorAll(".sp-role .pend").forEach(el => keys.includes(el.dataset.k) || el.classList.remove("pend"));
@@ -29876,10 +29885,24 @@ async function startGate() {
   };
   document.documentElement.classList.add("gate-on");
   document.querySelector(".shell").classList.remove("drawer-open");
-  await gateNext();
+  const el = document.createElement("div"), n = gate.left;
+  el.id = "gateScreen";
+  el.className = "gate-screen";
+  el.innerHTML = `<div class="gs-lock" aria-hidden="true">🔒</div><h2>${n === Infinity ? "Today's words first" : `${n} word${n === 1 ? "" : "s"} first`}</h2><p>One lesson at a time, then the app opens</p><button type="button" class="primary">🔓 Unlock</button>`;
+  document.body.appendChild(el);
+  const btn = el.querySelector("button");
+  btn.focus({
+    focusVisible: false
+  });
+  btn.addEventListener("click", () => {
+    el.remove();
+    gateNext(true);
+  }, {
+    once: true
+  });
 }
 
-async function gateNext() {
+async function gateNext(first) {
   const t = gate && todayOpenTasks(routeTasks(todayTasks())).find(x => x.lesson && todayTaskSides(x).v);
   if (!gate || gate.left <= 0 || !t) return gatePass(true);
   if (taskRun) {
@@ -29897,7 +29920,7 @@ async function gateNext() {
   taskRun.gate = true;
   taskRun.title = `🔒 ${taskRun.title}`;
   renderTaskBar();
-  showToast(gate.left === Infinity ? "🔒 Today's words first, one lesson at a time, then the app opens" : `🔒 ${gate.left} word${gate.left === 1 ? "" : "s"} first, one lesson at a time, then the app opens`);
+  if (!first) showToast(gate.left === Infinity ? "🔒 Today's words first, one lesson at a time, then the app opens" : `🔒 ${gate.left} word${gate.left === 1 ? "" : "s"} first, one lesson at a time, then the app opens`);
 }
 
 function gatePass(shown) {
@@ -29907,6 +29930,8 @@ function gatePass(shown) {
   const was = gate;
   gate = null;
   document.documentElement.classList.remove("gate-on");
+  const screen = document.getElementById("gateScreen");
+  if (screen) screen.remove();
   if (shown && was) showToast(`🔓 Unlocked ✓ ${was.did} word${was.did === 1 ? "" : "s"}`);
 }
 
