@@ -1328,7 +1328,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-48 | `6819bd4` | Từ vựng trước: Today học hết từ trong ngày rồi mới tới thẻ; số từ Web break; link #break học N từ rồi quay lại; học riêng phần từ không còn đánh dấu xong cả bài |
 | TODAY-49 | `944b879` | Extension: Web break, trang giải trí chuyển sang app học từ rồi tự quay lại; sau đó mở tự do 30 phút |
 | TODAY-50 | `2b6670d` | Extension: tab mới có ô tìm kiếm và 1 từ đến hạn; Again/Good gửi về app |
-| TODAY-51 | `pending` | Icon count: số từ còn lại hôm nay hiện trên biểu tượng app (màn hình chính, dock) |
+| TODAY-51 | `01e33de` | Icon count: số từ còn lại hôm nay hiện trên biểu tượng app (màn hình chính, dock) |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
