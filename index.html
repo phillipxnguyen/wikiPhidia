@@ -2635,6 +2635,13 @@ window.onYouTubeIframeAPIReady = function(){
   .wk{display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:8px;align-items:end;}
   .wk-day{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;line-height:16px;color:var(--text-2);}
   .wk-day i{display:block;width:100%;border-radius:6px;background:color-mix(in srgb, var(--due-color) 45%, var(--surface));}
+  .lv-stars{position:absolute;top:8px;left:14px;display:flex;gap:2px;font-size:14px;line-height:16px;color:rgba(255, 255, 255, .5);text-shadow:0 1px 3px rgba(0, 0, 0, .6);}
+  .lv-stars i{font-style:normal;}
+  .lv-stars i.on{color:#ffd54a;}
+  .lv-stars.ready{cursor:pointer;}
+  .lv-stars.ready:hover i{color:#ffe58a;}
+  .lesson-item.tile.locked .tb3-cv{filter:grayscale(.85) brightness(.7);}
+  .lv-lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:32px;pointer-events:none;}
   .boss-row{display:flex;align-items:center;gap:16px;margin-bottom:24px;}
   .boss-pic .pix-boss{display:block;width:48px;height:48px;}
   .boss-row.down .pix-boss{opacity:.4;filter:grayscale(1);}
@@ -22612,6 +22619,9 @@ function normalizeLesson(data, fileName) {
       url: typeof data.pdf.url === "string" && /^https?:\/\//i.test(data.pdf.url) ? data.pdf.url : ""
     } : null,
     vocabOnly: !!data.vocabOnly,
+    ...(data.stars >= 1 && data.stars <= 3 ? {
+      stars: Math.round(data.stars)
+    } : {}),
     ...(VI_TR_LANGS.includes(data.trLang) ? {
       trLang: data.trLang
     } : {}),
@@ -23135,6 +23145,9 @@ function serializeCurrentLesson() {
     } : {}),
     ...(prev && prev.topic ? {
       topic: prev.topic
+    } : {}),
+    ...(prev && prev.stars ? {
+      stars: prev.stars
     } : {})
   };
 }
@@ -23701,6 +23714,11 @@ async function discardIfEmptyDraft() {
 }
 
 async function switchToLesson(id) {
+  const want = library.find(l => l.id === id);
+  if (want && id !== currentLessonId && levelLocked(want)) {
+    showToast(levelLockNote(want));
+    return false;
+  }
   if (taskRun && !taskParts(taskRun).some(p => p.lessonId === id)) endTask();
   ytWarm = false;
   if (id === currentLessonId) {
@@ -24957,7 +24975,11 @@ function updateLessonListItem(lesson) {
     return;
   }
   const c = lessonCountsFor(lesson);
-  const tip = lessonTileTip(name, c);
+  const tip = lessonTileTip(name, c), lv = item.querySelector(".lv-stars, .lv-lock");
+  if ((lv ? lv.outerHTML : "") !== levelStarsHtml(lesson)) {
+    renderLessonList();
+    return;
+  }
   if (item.dataset.tip !== tip) {
     item.dataset.tip = tip;
     item.setAttribute("aria-label", tip.replace("\n", ", "));
@@ -25063,12 +25085,13 @@ function buildLessonList() {
     const active = l.id === currentLessonId && (currentView === "study" || currentView === "vocab");
     const name = l.name || "Untitled lesson";
     const c = lessonCountsFor(l);
-    const tip = lessonTileTip(name, c);
-    return `<button class="lesson-item tile${active ? " active" : ""}" data-lesson-id="${escapeAttr(l.id)}"${isTouch() ? "" : ' draggable="true"'} data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}><span class="tb3"><span class="tb3-cv">` + lessonThumbHtml(l).replace(/<\/span>$/, tileChkHtml(c) + "</span>") + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + lessonTileBar(c) + '</span><span class="tile-pick" aria-hidden="true"></span>' + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + "</span></button>";
+    const tip = lessonTileTip(name, c), lv = levelStarsHtml(l), locked = levelLocked(l);
+    return `<button class="lesson-item tile${active ? " active" : ""}${locked ? " locked" : ""}" data-lesson-id="${escapeAttr(l.id)}"${isTouch() ? "" : ' draggable="true"'} data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}><span class="tb3"><span class="tb3-cv">` + lessonThumbHtml(l).replace(/<\/span>$/, tileChkHtml(c) + "</span>") + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + lessonTileBar(c) + lv + '</span><span class="tile-pick" aria-hidden="true"></span>' + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + "</span></button>";
   };
   const ordered = orderLessonTiles(items);
   if (openTopic && !ordered.some(l => topicOf(l) === openTopic)) openTopic = null;
-  const seen = new Set, tiles = openTopic ? topicHeadHtml(openTopic, ordered.filter(l => topicOf(l) === openTopic)) + ordered.filter(l => topicOf(l) === openTopic).map(itemHtml).join("") : ordered.filter(l => !topicOf(l)).map(itemHtml).join("") + ordered.map(l => {
+  const path = openTopic ? levelPath(openTopic) : [], inPath = ordered.filter(l => topicOf(l) === openTopic).sort((a, b) => path.indexOf(a.id) - path.indexOf(b.id));
+  const seen = new Set, tiles = openTopic ? topicHeadHtml(openTopic, inPath) + inPath.map(itemHtml).join("") : ordered.filter(l => !topicOf(l)).map(itemHtml).join("") + ordered.map(l => {
     const t = topicOf(l);
     if (!t || seen.has(t)) return "";
     seen.add(t);
@@ -25108,6 +25131,146 @@ function cleanTopic(t) {
 
 function topicOf(l) {
   return l && typeof l.topic === "string" ? l.topic : "";
+}
+
+const LEVEL_PASS = .8, QUIZ_SIZE = 10;
+
+let levelMemo = {
+  key: "",
+  at: 0,
+  map: new Map
+};
+
+function levelGet(k, f) {
+  const key = reviewLog.length + "|" + library.length, now = Date.now();
+  if (levelMemo.key !== key || now - levelMemo.at > 3e3) levelMemo = {
+    key: key,
+    at: now,
+    map: new Map
+  };
+  if (!levelMemo.map.has(k)) levelMemo.map.set(k, f());
+  return levelMemo.map.get(k);
+}
+
+function levelPath(t) {
+  return levelGet("p:" + t, () => library.filter(l => !isVirtualId(l.id) && !bookHidden(l) && topicOf(l) === t).sort((a, b) => Math.floor((a.createdAt || 0) / 6e4) - Math.floor((b.createdAt || 0) / 6e4) || (a.name || "").localeCompare(b.name || "", undefined, {
+    numeric: true
+  })).map(l => l.id));
+}
+
+function levelItems(l) {
+  return lessonVocabItems(l.id === currentLessonId ? vocabSource() : lessonCardsWithExtras(l)).filter(vocabStudyable);
+}
+
+function levelWords(l) {
+  return levelGet("w:" + l.id, () => {
+    const items = levelItems(l);
+    return {
+      all: items.length,
+      known: items.filter(i => {
+        const st = vocabStateOf(i);
+        return st.reps > 0 && st.lastGrade !== GRADE_AGAIN;
+      }).length
+    };
+  });
+}
+
+function levelNeed(w) {
+  return Math.ceil(w.all * LEVEL_PASS);
+}
+
+function levelOf(l) {
+  const t = l && !isVirtualId(l.id) ? topicOf(l) : "";
+  if (!t) return null;
+  return levelGet("l:" + l.id, () => {
+    const path = levelPath(t), i = path.indexOf(l.id);
+    if (i < 0) return null;
+    const prev = i ? library.find(x => x.id === path[i - 1]) : null, started = levelGet("s", () => new Set(reviewLog.map(e => e.lessonId))).has(l.id);
+    const w = levelWords(l), cleared = w.known >= levelNeed(w);
+    const locked = !!prev && !started && !(levelOf(prev) || {}).open;
+    return {
+      n: i + 1,
+      prev: prev,
+      locked: locked,
+      cleared: cleared,
+      open: !locked && cleared
+    };
+  });
+}
+
+function levelLocked(l) {
+  const v = levelOf(l);
+  return !!v && v.locked;
+}
+
+function levelLockNote(l) {
+  const v = levelOf(l), w = levelWords(v.prev);
+  return `🔒 Learn ${levelNeed(w)} of the ${w.all} words of ${v.prev.name || "Untitled lesson"} first (${w.known} so far)`;
+}
+
+async function openLevelQuiz(id) {
+  const l = library.find(x => x.id === id), v = l && levelOf(l);
+  if (!v || !v.cleared) return;
+  if (taskRun) endTask();
+  setAppMode("vocab");
+  renderLessonList();
+  if (currentLessonId !== id && await switchToLesson(id) === false || currentLessonId !== id) return;
+  const pool = levelItems(l).map(i => i.key);
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ pool[i], pool[j] ] = [ pool[j], pool[i] ];
+  }
+  const keys = pool.slice(0, QUIZ_SIZE);
+  vocabSession = {
+    lessonId: id,
+    queue: keys,
+    flipped: false,
+    pending: [],
+    drill: true,
+    quiz: {
+      all: keys.length,
+      right: 0,
+      seen: []
+    }
+  };
+  setVocabView("card");
+  renderVocab();
+  showToast(`Quiz · ${keys.length} words of ${l.name || "Untitled lesson"}: 70% right for ★, 90% ★★, all ★★★`);
+}
+
+function quizStars(right, all) {
+  const p = all ? right / all : 0;
+  return p >= 1 ? 3 : p >= .9 ? 2 : p >= .7 ? 1 : 0;
+}
+
+function quizGraded(s, items, isAgain) {
+  const q = s && s.quiz;
+  if (!q) return;
+  items.forEach(i => {
+    if (q.seen.includes(i.key)) return;
+    q.seen.push(i.key);
+    if (!isAgain) q.right++;
+  });
+  s.pending = [];
+  if (s.queue.length) return;
+  const n = quizStars(q.right, q.all), l = library.find(x => x.id === s.lessonId);
+  vocabSession = null;
+  if (l && n > (l.stars || 0)) {
+    l.stars = n;
+    l.updatedAt = Date.now();
+    scheduleAutoSave();
+  }
+  showToast(`${n ? "★".repeat(n) + " " : "No stars this time · "}${q.right} of ${q.all} right${l && l.stars > n ? ` · best ${"★".repeat(l.stars)}` : ""}`);
+}
+
+function levelStarsHtml(l) {
+  const v = levelOf(l);
+  if (!v) return "";
+  if (v.locked) return '<span class="lv-lock" aria-hidden="true">🔒</span>';
+  const n = l.stars || 0, w = levelWords(l);
+  if (!w.all) return "";
+  const tip = v.cleared ? `Quiz: ${Math.min(QUIZ_SIZE, w.all)} words of this lesson for up to 3 stars${n ? ` (best ${n})` : ""}` : `${w.known} of ${levelNeed(w)} words learnt to clear this level and open its quiz`;
+  return `<span class="lv-stars${v.cleared ? " ready" : ""}"${v.cleared ? ` data-quiz="${escapeAttr(l.id)}"` : ""} data-tip="${escapeAttr(tip)}">${[ 0, 1, 2 ].map(i => `<i class="${i < n ? "on" : ""}">★</i>`).join("")}</span>`;
 }
 
 function orderLessonTiles(items) {
@@ -27720,6 +27883,13 @@ document.getElementById("lessonList").addEventListener("click", e => {
       markPicked();
       return void syncPickBar();
     }
+  }
+  const quizAt = !pickMode && e.target.closest("[data-quiz]");
+  if (quizAt) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    hideTooltip();
+    return void openLevelQuiz(quizAt.dataset.quiz);
   }
   const book = !pickMode && matchMedia("(hover:hover)").matches && e.target.closest(".tf-b[data-book]");
   if (book) {
@@ -35690,6 +35860,7 @@ function gradeVocabItems(items, isAgain, label) {
       readyAt: st.due
     });
   });
+  quizGraded(s, items, isAgain);
   const ready = s.pending.filter(p => p.readyAt <= now).map(p => p.key);
   s.pending = s.pending.filter(p => p.readyAt > now);
   const every = lessonVocabItems(vocabSource());
@@ -36177,7 +36348,7 @@ function todayTasks() {
     const p = plan.lessons[l.id];
     return !p || p.extra ? 9 : p.carry || p.overdue ? 0 : p.due ? 1 : 2;
   };
-  library.filter(l => !isVirtualId(l.id) && !bookHidden(l)).sort((a, b) => rank(a) - rank(b)).forEach(l => {
+  library.filter(l => !isVirtualId(l.id) && !bookHidden(l) && !levelLocked(l)).sort((a, b) => rank(a) - rank(b)).forEach(l => {
     const key = "l:" + l.id;
     const p = plan.lessons[l.id];
     const left = leftBoth(l);
@@ -36344,7 +36515,7 @@ function buildPlan() {
     const lang = todayLangOf(l.id, cache);
     return langs.length > 0 && (!lang || langs.some(x => x.split("-")[0] === lang.split("-")[0]));
   };
-  library.filter(l => !isVirtualId(l.id) && !bookHidden(l) && inLangs(l)).forEach(l => {
+  library.filter(l => !isVirtualId(l.id) && !bookHidden(l) && inLangs(l) && !levelLocked(l)).forEach(l => {
     const kind = lessonSkill(l);
     const lc = P[kind].on ? leftToday(l, "cards") : NO_LEFT, lv = P.vocab.on ? leftToday(l, "vocab") : NO_LEFT;
     const fresh = lc.fresh + lv.fresh, due = lc.due + lv.due;
