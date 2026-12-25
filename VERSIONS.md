@@ -818,6 +818,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-13 | `4e6dfe4` | Notes: xóa dòng xong con trỏ ở ngay chỗ dòng đó, không nhảy lên đầu |
 | WORDS-14 | `a2895c0` | Notes: list dán vào thành mục cùng cấp (hết lồng list, hết bullet lệch mép), Shift+Return hai lần lại ra chữ thường; vùng bấm xóa bullet rộng ra cả dải trống bên trái dòng đầu |
 | WORDS-15 | `1999b26` | Đoạn video của từ kiểm tra video player đang thực sự phát (không chỉ video vừa yêu cầu), hết cảnh từ tiếng Anh phát tiếng video Trung |
+| WORDS-16 | `pending` | Popup từ: chữ Latin (rhythmic) sát nghĩa hơn, khoảng cách bằng chữ Trung/Nhật/Hàn |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
