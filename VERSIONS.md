@@ -1865,6 +1865,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-21 | `8958e61` | Nest: nút ngắn (▶ Read, ⚡ Hatch all, 🔨 Smash), hover không đổi màu nút (cả dark), trứng nở chỉ hiện từ |
 | HATCH-22 | `6d5e506` | Trứng, sách và boss bỏ khung tròn có viền, to hơn, vẫn kéo thả và có số |
 | HATCH-23 | `f25a091` | Trứng, sách, boss to ngang nhau ~50px; trứng ở extension cũng bỏ khung tròn (1.6.106) |
+| HATCH-24 | `pending` | Boss cũng tự né khi màn hình đổi (như trứng và sách) |
 
 ### BOOKS: Library · sách từ vựng
 | Mã | Commit | Là gì |
