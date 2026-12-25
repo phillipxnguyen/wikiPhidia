@@ -1891,7 +1891,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-4 | `624c681` | Sách từ vựng HSK 3–9, JLPT N3–N1, TOPIK II (tên chủ đề theo ngôn ngữ sách); chỉ tự thêm ngầm sách của ngôn ngữ bạn có bài riêng |
 | BOOKS-5 | `bccce62` | Dọn: bỏ CSS .run-bar thừa; README luật 18 và danh sách kệ khớp máy đọc, tự gom và sách từ mới |
 | BOOKS-6 | `8217948` | Sách giáo trình của ngôn ngữ bạn học cũng tự nạp ngầm đủ mọi phần của mọi bài (nạp trước sách từ vựng) và vào Today luôn, vẫn theo giới hạn thẻ mới mỗi ngày; bài của bạn được ưu tiên trước bài sách mới nạp |
-| BOOKS-7 | `pending` | Thư mục không còn ruy băng ✓ (mặt trước và đầu thư mục), chỉ bìa từng bài có |
+| BOOKS-7 | `da41c92` | Thư mục không còn ruy băng ✓ (mặt trước và đầu thư mục), chỉ bìa từng bài có |
 
 ## Cách dùng
 
