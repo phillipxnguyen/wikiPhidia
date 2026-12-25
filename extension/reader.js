@@ -367,22 +367,9 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
     if (!gone()) readsSample();
   }, 1500);
 
-  function bareMeaning(term, text) {
-    if (!text || !/[\u3400-\u4dbf\u4e00-\u9fff]/.test(term || "")) return text || "";
-    const flat = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/gi, "").toLowerCase();
-    let py = "";
-    try {
-      if (window.pinyinPro) py = flat(pinyinPro.pinyin(term));
-    } catch (e) {}
-    return text.split("\n").map(l => {
-      const m = l.match(/^\s*[(\[]?([a-zA-Z\u00e0-\u00fc\u0101-\u01dc' ]+?)[)\]]?\s*[\u2013\u2014:\uff1a-]\s*(\S[\s\S]*)$/);
-      return m && (py ? flat(m[1]) === py : /[\u0101\u01ce\u0113\u011b\u012b\u01d0\u014d\u01d2\u016b\u01d4\u01d6\u01d8\u01da\u01dc]/.test(m[1])) ? m[2] : l;
-    }).join("\n");
-  }
-
   function rebuildKnown() {
     known = new Map();
-    app.words.forEach(w => known.set(norm(w.term), { term: w.term, meaning: bareMeaning(w.term, w.meaning), sentence: w.sentence || "", notes: w.notes || "", lesson: w.lesson, state: w.hatch ? "hatch" : "app" }));
+    app.words.forEach(w => known.set(norm(w.term), { term: w.term, meaning: w.meaning, sentence: w.sentence || "", notes: w.notes || "", lesson: w.lesson, state: w.hatch ? "hatch" : "app" }));
     pending.forEach(w => {
       if (w.kind !== "sentence" && !known.has(norm(w.term))) known.set(norm(w.term), { term: w.term, meaning: w.meaning, sentence: w.sentence || "", lesson: w.lessonName || "", state: "pending" });
     });
