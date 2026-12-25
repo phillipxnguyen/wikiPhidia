@@ -1325,6 +1325,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-45 | `bcd70b4` | ⚙️ Cards a day: bỏ chữ, chỉ 🎯 và 5 mức 30 · 50 · 100 · 150 · 200 trên một hàng. |
 | TODAY-46 | `5d6e6a7` | Chip ngôn ngữ/chế độ đang chọn trên Today: nền theo theme, hết chữ sáng trên nền kem ở chế độ tối |
 | TODAY-47 | `d857a4a` | Today trên điện thoại hẹp: vòng CARDS luôn tròn, nút Start xuống dưới khi không đủ chỗ |
+| TODAY-48 | `pending` | Từ vựng trước: Today học hết từ trong ngày rồi mới tới thẻ; số từ Web break; link #break học N từ rồi quay lại; học riêng phần từ không còn đánh dấu xong cả bài |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 

@@ -4008,6 +4008,8 @@ window.onYouTubeIframeAPIReady = function(){
   <div class="rule-order" role="group" aria-label="Order"><button type="button" data-order="new">New first</button><button type="button" data-order="mixed">Mixed</button><button type="button" data-order="reviews">Reviews first</button></div>
   <label class="rule-row"><span class="rule-ico" aria-hidden="true">🎧</span><span class="rule-text"><b>Listening</b><span data-rule-say="ruleDoneAfter"></span></span><svg class="set-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg><select id="ruleDoneAfter" aria-label="Listening"><option value="10" data-short="10 listens">Heard 10 times</option><option value="20" data-short="20 listens">Heard 20 times</option><option value="30" data-short="30 listens">Heard 30 times</option><option value="50" data-short="50 listens">Heard 50 times</option></select></label>
   <label class="rule-row"><span class="rule-ico" aria-hidden="true">✅</span><span class="rule-text"><b>Done</b><span data-rule-say="ruleDoneEvery"></span></span><svg class="set-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg><select id="ruleDoneEvery" aria-label="Done cards come back"><option value="7" data-short="7 days">every 7 days</option><option value="14" data-short="14 days">every 14 days</option><option value="30" data-short="30 days">every 30 days</option><option value="0" data-short="Never">never</option></select></label>
+  <label class="rule-row"><span class="rule-ico" aria-hidden="true">🔤</span><span class="rule-text"><b>Words first</b><span data-rule-say="ruleWordsFirst"></span></span><svg class="set-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg><select id="ruleWordsFirst" aria-label="Words first"><option value="1" data-short="On">Today: every word before any card</option><option value="0" data-short="Off">Off</option></select></label>
+  <label class="rule-row"><span class="rule-ico" aria-hidden="true">🚧</span><span class="rule-text"><b>Web break</b><span data-rule-say="ruleBreakWords"></span></span><svg class="set-chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3"/></svg><select id="ruleBreakWords" aria-label="Words before a blocked site opens"><option value="10" data-short="10 words">10 words</option><option value="20" data-short="20 words">20 words</option><option value="50" data-short="50 words">50 words</option><option value="0" data-short="All due">every word due</option></select></label>
 </div>
 
 <div id="settingsPop" class="settings-pop" hidden role="dialog" aria-label="Settings"></div>
@@ -7842,7 +7844,9 @@ const STUDY_RULE_DEFAULTS = {
   order: "reviews",
   again: 30,
   doneEvery: 7,
-  doneHeard: 10
+  doneHeard: 10,
+  wordsFirst: 1,
+  breakWords: 20
 };
 
 let studyRules = Object.assign({}, STUDY_RULE_DEFAULTS, readLocal(STUDY_RULES_KEY) || {});
@@ -25983,6 +25987,8 @@ function paintStudyRules() {
   });
   document.getElementById("ruleDoneAfter").value = String(heardTarget());
   document.getElementById("ruleDoneEvery").value = String(studyRules.doneEvery);
+  document.getElementById("ruleWordsFirst").value = String(studyRules.wordsFirst ? 1 : 0);
+  document.getElementById("ruleBreakWords").value = String(studyRules.breakWords);
   document.querySelectorAll("#limitsPop [data-rule-say]").forEach(el => {
     const sel = document.getElementById(el.dataset.ruleSay);
     const o = sel.selectedOptions[0];
@@ -26026,7 +26032,7 @@ document.getElementById("limitsPop").addEventListener("click", e => {
   if (b) setStudyRule("order", b.dataset.order);
 });
 
-[ [ "ruleDoneAfter", "doneHeard" ], [ "ruleDoneEvery", "doneEvery" ] ].forEach(([id, key]) => {
+[ [ "ruleDoneAfter", "doneHeard" ], [ "ruleDoneEvery", "doneEvery" ], [ "ruleWordsFirst", "wordsFirst" ], [ "ruleBreakWords", "breakWords" ] ].forEach(([id, key]) => {
   const el = document.getElementById(id);
   el.addEventListener("change", () => setStudyRule(key, Number(el.value)));
   el.addEventListener("keydown", e => e.stopPropagation());
@@ -28934,13 +28940,16 @@ function readerState() {
     sentence: (vocabContext(i).sentence || "").replace(/\s+/g, " ").trim().slice(0, 300),
     notes: readerNotesText(i, l),
     lesson: l.name || "Untitled lesson",
-    hatch: hatching(i) ? readCount(wordTk(i)) + 1 : 0
+    hatch: hatching(i) ? readCount(wordTk(i)) + 1 : 0,
+    due: vocabStudyable(i) ? vocabStateOf(i).due || 0 : 0
   })));
   return {
     from: "wikiphidia-app",
     type: "state",
     lessons: lessons,
     words: words,
+    wordsDue: todayWordsLeft(routeTasks(todayTasks())),
+    breakWords: studyRules.breakWords,
     at: Date.now()
   };
 }
@@ -29457,6 +29466,46 @@ function copiedNoteLines(item) {
   };
 }
 
+function readBreak() {
+  const m = /^#break(?:=(\d+))?(?:&back=(.*))?$/.exec(location.hash);
+  if (!m) return null;
+  history.replaceState(null, "", location.pathname + location.search);
+  let back = "";
+  try {
+    back = decodeURIComponent(m[2] || "");
+  } catch (e) {}
+  return {
+    n: m[1] == null ? studyRules.breakWords : Number(m[1]),
+    back: /^https?:\/\//i.test(back) ? back : ""
+  };
+}
+
+async function startBreak(b) {
+  await leaveLessonPage();
+  if (!await startWordsRun(routeTasks(todayTasks()), b.n)) {
+    showView("today");
+    return breakBack(b.back, "No words due ✓");
+  }
+  taskRun.brk = true;
+  taskRun.back = b.back;
+  renderTaskBar();
+}
+
+addEventListener("hashchange", () => {
+  const b = readBreak();
+  if (b) startBreak(b);
+});
+
+function breakBack(url, text) {
+  window.postMessage({
+    from: "wikiphidia-app",
+    type: "breakDone",
+    at: Date.now()
+  }, "*");
+  showToast(url ? text + " · going back" : text);
+  if (url) setTimeout(() => location.assign(url), 1200);
+}
+
 async function initApp() {
   updateThemeButton();
   await claimActiveTab();
@@ -29469,6 +29518,8 @@ async function initApp() {
   startReaderBridge();
   setTimeout(refreshReadCounts);
   warmWordLookups(library.slice());
+  const brk = readBreak();
+  if (brk) setTimeout(() => startBreak(brk), 600);
   if (location.hash === "#nest") {
     history.replaceState(null, "", location.pathname + location.search);
     setTimeout(() => openNest(""), 600);
@@ -36760,8 +36811,43 @@ function resumeTaskToUndo() {
   renderTaskBar();
 }
 
+function todayWordsLeft(tasks) {
+  return todayOpenTasks(tasks).reduce((n, t) => n + todayTaskSides(t).v, 0);
+}
+
+async function startWordsRun(tasks, cap) {
+  const open = todayOpenTasks(tasks).filter(t => t.lesson && todayTaskSides(t).v).map(t => todaySideTask(t, "v"));
+  if (!open.length) return false;
+  const words = open.reduce((n, t) => n + t.remDue + t.remFresh, 0), n = cap ? Math.min(cap, words) : words;
+  taskResume = null;
+  taskRun = {
+    key: "words:" + todayPlan.day,
+    mix: true,
+    words: true,
+    cap: cap || 0,
+    lessonId: open[0].lesson.id,
+    title: `Words first · ${n} word${n === 1 ? "" : "s"}`,
+    parts: open.map(t => ({
+      key: t.key,
+      lessonId: t.lesson.id,
+      rem: t.rem,
+      onC: false,
+      onV: true
+    })),
+    homeMode: taskRun && taskRun.homeMode || appMode
+  };
+  document.documentElement.classList.add("in-task");
+  document.documentElement.classList.toggle("home-vocab", taskRun.homeMode === "vocab");
+  await startTaskSide();
+  return true;
+}
+
 async function openTodayTask(t) {
   taskResume = null;
+  if (t.lesson && studyRules.wordsFirst && todayTaskSides(t).c) {
+    const tasks = routeTasks(todayTasks()), words = todayWordsLeft(tasks);
+    if (words && await startWordsRun(tasks)) return showToast(`Words first: ${words} word${words === 1 ? "" : "s"} left today, then the cards`);
+  }
   if (!t.lesson) {
     todayPlan.done[t.key] = !t.done;
     saveToday();
@@ -36918,14 +37004,15 @@ async function taskAdvance() {
     run.queue.push(run.current);
   }
   if (run.current) {
+    run.count = (run.count || 0) + 1;
     const maps = taskMaps(), keyOf = taskKeyOf(maps);
     const reviewed = p => !!(taskStateOf(p, maps) || {}).reps;
     run.recent = (run.recent || []).concat([ keyOf(run.current) ]).slice(-RECENT_KEEP);
     run.queue = taskByLesson(run, run.queue, g => spreadSameSentence(shuffleReviewSlots(shuffleReviewSlots(g, p => p.tries === 0 && reviewed(p)), p => p.tries === 0 && p.k === "v" && !reviewed(p)), keyOf, run.recent));
   }
-  let next = run.mix && todaySum(routeTasks(todayTasks())).did >= dayGoal() ? -1 : taskNextIndex(run);
+  let next = run.cap && run.count >= run.cap || run.mix && !run.words && todaySum(routeTasks(todayTasks())).did >= dayGoal() ? -1 : taskNextIndex(run);
   run.current = next < 0 ? null : run.queue.splice(next, 1)[0];
-  if (!run.current && taskRefillDue(run)) {
+  if (!run.current && !(run.cap && run.count >= run.cap) && taskRefillDue(run)) {
     run.opening = false;
     return taskAdvance();
   }
@@ -36946,7 +37033,8 @@ const SAME_WORD_GAP = 4;
 function taskNextIndex(run) {
   const keyOf = taskKeyOf(taskMaps()), recent = run.recent || [], last = new Map;
   recent.forEach((e, r) => [].concat(e || []).forEach(k => k && last.set(k, recent.length - r)));
-  const open = run.queue.map((p, i) => ({ i: i, ks: taskShowable(p) ? [].concat(keyOf(p) || []).filter(Boolean) : null })).filter(x => x.ks), left = new Map;
+  const all = run.queue.map((p, i) => ({ i: i, k: p.k, ks: taskShowable(p) ? [].concat(keyOf(p) || []).filter(Boolean) : null })).filter(x => x.ks), left = new Map;
+  const open = studyRules.wordsFirst && all.some(x => x.k === "v") ? all.filter(x => x.k === "v") : all;
   open.forEach(x => x.ks.forEach(k => left.set(k, (left.get(k) || 0) + 1)));
   let best = -1, far = -Infinity;
   for (const x of open) {
@@ -37021,7 +37109,11 @@ async function finishTask(run) {
   }
   flushAutoSave();
   const back = taskComesBack(run);
-  taskParts(run).forEach(p => taskComesBack(p) || markTaskDone(p));
+  const tasks = routeTasks(todayTasks()), otherLeft = p => {
+    const t = tasks.find(x => x.key === p.key), sd = t ? todayTaskSides(t) : null;
+    return !!sd && (p.onC === false ? sd.c : p.onV === false ? sd.v : 0) > 0;
+  };
+  taskParts(run).forEach(p => taskComesBack(p) || otherLeft(p) || markTaskDone(p));
   taskJustDone = back ? null : run.key;
   const keep = {
     run: Object.assign({}, run, {
@@ -37035,6 +37127,7 @@ async function finishTask(run) {
   };
   await openToday();
   taskResume = keep.undo.length ? keep : null;
+  if (run.brk) return breakBack(run.back, run.count ? `Break done ✓ ${run.count} word${run.count === 1 ? "" : "s"}` : "No words due ✓");
   if (back) return showToast(`Done for now ✓ Cards marked Again come back in ${Math.max(1, Math.ceil((back - Date.now()) / 6e4))} min`);
   return celebrateTaskDone(run.mix ? todayOpenTasks(routeTasks(todayTasks())).length ? "Done ✓" : "Today is done 🎉" : "Lesson done ✓");
 }
