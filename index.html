@@ -13473,7 +13473,40 @@ function sanitizeHtmlNow(html, newlines) {
 
 function notesInsert(dt) {
   const html = dt.getData("text/html"), rich = html && pasteJoin(sanitizeHtml(html, "space"));
-  if (rich && /<(b|i|u|s|ul|ol)>/i.test(rich)) document.execCommand("insertHTML", false, rich); else document.execCommand("insertText", false, gapText((dt.getData("text/plain") || "").replace(/\r/g, "").replace(/([:：])[^\S\n]*\n[^\S\n]*(?=\S)/g, "$1 ")));
+  const at = getSelection().anchorNode, box = at && (at.nodeType === 1 ? at : at.parentElement).closest(NOTE_BOXES);
+  if (rich && /<(b|i|u|s|ul|ol)>/i.test(rich)) {
+    const had = new Set(box ? box.querySelectorAll("ul, ol") : []);
+    document.execCommand("insertHTML", false, rich);
+    if (box) liftPastedLists(box, had);
+  } else document.execCommand("insertText", false, gapText((dt.getData("text/plain") || "").replace(/\r/g, "").replace(/([:：])[^\S\n]*\n[^\S\n]*(?=\S)/g, "$1 ")));
+}
+
+function liftPastedLists(box, had) {
+  const sel = getSelection(), r = sel.rangeCount && sel.getRangeAt(0), mark = document.createElement("i");
+  if (r) r.insertNode(mark);
+  box.querySelectorAll("li > ul, li > ol").forEach(sub => {
+    if (had.has(sub) || !sub.isConnected) return;
+    const li = sub.parentElement, rest = [];
+    for (let n = sub.nextSibling; n; n = n.nextSibling) rest.push(n);
+    const items = [ ...sub.children ].filter(x => x.tagName === "LI");
+    li.after(...items);
+    if (rest.some(n => n.nodeType === 1 || n.nodeValue.trim())) {
+      const tail = document.createElement("li");
+      tail.append(...rest);
+      (items[items.length - 1] || li).after(tail);
+    } else rest.forEach(n => n.remove());
+    sub.remove();
+    li.querySelectorAll(":scope > div, :scope > p").forEach(d => d.replaceWith(...d.childNodes));
+    stripTrailingBr(li);
+    if (!li.textContent.trim() && !li.querySelector("img, i")) li.remove();
+  });
+  for (let d; (d = box.querySelector(":is(div, b, i, u, s, span):has(> ul, > ol)")); ) d.replaceWith(...d.childNodes);
+  box.querySelectorAll("ul:not([class])").forEach(ul => ul.className = "notes-list");
+  unwrapInheritSpans(box);
+  if (mark.isConnected) {
+    placeCaretAfter(mark);
+    mark.remove();
+  }
 }
 
 function pasteNotes(e) {
@@ -18121,7 +18154,7 @@ function selectionAllInItems(box, range) {
 
 function unwrapInheritSpans(box) {
   box.querySelectorAll("span").forEach(sp => {
-    if (sp.className || (sp.getAttribute("style") || "").replace(/font-family:\s*inherit;?/g, "").trim()) return;
+    if (sp.className || (sp.getAttribute("style") || "").replace(/[\w-]+:\s*(inherit|initial);?/g, "").trim()) return;
     sp.replaceWith(...sp.childNodes);
   });
   box.normalize();
@@ -18648,8 +18681,13 @@ addEventListener("keydown", e => {
 }, true);
 
 function noteDotAt(e) {
-  const li = e.target.tagName === "LI" && noteLineAt(e.target), r = li && li.getBoundingClientRect();
-  return li && e.clientX < r.left && e.clientY < r.top + (parseInt(getComputedStyle(li).lineHeight) || r.height) ? li : null;
+  const t = e.target, box = t.closest && t.closest(NOTE_BOXES);
+  if (!box || !box.isContentEditable) return null;
+  const lis = t.tagName === "LI" ? [ t ] : t === box || /^(UL|OL)$/.test(t.tagName) ? [ ...t.querySelectorAll(":scope > li, :scope > :is(ul, ol) > li") ] : [];
+  return lis.find(li => {
+    const r = li.getBoundingClientRect(), lh = parseInt(getComputedStyle(li).lineHeight) || r.height;
+    return e.clientX < r.left && e.clientX >= r.left - 32 && e.clientY >= r.top && e.clientY < r.top + lh && noteLineAt(li);
+  }) || null;
 }
 
 let noteDotBox = null;
