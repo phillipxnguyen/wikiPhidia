@@ -1429,6 +1429,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-88 | `1e1e55a` | Mở thư mục/quay lại: vuốt trái/phải, kệ trượt ra khi thư mục trượt vào và ngược lại |
 | LAYOUT-89 | `536b2e3` | Trượt thư mục: thư mục trượt qua dưới chuột đứng yên không còn tự xòe sách |
 | LAYOUT-90 | `c63b0d7` | Mở/đóng thư mục giữ nguyên khung Today, không vẽ lại nên hết nháy |
+| LAYOUT-91 | `pending` | Trượt thư mục không còn cuộn danh sách lên/xuống, khung Today đứng yên, chỉ còn một chuyển động ngang |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
