@@ -1339,6 +1339,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-57 | `e07e193` | Màn chơi: trong thư mục mỗi bài là một màn, khóa tới khi bài trước thuộc 80% từ; kiểm tra 10 từ ngay trên màn học từ bình thường, được 1–3 sao |
 | TODAY-58 | `d5bb2ac` | Rương: hạ boss thì được sticker boss; mỗi 7 ngày liên tiếp được 1 khiên (tối đa 2), lỡ một ngày thì khiên giữ chuỗi |
 | TODAY-59 | `0c39135` | Link tải extension và kiểm tra bản mới chuyển sang GitHub Pages vì máy chủ raw của GitHub báo 503 (extension 1.6.105) |
+| TODAY-60 | `pending` | Boss nấp ở mép phải màn học, to hơn, không nằm trong thanh đếm nữa |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
