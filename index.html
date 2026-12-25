@@ -2651,9 +2651,10 @@ window.onYouTubeIframeAPIReady = function(){
   .boss-shelf span{display:inline-flex;align-items:center;gap:4px;}
   .boss-shelf .pix-boss{width:20px;height:20px;}
   .boss-bar i{display:block;height:100%;border-radius:5px;background:#eb5757;transition:width .3s ease;}
-  .boss-peek{position:fixed;left:0;top:0;z-index:1000;display:flex;flex-direction:column;align-items:center;gap:4px;width:80px;padding:8px 0;pointer-events:none;transition:transform 4s ease-in-out;}
+  .boss-peek{position:fixed;right:0;top:50%;z-index:1000;display:flex;flex-direction:column;align-items:center;gap:4px;width:80px;padding:8px 0;pointer-events:none;transform:translate(16px, -50%);}
   html.gate-on .sidebar, html.gate-on #btnDrawer{display:none;}
   .boss-peek[hidden]{display:none;}
+  body:has(#viewToday:not([hidden])) .boss-peek{display:none;}
   .boss-peek .pix-boss{display:block;width:64px;height:64px;filter:drop-shadow(0 2px 3px rgba(43, 38, 34, .3));}
   .boss-peek b{font-size:16px;line-height:20px;color:var(--text);}
   .boss-peek .bp-bar{display:block;width:56px;height:6px;border-radius:3px;background:color-mix(in srgb, #eb5757 18%, transparent);overflow:hidden;}
@@ -31939,15 +31940,11 @@ function bossTitle(b) {
   return `Today's boss, ${BOSS_NAMES[b.kind]}: ${b.hp ? `${b.hp} of ${b.max} HP left, each card or word you get through today hits it` : "defeated"}`;
 }
 
-let bossWalk = 0;
-
 function paintBossPeek() {
   const b = bossSeen, on = !!b && b.hp > 0 && b.day === todayPlan.day && !(taskRun && taskRun.book);
   let el = document.getElementById("bossPeek");
   if (!on) {
     if (el) el.hidden = true;
-    clearTimeout(bossWalk);
-    bossWalk = 0;
     return null;
   }
   if (!el) {
@@ -31965,16 +31962,9 @@ function paintBossPeek() {
   }
   el.querySelector("b").textContent = b.hp;
   el.querySelector(".bp-bar i").style.width = Math.round(b.hp / b.max * 100) + "%";
-  if (!bossWalk) bossStep(el);
   return el;
 }
 
-function bossStep(el) {
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, w = innerWidth - 80, h = innerHeight - 112;
-  const x = still ? w : Math.round(Math.random() * Math.max(0, w)), y = still ? Math.round(h / 2) : Math.round(Math.random() * Math.max(0, h));
-  if (!document.hidden) el.style.transform = `translate(${x}px, ${y}px)`;
-  bossWalk = setTimeout(() => el.isConnected && !el.hidden ? bossStep(el) : bossWalk = 0, still ? 6e4 : 5e3 + Math.round(Math.random() * 4e3));
-}
 
 function bossPanelHtml() {
   const b = bossSeen;
@@ -31984,8 +31974,7 @@ function bossPanelHtml() {
 
 function bossUpdate(x) {
   const was = bossSeen, b = bossSeen = bossOf(x), hit = !!was && was.day === b.day && b.hp < was.hp;
-  const peek = paintBossPeek();
-  if (peek && hit && !matchMedia("(prefers-reduced-motion: reduce)").matches) peek.querySelector(".bp-pic").animate([ { transform: "translateX(0)" }, { transform: "translateX(-4px)" }, { transform: "translateX(4px)" }, { transform: "translateX(0)" } ], 240);
+  paintBossPeek();
   if (!hit || b.hp) return;
   const won = bossWins();
   won[b.day] = b.kind;
