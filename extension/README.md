@@ -37,7 +37,7 @@ A browser only updates an extension fully by itself when it comes from the Chrom
 
 ## New tab
 
-Every new tab shows a search box and one of your words due for review: **Show** (Space), then **Again** (←) or **Good** (→). The answers go into the app as reviews the next time it is open. **Study N words in wikiPhidia** opens the app for more.
+Every new tab shows a search box and one of your words due for review: **Show** (Space), then **Again** (←) or **Good** (→). The answers go into the app as reviews the next time it is open. **Study N words in wikiPhidia** opens the app for more. The page rises gently into place when it opens, the back drops in on Show, and a graded word slides away (left for Again, right for Good) as the next one rises in; nothing moves with reduced motion turned on.
 
 ## Web break
 

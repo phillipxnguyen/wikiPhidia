@@ -49,12 +49,26 @@ function say() {
   speechSynthesis.speak(u);
 }
 
+let grading = false;
+
 async function grade(again) {
-  if (!word || $("back").hidden) return;
+  if (!word || $("back").hidden || grading) return;
+  grading = true;
+  try {
+    await gradeNow(again);
+  } finally {
+    grading = false;
+  }
+}
+
+async function gradeNow(again) {
   const { grades } = await chrome.storage.local.get("grades");
   const list = (grades || []).concat({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), lessonId: word.lessonId, key: word.key, again: !!again, at: Date.now() }).slice(-500);
   await chrome.storage.local.set({ grades: list });
-  paint();
+  const card = $("card"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!still) await card.animate([ { opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${again ? -48 : 48}px) rotate(${again ? -2 : 2}deg)` } ], { duration: 200, easing: "cubic-bezier(.4, 0, 1, 1)" }).finished.catch(() => {});
+  await paint();
+  if (!still && !card.hidden) card.animate([ { opacity: 0, transform: "translateY(12px)" }, { opacity: 1, transform: "none" } ], { duration: 280, easing: "cubic-bezier(.2, .8, .2, 1)" });
 }
 
 $("show").addEventListener("click", () => {
