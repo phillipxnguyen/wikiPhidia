@@ -1941,6 +1941,7 @@ window.onYouTubeIframeAPIReady = function(){
     .toolbar{--tb-gap:6px;}
     .toolbar-counts .progress-badge{min-width:var(--tb-h);justify-content:center;padding:0 6px;background:color-mix(in srgb, currentColor 12%, transparent);}
     .toolbar-counts .progress-badge i{display:none;}
+    .toolbar-counts .progress-badge.boss{display:none;}
   }
   @media (max-width:340px){
     .toolbar{--tb-gap:4px;--btn-gap:4px;}
@@ -2634,6 +2635,15 @@ window.onYouTubeIframeAPIReady = function(){
   .wk{display:grid;grid-template-columns:repeat(7, minmax(0, 1fr));gap:8px;align-items:end;}
   .wk-day{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;line-height:16px;color:var(--text-2);}
   .wk-day i{display:block;width:100%;border-radius:6px;background:color-mix(in srgb, var(--due-color) 45%, var(--surface));}
+  .boss-row{display:flex;align-items:center;gap:16px;margin-bottom:24px;}
+  .boss-pic .pix-boss{display:block;width:48px;height:48px;}
+  .boss-row.down .pix-boss{opacity:.4;filter:grayscale(1);}
+  .boss-hp{flex:1;min-width:0;}
+  .boss-hp .strip-head{margin-bottom:8px;}
+  .boss-bar{height:10px;border-radius:5px;background:color-mix(in srgb, #eb5757 14%, transparent);overflow:hidden;}
+  .boss-bar i{display:block;height:100%;border-radius:5px;background:#eb5757;transition:width .3s ease;}
+  .progress-badge.boss i{display:inline-flex;}
+  .progress-badge.boss .pix-boss{display:block;width:18px;height:18px;}
   .st-row{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:8px;margin-top:20px;}
   .st-box{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:10px;background:var(--surface-2);}
   .st-box b{font-size:20px;line-height:24px;font-weight:800;color:var(--text);}
@@ -10858,7 +10868,7 @@ function badgesHtml(newN, dueN, doneN, active) {
       done: doneN > 0
     };
   }
-  return '<div class="progress-badges">' + '<span class="progress-badge new' + (active.new ? " active" : "") + '" title="New — heard fewer than ' + heardTarget() + ' times (10 more for each Again)"><i>🆕</i><b>' + newN + "</b></span>" + '<span class="progress-badge due' + (active.due ? " active" : "") + '" title="Due — ready to review now"><i>⏳</i><b>' + dueN + "</b></span>" + '<span class="progress-badge done' + (active.done ? " active" : "") + '" title="Done — ' + doneStreak() + ' Good in a row once heard enough"><i>✅</i><b>' + doneN + "</b></span>" + eggBadgeHtml() + "</div>";
+  return '<div class="progress-badges">' + bossBadgeHtml() + '<span class="progress-badge new' + (active.new ? " active" : "") + '" title="New — heard fewer than ' + heardTarget() + ' times (10 more for each Again)"><i>🆕</i><b>' + newN + "</b></span>" + '<span class="progress-badge due' + (active.due ? " active" : "") + '" title="Due — ready to review now"><i>⏳</i><b>' + dueN + "</b></span>" + '<span class="progress-badge done' + (active.done ? " active" : "") + '" title="Done — ' + doneStreak() + ' Good in a row once heard enough"><i>✅</i><b>' + doneN + "</b></span>" + eggBadgeHtml() + "</div>";
 }
 
 let healSeen = null, healQuietUntil = 0, healFrame = 0;
@@ -22469,8 +22479,12 @@ function dbGetAll(store) {
   return dbTx(store, "readonly", os => os.getAll()).then(r => r || []).catch(() => []);
 }
 
+let bossTimer = 0;
+
 function logReview(r, mode, grade, now, fresh, word) {
   if (document.documentElement.classList.contains("focus-on")) pickFocusScene();
+  clearTimeout(bossTimer);
+  bossTimer = setTimeout(() => bossSeen && bossUpdate(todayInfo(routeTasks(todayTasks()))), 60);
   if (!currentLessonId || tabPaused) return;
   const entry = {
     key: makeUid(),
@@ -31647,6 +31661,61 @@ function eggIcon() {
   }, "pix-egg");
 }
 
+const BOSSES = [ [ "..k......k..", "..ko....ok..", "...oooooo...", "..obbbbbbo..", ".obwebbwebo.", ".obbbbbbbbo.", "obbbkkkkbbbo", "obbbbbbbbbbo", "obbllllllbbo", ".obllllllbo.", "..oooooooo..", "..oo....oo.." ], [ "....oooo....", "..oobbbboo..", ".obbbbbbbbo.", ".obwebbwebo.", "obbbbbbbbbbo", "obbbbkkbbbbo", "obbbbkkbbbbo", "obbbbbbbbbbo", "obllbbbbllbo", "obbbbbbbbbbo", "obobbobbobbo", ".o.oo..oo.o." ], [ "...oooooo...", "..obbbbbbo..", ".obbbwwbbbo.", ".obbweewbbo.", ".obbbwwbbbo.", "obbbbbbbbbbo", "obkbbbbbbkbo", "obbbkkkkbbbo", "obbbbbbbbbbo", ".obbllllbbo.", "..obo..obo..", "..oo....oo.." ] ];
+
+const BOSS_NAMES = [ "Horn blob", "Ghost", "Rock eye" ];
+
+let bossSeen = null;
+
+function bossOf(x) {
+  const h = readHash("boss:" + todayPlan.day);
+  return {
+    day: todayPlan.day,
+    hp: x.left,
+    max: x.sum.did + x.left,
+    kind: h % BOSSES.length,
+    body: PIX_BODY[(h >>> 4) % PIX_BODY.length]
+  };
+}
+
+function bossSvg(b) {
+  return pixSvg(BOSSES[b.kind], {
+    o: "#2b2622",
+    b: b.body,
+    l: "#fffdf6",
+    e: "#1f1f1f",
+    w: "#ffffff",
+    k: "#e46a7a"
+  }, "pix-boss");
+}
+
+function bossTitle(b) {
+  return `Today's boss, ${BOSS_NAMES[b.kind]}: ${b.hp ? `${b.hp} of ${b.max} HP left, each card or word you get through today hits it` : "defeated"}`;
+}
+
+function bossBadgeHtml() {
+  const b = bossSeen;
+  if (!taskRun || taskRun.book || !b || !b.max || b.day !== todayPlan.day) return "";
+  return `<span class="progress-badge boss${b.hp ? " active" : ""}" title="${escapeAttr(bossTitle(b))}"><i>${bossSvg(b)}</i><b>${b.hp || "✓"}</b></span>`;
+}
+
+function bossPanelHtml() {
+  const b = bossSeen;
+  if (!b || !b.max) return "";
+  return `<div class="boss-row${b.hp ? "" : " down"}" title="${escapeAttr(bossTitle(b))}"><span class="boss-pic">${bossSvg(b)}</span><div class="boss-hp"><div class="strip-head"><b>${b.hp ? "Today's boss" : "Boss defeated ✓"}</b><span>${b.hp} / ${b.max} HP</span></div><div class="boss-bar"><i style="width:${Math.round(b.hp / b.max * 100)}%"></i></div></div></div>`;
+}
+
+function bossUpdate(x) {
+  const was = bossSeen, b = bossSeen = bossOf(x), hit = !!was && was.day === b.day && b.hp < was.hp;
+  document.querySelectorAll(".progress-badge.boss").forEach(el => {
+    el.title = bossTitle(b);
+    el.classList.toggle("active", b.hp > 0);
+    el.querySelector("b").textContent = b.hp || "✓";
+    if (hit && !matchMedia("(prefers-reduced-motion: reduce)").matches) el.querySelector("i").animate([ { transform: "translateX(0)" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(0)" } ], 240);
+  });
+  if (hit && !b.hp) showToast(`${BOSS_NAMES[b.kind]} defeated 🎉 ${b.max} hit${b.max === 1 ? "" : "s"} today`);
+}
+
 function eggBadgeHtml() {
   refreshReadCountsSoon();
   return "";
@@ -36761,7 +36830,7 @@ function todayStatsHtml() {
   const recent = reviewLog.filter(e => e.ts >= since && !e.fresh), good = recent.filter(e => e.grade !== GRADE_AGAIN).length;
   const streak = streakInfo().current;
   const stat = (b, label) => `<div class="st-box"><b>${b}</b><span>${label}</span></div>`;
-  return todayStripHtml() + `<div class="strip-head wk-head"><b>Next 7 days</b><span>reviews falling due</span></div><div class="wk">${bars}</div><div class="st-row">${stat("🔥 " + streak, `day${streak === 1 ? "" : "s"} in a row`)}${stat(month, "cards this month")}${stat(recent.length ? Math.round(good / recent.length * 100) + "%" : "–", "remembered (Good)")}</div>`;
+  return bossPanelHtml() + todayStripHtml() + `<div class="strip-head wk-head"><b>Next 7 days</b><span>reviews falling due</span></div><div class="wk">${bars}</div><div class="st-row">${stat("🔥 " + streak, `day${streak === 1 ? "" : "s"} in a row`)}${stat(month, "cards this month")}${stat(recent.length ? Math.round(good / recent.length * 100) + "%" : "–", "remembered (Good)")}</div>`;
 }
 
 function todayTaskName(t) {
@@ -36864,6 +36933,7 @@ function renderToday() {
   document.getElementById("todayNext").innerHTML = todayUpNextHtml(todayShown);
   upThumbObserver.disconnect();
   document.querySelectorAll("#todayNext .up-thumb.words").forEach(el => upThumbObserver.observe(el));
+  bossUpdate(todayInfo(todayShown));
   document.getElementById("todayTrack").innerHTML = todayStatsHtml();
 }
 
@@ -36881,6 +36951,7 @@ function todayItemHtml() {
   paintTodayArt();
   const tasks = routeTasks(todayTasks()), x = todayInfo(tasks), next = x.open[0];
   paintAppBadge(todayWordsLeft(tasks));
+  bossUpdate(x);
   const active = currentView === "today" || !!taskRun;
   const label = x.left ? `${x.left} card${x.left === 1 ? "" : "s"} today` : x.done ? "Today is done" : "Nothing waiting today";
   const flags = x.planned.map(l => [ l, todayLangCount(x, l) ]).filter(([, n]) => n).map(([l, n]) => `<span>${flagChip(l)}${n}</span>`).join("");
