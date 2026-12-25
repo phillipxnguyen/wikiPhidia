@@ -1335,7 +1335,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-53 | `0bfd9ab` | Tab mới học theo từng bài (đầu thẻ ghi tên bài và số từ còn lại), từ đang hiện không nhảy nữa, Return để lật như Space (extension 1.6.103) |
 | TODAY-54 | `61f76ab` | Extension không thay tab mới nữa (bỏ thẻ từ và phần đồng bộ điểm), Web break vẫn giữ (extension 1.6.104) |
 | TODAY-55 | `0797ef1` | Từ của bài khóa thẻ và video của bài: mở khi bài còn từ phải học hôm nay thì học từ của chính bài đó trước, xong tự vào thẻ/video |
-| TODAY-56 | `pending` | Boss mỗi ngày: quái pixel, máu = kế hoạch hôm nay, mỗi thẻ/từ học xong là một đòn; hiện ở Today và trong thanh đếm khi học |
+| TODAY-56 | `5c91649` | Boss mỗi ngày: quái pixel, máu = kế hoạch hôm nay, mỗi thẻ/từ học xong là một đòn; hiện ở Today và trong thanh đếm khi học |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
