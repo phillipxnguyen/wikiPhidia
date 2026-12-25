@@ -2648,6 +2648,9 @@ window.onYouTubeIframeAPIReady = function(){
   .boss-hp{flex:1;min-width:0;}
   .boss-hp .strip-head{margin-bottom:8px;}
   .boss-bar{height:10px;border-radius:5px;background:color-mix(in srgb, #eb5757 14%, transparent);overflow:hidden;}
+  .boss-shelf{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:14px;line-height:20px;color:var(--text-2);}
+  .boss-shelf span{display:inline-flex;align-items:center;gap:4px;}
+  .boss-shelf .pix-boss{width:20px;height:20px;}
   .boss-bar i{display:block;height:100%;border-radius:5px;background:#eb5757;transition:width .3s ease;}
   .progress-badge.boss i{display:inline-flex;}
   .progress-badge.boss .pix-boss{display:block;width:18px;height:18px;}
@@ -7854,7 +7857,11 @@ function cardSummary(row) {
   return truncate(row.q, 30);
 }
 
+let bossNews = null;
+
 function showToast(message) {
+  if (bossNews && message !== bossNews.text && Date.now() - bossNews.at < 8e3) message = bossNews.text + " · " + message;
+  if (bossNews && message !== bossNews.text) bossNews = null;
   let container = document.getElementById("toastContainer");
   if (!container) {
     container = document.createElement("div");
@@ -25978,27 +25985,33 @@ function localDayKey(ts) {
   return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate();
 }
 
+const SHIELD_EVERY = 7, SHIELD_MAX = 2;
+
 function streakInfo() {
   const days = new Set(reviewLog.map(e => localDayKey(e.ts)));
   const today = new Date;
   today.setHours(0, 0, 0, 0);
-  const studiedToday = days.has(localDayKey(today.getTime()));
-  let current = 0;
-  const d = new Date(today);
-  if (!studiedToday) d.setDate(d.getDate() - 1);
-  while (days.has(localDayKey(d.getTime()))) {
-    current++;
-    d.setDate(d.getDate() - 1);
-  }
-  let longest = 0, run = 0;
+  const studiedToday = days.has(localDayKey(today.getTime())), saved = new Set;
+  let longest = 0, run = 0, shields = 0, toShield = 0;
   if (reviewLog.length) {
     const day = new Date(reviewLog.reduce((min, e) => Math.min(min, e.ts), Infinity));
     day.setHours(0, 0, 0, 0);
     for (; day <= today; day.setDate(day.getDate() + 1)) {
-      run = days.has(localDayKey(day.getTime())) ? run + 1 : 0;
+      const key = localDayKey(day.getTime());
+      if (days.has(key)) {
+        run++;
+        if (++toShield >= SHIELD_EVERY) {
+          shields = Math.min(SHIELD_MAX, shields + 1);
+          toShield = 0;
+        }
+      } else if (day.getTime() === today.getTime()) {} else if (shields && run) {
+        shields--;
+        saved.add(key);
+      } else run = toShield = 0;
       longest = Math.max(longest, run);
     }
   }
+  const current = run;
   const monday = new Date(today);
   monday.setDate(monday.getDate() - (monday.getDay() + 6) % 7);
   const week = [ "M", "T", "W", "T", "F", "S", "S" ].map((letter, i) => {
@@ -26007,6 +26020,7 @@ function streakInfo() {
     return {
       letter: letter,
       done: days.has(localDayKey(date.getTime())),
+      shield: saved.has(localDayKey(date.getTime())),
       today: date.getTime() === today.getTime(),
       future: date > today
     };
@@ -26015,7 +26029,9 @@ function streakInfo() {
     current: current,
     longest: longest,
     studiedToday: studiedToday,
-    week: week
+    week: week,
+    shields: shields,
+    toShield: SHIELD_EVERY - toShield
   };
 }
 
@@ -26024,7 +26040,7 @@ function renderStreakChip() {
   const chip = document.getElementById("streakChip");
   chip.classList.toggle("cold", !info.studiedToday);
   document.getElementById("streakChipCount").textContent = info.current;
-  chip.title = (!info.current ? "Study today to start a streak" : info.studiedToday ? info.current + "-day streak — you studied today" : "Study today to keep your " + info.current + "-day streak") + ". In a study mode, click for daily limits.";
+  chip.title = (!info.current ? "Study today to start a streak" : info.studiedToday ? info.current + "-day streak — you studied today" : "Study today to keep your " + info.current + "-day streak") + `. Shields: ${info.shields} of ${SHIELD_MAX} (a missed day uses one; the next comes in ${info.toShield} day${info.toShield === 1 ? "" : "s"}). In a study mode, click for daily limits.`;
 }
 
 function closeLimitsPop() {
@@ -26332,7 +26348,7 @@ function renderStreakCard() {
   const card = document.getElementById("streakCard");
   card.classList.toggle("cold", !info.studiedToday);
   const hint = !info.current ? "Study today to start a streak" : info.studiedToday ? "You studied today" : "Study today to keep it going";
-  card.innerHTML = `<div class="streak-flame" aria-hidden="true">🔥</div>` + `<div><div class="streak-count">${info.current}</div><div class="streak-label">day streak</div><div class="streak-hint">${hint}</div></div>` + `<div class="streak-week">${info.week.map(d => `<div class="streak-day${d.done ? " done" : ""}${d.today ? " today" : ""}${d.future ? " future" : ""}"><span>${d.letter}</span><span class="streak-dot">${d.done ? "✓" : ""}</span></div>`).join("")}</div>` + `<div class="streak-best">Longest<b>${info.longest} day${info.longest === 1 ? "" : "s"}</b></div>`;
+  card.innerHTML = `<div class="streak-flame" aria-hidden="true">🔥</div>` + `<div><div class="streak-count">${info.current}</div><div class="streak-label">day streak</div><div class="streak-hint">${hint}</div></div>` + `<div class="streak-week">${info.week.map(d => `<div class="streak-day${d.done || d.shield ? " done" : ""}${d.today ? " today" : ""}${d.future ? " future" : ""}"${d.shield ? ' title="Missed, kept by a shield"' : ""}><span>${d.letter}</span><span class="streak-dot">${d.shield ? "🛡" : d.done ? "✓" : ""}</span></div>`).join("")}</div>` + `<div class="streak-best">Shields<b>${"🛡".repeat(info.shields) || "none"}</b></div>` + `<div class="streak-best">Longest<b>${info.longest} day${info.longest === 1 ? "" : "s"}</b></div>`;
 }
 
 let celebrationTimer = null;
@@ -31872,7 +31888,7 @@ function bossBadgeHtml() {
 function bossPanelHtml() {
   const b = bossSeen;
   if (!b || !b.max) return "";
-  return `<div class="boss-row${b.hp ? "" : " down"}" title="${escapeAttr(bossTitle(b))}"><span class="boss-pic">${bossSvg(b)}</span><div class="boss-hp"><div class="strip-head"><b>${b.hp ? "Today's boss" : "Boss defeated ✓"}</b><span>${b.hp} / ${b.max} HP</span></div><div class="boss-bar"><i style="width:${Math.round(b.hp / b.max * 100)}%"></i></div></div></div>`;
+  return `<div class="boss-row${b.hp ? "" : " down"}" title="${escapeAttr(bossTitle(b))}"><span class="boss-pic">${bossSvg(b)}</span><div class="boss-hp"><div class="strip-head"><b>${b.hp ? "Today's boss" : "Boss defeated ✓"}</b><span>${b.hp} / ${b.max} HP</span></div><div class="boss-bar"><i style="width:${Math.round(b.hp / b.max * 100)}%"></i></div>${bossShelfHtml()}</div></div>`;
 }
 
 function bossUpdate(x) {
@@ -31883,7 +31899,35 @@ function bossUpdate(x) {
     el.querySelector("b").textContent = b.hp || "✓";
     if (hit && !matchMedia("(prefers-reduced-motion: reduce)").matches) el.querySelector("i").animate([ { transform: "translateX(0)" }, { transform: "translateX(-3px)" }, { transform: "translateX(3px)" }, { transform: "translateX(0)" } ], 240);
   });
-  if (hit && !b.hp) showToast(`${BOSS_NAMES[b.kind]} defeated 🎉 ${b.max} hit${b.max === 1 ? "" : "s"} today`);
+  if (!hit || b.hp) return;
+  const won = bossWins();
+  won[b.day] = b.kind;
+  try {
+    localStorage.setItem(BOSS_WINS_KEY, JSON.stringify(won));
+  } catch (e) {}
+  const n = Object.values(won).filter(k => k === b.kind).length, st = streakInfo();
+  bossNews = {
+    at: Date.now(),
+    text: `${BOSS_NAMES[b.kind]} defeated 🎉 🎁 ${BOSS_NAMES[b.kind]} sticker${n > 1 ? ` ×${n}` : ""}${st.toShield === SHIELD_EVERY && st.shields ? " · 🛡 a shield for your streak" : ""}`
+  };
+  showToast(bossNews.text);
+  if (currentView === "today") document.getElementById("todayTrack").innerHTML = todayStatsHtml();
+}
+
+const BOSS_WINS_KEY = "flashcards.bossWins";
+
+function bossWins() {
+  const v = readLocal(BOSS_WINS_KEY);
+  return v && typeof v === "object" ? v : {};
+}
+
+function bossShelfHtml() {
+  const won = Object.values(bossWins());
+  if (!won.length) return "";
+  return `<div class="boss-shelf">${BOSSES.map((g, k) => {
+    const n = won.filter(x => x === k).length;
+    return n ? `<span title="${escapeAttr(`${BOSS_NAMES[k]}: defeated ${n} time${n === 1 ? "" : "s"}`)}">${bossSvg({ kind: k, body: PIX_BODY[k * 4 % PIX_BODY.length] })}<b>×${n}</b></span>` : "";
+  }).join("")}</div>`;
 }
 
 function eggBadgeHtml() {
