@@ -21,7 +21,7 @@ Cột "Hàm chính" là tên hàm hoặc hằng trong `index.html`. Tên không 
 | LISTEN-5 | `8c5952b` | Xoá hẳn code thẻ nghe Listening cũ (khung video + câu, lớp che sóng âm, batch, thanh cuộn riêng); Speaking không đổi |
 | LISTEN-6 | `044b041` | Clip luôn phát từ đúng video của nó, không lẫn sang video bài khác (Today nhiều bài) |
 | LISTEN-7 | `50076ee` | Clip YouTube chưa ra tiếng sau 3 giây thì đọc tạm bằng TTS (Lessons và Vocabulary) |
-| LISTEN-8 | `pending` | Mặt trước lặp lại khi đang ở giai đoạn nghe (Podcast, Interpreter, flashcard video); Speaking và mặt dịch giữ nguyên |
+| LISTEN-8 | `df4ddc2` | Mặt trước lặp lại khi đang ở giai đoạn nghe (Podcast, Interpreter, flashcard video); Speaking và mặt dịch giữ nguyên |
 
 Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLoop`, `startLoop`, `toggleLoopForRow`, `segmentReached`, `seamTo`, `render`, `gradeCard`, `applyGrade`, `cardInMode`, `modeScopeRows`, `lessonStudyMode`.
 
