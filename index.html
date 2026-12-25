@@ -5365,6 +5365,21 @@ function syncTheater() {
 function openWatch() {
   const lines = watchLines(), first = lines.find(r => cardClip(r)), clip = first && cardClip(first);
   if (!clip) return;
+  const gate = !taskRun && !isAllLessons() && lessonWordsTask(currentLessonId);
+  if (gate) {
+    const id = currentLessonId;
+    theaterWanted = false;
+    wordsGate(gate, () => {
+      setAppMode("cards");
+      renderLessonList();
+      switchToLesson(id).then(() => {
+        if (currentLessonId !== id || appMode !== "cards") return;
+        theaterWanted = true;
+        syncTheater();
+      });
+    }, "the video");
+    return;
+  }
   haltAllPlayback();
   const names = Object.keys(THEATER_SCENES);
   watch = {
@@ -36944,7 +36959,7 @@ function todayWordsLeft(tasks) {
   return todayOpenTasks(tasks).reduce((n, t) => n + todayTaskSides(t).v, 0);
 }
 
-async function startWordsRun(tasks, cap) {
+async function startWordsRun(tasks, cap, then) {
   const open = todayOpenTasks(tasks).filter(t => t.lesson && todayTaskSides(t).v).map(t => todaySideTask(t, "v"));
   if (!open.length) return false;
   const words = open.reduce((n, t) => n + t.remDue + t.remFresh, 0), n = cap ? Math.min(cap, words) : words;
@@ -36954,8 +36969,9 @@ async function startWordsRun(tasks, cap) {
     mix: true,
     words: true,
     cap: cap || 0,
+    then: then || null,
     lessonId: open[0].lesson.id,
-    title: `Words first · ${n} word${n === 1 ? "" : "s"}`,
+    title: (then && open.length === 1 ? (open[0].lesson.name || "Untitled lesson") + " · " : "") + `Words first · ${n} word${n === 1 ? "" : "s"}`,
     parts: open.map(t => ({
       key: t.key,
       lessonId: t.lesson.id,
@@ -36971,12 +36987,25 @@ async function startWordsRun(tasks, cap) {
   return true;
 }
 
-async function openTodayTask(t) {
+function lessonWordsTask(id) {
+  const t = studyRules.wordsFirst && id ? todayOpenTasks(routeTasks(todayTasks())).find(x => x.lesson && x.lesson.id === id) : null;
+  return t && todayTaskSides(t).v && vocabNudgeLeft(t.lesson) ? t : null;
+}
+
+async function wordsGate(t, then, what) {
+  const words = todayTaskSides(t).v;
+  if (!await startWordsRun([ t ], 0, then)) return false;
+  showToast(`Words first: ${words} word${words === 1 ? "" : "s"} of this lesson, then ${what}`);
+  return true;
+}
+
+async function openTodayTask(t, opened) {
   taskResume = null;
-  if (t.lesson && studyRules.wordsFirst && todayTaskSides(t).c) {
-    const tasks = routeTasks(todayTasks()), words = todayWordsLeft(tasks);
-    if (words && await startWordsRun(tasks)) return showToast(`Words first: ${words} word${words === 1 ? "" : "s"} left today, then the cards`);
-  }
+  const wt = !opened && t.lesson && todayTaskSides(t).c && lessonWordsTask(t.lesson.id);
+  if (wt && await wordsGate(wt, () => {
+    const back = todayOpenTasks(routeTasks(todayTasks())).find(x => x.key === t.key);
+    if (back && todayTaskSides(back).c) openTodayTask(back, true);
+  }, "the cards")) return;
   if (!t.lesson) {
     todayPlan.done[t.key] = !t.done;
     saveToday();
@@ -37257,6 +37286,7 @@ async function finishTask(run) {
   await openToday();
   taskResume = keep.undo.length ? keep : null;
   if (run.brk) return breakBack(run.back, run.count ? `Break done ✓ ${run.count} word${run.count === 1 ? "" : "s"}` : "No words due ✓");
+  if (run.then) return run.then();
   if (back) return showToast(`Done for now ✓ Cards marked Again come back in ${Math.max(1, Math.ceil((back - Date.now()) / 6e4))} min`);
   return celebrateTaskDone(run.mix ? todayOpenTasks(routeTasks(todayTasks())).length ? "Done ✓" : "Today is done 🎉" : "Lesson done ✓");
 }
