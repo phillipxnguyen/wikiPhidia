@@ -1421,6 +1421,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-83 | `033205a` | Nút tốc độ/cỡ chữ căn giữa theo nét thật của biểu tượng và số; đồng hồ ngang hàng với số |
 | LAYOUT-84 | `cb0c924` | Cờ ruy băng tiến trình trên thư mục, đầu thư mục và Up next của Today, cỡ theo từng chỗ |
 | LAYOUT-85 | `9bc7dff` | Hiệu ứng mở/đóng thư mục: sách bay ra đúng chỗ và bay ngược vào thư mục |
+| LAYOUT-86 | `pending` | Cờ ruy băng trên mọi bìa sách (trong thư mục, đầu thư mục, kệ, bảng chọn chủ đề); hiệu ứng mở thư mục chỉ còn thư mục phóng thành phần đầu |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
