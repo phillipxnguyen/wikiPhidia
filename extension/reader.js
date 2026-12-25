@@ -215,9 +215,9 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
 .yt[disabled]{cursor:default;}
 .yt.busy span{border:3px solid rgba(255,255,255,.3);border-top-color:#fff;box-sizing:border-box;font-size:0;animation:ytspin .8s linear infinite;}
 @keyframes ytspin{to{transform:rotate(360deg);}}
-.egg-bub{position:fixed;width:56px;height:56px;padding:0;border:0;border-radius:28px;background:#fff4d6;box-shadow:0 4px 16px rgba(43,38,34,.24), inset 0 0 0 2px #f2c94c;cursor:grab;touch-action:none;user-select:none;display:flex;align-items:center;justify-content:center;transition:transform .15s;}
+.egg-bub{position:fixed;width:64px;height:64px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;cursor:grab;touch-action:none;user-select:none;display:flex;align-items:center;justify-content:center;transition:transform .15s;}
 .egg-bub.dragging{transform:scale(1.08);cursor:grabbing;}
-.egg-bub svg{width:24px;height:28px;pointer-events:none;}
+.egg-bub svg{width:44px;height:50px;pointer-events:none;filter:drop-shadow(0 2px 3px rgba(43, 38, 34, .35));}
 .egg-bub b{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;background:#d9822b;color:#fff;font:700 12px/24px Inter, system-ui, sans-serif;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none;}
 .egg-bub.right b{right:auto;left:-4px;}
 .egg-bub.bump{animation:ebBump .45s ease-out;}
@@ -246,7 +246,7 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
     if (eggBub) eggPlace();
   }).catch(() => {});
   function eggPlace() {
-    const w = 56, m = 8, left = Math.round(m + Math.min(1, Math.max(0, eggSpot.x)) * Math.max(0, innerWidth - w - m * 2)), top = Math.round(m + Math.min(1, Math.max(0, eggSpot.y)) * Math.max(0, innerHeight - w - m * 2));
+    const w = 64, m = 8, left = Math.round(m + Math.min(1, Math.max(0, eggSpot.x)) * Math.max(0, innerWidth - w - m * 2)), top = Math.round(m + Math.min(1, Math.max(0, eggSpot.y)) * Math.max(0, innerHeight - w - m * 2));
     eggBub.style.left = left + "px";
     eggBub.style.top = top + "px";
     eggBub.classList.toggle("right", left + w / 2 >= innerWidth / 2);
@@ -290,7 +290,7 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
         return;
       }
       const r = eggBub.getBoundingClientRect();
-      eggSpot = { x: (r.left - 8) / Math.max(1, innerWidth - 72), y: (r.top - 8) / Math.max(1, innerHeight - 72) };
+      eggSpot = { x: (r.left - 8) / Math.max(1, innerWidth - 80), y: (r.top - 8) / Math.max(1, innerHeight - 80) };
       chrome.storage.local.set({ eggBubble: eggSpot }).catch(() => {});
       eggPlace();
     };
