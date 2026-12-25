@@ -1418,7 +1418,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-81 | `bc3f684` | Chạy ngầm nhẹ hơn: nhớ sẵn vị trí bong bóng, thanh nghe và vòng camera nghỉ khi tab ẩn |
 | LAYOUT-82 | `b39f1fe` | Mở bài: vẽ trước 40 dòng thay vì 120, phần còn lại vẽ lúc rảnh; đổi bài trên điện thoại nhanh gần gấp đôi |
 | LAYOUT-83 | `033205a` | Nút tốc độ/cỡ chữ căn giữa theo nét thật của biểu tượng và số; đồng hồ ngang hàng với số |
-| LAYOUT-84 | `pending` | Cờ ruy băng tiến trình trên thư mục, đầu thư mục và Up next của Today, cỡ theo từng chỗ |
+| LAYOUT-84 | `cb0c924` | Cờ ruy băng tiến trình trên thư mục, đầu thư mục và Up next của Today, cỡ theo từng chỗ |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
