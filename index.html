@@ -29044,43 +29044,6 @@ function readerNotesText(i, l) {
   return box.textContent.replace(/[ \t]+/g, " ").split("\n").map(t => t.trim()).filter(t => t && !skip.has(same(t))).join("\n").slice(0, 400);
 }
 
-function readerGrades(list) {
-  const done = [], touched = new Set;
-  (Array.isArray(list) ? list : []).forEach(g => {
-    const l = g && library.find(x => x.id === g.lessonId && !isVirtualId(x.id)), at = Math.min(Number(g && g.at) || Date.now(), Date.now());
-    const item = l && lessonVocabItems(readerCards(l)).find(i => i.key === g.key);
-    if (g && g.id) done.push(g.id);
-    if (!item || !vocabStudyable(item)) return;
-    const st = vocabStateOf(item);
-    if (!st.reps || st.due > at) return;
-    const grade = g.again ? GRADE_AGAIN : GRADE_GOOD;
-    scheduleReview(st, grade, at);
-    item.card.vocab[item.key] = st;
-    vocabItemsMemo = null;
-    const entry = {
-      key: makeUid(),
-      ts: at,
-      lessonId: l.id,
-      cardUid: item.card.uid,
-      mode: "Vocab",
-      grade: grade,
-      word: item.key
-    };
-    reviewLog.push(entry);
-    localReviewKeys.push(entry.key);
-    dbPut("reviews", entry).catch(() => {});
-    touched.add(l);
-  });
-  if (!touched.size) return done;
-  reviewLog.sort((a, b) => a.ts - b.ts);
-  touched.forEach(l => l.id === currentLessonId ? scheduleAutoSave() : dbPut("lessons", l).catch(() => {}));
-  if (currentView !== "vocab" || vocabView !== "card") vocabSession = null;
-  renderStreakChip();
-  renderLessonList();
-  if (currentView === "today") renderToday(); else if (currentView === "vocab") renderVocab();
-  return done;
-}
-
 function readerState() {
   const lessons = library.filter(l => !isVirtualId(l.id)).map(l => ({
     id: l.id,
@@ -29095,10 +29058,7 @@ function readerState() {
     notes: readerNotesText(i, l),
     lesson: l.name || "Untitled lesson",
     hatch: hatching(i) ? readCount(wordTk(i)) + 1 : 0,
-    due: vocabStudyable(i) ? vocabStateOf(i).due || 0 : 0,
-    reps: vocabStateOf(i).reps || 0,
-    lessonId: l.id,
-    key: i.key
+    due: vocabStudyable(i) ? vocabStateOf(i).due || 0 : 0
   })));
   return {
     from: "wikiphidia-app",
@@ -29447,14 +29407,6 @@ function startReaderBridge() {
         extFetchWait.delete(e.data.id);
         done(e.data);
       }
-    }
-    if (e.data.type === "grades") {
-      window.postMessage({
-        from: "wikiphidia-app",
-        type: "gradesDone",
-        ids: readerGrades(e.data.list)
-      }, "*");
-      window.postMessage(readerState(), "*");
     }
     if (e.data.type === "reads") {
       window.postMessage({

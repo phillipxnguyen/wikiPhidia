@@ -63,25 +63,6 @@
     if (left.length) sendReads();
   }
 
-  let gradesBusy = 0;
-  async function sendGrades() {
-    if (!ready || Date.now() - gradesBusy < 8e3) return;
-    const { grades } = await chrome.storage.local.get("grades");
-    const list = (grades || []).slice(0, 200);
-    if (!list.length) return;
-    gradesBusy = Date.now();
-    post({ type: "grades", list: list });
-  }
-
-  async function gradesDone(ids) {
-    const done = new Set(ids || []);
-    const { grades } = await chrome.storage.local.get("grades");
-    const left = (grades || []).filter(g => !done.has(g.id));
-    await chrome.storage.local.set({ grades: left });
-    gradesBusy = 0;
-    if (left.length) sendGrades();
-  }
-
   async function sendYouTube() {
     if (!ready) return;
     const { ytPending } = await chrome.storage.local.get("ytPending");
@@ -131,14 +112,12 @@
       }).then(() => {
         send();
         sendReads();
-        sendGrades();
         sendYouTube();
       });
     }
     if (e.data.type === "added") settle(e.data);
     if (e.data.type === "breakDone") chrome.storage.local.set({ breakOk: Number(e.data.at) || Date.now() });
     if (e.data.type === "readsDone") readsDone(e.data.ids);
-    if (e.data.type === "gradesDone") gradesDone(e.data.ids);
     if (e.data.type === "ytDone") chrome.storage.local.set({ ytDone: { id: e.data.id, ok: !!e.data.ok, text: String(e.data.text || ""), at: Date.now() } });
     if (e.data.type === "ytTaken") chrome.storage.local.get("ytPending").then(({ ytPending }) => {
       if (ytPending && ytPending.id === e.data.id) chrome.storage.local.remove("ytPending");
@@ -149,7 +128,6 @@
     if (area === "local" && changes.pending) send();
     if (area === "local" && changes.reads && (changes.reads.newValue || []).length) sendReads();
     if (area === "local" && changes.ytPending && changes.ytPending.newValue) sendYouTube();
-    if (area === "local" && changes.grades && (changes.grades.newValue || []).length) sendGrades();
   });
 
   chrome.runtime.onMessage.addListener(msg => {

@@ -35,10 +35,6 @@ A browser only updates an extension fully by itself when it comes from the Chrom
 - What you type in the card stays in the card, on every site: pages that catch every key and pull it into their own box (ChatGPT's chat box, for one) never see the keys typed in the word, the meaning or the sentence, nor a paste there.
 - A word you already have says so on the card (which lesson, what it means) instead of adding it twice.
 
-## New tab
-
-Every new tab shows a search box and one of your words due for review: **Show** (Space), then **Again** (←) or **Good** (→). The answers go into the app as reviews the next time it is open. **Study N words in wikiPhidia** opens the app for more. The page rises gently into place when it opens, the back drops in on Show, and a graded word slides away (left for Again, right for Good) as the next one rises in; nothing moves with reduced motion turned on. Words come one lesson at a time: the card's head names the lesson with how many of its words are left (and how many wait in other lessons), and every due word of that lesson comes, the one due longest first, before the next lesson starts; the lesson in progress is remembered from tab to tab, and the word showing stays until you grade it (it never swaps for another while the app updates). Keys as in the app: Space or Return shows, then → or Return is Good and ← or Shift+Return Again, and Space plays the word again.
-
 ## Web break
 
 Settings lists the sites that wait for your words (youtube.com, facebook.com, tiktok.com, instagram.com, x.com and reddit.com at first, one per line, subdomains included). While the app still has words for you today, opening one of them takes that tab to the app, which studies as many words as **Web break** in its Daily limits box says (20 at first) and then returns to the page by itself; after that the sites stay open for 30 minutes (or 15 minutes, 1 or 2 hours). With nothing waiting they open as usual. Untick **Web break: study words before these sites** to turn it off.
