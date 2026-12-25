@@ -268,7 +268,7 @@ async function importYouTube(tabId) {
   await openApp();
 }
 
-const MANIFEST_URL = "https://raw.githubusercontent.com/phillipxnguyen/wikiPhidia/main/extension/manifest.json";
+const MANIFEST_URL = "https://phillipxnguyen.github.io/wikiPhidia/extension/manifest.json";
 
 const newer = (a, b) => {
   const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);

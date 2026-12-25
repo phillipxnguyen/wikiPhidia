@@ -8,7 +8,7 @@ Once the store has approved it, wikiPhidia is installed from its Microsoft Edge 
 
 ## Install by hand (Chrome, Edge, Brave, Arc)
 
-1. Download [Extension.zip](https://github.com/phillipxnguyen/wikiPhidia/raw/main/Extension.zip) and unzip it: it gives a folder named `Extension` (or pull this repository and use its `extension` folder).
+1. Download [Extension.zip](https://phillipxnguyen.github.io/wikiPhidia/Extension.zip) and unzip it: it gives a folder named `Extension` (or pull this repository and use its `extension` folder).
 2. Open `chrome://extensions` (`edge://extensions` in Edge) and turn on **Developer mode**.
 3. Click **Load unpacked** and pick the `Extension` folder.
 4. Pin the green 字 icon to the toolbar.
