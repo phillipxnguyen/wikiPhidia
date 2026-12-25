@@ -1352,6 +1352,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-65 | `98eb14d` | Mở app hiện màn khóa với nút 🔓 Unlock; bấm là vào học và thẻ đầu phát tiếng ngay |
 | TODAY-66 | `254e1fe` | Khóa mới: xích pixel bắt chéo trên giao diện app, ổ khóa pixel ở giữa; bấm vào khóa là xích rơi, vào học |
 | TODAY-67 | `b09ca99` | Ổ khóa chỉ phóng to khi rê chuột thật (không kẹt trên điện thoại) |
+| TODAY-68 | `pending` | Ổ khóa: xích liền, mở một chuyển động liền mạch, bỏ dòng chữ phụ; ▶/⏸ thanh dưới cùng cỡ |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
