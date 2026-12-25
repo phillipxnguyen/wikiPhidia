@@ -998,8 +998,8 @@ window.onYouTubeIframeAPIReady = function(){
   .tb3 > .sb-due, .tb3 > .tile-new{top:-8px;right:-8px;}
   .lesson-list .topic-fan.drop-on{outline:0;}
   .topic-fan .tf-front, .topic-fan .tf-books{transition:transform .15s ease;}
-  .lesson-list .topic-fan:is(.drop-on, .tf-open) .tf-front{transform:perspective(300px) rotateX(-24deg);transform-origin:50% 100%;}
-  .lesson-list .topic-fan:is(.drop-on, .tf-open) .tf-books{transform:translateY(-10px);}
+  .lesson-list .topic-fan.drop-on .tf-front{transform:perspective(300px) rotateX(-24deg);transform-origin:50% 100%;}
+  .lesson-list .topic-fan.drop-on .tf-books{transform:translateY(-10px);}
   .tf-bi{--lift:0px;--turn:0deg;transform:translateY(var(--lift)) rotate(var(--turn));transform-origin:50% 100%;transition:transform .25s cubic-bezier(.2, .8, .2, 1);}
   @media (hover:hover){.lesson-list:not(.drag-on) .topic-fan .tf-books:hover .tf-bi{--turn:calc((var(--i) - var(--c)) * 5deg);}
 .lesson-list:not(.drag-on) .topic-fan .tf-b:hover .tf-bi{--lift:-16px;}}
@@ -27694,29 +27694,38 @@ document.getElementById("lessonList").addEventListener("click", e => {
   e.preventDefault();
   e.stopImmediatePropagation();
   hideTooltip();
-  const list = document.getElementById("lessonList"), from = back ? back.closest(".lesson-group") : topic, was = openTopic, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (list.classList.contains("tf-going")) return;
-  const go = () => {
-    list.classList.remove("tf-going");
-    const at = from.getBoundingClientRect().top;
-    openTopic = back ? null : topic.dataset.topic;
-    renderLessonList();
-    const to = back ? list.querySelector(`.topic-tile[data-topic="${CSS.escape(was)}"]`) : list.querySelector(".lesson-group.in-topic");
-    if (to) list.scrollTop += Math.round(to.getBoundingClientRect().top - at);
-    if (!to || still) return;
-    if (back) {
-      to.classList.add("tf-open");
-      to.querySelectorAll(".tf-front, .tf-books").forEach(el => el.style.transition = "none");
-      to.getBoundingClientRect();
-      to.querySelectorAll(".tf-front, .tf-books").forEach(el => el.style.transition = "");
-      requestAnimationFrame(() => to.classList.remove("tf-open"));
-    }
-    to.animate([ { opacity: 0, transform: `translateY(${back ? -8 : 8}px)` }, { opacity: 1, transform: "none" } ], { duration: 220, easing: "cubic-bezier(.2, .8, .2, 1)" });
+  const list = document.getElementById("lessonList"), from = back ? back.closest(".lesson-group") : topic, was = openTopic, at = from.getBoundingClientRect().top;
+  const old = !matchMedia("(prefers-reduced-motion: reduce)").matches && list.querySelector(".lesson-group.lessons"), shot = old && old.cloneNode(true), lr = list.getBoundingClientRect(), or = old && old.getBoundingClientRect();
+  openTopic = back ? null : topic.dataset.topic;
+  renderLessonList();
+  const to = back ? list.querySelector(`.topic-tile[data-topic="${CSS.escape(was)}"]`) : list.querySelector(".lesson-group.in-topic");
+  if (to) list.scrollTop += Math.round(to.getBoundingClientRect().top - at);
+  const now = list.querySelector(".lesson-group.lessons");
+  if (!shot || !now) return;
+  const dx = Math.round(or.width * .35) * (back ? -1 : 1), ease = {
+    duration: 260,
+    easing: "cubic-bezier(.2, .8, .2, 1)"
   };
-  if (back || still) return go();
-  list.classList.add("tf-going");
-  topic.classList.add("tf-open");
-  setTimeout(go, 150);
+  shot.removeAttribute("id");
+  shot.setAttribute("aria-hidden", "true");
+  shot.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+  Object.assign(shot.style, {
+    position: "absolute",
+    left: Math.round(or.left - lr.left + list.scrollLeft) + "px",
+    top: Math.round(or.top - lr.top + list.scrollTop) + "px",
+    width: Math.round(or.width) + "px",
+    margin: "0",
+    pointerEvents: "none"
+  });
+  list.style.overflowX = "hidden";
+  list.style.position = "relative";
+  list.appendChild(shot);
+  const done = () => {
+    shot.remove();
+    list.style.overflowX = list.style.position = "";
+  };
+  shot.animate([ { transform: "none", opacity: 1 }, { transform: `translateX(${-dx}px)`, opacity: 0 } ], ease);
+  now.animate([ { transform: `translateX(${dx}px)`, opacity: 0 }, { transform: "none", opacity: 1 } ], ease).finished.then(done, done);
 }, true);
 
 const tileHold = {

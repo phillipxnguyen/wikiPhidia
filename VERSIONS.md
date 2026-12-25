@@ -1424,6 +1424,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-85 | `9bc7dff` | Hiệu ứng mở/đóng thư mục: sách bay ra đúng chỗ và bay ngược vào thư mục |
 | LAYOUT-86 | `4e1ae3f` | Cờ ruy băng trên mọi bìa sách (trong thư mục, đầu thư mục, kệ, bảng chọn chủ đề); hiệu ứng mở thư mục chỉ còn thư mục phóng thành phần đầu |
 | LAYOUT-87 | `5fac554` | Dấu ✓ trên cờ vẽ đúng cỡ từng cờ và nằm giữa; mở thư mục: nắp mở ra rồi nội dung hiện dần |
+| LAYOUT-88 | `pending` | Mở thư mục/quay lại: vuốt trái/phải, kệ trượt ra khi thư mục trượt vào và ngược lại |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
