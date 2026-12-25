@@ -5680,7 +5680,7 @@ function watchTick() {
     watch.from = -1;
     if (watch.prefs.cabin && watchShownFront() && !watchBackTts()) heardRow(L[watch.at]);
   }
-  if (past && watch.prefs.loop && (!watch.prefs.cabin || watchShownFront() && !watchBackTts()) && L[watch.at] && !(watch.graded && watch.graded.has(L[watch.at].id))) {
+  if (past && watch.prefs.loop && (!watch.prefs.cabin || watchShownFront() && !watchBackTts() || !watchShownFront() && L[watch.at] && stillHeard(L[watch.at])) && L[watch.at] && !(watch.graded && watch.graded.has(L[watch.at].id))) {
     watchArm(watch.at);
     try {
       watch.player.seekTo(L[watch.at].time, true);
@@ -13285,7 +13285,7 @@ function cardFrontShowing(row) {
 }
 
 function onceIfFront(row) {
-  if (!cardFrontShowing(row)) return;
+  if (!cardFrontShowing(row) || frontListens(row)) return;
   if (loopingRowId === row.id) passThen = () => {
     loopingRowData = null;
     stopLoop();
@@ -30009,7 +30009,7 @@ let vocabEditingKey = null;
 
 let vocabShownRowId = null;
 
-let vocabTtsOn = false;
+let vocabTtsOn = false, vocabFrontWait = 0;
 
 let vocabTtsToken = 0;
 
@@ -35613,7 +35613,7 @@ function updateVocabEntry(item, termRaw, meaningRaw) {
 }
 
 function vocabSoundOn() {
-  return vocabTtsOn || vocabPendingKey !== null || loopingRowId !== null && loopingRowId === vocabShownRowId;
+  return vocabTtsOn || !!vocabFrontWait || vocabPendingKey !== null || loopingRowId !== null && loopingRowId === vocabShownRowId;
 }
 
 function deleteWordGroup(head, part) {
@@ -35734,6 +35734,8 @@ document.getElementById("vocabSpeed").onchange = e => {
 let vocabThenBack = null, vocabSkipText = null;
 
 function stopVocabSound() {
+  clearTimeout(vocabFrontWait);
+  vocabFrontWait = 0;
   vocabThenBack = null;
   vocabRestart = null;
   stopWordAudio();
@@ -35921,6 +35923,10 @@ function sayVocabWord(item) {
   });
   utter.onerror = done;
   utter.onend = () => {
+    if (token === vocabTtsToken && vocabFrontLoops(card, item)) vocabFrontWait = setTimeout(() => {
+      vocabFrontWait = 0;
+      if (card.isConnected && vocabFrontLoops(card, item)) sayVocabWord(item); else syncVocabSound();
+    }, 700);
     done();
     btn && btn.classList.remove("sound-wait");
     const bar = card.querySelector(".vc-time i");
@@ -35930,6 +35936,20 @@ function sayVocabWord(item) {
     }
   };
   speakSpeech(utter);
+}
+
+function vocabFrontLoops(card, item) {
+  const st = vocabStateOf(item);
+  return soundLoopOn() && currentView === "vocab" && !!vocabSession && !vocabSession.flipped && (currentVocabItem() || {}).key === item.key && card.id === "vocabCard" && !!card.dataset.listen && !card.dataset.trfront && heardOf(st) < heardGoal(st);
+}
+
+function stillHeard(row) {
+  const st = srsOf(row);
+  return heardOf(st) < heardGoal(st);
+}
+
+function frontListens(row) {
+  return !!row && currentView === "study" && !document.querySelector(".sp-role") && stillHeard(row);
 }
 
 function vocabLineOn(text) {
