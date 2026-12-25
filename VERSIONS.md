@@ -1130,7 +1130,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-115 | `c21bf8f` | Notes: cùng từ khác nghĩa gộp thành một mục, mỗi nghĩa một dòng; in đậm chữ đầu không làm mất dòng nghĩa |
 | DATA-116 | `73db8dd` | Bấm lại 字 trên video đã có bài: nối thêm các câu còn thiếu, đủ rồi thì thôi |
 | DATA-117 | `2971228` | Extension: ô chọn (30 minutes…) hiện đủ, chữ bên cạnh xuống dòng |
-| DATA-118 | `pending` | Extension: nhãn ngắn 'Open after a break', một dòng |
+| DATA-118 | `006f7ec` | Extension: nhãn ngắn 'Open after a break', một dòng |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
