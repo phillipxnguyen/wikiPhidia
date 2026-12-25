@@ -9,7 +9,10 @@ const DEFAULTS = {
   ytMinutes: 0,
   pick: "button",
   enabled: true,
-  appUrl: "https://phillipxnguyen.github.io/wikiPhidia/"
+  appUrl: "https://phillipxnguyen.github.io/wikiPhidia/",
+  breakOn: true,
+  breakSites: "youtube.com\nfacebook.com\ntiktok.com\ninstagram.com\nx.com\nreddit.com",
+  breakFree: 30
 };
 
 const CLOUD = "M11 18h-4.343c-2.572 0 -4.657 -2.011 -4.657 -4.487c0 -2.475 2.085 -4.482 4.657 -4.482c.393 -1.762 1.794 -3.2 3.675 -3.773c1.88 -.572 3.956 -.193 5.444 1c1.488 1.19 2.162 3.007 1.77 4.769h.99c1.388 0 2.585 .82 3.138 2.007";
@@ -77,6 +80,9 @@ function paintSettings() {
   $("youtube").checked = s.youtube !== false;
   $("ytMinutes").value = String([ 2, 5, 10, 15, 30 ].includes(Number(s.ytMinutes)) ? Number(s.ytMinutes) : 0);
   $("appUrl").value = s.appUrl;
+  $("breakOn").checked = s.breakOn !== false;
+  if (document.activeElement !== $("breakSites")) $("breakSites").value = s.breakSites;
+  $("breakFree").value = String([ 15, 30, 60, 120 ].includes(Number(s.breakFree)) ? Number(s.breakFree) : 30);
   const lessons = state.app.lessons.slice().sort((a, b) => (b.words ? 1 : 0) - (a.words ? 1 : 0) || a.name.localeCompare(b.name));
   $("lesson").innerHTML = `<option value="article">🆕 New lesson</option>` + lessons.map(l => `<option value="id:${esc(l.id)}">${esc(l.name)}</option>`).join("");
   $("lesson").value = s.lessonId && lessons.some(l => l.id === s.lessonId) ? "id:" + s.lessonId : "article";
@@ -129,7 +135,9 @@ $("pendingList").addEventListener("change", async e => {
 });
 
 $("enabled").addEventListener("change", e => saveSettings({ enabled: e.target.checked }).then(paintSettings));
-[ "highlight", "shift", "youtube" ].forEach(id => $(id).addEventListener("change", e => saveSettings({ [id]: e.target.checked })));
+$("breakSites").addEventListener("change", e => saveSettings({ breakSites: e.target.value.split(/[\s,]+/).filter(Boolean).join("\n") }).then(paintSettings));
+$("breakFree").addEventListener("change", e => saveSettings({ breakFree: Number(e.target.value) || 30 }));
+[ "highlight", "shift", "youtube", "breakOn" ].forEach(id => $(id).addEventListener("change", e => saveSettings({ [id]: e.target.checked })));
 $("ytMinutes").addEventListener("change", e => saveSettings({ ytMinutes: Number(e.target.value) || 0 }));
 document.querySelectorAll(".pick-mode").forEach(b => b.addEventListener("click", () => saveSettings({ pick: b.dataset.pick }).then(paintSettings)));
 $("lang").addEventListener("change", e => saveSettings({ lang: e.target.value }));

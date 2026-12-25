@@ -35,6 +35,10 @@ A browser only updates an extension fully by itself when it comes from the Chrom
 - What you type in the card stays in the card, on every site: pages that catch every key and pull it into their own box (ChatGPT's chat box, for one) never see the keys typed in the word, the meaning or the sentence, nor a paste there.
 - A word you already have says so on the card (which lesson, what it means) instead of adding it twice.
 
+## Web break
+
+Settings lists the sites that wait for your words (youtube.com, facebook.com, tiktok.com, instagram.com, x.com and reddit.com at first, one per line, subdomains included). While the app still has words for you today, opening one of them takes that tab to the app, which studies as many words as **Web break** in its Daily limits box says (20 at first) and then returns to the page by itself; after that the sites stay open for 30 minutes (or 15 minutes, 1 or 2 hours). With nothing waiting they open as usual. Untick **Web break: study words before these sites** to turn it off.
+
 ## Making cards from a page
 
 When a page holds cards to make, only a small green 字 *7 cards* button shows in the bottom right corner (its count growing when more appear later, as in a chat that keeps writing); click it to open the box of cards, and a click on the empty part of the box's foot folds it back into the button; cards you have sent or left out (✕ beside one, or ✕ for the whole box) are not offered again on that page. **📝 Make cards from this page** in the popup (or the page's right-click menu) reads the page again on demand. It lists the cards it can make, in that small box in the bottom right corner, one card under another (menus, headers and footers are left out, and so are headings and lines in Vietnamese only; text is read from paragraphs, list items and table rows, and also from plain boxes that hold only text, as sites like sentence dictionaries put one example per box):

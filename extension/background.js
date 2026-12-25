@@ -9,7 +9,10 @@ const DEFAULTS = {
   ytMinutes: 0,
   pick: "button",
   enabled: true,
-  appUrl: "https://phillipxnguyen.github.io/wikiPhidia/"
+  appUrl: "https://phillipxnguyen.github.io/wikiPhidia/",
+  breakOn: true,
+  breakSites: "youtube.com\nfacebook.com\ntiktok.com\ninstagram.com\nx.com\nreddit.com",
+  breakFree: 30
 };
 
 async function settings() {
@@ -327,6 +330,37 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 chrome.runtime.onStartup.addListener(checkUpdate);
+
+const breakList = text => String(text || "").split(/[\s,]+/).map(s => s.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").replace(/[/:].*$/, "").replace(/^www\./, "")).filter(Boolean);
+
+function breakHost(url, sites) {
+  let host = "";
+  try {
+    const u = new URL(url);
+    if (!/^https?:$/.test(u.protocol)) return false;
+    host = u.hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  return breakList(sites).some(d => host === d || host.endsWith("." + d));
+}
+
+function wordsDueNow(app) {
+  if (!app || app.wordsDue == null || !Array.isArray(app.words)) return 0;
+  const now = Date.now();
+  return app.wordsDue + app.words.filter(w => w.due > app.at && w.due <= now).length;
+}
+
+chrome.tabs.onUpdated.addListener(async (tabId, info, tab) => {
+  const url = info.url || (info.status === "loading" ? tab.url : "");
+  if (!url || tab.incognito) return;
+  const s = await settings();
+  if (s.enabled === false || !s.breakOn || !breakHost(url, s.breakSites)) return;
+  const { app, breakOk } = await chrome.storage.local.get([ "app", "breakOk" ]);
+  if (breakOk && Date.now() - breakOk < (Number(s.breakFree) || 30) * 6e4 || !wordsDueNow(app)) return;
+  const n = app.breakWords == null ? 20 : Number(app.breakWords) || 0;
+  chrome.tabs.update(tabId, { url: s.appUrl.replace(/#.*$/, "") + "#break=" + n + "&back=" + encodeURIComponent(url) }).catch(() => {});
+});
 
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
