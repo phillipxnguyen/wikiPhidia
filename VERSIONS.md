@@ -1869,7 +1869,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | HATCH-22 | `6d5e506` | Trứng, sách và boss bỏ khung tròn có viền, to hơn, vẫn kéo thả và có số |
 | HATCH-23 | `f25a091` | Trứng, sách, boss to ngang nhau ~50px; trứng ở extension cũng bỏ khung tròn (1.6.106) |
 | HATCH-24 | `c254060` | Boss cũng tự né khi màn hình đổi (như trứng và sách) |
-| HATCH-25 | `pending` | Mở khóa: ổ khóa và chữ mất cùng lúc; trứng, sách, boss hover không còn nền |
+| HATCH-25 | `2896382` | Mở khóa: ổ khóa và chữ mất cùng lúc; trứng, sách, boss hover không còn nền |
 
 ### BOOKS: Library · sách từ vựng
 | Mã | Commit | Là gì |
