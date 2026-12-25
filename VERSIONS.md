@@ -1337,7 +1337,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-55 | `0797ef1` | Từ của bài khóa thẻ và video của bài: mở khi bài còn từ phải học hôm nay thì học từ của chính bài đó trước, xong tự vào thẻ/video |
 | TODAY-56 | `5c91649` | Boss mỗi ngày: quái pixel, máu = kế hoạch hôm nay, mỗi thẻ/từ học xong là một đòn; hiện ở Today và trong thanh đếm khi học |
 | TODAY-57 | `e07e193` | Màn chơi: trong thư mục mỗi bài là một màn, khóa tới khi bài trước thuộc 80% từ; kiểm tra 10 từ ngay trên màn học từ bình thường, được 1–3 sao |
-| TODAY-58 | `pending` | Rương: hạ boss thì được sticker boss; mỗi 7 ngày liên tiếp được 1 khiên (tối đa 2), lỡ một ngày thì khiên giữ chuỗi |
+| TODAY-58 | `d5bb2ac` | Rương: hạ boss thì được sticker boss; mỗi 7 ngày liên tiếp được 1 khiên (tối đa 2), lỡ một ngày thì khiên giữ chuỗi |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
