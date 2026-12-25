@@ -1342,7 +1342,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-60 | `08b5d0f` | Boss nấp ở mép phải màn học, to hơn, không nằm trong thanh đếm nữa |
 | TODAY-61 | `8a3aed7` | Khóa app: mở app (hoặc quay lại sau 1 tiếng) là vào học từ ngay, từng bài một, đủ số Web break mới mở được trang khác |
 | TODAY-62 | `d3e6fd4` | Boss đi lang thang ngẫu nhiên khắp app (cả theater), bấm xuyên qua được |
-| TODAY-63 | `pending` | Boss nằm yên ở mép phải, không đi lại, không rung; trang Today chỉ có ô boss riêng |
+| TODAY-63 | `ec7c79e` | Boss nằm yên ở mép phải, không đi lại, không rung; trang Today chỉ có ô boss riêng |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
