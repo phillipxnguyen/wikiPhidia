@@ -27644,11 +27644,54 @@ document.getElementById("lessonList").addEventListener("click", e => {
   e.stopImmediatePropagation();
   hideTooltip();
   const list = document.getElementById("lessonList"), from = back ? back.closest(".lesson-group") : topic, was = openTopic, at = from.getBoundingClientRect().top;
+  const rects = new Map, box = (back ? from.querySelector(".topic-head") || from : topic).getBoundingClientRect();
+  (back ? from.querySelectorAll(".lesson-item.tile[data-lesson-id]") : topic.querySelectorAll(".tf-b[data-book]")).forEach(el => rects.set(el.dataset.lessonId || el.dataset.book, el.getBoundingClientRect()));
   openTopic = back ? null : topic.dataset.topic;
   renderLessonList();
   const to = back ? list.querySelector(`.topic-tile[data-topic="${CSS.escape(was)}"]`) : list.querySelector(".lesson-group.in-topic");
   if (to) list.scrollTop += Math.round(to.getBoundingClientRect().top - at);
+  if (to) topicFlip(to, box, rects, !back);
 }, true);
+
+function flipFrom(el, s, opts) {
+  const r = el.getBoundingClientRect();
+  if (!r.width || !r.height) return;
+  el.animate([ {
+    transformOrigin: "0 0",
+    transform: `translate(${s.left - r.left}px, ${s.top - r.top}px) scale(${s.width / r.width}, ${s.height / r.height})`,
+    opacity: opts.fade ? 0 : 1
+  }, {
+    transformOrigin: "0 0",
+    transform: "none",
+    opacity: 1
+  } ], Object.assign({
+    duration: 360,
+    easing: "cubic-bezier(.2, .8, .2, 1)",
+    fill: "backwards"
+  }, opts.timing));
+}
+
+function topicFlip(to, box, rects, opening) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (opening) {
+    const head = to.querySelector(".topic-head");
+    if (head) {
+      const r = head.getBoundingClientRect();
+      head.animate([ { transform: `translateY(${Math.round(box.top - r.top)}px)`, opacity: 0 }, { transform: "none", opacity: 1 } ], { duration: 320, easing: "cubic-bezier(.2, .8, .2, 1)" });
+    }
+    const books = box.width ? { left: box.left + box.width * .22, top: box.top + box.height * .12, width: box.width * .56, height: box.height * .5 } : null;
+    to.querySelectorAll(".lesson-item.tile[data-lesson-id]").forEach((el, i) => {
+      const s = rects.get(el.dataset.lessonId) || books;
+      if (s) flipFrom(el, s, { fade: !rects.has(el.dataset.lessonId), timing: { delay: Math.min(i, 8) * 24 } });
+    });
+    return;
+  }
+  to.querySelectorAll(".tf-back, .tf-front, .sb-due").forEach(el => el.animate([ { transform: "translateY(8px)", opacity: 0 }, { transform: "none", opacity: 1 } ], { duration: 260, easing: "cubic-bezier(.2, .8, .2, 1)" }));
+  to.querySelectorAll(".tf-b[data-book]").forEach((el, i) => {
+    const s = rects.get(el.dataset.book);
+    if (s) flipFrom(el, s, { timing: { delay: 60 + i * 24 } });
+  });
+}
 
 const tileHold = {
   timer: 0,

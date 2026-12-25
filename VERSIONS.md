@@ -1419,6 +1419,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-82 | `b39f1fe` | Mở bài: vẽ trước 40 dòng thay vì 120, phần còn lại vẽ lúc rảnh; đổi bài trên điện thoại nhanh gần gấp đôi |
 | LAYOUT-83 | `033205a` | Nút tốc độ/cỡ chữ căn giữa theo nét thật của biểu tượng và số; đồng hồ ngang hàng với số |
 | LAYOUT-84 | `cb0c924` | Cờ ruy băng tiến trình trên thư mục, đầu thư mục và Up next của Today, cỡ theo từng chỗ |
+| LAYOUT-85 | `pending` | Hiệu ứng mở/đóng thư mục: sách bay ra đúng chỗ và bay ngược vào thư mục |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
