@@ -37,7 +37,7 @@ A browser only updates an extension fully by itself when it comes from the Chrom
 
 ## New tab
 
-Every new tab shows a search box and one of your words due for review: **Show** (Space), then **Again** (←) or **Good** (→). The answers go into the app as reviews the next time it is open. **Study N words in wikiPhidia** opens the app for more. The page rises gently into place when it opens, the back drops in on Show, and a graded word slides away (left for Again, right for Good) as the next one rises in; nothing moves with reduced motion turned on.
+Every new tab shows a search box and one of your words due for review: **Show** (Space), then **Again** (←) or **Good** (→). The answers go into the app as reviews the next time it is open. **Study N words in wikiPhidia** opens the app for more. The page rises gently into place when it opens, the back drops in on Show, and a graded word slides away (left for Again, right for Good) as the next one rises in; nothing moves with reduced motion turned on. Words come one lesson at a time: the card's head names the lesson with how many of its words are left (and how many wait in other lessons), and every due word of that lesson comes, the one due longest first, before the next lesson starts; the lesson in progress is remembered from tab to tab, and the word showing stays until you grade it (it never swaps for another while the app updates). Keys as in the app: Space or Return shows, then → or Return is Good and ← or Shift+Return Again, and Space plays the word again.
 
 ## Web break
 

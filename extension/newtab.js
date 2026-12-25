@@ -16,21 +16,35 @@ async function waiting() {
   return app.words.filter(w => w.reps && w.due && w.due <= now && w.lessonId && w.key && !done.has(w.lessonId + "|" + w.key));
 }
 
+let lessonNow = "";
+
+async function pick(list) {
+  if (word && list.some(w => w.lessonId === word.lessonId && w.key === word.key)) return list.find(w => w.lessonId === word.lessonId && w.key === word.key);
+  if (!lessonNow) lessonNow = (await chrome.storage.local.get("ntLesson")).ntLesson || "";
+  const by = new Map;
+  list.forEach(w => by.set(w.lessonId, (by.get(w.lessonId) || []).concat(w)));
+  if (!by.has(lessonNow)) {
+    lessonNow = list.length ? list[0].lessonId : "";
+    chrome.storage.local.set({ ntLesson: lessonNow });
+  }
+  return lessonNow ? by.get(lessonNow).slice().sort((a, b) => a.due - b.due)[0] : null;
+}
+
 async function paint() {
   const list = await waiting();
-  word = list.length ? list[Math.floor(Math.random() * list.length)] : null;
+  word = await pick(list);
   $("card").hidden = !word;
   $("none").hidden = !!word || !app;
   const n = breakWords ? Math.min(breakWords, Math.max(list.length, app && app.wordsDue || 0)) : Math.max(list.length, app && app.wordsDue || 0);
   $("more").hidden = !n;
   $("more").textContent = `Study ${n} word${n === 1 ? "" : "s"} in wikiPhidia`;
   if (!word) return;
-  $("left").textContent = `${list.length} word${list.length === 1 ? "" : "s"} to review`;
+  const here = list.filter(w => w.lessonId === word.lessonId).length, others = list.length - here;
+  $("left").textContent = `${word.lesson || "Lesson"} · ${here} left` + (others ? ` · ${others} in other lessons` : "");
   $("term").textContent = word.term;
   $("reading").textContent = reading(word.term);
   $("meaning").textContent = word.meaning || "";
   $("sentence").textContent = word.sentence || "";
-  $("lesson").textContent = word.lesson || "";
   flip(false);
 }
 
@@ -65,6 +79,7 @@ async function gradeNow(again) {
   const { grades } = await chrome.storage.local.get("grades");
   const list = (grades || []).concat({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 8), lessonId: word.lessonId, key: word.key, again: !!again, at: Date.now() }).slice(-500);
   await chrome.storage.local.set({ grades: list });
+  word = null;
   const card = $("card"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!still) await card.animate([ { opacity: 1, transform: "none" }, { opacity: 0, transform: `translateX(${again ? -48 : 48}px) rotate(${again ? -2 : 2}deg)` } ], { duration: 200, easing: "cubic-bezier(.4, 0, 1, 1)" }).finished.catch(() => {});
   await paint();
@@ -83,7 +98,7 @@ $("more").addEventListener("click", () => location.assign(appUrl.replace(/#.*$/,
 document.addEventListener("keydown", e => {
   if (e.target === $("q") || e.metaKey || e.ctrlKey || e.altKey || !word) return;
   const open = !$("back").hidden;
-  if (e.key === " ") {
+  if (e.key === " " || e.key === "Enter" && !open) {
     e.preventDefault();
     return open ? say() : $("show").click();
   }
