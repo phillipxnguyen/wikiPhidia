@@ -1907,7 +1907,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-18 | `9cf1b00` | Swipe thư mục: bỏ hẳn màn cũ, chỉ màn mới trượt vào |
 | BOOKS-19 | `d538376` | Viền sách xếp chồng nhẹ lại: 1px mờ + bóng mềm |
 | BOOKS-20 | `89fa623` | Khung thư mục mở vừa đủ, không kéo dài thừa |
-| BOOKS-21 | `pending` | Bỏ viền sách; mọi sách cùng một kiểu bóng mềm, sách to bóng sâu hơn chút |
+| BOOKS-21 | `b6ac040` | Bỏ viền sách; mọi sách cùng một kiểu bóng mềm, sách to bóng sâu hơn chút |
 
 ## Cách dùng
 
