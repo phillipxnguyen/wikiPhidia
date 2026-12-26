@@ -1895,6 +1895,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-6 | `8217948` | Sách giáo trình của ngôn ngữ bạn học cũng tự nạp ngầm đủ mọi phần của mọi bài (nạp trước sách từ vựng) và vào Today luôn, vẫn theo giới hạn thẻ mới mỗi ngày; bài của bạn được ưu tiên trước bài sách mới nạp |
 | BOOKS-7 | `da41c92` | Thư mục không còn ruy băng ✓ (mặt trước và đầu thư mục), chỉ bìa từng bài có |
 | BOOKS-8 | `5a74860` | Bấm bài bị khóa thì vào học luôn bài cần học trước, bỏ thông báo |
+| BOOKS-9 | `pending` | Danh sách thư mục ngoài có khung nền giống bên trong thư mục |
 
 ## Cách dùng
 
