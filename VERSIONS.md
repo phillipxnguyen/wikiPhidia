@@ -1900,7 +1900,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-11 | `e3babc2` | Mở/đóng thư mục tức thì, không hiệu ứng |
 | BOOKS-12 | `4b4fece` | Hết khoảng trống giãn trong thư mục ngắn; bài khóa hiện chỗ cần học trước (🔒 → bài) |
 | BOOKS-13 | `d4638ad` | Mở/đóng thư mục: mờ nhẹ tại chỗ ~120ms |
-| BOOKS-14 | `pending` | Trả lại hiệu ứng swipe khi mở/đóng thư mục |
+| BOOKS-14 | `d419c3e` | Trả lại hiệu ứng swipe khi mở/đóng thư mục |
 
 ## Cách dùng
 
