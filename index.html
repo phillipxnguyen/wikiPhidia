@@ -27973,20 +27973,42 @@ document.getElementById("lessonList").addEventListener("click", e => {
   e.stopImmediatePropagation();
   hideTooltip();
   const list = document.getElementById("lessonList");
+  const old = !matchMedia("(prefers-reduced-motion: reduce)").matches && list.querySelector(".lesson-group.lessons"), shot = old && old.cloneNode(true), lr = list.getBoundingClientRect(), or = old && old.getBoundingClientRect();
   const keep = list.scrollTop;
   openTopic = back ? null : topic.dataset.topic;
-  list.classList.add("fan-still");
   renderLessonList();
   const now = list.querySelector(".lesson-group.lessons");
   if (now) {
     const top = Math.round(now.getBoundingClientRect().top - list.getBoundingClientRect().top + list.scrollTop), want = Math.min(keep, top);
     for (let i = 0, short; i < 3 && (short = want + list.clientHeight - list.scrollHeight) > 0; i++) now.style.minHeight = Math.round(now.offsetHeight + short) + "px";
     list.scrollTop = want;
-    if (!reducedMotion()) now.animate([ { opacity: 0 }, { opacity: 1 } ], {
-      duration: 120,
-      easing: "ease-out"
-    });
   }
+  if (!shot || !now) return;
+  const dx = Math.round(or.width * .35) * (back ? -1 : 1), ease = {
+    duration: 260,
+    easing: "cubic-bezier(.2, .8, .2, 1)"
+  };
+  shot.removeAttribute("id");
+  shot.setAttribute("aria-hidden", "true");
+  shot.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
+  Object.assign(shot.style, {
+    position: "absolute",
+    left: Math.round(or.left - lr.left + list.scrollLeft) + "px",
+    top: Math.round(or.top - lr.top + list.scrollTop) + "px",
+    width: Math.round(or.width) + "px",
+    margin: "0",
+    pointerEvents: "none"
+  });
+  list.classList.add("fan-still");
+  list.style.overflowX = "hidden";
+  list.style.position = "relative";
+  list.appendChild(shot);
+  const done = () => {
+    shot.remove();
+    list.style.overflowX = list.style.position = "";
+  };
+  shot.animate([ { transform: "none", opacity: 1 }, { transform: `translateX(${-dx}px)`, opacity: 0 } ], ease);
+  now.animate([ { transform: `translateX(${dx}px)`, opacity: 0 }, { transform: "none", opacity: 1 } ], ease).finished.then(done, done);
 }, true);
 
 const tileHold = {
