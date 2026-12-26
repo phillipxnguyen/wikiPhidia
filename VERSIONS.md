@@ -1906,7 +1906,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-17 | `3c957f9` | Sách xếp chồng (thư mục, đầu thư mục) có viền sáng, thấy rõ từng cuốn |
 | BOOKS-18 | `9cf1b00` | Swipe thư mục: bỏ hẳn màn cũ, chỉ màn mới trượt vào |
 | BOOKS-19 | `d538376` | Viền sách xếp chồng nhẹ lại: 1px mờ + bóng mềm |
-| BOOKS-20 | `pending` | Khung thư mục mở vừa đủ, không kéo dài thừa |
+| BOOKS-20 | `89fa623` | Khung thư mục mở vừa đủ, không kéo dài thừa |
 
 ## Cách dùng
 
