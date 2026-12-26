@@ -810,7 +810,6 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
   }
 
 
-  // The lesson last picked on this website: the next words from it go there too, until another is picked.
   function anchorBox(el, r, gap, above, cover) {
     el.style.maxHeight = "";
     const w = el.offsetWidth, full = el.offsetHeight, edge = 8;
@@ -865,7 +864,6 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
     }, 0));
     const $ = s => card.querySelector(s);
     const termEl = $(".term"), meaningEl = $(".meaning"), sentEl = $(".sentence"), readingEl = $(".reading"), note = $(".note");
-    // The word and the meaning wrap instead of being cut off; they are still read and set as values.
     [termEl, meaningEl].forEach(el => {
       Object.defineProperty(el, "value", { get() { return this.textContent; }, set(v) { this.textContent = v; } });
       el.addEventListener("input", () => {
@@ -899,7 +897,6 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
     paintSentence();
     sentView.addEventListener("click", editSentence);
     sentEl.addEventListener("blur", () => {
-      // Leaving the window (to look something up in another tab) keeps the sentence box open as it is.
       if (!document.hasFocus()) return;
       paintSentence();
       sentEl.hidden = true;
@@ -1011,8 +1008,6 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
     };
     $(".tr-btn").addEventListener("click", cardTranslate);
     $(".add").addEventListener("click", () => save());
-    // Enter saves (a new line only in the sentence), Esc closes. Also called from guard.js, which takes the card's keys
-    // away from the page before the page sees them; the target is then the card's focused box.
     cardKeyDown = (e, target) => {
       if (e.key === "Escape") closeCard();
       if (e.key === "Enter" && target !== sentEl) {
@@ -1084,8 +1079,6 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
   };
   document.addEventListener("keydown", docKeyDown, true);
   document.addEventListener("keyup", docKeyUp, true);
-  // Typing in the card is the card's alone: guard.js, listening before the page's own scripts, stops these keys from
-  // ever reaching the page (sites such as ChatGPT otherwise pull every key into their own box) and hands them here.
   globalThis.wkpGuard = {
     host,
     keydown: e => {

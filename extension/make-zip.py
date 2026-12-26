@@ -1,6 +1,3 @@
-# Builds Extension.zip at the top of the repository: the files of this folder inside a folder named Extension, so the
-# download unzips to "Extension". It also builds store/Extension-store.zip, the same files at the top of the zip, which is
-# what the Microsoft Edge Add-ons store takes. Run it after every change to the extension: python3 extension/make-zip.py
 import os, zipfile
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.join(here, "..")
