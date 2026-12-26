@@ -1899,7 +1899,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-10 | `1cb9395` | Mở thư mục kiểu biến hình: thư mục phóng thành đầu, sách bay về chỗ; bỏ khung nền ngoài |
 | BOOKS-11 | `e3babc2` | Mở/đóng thư mục tức thì, không hiệu ứng |
 | BOOKS-12 | `4b4fece` | Hết khoảng trống giãn trong thư mục ngắn; bài khóa hiện chỗ cần học trước (🔒 → bài) |
-| BOOKS-13 | `pending` | Mở/đóng thư mục: mờ nhẹ tại chỗ ~120ms |
+| BOOKS-13 | `d4638ad` | Mở/đóng thư mục: mờ nhẹ tại chỗ ~120ms |
 
 ## Cách dùng
 
