@@ -1909,6 +1909,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-20 | `89fa623` | Khung thư mục mở vừa đủ, không kéo dài thừa |
 | BOOKS-21 | `b6ac040` | Bỏ viền sách; mọi sách cùng một kiểu bóng mềm, sách to bóng sâu hơn chút |
 | BOOKS-22 | `1424874` | Swipe thư mục chậm lại, đều hơn (0,42 giây) |
+| BOOKS-23 | `pending` | Mở/đóng thư mục kiểu nảy lên thay cho swipe ngang |
 
 ## Cách dùng
 
