@@ -1896,7 +1896,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-7 | `da41c92` | Thư mục không còn ruy băng ✓ (mặt trước và đầu thư mục), chỉ bìa từng bài có |
 | BOOKS-8 | `5a74860` | Bấm bài bị khóa thì vào học luôn bài cần học trước, bỏ thông báo |
 | BOOKS-9 | `bacb290` | Danh sách thư mục ngoài có khung nền giống bên trong thư mục |
-| BOOKS-10 | `pending` | Mở thư mục kiểu biến hình: thư mục phóng thành đầu, sách bay về chỗ; bỏ khung nền ngoài |
+| BOOKS-10 | `1cb9395` | Mở thư mục kiểu biến hình: thư mục phóng thành đầu, sách bay về chỗ; bỏ khung nền ngoài |
 
 ## Cách dùng
 
