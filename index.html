@@ -2642,6 +2642,9 @@ window.onYouTubeIframeAPIReady = function(){
   .lv-stars.ready:hover i{color:#ffe58a;}
   .lesson-item.tile.locked .tb3-cv{filter:grayscale(.85) brightness(.7);}
   .lv-lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:32px;pointer-events:none;}
+  :is(.tf-bi, .sb-cover).is-lock{background:linear-gradient(150deg, #6b6b6b, #2e2e2e);}
+  :is(.tf-bi, .sb-cover).is-lock > :not(.lv-lock){filter:grayscale(.85) brightness(.7);}
+  :is(.tf-bi, .sb-cover.mini).is-lock > .lv-lock{z-index:1;font-size:18px;line-height:20px;}
   .boss-row{display:flex;align-items:center;gap:16px;margin-bottom:24px;}
   .boss-pic .pix-boss{display:block;width:48px;height:48px;}
   .boss-row.down .pix-boss{opacity:.4;filter:grayscale(1);}
@@ -24997,11 +25000,6 @@ function tileChkHtml(c) {
   return `<span class="tile-chk ${house}${full ? " full" : ""}" style="--chk:${pct}%"><i></i></span>`;
 }
 
-function bookTip(l, c) {
-  const name = l.name || "Untitled lesson";
-  return levelLocked(l) ? `${name}\n🔒 → ${levelOf(l).prev.name || "Untitled lesson"}` : lessonTileTip(name, c);
-}
-
 function lessonTileTip(name, c) {
   const gap = " ";
   return name + "\n" + c.total + gap + "|" + gap + "🆕 " + c.fresh + gap + "⏳ " + Math.max(0, c.total - c.fresh - c.done) + gap + "✅ " + c.done + (c.all ? gap + "|" + gap + c.chk : "");
@@ -25050,7 +25048,7 @@ function updateLessonListItem(lesson) {
     return;
   }
   const c = lessonCountsFor(lesson);
-  const tip = bookTip(lesson, c), lv = item.querySelector(".lv-stars, .lv-lock");
+  const tip = lessonTileTip(name, c), lv = item.querySelector(".lv-stars, .lv-lock");
   if ((lv ? lv.outerHTML : "") !== levelStarsHtml(lesson)) {
     renderLessonList();
     return;
@@ -25160,7 +25158,7 @@ function buildLessonList() {
     const active = l.id === currentLessonId && (currentView === "study" || currentView === "vocab");
     const name = l.name || "Untitled lesson";
     const c = lessonCountsFor(l);
-    const tip = bookTip(l, c), lv = levelStarsHtml(l), locked = levelLocked(l);
+    const tip = lessonTileTip(name, c), lv = levelStarsHtml(l), locked = levelLocked(l);
     return `<button class="lesson-item tile${active ? " active" : ""}${locked ? " locked" : ""}" data-lesson-id="${escapeAttr(l.id)}"${isTouch() ? "" : ' draggable="true"'} data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}><span class="tb3"><span class="tb3-cv">` + lessonThumbHtml(l).replace(/<\/span>$/, tileChkHtml(c) + "</span>") + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + lessonTileBar(c) + lv + '</span><span class="tile-pick" aria-hidden="true"></span>' + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + "</span></button>";
   };
   const ordered = orderLessonTiles(items);
@@ -25336,7 +25334,7 @@ function quizGraded(s, items, isAgain) {
 function levelStarsHtml(l) {
   const v = levelOf(l);
   if (!v) return "";
-  if (v.locked) return '<span class="lv-lock" aria-hidden="true">🔒</span>';
+  if (v.locked) return LOCK_MARK;
   const n = l.stars || 0, w = levelWords(l);
   if (!w.all) return "";
   const tip = v.cleared ? `Quiz: ${Math.min(QUIZ_SIZE, w.all)} words of this lesson for up to 3 stars${n ? ` (best ${n})` : ""}` : `${w.known} of ${levelNeed(w)} words learnt to clear this level and open its quiz`;
@@ -25370,8 +25368,11 @@ function topicColors(t) {
   return TOPIC_COLORS[topicHash(t)];
 }
 
+const LOCK_MARK = '<span class="lv-lock" aria-hidden="true">🔒</span>';
+
 function shelfCoverHtml(l, cls) {
-  return `<span class="sb-cover${cls ? " " + cls : ""}">${lessonThumbHtml(l)}${tileChkHtml(lessonCountsFor(l))}</span>`;
+  const lock = levelLocked(l);
+  return `<span class="sb-cover${cls ? " " + cls : ""}${lock ? " is-lock" : ""}">${lessonThumbHtml(l)}${lock ? LOCK_MARK : tileChkHtml(lessonCountsFor(l))}</span>`;
 }
 
 function topicSum(ls) {
@@ -25399,7 +25400,7 @@ function topicTileHtml(t, ls) {
   const active = ls.some(l => l.id === currentLessonId && (currentView === "study" || currentView === "vocab"));
   return `<div class="topic-tile topic-fan${active ? " active" : ""}" data-topic="${escapeAttr(t)}" data-tip="${escapeAttr(lessonTileTip(t, sum))}" style="--c1:${c1};--c2:${c2}"><button type="button" class="ts-head" aria-label="${escapeAttr(t)}"><span class="tf-back"></span><span class="tf-books" style="--c:${(books.length - 1) / 2}">${books.map((l, i) => {
     const c = lessonCountsFor(l);
-    return `<span class="tf-b" style="--i:${i}" data-book="${l.id}" data-tip="${escapeAttr(bookTip(l, c))}"><span class="tf-bi">${lessonThumbHtml(l)}${tileChkHtml(c)}</span></span>`;
+    return `<span class="tf-b" style="--i:${i}" data-book="${l.id}" data-tip="${escapeAttr(lessonTileTip(l.name || "Untitled lesson", c))}"><span class="tf-bi${levelLocked(l) ? " is-lock" : ""}">${lessonThumbHtml(l)}${levelLocked(l) ? LOCK_MARK : ""}${tileChkHtml(c)}</span></span>`;
   }).join("")}</span><span class="tf-front"><b class="tf-name">${escapeHtml(t)}</b>${lessonTileBar(sum)}</span><span class="tile-pick" aria-hidden="true"></span>${ls.length > 5 ? `<em class="sb-due">${ls.length}</em>` : ""}</button></div>`;
 }
 
