@@ -483,6 +483,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-360 | `d97f70a` | Thiên tai chúc mừng: nhanh hơn, đánh dồn trong 1 giây |
 | THEATER-361 | `820ca4f` | YouTube: đánh dấu xong dòng cuối thì vỗ tay 👏 thay cho thiên tai |
 | THEATER-362 | `9d66b2c` | Bản dịch: bài có sẵn thì bật sẵn, bài chưa có thì tắt (không tự dịch); bật/tắt nhớ theo từng bài |
+| THEATER-363 | `62d6323` | Dọn code: hiệu ứng chấm (`hammerFlash`) bỏ khối lồng thừa; không đổi gì khi dùng |
 
 Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefChanged`, `syncWatchPills`, `paintWatchList`, `paintWatchLine`, `paintWatchCounts`, `watchQueueSync`, `watchTick`, `watchSeek`, `watchDelete`, `watchArm`, `watchGrade`, `watchToggle`, `pinyinLine`, `watchLineHtml`, `watchLineTr`, `mtFill`, `preloadTranslations`, `rowTr`, `cabinSay`, `cabinReveal`, `watchTranslation`, `watchPrefs`, `leaveTheater`, `theaterWanted`, `theaterScene`, `THEATER_SCENES`.
 
@@ -757,6 +758,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-262 | `2541946` | Mặt sau thẻ: Notes không in pinyin nữa (như tiếng Nhật), bullet nằm đúng dòng chữ |
 | FLASH-263 | `bef3d73` | Vocabulary: còn /10 thì mặt trước là Podcast (nghe), đủ nghe mới sang 3 chấm với mặt trước là bản dịch, như theater |
 | FLASH-264 | `b1800ce` | Thẻ Vocabulary: Notes kéo lên 0.1em, câu → Notes bằng chữ → nghĩa |
+| FLASH-265 | `62d6323` | Dọn code: `wordSpans`, `streamExtParse` bỏ giá trị đầu không dùng; không đổi gì khi dùng |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1131,6 +1133,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-116 | `73db8dd` | Bấm lại 字 trên video đã có bài: nối thêm các câu còn thiếu, đủ rồi thì thôi |
 | DATA-117 | `2971228` | Extension: ô chọn (30 minutes…) hiện đủ, chữ bên cạnh xuống dòng |
 | DATA-118 | `006f7ec` | Extension: nhãn ngắn 'Open after a break', một dòng |
+| DATA-119 | `62d6323` | Dọn code: tên file lưu bài ghi rõ ký tự ẩn trong regex; extension 1.6.111 bỏ hết comment; không đổi gì khi dùng |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
