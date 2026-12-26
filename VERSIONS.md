@@ -1898,6 +1898,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-9 | `bacb290` | Danh sách thư mục ngoài có khung nền giống bên trong thư mục |
 | BOOKS-10 | `1cb9395` | Mở thư mục kiểu biến hình: thư mục phóng thành đầu, sách bay về chỗ; bỏ khung nền ngoài |
 | BOOKS-11 | `e3babc2` | Mở/đóng thư mục tức thì, không hiệu ứng |
+| BOOKS-12 | `pending` | Hết khoảng trống giãn trong thư mục ngắn; bài khóa hiện chỗ cần học trước (🔒 → bài) |
 
 ## Cách dùng
 
