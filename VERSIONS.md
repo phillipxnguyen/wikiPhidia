@@ -1901,7 +1901,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-12 | `4b4fece` | Hết khoảng trống giãn trong thư mục ngắn; bài khóa hiện chỗ cần học trước (🔒 → bài) |
 | BOOKS-13 | `d4638ad` | Mở/đóng thư mục: mờ nhẹ tại chỗ ~120ms |
 | BOOKS-14 | `d419c3e` | Trả lại hiệu ứng swipe khi mở/đóng thư mục |
-| BOOKS-15 | `pending` | Bài khóa hiện 🔒/xám ở mọi bìa (sách trong thư mục, đầu thư mục, kệ); tooltip trả như cũ |
+| BOOKS-15 | `5648b5f` | Bài khóa hiện 🔒/xám ở mọi bìa (sách trong thư mục, đầu thư mục, kệ); tooltip trả như cũ |
 
 ## Cách dùng
 
