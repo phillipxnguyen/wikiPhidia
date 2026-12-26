@@ -872,8 +872,8 @@ window.onYouTubeIframeAPIReady = function(){
   .lesson-group.vocab{padding:0;background:none;}
   .lesson-group.lessons{padding-left:0;padding-right:0;background:transparent;}
   .lesson-group + .lesson-group.lessons{margin-top:4px;}
-  .lesson-list .lesson-group + .lesson-group.lessons{margin-top:10px;}
-  .lesson-list .lesson-group.lessons{padding:12px;border-radius:20px;background:linear-gradient(170deg, color-mix(in srgb, var(--c1, var(--accent)) 22%, var(--surface)), color-mix(in srgb, var(--c2, var(--accent)) 14%, var(--surface)));box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c1, var(--accent)) 25%, transparent);}
+  .lesson-group + .lesson-group.lessons.in-topic{margin-top:10px;}
+  .lesson-list .lesson-group.lessons.in-topic{padding:12px;border-radius:20px;background:linear-gradient(170deg, color-mix(in srgb, var(--c1) 22%, var(--surface)), color-mix(in srgb, var(--c2) 14%, var(--surface)));box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--c1) 25%, transparent);}
   .lesson-group.lessons.in-topic > .topic-head{box-shadow:none;}
   @media (hover:hover){.lesson-group .lesson-item:hover{background:color-mix(in srgb, var(--surface) 70%, transparent);}}
   .lesson-group .lesson-item.active{background:var(--surface);box-shadow:var(--shadow-sm);}
@@ -27968,7 +27968,17 @@ document.getElementById("lessonList").addEventListener("click", e => {
   e.stopImmediatePropagation();
   hideTooltip();
   const list = document.getElementById("lessonList");
-  const old = !matchMedia("(prefers-reduced-motion: reduce)").matches && list.querySelector(".lesson-group.lessons"), shot = old && old.cloneNode(true), lr = list.getBoundingClientRect(), or = old && old.getBoundingClientRect();
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches, name = back ? openTopic : topic.dataset.topic, from = new Map;
+  if (!still) {
+    const at = (key, el) => el && from.set(key, el.getBoundingClientRect());
+    if (back) {
+      at("head", list.querySelector(".topic-head"));
+      list.querySelectorAll(".lesson-group.lessons .lesson-item[data-lesson-id]").forEach(el => at(el.dataset.lessonId, el));
+    } else {
+      at("head", topic);
+      topic.querySelectorAll(".tf-b[data-book]").forEach(el => at(el.dataset.book, el));
+    }
+  }
   const keep = list.scrollTop;
   openTopic = back ? null : topic.dataset.topic;
   renderLessonList();
@@ -27978,32 +27988,29 @@ document.getElementById("lessonList").addEventListener("click", e => {
     for (let i = 0, short; i < 3 && (short = want + list.clientHeight - list.scrollHeight) > 0; i++) now.style.minHeight = Math.round(now.offsetHeight + short) + "px";
     list.scrollTop = want;
   }
-  if (!shot || !now) return;
-  const dx = Math.round(or.width * .35) * (back ? -1 : 1), ease = {
-    duration: 260,
+  if (still || !now) return;
+  const ease = {
+    duration: 340,
     easing: "cubic-bezier(.2, .8, .2, 1)"
+  }, flown = new Set;
+  const fly = (el, r) => {
+    const t = el && el.getBoundingClientRect();
+    if (!r || !t || !t.width || !t.height) return;
+    flown.add(el);
+    el.animate([ {
+      transformOrigin: "0 0",
+      transform: `translate(${Math.round(r.left - t.left)}px, ${Math.round(r.top - t.top)}px) scale(${r.width / t.width}, ${r.height / t.height})`
+    }, {
+      transformOrigin: "0 0",
+      transform: "none"
+    } ], ease);
   };
-  shot.removeAttribute("id");
-  shot.setAttribute("aria-hidden", "true");
-  shot.querySelectorAll("[id]").forEach(el => el.removeAttribute("id"));
-  Object.assign(shot.style, {
-    position: "absolute",
-    left: Math.round(or.left - lr.left + list.scrollLeft) + "px",
-    top: Math.round(or.top - lr.top + list.scrollTop) + "px",
-    width: Math.round(or.width) + "px",
-    margin: "0",
-    pointerEvents: "none"
-  });
+  const head = back ? [ ...now.querySelectorAll(".topic-tile") ].find(el => el.dataset.topic === name) : now.querySelector(".topic-head");
+  fly(head, from.get("head"));
+  if (head) [ ...(back ? head.querySelector(".ts-head") || head : head).children ].filter(el => !el.matches(".tf-back")).forEach(el => el.animate([ { opacity: 0 }, { opacity: 0, offset: .4 }, { opacity: 1 } ], ease));
+  if (!back) now.querySelectorAll(".lesson-item[data-lesson-id]").forEach(el => fly(el, from.get(el.dataset.lessonId)));
   list.classList.add("fan-still");
-  list.style.overflowX = "hidden";
-  list.style.position = "relative";
-  list.appendChild(shot);
-  const done = () => {
-    shot.remove();
-    list.style.overflowX = list.style.position = "";
-  };
-  shot.animate([ { transform: "none", opacity: 1 }, { transform: `translateX(${-dx}px)`, opacity: 0 } ], ease);
-  now.animate([ { transform: `translateX(${dx}px)`, opacity: 0 }, { transform: "none", opacity: 1 } ], ease).finished.then(done, done);
+  [ ...now.children ].filter(el => !flown.has(el)).forEach(el => el.animate([ { opacity: 0 }, { opacity: 0, offset: .35 }, { opacity: 1 } ], ease));
 }, true);
 
 const tileHold = {
