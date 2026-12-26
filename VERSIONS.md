@@ -1903,6 +1903,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-14 | `d419c3e` | Trả lại hiệu ứng swipe khi mở/đóng thư mục |
 | BOOKS-15 | `5648b5f` | Bài khóa hiện 🔒/xám ở mọi bìa (sách trong thư mục, đầu thư mục, kệ); tooltip trả như cũ |
 | BOOKS-16 | `bd90ec8` | Mở thư mục kiểu đẩy trang: cũ và mới trượt cùng lúc, không mờ, không nháy |
+| BOOKS-17 | `pending` | Sách xếp chồng (thư mục, đầu thư mục) có viền sáng, thấy rõ từng cuốn |
 
 ## Cách dùng
 
