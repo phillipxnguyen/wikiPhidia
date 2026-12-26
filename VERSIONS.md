@@ -1913,6 +1913,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-24 | `cc0dbbe` | Mở thư mục nhẹ lại: nhích lên 8px + hiện dần, bỏ nảy và phóng |
 | BOOKS-25 | `8cd7382` | Mở/đóng thư mục kiểu lật bìa sách |
 | BOOKS-26 | `601a05a` | Mở thư mục không animation; mở thì đầu thư mục lên trên, quay lại về đúng chỗ cũ |
+| BOOKS-27 | `pending` | README: bỏ câu cũ về swipe thư mục |
 
 ## Cách dùng
 
