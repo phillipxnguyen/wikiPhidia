@@ -1905,7 +1905,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-16 | `bd90ec8` | Mở thư mục kiểu đẩy trang: cũ và mới trượt cùng lúc, không mờ, không nháy |
 | BOOKS-17 | `3c957f9` | Sách xếp chồng (thư mục, đầu thư mục) có viền sáng, thấy rõ từng cuốn |
 | BOOKS-18 | `9cf1b00` | Swipe thư mục: bỏ hẳn màn cũ, chỉ màn mới trượt vào |
-| BOOKS-19 | `pending` | Viền sách xếp chồng nhẹ lại: 1px mờ + bóng mềm |
+| BOOKS-19 | `d538376` | Viền sách xếp chồng nhẹ lại: 1px mờ + bóng mềm |
 
 ## Cách dùng
 
