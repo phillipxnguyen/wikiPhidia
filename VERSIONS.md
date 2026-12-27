@@ -1134,6 +1134,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-117 | `2971228` | Extension: ô chọn (30 minutes…) hiện đủ, chữ bên cạnh xuống dòng |
 | DATA-118 | `006f7ec` | Extension: nhãn ngắn 'Open after a break', một dòng |
 | DATA-119 | `62d6323` | Dọn code: tên file lưu bài ghi rõ ký tự ẩn trong regex; extension 1.6.111 bỏ hết comment; không đổi gì khi dùng |
+| DATA-120 | `fd27dc2` | Mở app nhanh hơn (đo trên điện thoại giả lập: ~2,6 s → ~1,7 s): chỉ chờ tab khác khi nó còn mở, đọc bài và lịch sử ôn cùng lúc, bỏ dọn pinyin khi nghĩa không có dòng pinyin, YouTube và nét chữ tải song song |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
