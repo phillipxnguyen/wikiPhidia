@@ -1135,6 +1135,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-118 | `006f7ec` | Extension: nhãn ngắn 'Open after a break', một dòng |
 | DATA-119 | `62d6323` | Dọn code: tên file lưu bài ghi rõ ký tự ẩn trong regex; extension 1.6.111 bỏ hết comment; không đổi gì khi dùng |
 | DATA-120 | `fd27dc2` | Mở app nhanh hơn (đo trên điện thoại giả lập: ~2,6 s → ~1,7 s): chỉ chờ tab khác khi nó còn mở, đọc bài và lịch sử ôn cùng lúc, bỏ dọn pinyin khi nghĩa không có dòng pinyin, YouTube và nét chữ tải song song |
+| DATA-121 | `e6cbe91` | Mở từ bản lưu trên máy (`sw.js`), cả khi mất mạng: có bản mới mà chưa chạm gì trong 10 s đầu thì mở ngay bản mới, không thì lần mở sau |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
