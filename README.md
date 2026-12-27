@@ -181,6 +181,7 @@ The shared rules of the whole app, one line each. They hold in every mode (☰ F
 4. Today's ▶ Start (and the ▶ of the sidebar tile) studies every lesson left today in one run, one lesson after another (all of the first, then the next), never mixed; a lesson's own ▶ in Up next studies only that lesson.
 5. Every study mode opens in full screen (the ⛶ switch in ⚙️, on by default) and leaves it when the study ends.
 6. Folders can be grouped into topics, the same ones in Lessons and Vocabulary, on a computer and a phone: a topic is a plain folder in the topic's colours, the size of a lesson's book, holding a row of its lessons' covers (the most recently studied one in front on the left), its number of lessons in the round badge on its corner when it holds more than five, under a flap with its name and progress bar, a new lesson starts in the last topic used, and right-click menus, picking several, drop boxes and suggestions make them easy to fill, and opening it shows only its folders under a header card whose fan of covers leads back.
+7. The app opens at once from the copy kept on the device, also offline, and checks for a newer one alongside: a newer one found in the first 10 s, before anything is clicked or typed, opens right away; otherwise it opens the next time.
 
 ## Lessons and Vocabulary
 
@@ -645,7 +646,7 @@ Every new word starts as a pixel egg (each its own colour and pattern) and hatch
 
 - **Stats** shows your daily streak, a review heatmap and progress per lesson. The heatmap shows six months at a time; ‹ and › move back and forward and ○ returns to today, and each appears only when there is somewhere to go. Click a day to list its cards just under the heatmap, grouped by lesson: on a past day the cards and words you studied (with ✓ or ✕ for how you last answered, and 字 on words), on a coming day the cards due then. Click a card to open its lesson (in Vocabulary for a word); click the day again to close the list. On a phone the heatmap opens scrolled to the latest months, each card in the day's list shows its answer on a second line, and the table of lessons keeps its names readable and scrolls sideways when it is wider than the screen.
 - Everything is stored in the browser; no account is needed.
-- The app runs in one tab at a time: opening it in another tab pauses the one before, which saves everything first. The new tab waits for that only while the other tab is still open, so on a phone, where the app is usually alone, it opens at once; YouTube and the stroke-order drawings load alongside the app instead of holding up its opening.
+- The app runs in one tab at a time: opening it in another tab pauses the one before, which saves everything first. The new tab waits for that only while the other tab is still open, so on a phone, where the app is usually alone, it opens at once; the page itself comes from the copy kept on the device (rule 12.7), so it opens without waiting for the network, also offline; YouTube and the stroke-order drawings load alongside the app instead of holding up its opening.
 - Sign in with Google or email to sync lessons and reviews across devices through Firebase. A line's Easy or Medium mark in a video's list is never lost to an update arriving while you study: the newer mark always wins.
 - Light and dark themes.
 
