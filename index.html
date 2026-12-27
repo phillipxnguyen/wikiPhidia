@@ -2649,7 +2649,7 @@ window.onYouTubeIframeAPIReady = function(){
   .lv-stars i.on{color:#ffd54a;}
   .lv-stars.ready{cursor:pointer;}
   .lv-stars.ready:hover i{color:#ffe58a;}
-  .lesson-item.tile.locked .tb3-cv{filter:grayscale(.85) brightness(.7);}
+  .lesson-item.tile.locked .tb3-cv > :not(.lv-lock){filter:grayscale(.85) brightness(.7);}
   .lv-lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;line-height:32px;pointer-events:none;}
   :is(.tf-bi, .sb-cover).is-lock{background:linear-gradient(150deg, #6b6b6b, #2e2e2e);}
   :is(.tf-bi, .sb-cover).is-lock > :not(.lv-lock){filter:grayscale(.85) brightness(.7);}
@@ -2675,7 +2675,13 @@ window.onYouTubeIframeAPIReady = function(){
   @media (hover:hover){.gate-screen .gs-lock:hover{transform:scale(1.06);}}
   .gate-screen .gs-lock svg{display:block;width:112px;height:128px;overflow:visible;}
   .gate-screen .gs-shackle{transform-box:view-box;transform-origin:11px 7px;}
-  .gate-screen .gs-tag{padding:8px 16px;border-radius:12px;background:var(--surface);box-shadow:0 4px 16px rgba(43, 38, 34, .2);}
+  .gate-screen .gs-lock{position:relative;}
+  .gate-screen .gs-n{position:absolute;top:8px;right:-8px;min-width:32px;height:32px;padding:0 8px;box-sizing:border-box;border-radius:16px;background:#eb5757;color:#fff;font-size:16px;line-height:32px;font-weight:700;text-align:center;box-shadow:0 0 0 2px #fff;pointer-events:none;}
+  .lv-lock i{position:relative;font-style:normal;}
+  .lv-lock b{position:absolute;top:-8px;left:20px;min-width:20px;height:20px;padding:0 6px;box-sizing:border-box;border-radius:10px;background:#eb5757;color:#fff;font-size:12px;line-height:20px;font-weight:700;text-align:center;box-shadow:0 0 0 2px #fff;}
+  :is(.tf-bi, .sb-cover.mini).is-lock > .lv-lock b{top:-6px;left:12px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-size:10px;line-height:16px;}
+  .spot-ico.lv-ico{position:relative;}
+  .spot-ico.lv-ico b{position:absolute;top:-6px;right:-8px;min-width:16px;height:16px;padding:0 4px;box-sizing:border-box;border-radius:8px;background:#eb5757;color:#fff;font-size:10px;line-height:16px;font-weight:700;font-style:normal;text-align:center;box-shadow:0 0 0 2px #fff;}
   .gate-screen h2{margin:0;font-size:24px;line-height:32px;color:var(--text);}
   .gate-screen.open .gs-shackle{animation:gsOpen .5s ease-out forwards;}
   @keyframes gsOpen{0%{transform:none;}45%{transform:translateY(-3px);}100%{transform:translateY(-3px) rotate(20deg);}}
@@ -5426,7 +5432,7 @@ function openWatch() {
         theaterWanted = true;
         syncTheater();
       });
-    }, "the video");
+    });
     return;
   }
   haltAllPlayback();
@@ -9680,7 +9686,6 @@ function startLoop(row, clip) {
     document.getElementById("mediaUrl").value = vocabVideoUrlFor(row);
     const item = currentView === "vocab" && lessonVocabItems(vocabSource()).find(i => i.card === row);
     if (item) {
-      vocabVideoId = want;
       vocabPendingKey = item.key;
       vocabAwaitCue = true;
       clearTimeout(vocabAwaitCueTimer);
@@ -25342,14 +25347,14 @@ async function openLockedLevel(l) {
   };
   setVocabView("card");
   renderVocab();
-  showToast(`🔒 ${l.name || "Untitled lesson"} opens once ${b.name || "Untitled lesson"} has ${Math.round(LEVEL_PASS * 100)}% of its words: ${countOf(left, "more word")}`);
+  showToast(`🔒 ${l.name || "Untitled lesson"} · 🔤 ${left}`);
 }
 
 function levelGraded(s) {
   const lv = s && s.level, b = lv && !lv.done && library.find(x => x.id === s.lessonId), l = b && library.find(x => x.id === lv.id);
   if (!l || levelLocked(l)) return;
   lv.done = true;
-  showToast(`🔓 ${l.name || "Untitled lesson"} is open`);
+  showToast(`🔓 ${l.name || "Untitled lesson"}`);
   renderLessonList();
 }
 
@@ -25381,10 +25386,10 @@ function quizGraded(s, items, isAgain) {
 function levelStarsHtml(l) {
   const v = levelOf(l);
   if (!v) return "";
-  if (v.locked) return LOCK_MARK;
+  if (v.locked) return lockMark(l);
   const n = l.stars || 0, w = levelWords(l);
   if (!w.all) return "";
-  const tip = v.cleared ? `Quiz: ${Math.min(QUIZ_SIZE, w.all)} words of this lesson for up to 3 stars${n ? ` (best ${n})` : ""}` : `${w.known} of ${levelNeed(w)} words learnt to clear this level and open its quiz`;
+  const tip = v.cleared ? `★ ${Math.min(QUIZ_SIZE, w.all)}` : `🔤 ${w.known}/${levelNeed(w)}`;
   return `<span class="lv-stars${v.cleared ? " ready" : ""}"${v.cleared ? ` data-quiz="${escapeAttr(l.id)}"` : ""} data-tip="${escapeAttr(tip)}">${[ 0, 1, 2 ].map(i => `<i class="${i < n ? "on" : ""}">★</i>`).join("")}</span>`;
 }
 
@@ -25415,11 +25420,19 @@ function topicColors(t) {
   return TOPIC_COLORS[topicHash(t)];
 }
 
-const LOCK_MARK = '<span class="lv-lock" aria-hidden="true">🔒</span>';
+function levelLeft(l) {
+  const b = levelBlocker(l), w = b && levelWords(b);
+  return w ? Math.max(1, levelNeed(w) - w.known) : 0;
+}
+
+function lockMark(l) {
+  const n = levelLeft(l);
+  return `<span class="lv-lock" aria-hidden="true"><i>🔒${n ? `<b>${n}</b>` : ""}</i></span>`;
+}
 
 function shelfCoverHtml(l, cls) {
   const lock = levelLocked(l);
-  return `<span class="sb-cover${cls ? " " + cls : ""}${lock ? " is-lock" : ""}">${lessonThumbHtml(l)}${lock ? LOCK_MARK : tileChkHtml(lessonCountsFor(l))}</span>`;
+  return `<span class="sb-cover${cls ? " " + cls : ""}${lock ? " is-lock" : ""}">${lessonThumbHtml(l)}${lock ? lockMark(l) : tileChkHtml(lessonCountsFor(l))}</span>`;
 }
 
 function topicSum(ls) {
@@ -25447,7 +25460,7 @@ function topicTileHtml(t, ls) {
   const active = ls.some(l => l.id === currentLessonId && (currentView === "study" || currentView === "vocab"));
   return `<div class="topic-tile topic-fan${active ? " active" : ""}" data-topic="${escapeAttr(t)}" data-tip="${escapeAttr(lessonTileTip(t, sum))}" style="--c1:${c1};--c2:${c2}"><button type="button" class="ts-head" aria-label="${escapeAttr(t)}"><span class="tf-back"></span><span class="tf-books" style="--c:${(books.length - 1) / 2}">${books.map((l, i) => {
     const c = lessonCountsFor(l);
-    return `<span class="tf-b" style="--i:${i}" data-book="${l.id}" data-tip="${escapeAttr(lessonTileTip(l.name || "Untitled lesson", c))}"><span class="tf-bi${levelLocked(l) ? " is-lock" : ""}">${lessonThumbHtml(l)}${levelLocked(l) ? LOCK_MARK : ""}${tileChkHtml(c)}</span></span>`;
+    return `<span class="tf-b" style="--i:${i}" data-book="${l.id}" data-tip="${escapeAttr(lessonTileTip(l.name || "Untitled lesson", c))}"><span class="tf-bi${levelLocked(l) ? " is-lock" : ""}">${lessonThumbHtml(l)}${levelLocked(l) ? lockMark(l) : ""}${tileChkHtml(c)}</span></span>`;
   }).join("")}</span><span class="tf-front"><b class="tf-name">${escapeHtml(t)}</b>${lessonTileBar(sum)}</span><span class="tile-pick" aria-hidden="true"></span>${ls.length > 5 ? `<em class="sb-due">${ls.length}</em>` : ""}</button></div>`;
 }
 
@@ -29926,7 +29939,7 @@ async function startBreak(b) {
   await leaveLessonPage();
   if (!await startWordsRun(routeTasks(todayTasks()), b.n)) {
     showView("today");
-    return breakBack(b.back, "No words due ✓");
+    return breakBack(b.back, "✓");
   }
   taskRun.brk = true;
   taskRun.back = b.back;
@@ -29956,7 +29969,7 @@ async function startGate() {
   const el = document.createElement("div"), n = gate.left, html = document.documentElement;
   el.id = "gateScreen";
   el.className = "gate-screen";
-  el.innerHTML = `<i class="gs-chain gs-a"></i><i class="gs-chain gs-b"></i><div class="gs-mid"><button type="button" class="gs-lock" aria-label="Unlock: start the words">${GATE_LOCK_SVG}</button><div class="gs-tag"><h2>${n === Infinity ? "Today's words first" : `${n} word${n === 1 ? "" : "s"} first`}</h2></div></div>`;
+  el.innerHTML = `<i class="gs-chain gs-a"></i><i class="gs-chain gs-b"></i><div class="gs-mid"><button type="button" class="gs-lock" aria-label="Unlock: start the words">${GATE_LOCK_SVG}<b class="gs-n">${n === Infinity ? todayWordsLeft(routeTasks(todayTasks())) : n}</b></button></div>`;
   html.classList.add("gate-chained");
   document.body.appendChild(el);
   const btn = el.querySelector(".gs-lock");
@@ -29991,7 +30004,6 @@ async function gateNext(first) {
   taskRun.gate = true;
   taskRun.title = `🔒 ${taskRun.title}`;
   renderTaskBar();
-  if (!first) showToast(gate.left === Infinity ? "🔒 Today's words first, one lesson at a time, then the app opens" : `🔒 ${gate.left} word${gate.left === 1 ? "" : "s"} first, one lesson at a time, then the app opens`);
 }
 
 function gateStamp() {
@@ -30017,7 +30029,7 @@ function gatePass(shown) {
   document.documentElement.classList.remove("gate-on");
   const screen = document.getElementById("gateScreen");
   if (screen && !screen.classList.contains("open")) screen.remove();
-  if (shown && was) showToast(`🔓 Unlocked ✓ ${was.did} word${was.did === 1 ? "" : "s"}`);
+  if (shown && was) showToast(`🔓 ✓ ${was.did}`);
 }
 
 document.addEventListener("visibilitychange", () => {
@@ -30032,7 +30044,7 @@ function breakBack(url, text) {
     type: "breakDone",
     at: Date.now()
   }, "*");
-  showToast(url ? text + " · going back" : text);
+  showToast(url ? text + " ↩" : text);
   if (url) setTimeout(() => location.assign(url), 1200);
 }
 
@@ -30081,7 +30093,6 @@ let vocabPendingKey = null;
 
 let vocabRestart = null;
 
-let vocabVideoId = null;
 
 let vocabHoveredKey = null;
 
@@ -35888,7 +35899,7 @@ function startPendingVocabVideo() {
 function preloadVocabVideo(item) {
   const id = vocabVideoIdFor(item.card);
   if (!id || !item.card.srcLessonId || id === ytCuedId && ytHasVideo || vocabPendingKey !== null || loopingRowId !== null) return;
-  if (preloadVideo(vocabVideoUrlFor(item.card))) vocabVideoId = id;
+  preloadVideo(vocabVideoUrlFor(item.card));
 }
 
 let vocabOnce = false;
@@ -35908,7 +35919,6 @@ function playVocabSound(item, once, ownClip, thenRestart, fromClip, noClip) {
   const videoId = shown || noClip || ytHasError && ownClip ? "" : vocabClipFor(item);
   if (videoId) {
     if (row.srcLessonId && (ytCuedId !== videoId || !ytHasVideo || ytOtherVideo(videoId))) {
-      vocabVideoId = videoId;
       vocabAwaitCue = true;
       clearTimeout(vocabAwaitCueTimer);
       vocabAwaitCueTimer = setTimeout(vocabCueDone, 4e3);
@@ -37553,7 +37563,7 @@ async function startWordsRun(tasks, cap, then) {
     cap: cap || 0,
     then: then || null,
     lessonId: open[0].lesson.id,
-    title: (then && open.length === 1 ? (open[0].lesson.name || "Untitled lesson") + " · " : "") + `Words first · ${n} word${n === 1 ? "" : "s"}`,
+    title: (then && open.length === 1 ? (open[0].lesson.name || "Untitled lesson") + " · " : "") + `🔤 ${n}`,
     parts: open.map(t => ({
       key: t.key,
       lessonId: t.lesson.id,
@@ -37574,10 +37584,8 @@ function lessonWordsTask(id) {
   return t && todayTaskSides(t).v && vocabNudgeLeft(t.lesson) ? t : null;
 }
 
-async function wordsGate(t, then, what) {
-  const words = todayTaskSides(t).v;
+async function wordsGate(t, then) {
   if (!await startWordsRun([ t ], 0, then)) return false;
-  showToast(`Words first: ${words} word${words === 1 ? "" : "s"} of this lesson, then ${what}`);
   return true;
 }
 
@@ -37587,7 +37595,7 @@ async function openTodayTask(t, opened) {
   if (wt && await wordsGate(wt, () => {
     const back = todayOpenTasks(routeTasks(todayTasks())).find(x => x.key === t.key);
     if (back && todayTaskSides(back).c) openTodayTask(back, true);
-  }, "the cards")) return;
+  })) return;
   if (!t.lesson) {
     todayPlan.done[t.key] = !t.done;
     saveToday();
@@ -37868,7 +37876,7 @@ async function finishTask(run) {
   };
   await openToday();
   taskResume = keep.undo.length ? keep : null;
-  if (run.brk) return breakBack(run.back, run.count ? `Break done ✓ ${run.count} word${run.count === 1 ? "" : "s"}` : "No words due ✓");
+  if (run.brk) return breakBack(run.back, run.count ? `✓ ${run.count}` : "✓");
   if (run.then) return run.then(run);
   if (back) return showToast(`Done for now ✓ Cards marked Again come back in ${Math.max(1, Math.ceil((back - Date.now()) / 6e4))} min`);
   return celebrateTaskDone(run.mix ? todayOpenTasks(routeTasks(todayTasks())).length ? "Done ✓" : "Today is done 🎉" : "Lesson done ✓");
@@ -38075,7 +38083,7 @@ function gateHolds() {
 }
 
 function endTask() {
-  if (gateHolds()) return void showToast(gate.left === Infinity ? "🔒 Finish today's words first" : `🔒 ${Math.max(1, gate.left - (taskRun.count || 0))} more word${gate.left - (taskRun.count || 0) === 1 ? "" : "s"} first`);
+  if (gateHolds()) return void showToast(gate.left === Infinity ? "🔒" : `🔒 🔤 ${Math.max(1, gate.left - (taskRun.count || 0))}`);
   if (!taskRun && !document.documentElement.classList.contains("in-task")) return;
   const home = taskRun && taskRun.homeMode, inTheater = !!taskRun && !!taskRun.theater;
   taskRun = null;
@@ -43362,7 +43370,6 @@ function openAllVocabulary(only) {
     r.srcLessonId = picks[i].lesson.id;
   });
   noteVirtualMembers();
-  vocabVideoId = null;
   vocabView = "card";
   showView("study");
 }
@@ -43896,8 +43903,8 @@ function renderSpot() {
   let i = 0;
   const row = it => {
     const n = i++;
-    const lock = it.lesson && levelLocked(it.lesson), name = it.lesson ? escapeHtml(it.lesson.name || "Untitled lesson") + (lock && it.kind !== "lesson" ? " 🔒" : "") : "";
-    const inner = it.kind === "word" ? `<span class="spot-ico">🔤</span><span class="spot-main"><b>${escapeHtml(it.item.term)}</b><span><span class="spot-mean">${escapeHtml(it.item.meaning || "")}</span>${it.item.meaning ? " · " : ""}${name}</span></span>` : it.kind === "card" ? `<span class="spot-ico">🗂️</span><span class="spot-main"><b>${escapeHtml(oneLine(it.card.q || it.card.a))}</b><span>${it.card.q && it.card.a ? `<span class="spot-mean">${escapeHtml(oneLine(it.card.a))}</span> · ` : ""}${name}</span></span>` : it.kind === "lesson" ? `<span class="spot-ico">${lock ? "🔒" : "📘"}</span><span class="spot-main"><b>${name}</b><span>${countOf(it.lesson.cards.length, "card")}</span></span>` : `<span class="spot-ico">📖</span><span class="spot-main"><b>Look up “${escapeHtml(it.label)}”</b><span>In the dictionary, in a new tab</span></span>`;
+    const lock = it.lesson && levelLocked(it.lesson), name = it.lesson ? escapeHtml(it.lesson.name || "Untitled lesson") + (lock && it.kind !== "lesson" ? " 🔒" + levelLeft(it.lesson) : "") : "";
+    const inner = it.kind === "word" ? `<span class="spot-ico">🔤</span><span class="spot-main"><b>${escapeHtml(it.item.term)}</b><span><span class="spot-mean">${escapeHtml(it.item.meaning || "")}</span>${it.item.meaning ? " · " : ""}${name}</span></span>` : it.kind === "card" ? `<span class="spot-ico">🗂️</span><span class="spot-main"><b>${escapeHtml(oneLine(it.card.q || it.card.a))}</b><span>${it.card.q && it.card.a ? `<span class="spot-mean">${escapeHtml(oneLine(it.card.a))}</span> · ` : ""}${name}</span></span>` : it.kind === "lesson" ? `<span class="spot-ico${lock ? " lv-ico" : ""}">${lock ? `🔒<b>${levelLeft(it.lesson)}</b>` : "📘"}</span><span class="spot-main"><b>${name}</b><span>${countOf(it.lesson.cards.length, "card")}</span></span>` : `<span class="spot-ico">📖</span><span class="spot-main"><b>Look up “${escapeHtml(it.label)}”</b><span>In the dictionary, in a new tab</span></span>`;
     return `<button class="spot-item${n === spotAt ? " on" : ""}" data-n="${n}" role="option" aria-selected="${n === spotAt}">${inner}${n === spotAt ? "<kbd>↵</kbd>" : ""}</button>`;
   };
   list.innerHTML = groups.map(([head, items]) => `<div class="spot-head">${head}</div>` + items.map(row).join("")).join("") || (raw.trim() ? '<div class="spot-empty">Nothing found</div>' : "");
@@ -47237,7 +47244,6 @@ function openWordWorld(world, keys, title, since, view) {
     }
   });
   noteVirtualMembers();
-  vocabVideoId = null;
   vocabViewNext = view || "card";
   showView("study");
   vocabViewNext = null;
