@@ -1364,6 +1364,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-68 | `9ab6e16` | Ổ khóa: xích liền, mở một chuyển động liền mạch, bỏ dòng chữ phụ; ▶/⏸ thanh dưới cùng cỡ |
 | TODAY-69 | `6d90aff` | Ổ khóa mở thật: khóa bật lên và xoay ra, rồi xích và khóa mờ dần |
 | TODAY-70 | `c2c8434` | Bỏ công tắc Icon count, số trên icon luôn hiện (pc/mobile) |
+| TODAY-71 | `e1d4094` | Khóa xích hiện ở lúc rảnh đầu tiên mỗi khi tới hạn (hôm nay còn từ, 1 giờ từ lần mở khóa hoặc lần học từ gần nhất), không chỉ lúc mở app |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -1919,6 +1920,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-25 | `8cd7382` | Mở/đóng thư mục kiểu lật bìa sách |
 | BOOKS-26 | `601a05a` | Mở thư mục không animation; mở thì đầu thư mục lên trên, quay lại về đúng chỗ cũ |
 | BOOKS-27 | `fc582a3` | README: bỏ câu cũ về swipe thư mục |
+| BOOKS-28 | `e1d4094` | Bấm bài khóa (mọi nơi, Lessons và Vocabulary) là vào thẳng flashcard các từ chưa thuộc của bài chặn nó, tới 80% thì mở; 🔒 cả trong Search |
 
 ## Cách dùng
 
