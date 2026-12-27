@@ -43810,20 +43810,51 @@ function spotEdits(a, b) {
   return prev[b.length];
 }
 
-function spotScore(q, text) {
-  const t = spotFold(text);
+function spotScore(q, t) {
   if (!q || !t) return 0;
   if (t === q) return 100;
   if (t.startsWith(q)) return 80;
   const at = t.indexOf(q);
   if (at > 0) return /[\s\p{P}]/u.test(t[at - 1]) ? 70 : 50;
-  if (q.length >= 4 && t.split(/[\s\p{P}]+/u).some(w => spotEdits(q, w) <= 1)) return 40;
-  const within = w => {
-    let k = 0;
-    for (const ch of w) if (ch === q[k]) k++;
-    return k === q.length;
-  };
-  return q.length >= 3 && t.split(/[\s\p{P}]+/u).some(within) ? 20 : 0;
+  if (q.length >= 4 && spotWords(t).some(w => Math.abs(w.length - q.length) <= 1 && spotEdits(q, w) <= 1)) return 40;
+  return q.length >= 3 && spotWithin(q, t) && spotWords(t).some(w => spotWithin(q, w)) ? 20 : 0;
+}
+
+function spotWithin(q, w) {
+  let k = 0;
+  for (const ch of w) if (ch === q[k]) k++;
+  return k === q.length;
+}
+
+const spotWordsMemo = new Map;
+
+function spotWords(t) {
+  let out = spotWordsMemo.get(t);
+  if (out) return out;
+  out = t.split(/[\s\p{P}]+/u);
+  if (spotWordsMemo.size > 2e5) spotWordsMemo.clear();
+  if (t.length < 400) spotWordsMemo.set(t, out);
+  return out;
+}
+
+let spotIndexMemo = null;
+
+function spotIndex() {
+  const shown = library.filter(l => !isVirtualId(l.id) && !bookHidden(l));
+  const key = shown.map(l => l.id + ":" + l.updatedAt + ":" + l.cards.length).join("|");
+  if (spotIndexMemo && spotIndexMemo.key === key) return spotIndexMemo;
+  const ix = spotIndexMemo = { key: key, lessons: [], words: [], cards: [] }, seen = new Set;
+  shown.forEach(l => {
+    ix.lessons.push([ l, spotFold(l.name || "") ]);
+    lessonVocabItems(lessonCardsWithExtras(l)).forEach(item => {
+      const id = l.id + "|" + item.key;
+      if (seen.has(id)) return;
+      seen.add(id);
+      ix.words.push([ l, item, spotFold(item.term), spotFold(item.meaning || "") ]);
+    });
+    l.cards.forEach(c => (c.q || c.a) && ix.cards.push([ l, c, spotFold(c.q || ""), spotFold(c.a || "") ]));
+  });
+  return ix;
 }
 
 function spotResults(raw) {
@@ -43831,16 +43862,15 @@ function spotResults(raw) {
   const groups = [];
   const take = (list, n) => list.filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, n);
   if (q) {
-    const words = [], cards = [], lessons = [], seen = new Set;
-    library.filter(l => !isVirtualId(l.id) && !bookHidden(l)).forEach(l => {
-      lessons.push({ kind: "lesson", lesson: l, score: spotScore(q, l.name || "") });
-      lessonVocabItems(lessonCardsWithExtras(l)).forEach(item => {
-        const id = l.id + "|" + item.key;
-        if (seen.has(id)) return;
-        seen.add(id);
-        words.push({ kind: "word", lesson: l, item: item, score: Math.max(spotScore(q, item.term), spotScore(q, item.meaning || "") - 5) });
-      });
-      l.cards.forEach(c => (c.q || c.a) && cards.push({ kind: "card", lesson: l, card: c, score: Math.max(spotScore(q, c.q || ""), spotScore(q, c.a || "") - 5) - 10 }));
+    const words = [], cards = [], lessons = [], ix = spotIndex();
+    ix.lessons.forEach(([ l, t ]) => lessons.push({ kind: "lesson", lesson: l, score: spotScore(q, t) }));
+    ix.words.forEach(([ l, item, t, m ]) => {
+      const score = Math.max(spotScore(q, t), spotScore(q, m) - 5);
+      if (score > 0) words.push({ kind: "word", lesson: l, item: item, score: score });
+    });
+    ix.cards.forEach(([ l, c, t, a ]) => {
+      const score = Math.max(spotScore(q, t), spotScore(q, a) - 5) - 10;
+      if (score > 0) cards.push({ kind: "card", lesson: l, card: c, score: score });
     });
     const w = take(words, 6), c = take(cards, 5), ls = take(lessons, 4);
     if (w.length) groups.push([ "Words", w ]);
@@ -43953,8 +43983,10 @@ function openSpot() {
   const input = document.getElementById("spotInput");
   input.value = "";
   spotAt = 0;
+  spotIndexMemo = null;
   renderSpot();
   input.focus();
+  whenIdle(() => spot.hidden || input.value || spotResults("zzzz"));
 }
 
 function closeSpot() {
