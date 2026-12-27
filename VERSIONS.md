@@ -759,6 +759,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-263 | `bef3d73` | Vocabulary: còn /10 thì mặt trước là Podcast (nghe), đủ nghe mới sang 3 chấm với mặt trước là bản dịch, như theater |
 | FLASH-264 | `b1800ce` | Thẻ Vocabulary: Notes kéo lên 0.1em, câu → Notes bằng chữ → nghĩa |
 | FLASH-265 | `62d6323` | Dọn code: `wordSpans`, `streamExtParse` bỏ giá trị đầu không dùng; không đổi gì khi dùng |
+| FLASH-266 | `9023ca2` | Dọn code: bỏ biến vocabVideoId chỉ ghi mà không đọc; không đổi gì khi dùng |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1365,6 +1366,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-69 | `6d90aff` | Ổ khóa mở thật: khóa bật lên và xoay ra, rồi xích và khóa mờ dần |
 | TODAY-70 | `c2c8434` | Bỏ công tắc Icon count, số trên icon luôn hiện (pc/mobile) |
 | TODAY-71 | `e1d4094` | Khóa xích hiện ở lúc rảnh đầu tiên mỗi khi tới hạn (hôm nay còn từ, 1 giờ từ lần mở khóa hoặc lần học từ gần nhất), không chỉ lúc mở app |
+| TODAY-72 | `9023ca2` | Ổ khóa xích bỏ thẻ chữ, chỉ còn số đỏ nhỏ ở góc; thanh và thông báo khóa chỉ còn biểu tượng và số (🔒 · 🔤 3, 🔓 ✓ 3), bỏ chữ "first" |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -1921,6 +1923,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-26 | `601a05a` | Mở thư mục không animation; mở thì đầu thư mục lên trên, quay lại về đúng chỗ cũ |
 | BOOKS-27 | `fc582a3` | README: bỏ câu cũ về swipe thư mục |
 | BOOKS-28 | `e1d4094` | Bấm bài khóa (mọi nơi, Lessons và Vocabulary) là vào thẳng flashcard các từ chưa thuộc của bài chặn nó, tới 80% thì mở; 🔒 cả trong Search |
+| BOOKS-29 | `9023ca2` | 🔒 của level (bìa, đầu thư mục, kệ, Search) có số đỏ ở góc: số từ còn phải học; thông báo 🔒 Level B · 🔤 4 / 🔓 Level B |
 
 ## Cách dùng
 
