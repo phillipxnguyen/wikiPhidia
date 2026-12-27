@@ -760,6 +760,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-264 | `b1800ce` | Thẻ Vocabulary: Notes kéo lên 0.1em, câu → Notes bằng chữ → nghĩa |
 | FLASH-265 | `62d6323` | Dọn code: `wordSpans`, `streamExtParse` bỏ giá trị đầu không dùng; không đổi gì khi dùng |
 | FLASH-266 | `9023ca2` | Dọn code: bỏ biến vocabVideoId chỉ ghi mà không đọc; không đổi gì khi dùng |
+| FLASH-267 | `6e37743` | Chấm thẻ nhanh gấp ~2,5 lần (điện thoại giả lập: ~380 ms → ~150 ms): bỏ các luật CSS `:has()` khiến mỗi lần chấm phải tính lại style cả trang; không đổi gì khi nhìn |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1137,6 +1138,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-119 | `62d6323` | Dọn code: tên file lưu bài ghi rõ ký tự ẩn trong regex; extension 1.6.111 bỏ hết comment; không đổi gì khi dùng |
 | DATA-120 | `fd27dc2` | Mở app nhanh hơn (đo trên điện thoại giả lập: ~2,6 s → ~1,7 s): chỉ chờ tab khác khi nó còn mở, đọc bài và lịch sử ôn cùng lúc, bỏ dọn pinyin khi nghĩa không có dòng pinyin, YouTube và nét chữ tải song song |
 | DATA-121 | `e6cbe91` | Mở từ bản lưu trên máy (`sw.js`), cả khi mất mạng: có bản mới mà chưa chạm gì trong 10 s đầu thì mở ngay bản mới, không thì lần mở sau |
+| DATA-122 | `6e37743` | Nhanh hơn ở mọi chỗ: mở bài ~450 → ~300 ms, bắt đầu học Vocab ~720 → ~330 ms, gõ Search ~380 → ~150 ms; máu boss tính lúc rảnh; không đổi gì khi nhìn |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
