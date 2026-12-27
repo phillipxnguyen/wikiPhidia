@@ -21,7 +21,7 @@ try {
 } catch (e) {}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/pinyin-pro@3.21.1/dist/index.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3/dist/hanzi-writer.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/hanzi-writer@3/dist/hanzi-writer.min.js"></script>
 <script>
 window.__ytApiReady = false;
 window.__ytApiCallbacks = [];
@@ -39,7 +39,7 @@ window.onYouTubeIframeAPIReady = function(){
   }, 100);
 })();
 </script>
-<script src="https://www.youtube.com/iframe_api"></script>
+<script async src="https://www.youtube.com/iframe_api"></script>
 <style>
   :root{
     color-scheme:light;
@@ -28128,7 +28128,7 @@ function readLocal(key) {
 
 function claimActiveTab() {
   return new Promise(resolve => {
-    let done = false;
+    let done = false, heard = false;
     const finish = () => {
       if (done) return;
       done = true;
@@ -28137,7 +28137,9 @@ function claimActiveTab() {
     };
     const onRelease = e => {
       if (e.key === "flashcards.released" && (readLocal("flashcards.released") || {}).for === TAB_ID) finish();
+      if (e.key === "flashcards.tabHeard" && (readLocal("flashcards.tabHeard") || {}).for === TAB_ID) heard = true;
     };
+    const was = readLocal("flashcards.activeTab");
     window.addEventListener("storage", onRelease);
     try {
       localStorage.setItem("flashcards.activeTab", JSON.stringify({
@@ -28148,9 +28150,28 @@ function claimActiveTab() {
       finish();
       return;
     }
+    if (!was || was.closed || was.tabId === TAB_ID) return finish();
+    setTimeout(() => heard || finish(), 250);
     setTimeout(finish, 800);
   });
 }
+
+function markTabOpen(closed) {
+  const own = readLocal("flashcards.activeTab");
+  if (!own || own.tabId !== TAB_ID || !own.closed === !closed) return;
+  try {
+    localStorage.setItem("flashcards.activeTab", JSON.stringify(closed ? Object.assign({}, own, {
+      closed: true
+    }) : {
+      tabId: TAB_ID,
+      at: own.at
+    }));
+  } catch (e) {}
+}
+
+window.addEventListener("pagehide", () => markTabOpen(true));
+
+window.addEventListener("pageshow", e => e.persisted && markTabOpen(false));
 
 async function pauseThisTab(claimingTab, storageClosed) {
   if (!tabPaused) {
@@ -28183,7 +28204,14 @@ async function pauseThisTab(claimingTab, storageClosed) {
 window.addEventListener("storage", e => {
   if (e.key !== "flashcards.activeTab") return;
   const claim = readLocal("flashcards.activeTab");
-  if (claim && claim.tabId !== TAB_ID) pauseThisTab(claim.tabId);
+  if (!claim || claim.tabId === TAB_ID || claim.closed) return;
+  try {
+    localStorage.setItem("flashcards.tabHeard", JSON.stringify({
+      for: claim.tabId,
+      at: Date.now()
+    }));
+  } catch (err) {}
+  pauseThisTab(claim.tabId);
 });
 
 function showBlockedNotice(state) {
@@ -29948,8 +29976,9 @@ async function initApp() {
   updateThemeButton();
   await claimActiveTab();
   await openDb();
-  library = (await dbGetLessons()).filter(l => l && l.id && Array.isArray(l.cards));
-  reviewLog = (await dbGetAll("reviews")).filter(e => e && isFinite(e.ts)).sort((a, b) => a.ts - b.ts);
+  const [lessons, reviews] = await Promise.all([ dbGetLessons(), dbGetAll("reviews") ]);
+  library = lessons.filter(l => l && l.id && Array.isArray(l.cards));
+  reviewLog = reviews.filter(e => e && isFinite(e.ts)).sort((a, b) => a.ts - b.ts);
   renderStreakChip();
   await sortLessonLangs();
   await cleanPyMeanings();
@@ -34263,7 +34292,7 @@ async function cleanPyMeanings() {
 }
 
 function bareOf(term, text) {
-  if (!text || !/[\u3400-\u4dbf\u4e00-\u9fff]/.test(term || "")) return text;
+  if (!text || !/[\u3400-\u4dbf\u4e00-\u9fff]/.test(term || "") || !text.split("\n").some(l => PY_PREFIX_RE.test(l))) return text;
   const flat = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/gi, "").toLowerCase();
   let py = "";
   try {

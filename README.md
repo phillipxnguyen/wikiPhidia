@@ -645,6 +645,7 @@ Every new word starts as a pixel egg (each its own colour and pattern) and hatch
 
 - **Stats** shows your daily streak, a review heatmap and progress per lesson. The heatmap shows six months at a time; ‹ and › move back and forward and ○ returns to today, and each appears only when there is somewhere to go. Click a day to list its cards just under the heatmap, grouped by lesson: on a past day the cards and words you studied (with ✓ or ✕ for how you last answered, and 字 on words), on a coming day the cards due then. Click a card to open its lesson (in Vocabulary for a word); click the day again to close the list. On a phone the heatmap opens scrolled to the latest months, each card in the day's list shows its answer on a second line, and the table of lessons keeps its names readable and scrolls sideways when it is wider than the screen.
 - Everything is stored in the browser; no account is needed.
+- The app runs in one tab at a time: opening it in another tab pauses the one before, which saves everything first. The new tab waits for that only while the other tab is still open, so on a phone, where the app is usually alone, it opens at once; YouTube and the stroke-order drawings load alongside the app instead of holding up its opening.
 - Sign in with Google or email to sync lessons and reviews across devices through Firebase. A line's Easy or Medium mark in a video's list is never lost to an update arriving while you study: the newer mark always wins.
 - Light and dark themes.
 
