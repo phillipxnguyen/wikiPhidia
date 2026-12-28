@@ -1143,6 +1143,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-123 | `0be1993` | Search gõ nhanh gấp ~2,5 lần (điện thoại giả lập: ~100–130 → ~40–55 ms mỗi phím, phím chậm nhất ~245 → ~110 ms): chỉ mục chữ dựng sẵn khi mở Search; kết quả không đổi |
 | DATA-124 | `a350cad` | Mở bài lần đầu nhanh hơn (~390 → ~280 ms với bài trong Today/gần đây: làm sạch chữ thẻ trước lúc rảnh, bộ nhớ chữ đủ cho cả thư viện); Stats ~235–310 → ~185 ms (dùng chung bộ định dạng ngày); không đổi gì khi nhìn |
 | DATA-125 | `4e1b064` | Xóa bài vào kho 90 ngày: 🗑 Recently deleted cuối Statistics, Restore hoặc xóa hẳn, đồng bộ qua cloud; Delete không hỏi, có Undo; sửa lỗi lưu bài ghi đè lại bài vừa xóa |
+| DATA-126 | `451df60` | Kho bài đã xóa hiện thành bìa sách như thư mục: bấm bìa là khôi phục (rê chuột hiện Restore, điện thoại hiện sẵn), ✕ đỏ ở góc xóa hẳn, góc kia số ngày còn lại; tiêu đề đậm với thùng rác pixel và số bài |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
