@@ -1616,6 +1616,8 @@ window.onYouTubeIframeAPIReady = function(){
     transition:opacity .15s,transform .15s;
   }
   .toast.show{opacity:1;transform:translateY(0);}
+  .toast.has-act{display:flex;align-items:center;gap:12px;pointer-events:auto;}
+  .toast-act{flex:none;padding:4px 10px;border:0;border-radius:8px;background:rgba(255, 255, 255, .16);color:inherit;font:inherit;font-weight:700;cursor:pointer;}
   .study-head{position:sticky;top:0;z-index:999;margin-top:-10px;padding-top:10px;pointer-events:none;}
   .study-head .media-container, .study-head .segmented, .study-head .toolbar-right > *{pointer-events:auto;}
   .media-container{
@@ -3677,6 +3679,15 @@ window.onYouTubeIframeAPIReady = function(){
   .stats-table th:last-child, .stats-table td:last-child{padding-right:16px;}
   .stats-table .clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.4;}
   .stats-empty{color:var(--text-2);font-size:14px;padding:6px 0;}
+.trash-title{margin:0 0 4px;font-size:18px;line-height:24px;}
+.trash-note{margin:0 0 12px;color:var(--text-2);font-size:13px;line-height:18px;}
+.trash-list{display:flex;flex-direction:column;gap:8px;}
+.trash-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);}
+.trash-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.trash-main b{font-weight:600;line-height:20px;}
+.trash-main span{color:var(--text-2);font-size:13px;line-height:18px;}
+.trash-row button{flex:none;}
+.trash-kill{width:36px;padding-left:0;padding-right:0;}
   #btnSaveFile.needs-save, #btnBackupAll.needs-save{color:var(--due-color);font-weight:700;background:color-mix(in srgb, var(--due-color) 14%, transparent);}
   .virtual-lesson #btnSaveFile, .virtual-lesson #btnResetLesson, .virtual-lesson .del-wrap,
   .virtual-lesson :is(.link-bar, .link-list){display:none !important;}
@@ -4241,6 +4252,7 @@ window.onYouTubeIframeAPIReady = function(){
   <div class="panel">
     <div id="statLessons"></div>
   </div>
+  <div id="statTrash" class="panel trash-panel" hidden></div>
 </section>
 
 <section id="viewWords" hidden></section>
@@ -7907,7 +7919,7 @@ function cardSummary(row) {
 
 let bossNews = null;
 
-function showToast(message) {
+function showToast(message, action) {
   if (bossNews && message !== bossNews.text && Date.now() - bossNews.at < 8e3) message = bossNews.text + " · " + message;
   if (bossNews && message !== bossNews.text) bossNews = null;
   let container = document.getElementById("toastContainer");
@@ -7921,12 +7933,24 @@ function showToast(message) {
   const toast = document.createElement("div");
   toast.className = "toast";
   if (message === "Translating…") toast.innerHTML = 'Translating<span class="tr-dots">…</span>'; else toast.textContent = message;
+  if (action) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "toast-act";
+    toast.classList.add("has-act");
+    btn.textContent = action.label;
+    btn.onclick = () => {
+      toast.remove();
+      action.run();
+    };
+    toast.appendChild(btn);
+  }
   container.appendChild(toast);
   requestAnimationFrame(() => toast.classList.add("show"));
   setTimeout(() => {
     toast.classList.remove("show");
     setTimeout(() => toast.remove(), 200);
-  }, Math.min(7e3, Math.max(1600, message.length * 45)));
+  }, action ? 7e3 : Math.min(7e3, Math.max(1600, message.length * 45)));
 }
 
 const MODES = [ "Table", "Listen" ];
@@ -22341,6 +22365,10 @@ let dbAvailable = true;
 
 let library = [];
 
+let trashBin = [];
+
+const TRASH_DAYS = 90;
+
 let currentLessonId = null;
 
 let reviewLog = [];
@@ -22443,10 +22471,15 @@ function readChunkKey(id, i) {
   return id + "\u0001\u0002" + (i < 0 ? "-" : String(i).padStart(5, "0"));
 }
 
+let lessonPutSeq = 0;
+
+const lessonDropSeq = new Map;
+
 async function dbPutLesson(l) {
-  const db = await openDb();
+  const seq = ++lessonPutSeq, db = await openDb();
   if (!db) throw new Error("storage unavailable");
   if (!document.hidden) await new Promise(r => setTimeout(r, 0));
+  if ((lessonDropSeq.get(l.id) || 0) >= seq) return;
   const reads = lessonReadChunks(l), head = l.id + "\u0001", cards = l.cards || [], parts = [];
   for (let i = 0; i < cards.length; i += CARD_CHUNK) parts.push(JSON.stringify(cards.slice(i, i + CARD_CHUNK), noReads));
   const lesson = Object.assign({}, l, {
@@ -22591,6 +22624,7 @@ function dbPut(store, value) {
 function dbDelete(store, key, entry) {
   cloudNoteWrite(store, entry || key, true);
   if (store === "lessons") {
+    lessonDropSeq.set(key, lessonPutSeq);
     markLessonGone(key);
     const head = key + "\u0001", range = IDBKeyRange.bound(head, head + "\uffff");
     [ ...readsSaved.keys() ].forEach(k => k.startsWith(head) && readsSaved.delete(k));
@@ -22787,6 +22821,9 @@ function normalizeLesson(data, fileName) {
     } : {}),
     ...(cleanTopic(data.topic) ? {
       topic: cleanTopic(data.topic)
+    } : {}),
+    ...(Number(data.trashedAt) > 0 ? {
+      trashedAt: Number(data.trashedAt)
     } : {})
   };
 }
@@ -23286,6 +23323,7 @@ function upsertLibrary(lesson) {
     huntStale = true;
   } else readsDirty();
   if (lessonGone(lesson.id)) return;
+  trashBin = trashBin.filter(l => l.id !== lesson.id);
   const i = library.findIndex(l => l.id === lesson.id);
   trackGone(i === -1 ? null : library[i], lesson);
   if (i === -1) library.push(lesson); else library[i] = lesson;
@@ -23417,9 +23455,7 @@ function forgetLesson(id) {
   writeFileSaves(saves => {
     delete saves.lessons[id];
   });
-  try {
-    localStorage.setItem(RECENT_KEY, JSON.stringify(recentLessonIds().filter(x => x !== id)));
-  } catch (e) {}
+  forgetRecent(id);
 }
 
 function whenText(ts) {
@@ -24659,12 +24695,10 @@ function resetLessonProgress() {
 }
 
 async function deleteCurrentLesson() {
-  const lesson = library.find(l => l.id === currentLessonId);
-  if (!lesson) return;
-  const name = document.getElementById("lessonName").value.trim() || lesson.name;
-  const words = lessonVocabItems(vocabSource()).length;
-  const what = countOf(appMode === "vocab" ? words + rows.length : rows.length, "card");
-  if (!confirm(`Delete "${name}" and its ${what}? This can't be undone — click Save first if you want a copy.`)) return;
+  const found = library.find(l => l.id === currentLessonId);
+  if (!found) return;
+  await flushAutoSave();
+  const lesson = library.find(l => l.id === found.id) || found;
   const before = new Map([ ...document.querySelectorAll("#lessonList .lesson-item") ].map(el => [ el.dataset.lessonId, el.getBoundingClientRect() ]));
   const inner = document.querySelector(".main-inner"), side = document.querySelector("#lessonList .lesson-item.active");
   await Promise.all([ onScreenBox(side) ? lessonBoomOut(side) : null, onScreenBox(inner) ? stormWipe(inner) : side ? null : stormWipe(document.getElementById("lessonName")) ]);
@@ -24673,16 +24707,88 @@ async function deleteCurrentLesson() {
   clearTimeout(autoSaveDebounceTimer);
   autoSaveDebounceTimer = null;
   library = library.filter(l => l.id !== lesson.id);
-  await dbDelete("lessons", lesson.id);
-  dbDelete("pdfs", lesson.id);
-  forgetLesson(lesson.id);
+  const empty = isEmptyLesson(lesson);
+  if (empty) {
+    await dbDelete("lessons", lesson.id);
+    dbDelete("pdfs", lesson.id);
+    forgetLesson(lesson.id);
+  } else {
+    const now = Date.now(), trashed = Object.assign({}, lesson, {
+      trashedAt: now,
+      updatedAt: now
+    });
+    trashBin.push(trashed);
+    await dbPut("lessons", trashed);
+    forgetRecent(lesson.id);
+  }
   resetStudyState();
   currentLessonId = null;
   rows = [];
   await openDefaultLesson();
   refreshSaveReminders();
   slideLessonList(before);
+  if (!empty) showToast(`🗑 “${lesson.name || "Untitled lesson"}” moved to the trash`, {
+    label: "Undo",
+    run: () => restoreLesson(lesson.id, true)
+  });
 }
+
+function forgetRecent(id) {
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(recentLessonIds().filter(x => x !== id)));
+  } catch (e) {}
+}
+
+async function restoreLesson(id, open) {
+  const t = trashBin.find(l => l.id === id);
+  if (!t) return;
+  const back = Object.assign({}, t, {
+    updatedAt: Date.now()
+  });
+  delete back.trashedAt;
+  trashBin = trashBin.filter(l => l.id !== id);
+  upsertLibrary(back);
+  await dbPut("lessons", back);
+  renderLessonList();
+  refreshSaveReminders();
+  if (currentView === "stats") renderStats();
+  if (open) switchToLesson(id);
+}
+
+function purgeLesson(id) {
+  trashBin = trashBin.filter(l => l.id !== id);
+  dbDelete("lessons", id);
+  dbDelete("pdfs", id);
+  forgetLesson(id);
+}
+
+function purgeTrash() {
+  const old = Date.now() - TRASH_DAYS * DAY_MS;
+  trashBin.filter(l => l.trashedAt < old).forEach(l => purgeLesson(l.id));
+}
+
+function renderTrash() {
+  purgeTrash();
+  const el = document.getElementById("statTrash");
+  el.hidden = !trashBin.length;
+  if (!trashBin.length) return el.replaceChildren();
+  const now = Date.now();
+  el.innerHTML = `<h2 class="trash-title">🗑 Recently deleted</h2><p class="trash-note">Kept ${TRASH_DAYS} days, then deleted for good.</p><div class="trash-list">` + trashBin.slice().sort((a, b) => b.trashedAt - a.trashedAt).map(l => {
+    const left = Math.max(1, Math.ceil((l.trashedAt + TRASH_DAYS * DAY_MS - now) / DAY_MS)), n = l.cards.length || lessonVocabItems(lessonCardsWithExtras(l)).length;
+    return `<div class="trash-row" data-id="${escapeAttr(l.id)}"><span class="trash-main"><b class="clamp">${escapeHtml(l.name || "Untitled lesson")}</b><span>${countOf(n, l.cards.length ? "card" : "word")} · ${countOf(left, "day")} left</span></span><button type="button" class="ghost trash-back" data-act="restore">Restore</button><button type="button" class="ghost danger trash-kill" data-act="kill" title="Delete forever" aria-label="Delete forever">✕</button></div>`;
+  }).join("") + "</div>";
+}
+
+document.getElementById("statTrash").addEventListener("click", e => {
+  const b = e.target.closest("button[data-act]"), row = b && b.closest(".trash-row");
+  if (!row) return;
+  const id = row.dataset.id, l = trashBin.find(x => x.id === id);
+  if (!l) return;
+  if (b.dataset.act === "restore") return restoreLesson(id, false);
+  if (!confirm(`Delete “${l.name || "Untitled lesson"}” for good? This can't be undone.`)) return;
+  purgeLesson(id);
+  renderTrash();
+});
 
 function fileNameForLesson(name) {
   const cleaned = (name || "lesson").replace(/\p{Extended_Pictographic}/gu, "").replace(/\p{Regional_Indicator}/gu, "").replace(/[\u200d\ufe0f\u20e3]/g, "").replace(/_/g, " ").replace(/[\\/:*?"<>|]/g, "-").replace(/\s+/g, " ").trim().replace(/[. ]+$/, "");
@@ -26790,6 +26896,7 @@ function renderStats() {
   const totalsHtml = `<div class="lesson-totals"><span>New<b>${newCards}</b></span><span>Due<b>${dueCards}</b></span><span>Done<b>${doneCards}</b></span></div>`;
 
   renderHeatmap();
+  renderTrash();
 
   const lessonsEl = document.getElementById("statLessons");
   if (!lessonRows.length) {
@@ -28460,7 +28567,7 @@ function oldCloudParts(id, keep, prev) {
 async function cloudPushLesson(id) {
   const f = cloud.fs;
   const st = readCloudState();
-  const lesson = library.find(l => l.id === id);
+  const lesson = library.find(l => l.id === id) || trashBin.find(l => l.id === id);
   if (!lesson && !st.deleted[id]) return;
   const snap = await f.getDoc(cloudRef("lessons", id)), prev = snap.exists() ? snap.data() : null;
   if (!lesson) {
@@ -28715,6 +28822,25 @@ function applyLessonToOpenRows(lesson) {
 }
 
 function applyCloudLesson(lesson) {
+  if (lesson.trashedAt) {
+    storeFromCloud("lessons", lesson);
+    const open = lesson.id === currentLessonId;
+    library = library.filter(l => l.id !== lesson.id);
+    trashBin = trashBin.filter(l => l.id !== lesson.id).concat(lesson);
+    forgetRecent(lesson.id);
+    if (open) {
+      clearTimeout(autoSaveDebounceTimer);
+      autoSaveDebounceTimer = null;
+      resetStudyState();
+      currentLessonId = null;
+      rows = [];
+      if (currentView === "study" || currentView === "vocab") openDefaultLesson();
+    }
+    renderLessonList();
+    refreshSaveReminders();
+    if (currentView === "stats") renderStats();
+    return;
+  }
   upsertLibrary(lesson);
   storeFromCloud("lessons", lesson);
   if (lesson.id === currentLessonId && !isVirtualLesson()) {
@@ -28729,6 +28855,7 @@ function applyCloudLesson(lesson) {
 
 function removeLessonFromCloud(id) {
   library = library.filter(l => l.id !== id);
+  trashBin = trashBin.filter(l => l.id !== id);
   cloudApplying = true;
   dbDelete("lessons", id);
   cloudApplying = false;
@@ -28775,7 +28902,7 @@ function flushOpenLesson(id) {
 async function receiveCloudLesson(id, d) {
   const was = readCloudState(), syncedAt = was.synced[id] || 0;
   const remoteAt = d.updatedAt || 0;
-  const local = library.find(l => l.id === id);
+  const local = library.find(l => l.id === id) || trashBin.find(l => l.id === id);
   const markSynced = at => writeCloudState(st => {
     st.synced[id] = Math.max(st.synced[id] || 0, at);
   });
@@ -28814,7 +28941,7 @@ async function receiveCloudLesson(id, d) {
     delete st.deleted[id];
   });
   flushOpenLesson(id);
-  const current = library.find(l => l.id === id);
+  const current = library.find(l => l.id === id) || trashBin.find(l => l.id === id);
   if (!current || (current.updatedAt || 0) <= syncedAt) {
     const kept = current ? keepNewerMarks(current, remote) : false;
     applyCloudLesson(remote);
@@ -28870,7 +28997,7 @@ function startCloudListeners() {
       for (const ch of changes) await receiveCloudLesson(ch.doc.id, ch.doc.data());
       if (wasFirst) {
         const st = readCloudState();
-        library.forEach(l => {
+        library.concat(trashBin).forEach(l => {
           if (!isEmptyLesson(l) && (!remoteIds.has(l.id) || (l.updatedAt || 0) > (st.synced[l.id] || 0))) cloudPendingLessons.add(l.id);
         });
         Object.keys(st.deleted).forEach(id => cloudPendingLessons.add(id));
@@ -30116,7 +30243,10 @@ async function initApp() {
   await claimActiveTab();
   await openDb();
   const [lessons, reviews] = await Promise.all([ dbGetLessons(), dbGetAll("reviews") ]);
-  library = lessons.filter(l => l && l.id && Array.isArray(l.cards));
+  const kept = lessons.filter(l => l && l.id && Array.isArray(l.cards));
+  library = kept.filter(l => !l.trashedAt);
+  trashBin = kept.filter(l => l.trashedAt);
+  setTimeout(purgeTrash, 3e3);
   reviewLog = reviews.filter(e => e && isFinite(e.ts)).sort((a, b) => a.ts - b.ts);
   renderStreakChip();
   await sortLessonLangs();
