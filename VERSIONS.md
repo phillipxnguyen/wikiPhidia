@@ -1477,6 +1477,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-92 | `9f1f6e9` | Bấm lại 📊/＋ thì vẫn ở nguyên trang; Add: "Add to … in [thư mục]" trên một dòng, nút chọn thư mục vẽ thành thư mục nằm ngang theo màu thư mục (cả hộp YouTube), bỏ chữ Topic |
 | LAYOUT-93 | `b6bcc95` | Menu chọn thư mục không còn tự đóng khi trang cuộn (bấm mà không mở); menu đi theo nút, chỉ đóng khi nút ra khỏi màn hình |
 | LAYOUT-94 | `ac05e3e` | Chỉ một tên "New topic" ở mọi nơi (không "…", không bị cắt trong Pick a shelf); bỏ chữ "in" ở Add; nút biểu tượng trong menu thư mục căn giữa khi chỉ có 2 |
+| LAYOUT-95 | `1a2a4d6` | Nút biểu tượng trong menu thư mục giãn đều (khoảng hai bên bằng khoảng giữa) |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
