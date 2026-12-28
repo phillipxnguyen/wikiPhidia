@@ -761,6 +761,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-265 | `62d6323` | Dọn code: `wordSpans`, `streamExtParse` bỏ giá trị đầu không dùng; không đổi gì khi dùng |
 | FLASH-266 | `9023ca2` | Dọn code: bỏ biến vocabVideoId chỉ ghi mà không đọc; không đổi gì khi dùng |
 | FLASH-267 | `6e37743` | Chấm thẻ nhanh gấp ~2,5 lần (điện thoại giả lập: ~380 ms → ~150 ms): bỏ các luật CSS `:has()` khiến mỗi lần chấm phải tính lại style cả trang; không đổi gì khi nhìn |
+| FLASH-268 | `9a9a663` | Tính style mỗi lần chấm ~115 → ~65 ms (điện thoại giả lập); Vocab giữ class focus khi vẽ lại; Lessons cũng bớt một lần tính cả trang mỗi lần chấm |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1568,6 +1569,7 @@ Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lesson
 | FOCUS-92 | `8c158d6` | Sóng âm phụ đề camera ngắn lại (30 vạch) nằm giữa dải |
 | FOCUS-93 | `1e5ba2c` | Sóng âm phụ đề camera tự nhiên hơn: 28 vạch mảnh, cao giữa thấp dần hai đầu, mỗi vạch nhịp riêng, màu dịu |
 | FOCUS-94 | `10c0d2b` | Phụ đề camera bỏ sóng âm, dải giữ nguyên; chỉ ngừng nghe khi app thật sự phát tiếng (giọng đang tải không tính) |
+| FOCUS-95 | `9a9a663` | Đổi nền focus sau mỗi thẻ không còn bắt tính lại style cả trang (~14 ms → ~0,4 ms): mỗi cảnh ghi thẳng màu nền, không đổi biến màu trên html; nhìn y như cũ |
 
 Hàm chính: `syncFocus`, `pickFocusScene`, `FOCUS_SCENES`, nút `#focusExit`.
 
