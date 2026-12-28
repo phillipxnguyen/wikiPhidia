@@ -2012,6 +2012,7 @@ window.onYouTubeIframeAPIReady = function(){
   #viewWords{width:100%;max-width:960px;}
   .test-chip{flex-shrink:0;display:inline-flex;align-items:center;gap:4px;height:20px;min-height:0;margin-left:auto;padding:0 6px;border:0;border-radius:10px;font-size:12px;font-weight:700;line-height:20px;color:var(--accent);background:var(--accent-soft);font-variant-numeric:tabular-nums;}
   .set-switch input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--accent);}
+.set-remind-at{flex:none;width:auto;padding:4px 8px;font-size:14px;line-height:20px;}
   .test-chip.due{color:var(--due-color);background:color-mix(in srgb, var(--due-color) 14%, transparent);}
   .test-chip.active{color:var(--on-accent);background:var(--accent);}
   .test-chip:focus:not(:focus-visible){outline:none;}
@@ -27182,6 +27183,10 @@ function settingsPopHtml() {
     return `<div class="set-font-opts" role="group" aria-label="${name} font">${[ "" ].concat(list).map(opt).join("")}</div>`;
   }).join("");
   const books = `<label class="set-font set-switch"><span class="set-sample">📚</span><span class="set-meta"><b>Library</b></span><input type="checkbox" data-library-on${readLocal(LIBRARY_ON_KEY) === true ? " checked" : ""} aria-label="Show the Library"></label>`;
+  const rp = remindPrefs(), hours = Array.from({
+    length: 35
+  }, (_, i) => String(6 + (i >> 1)).padStart(2, "0") + (i % 2 ? ":30" : ":00"));
+  const remind = `<label class="set-font set-switch"><span class="set-sample">🔔</span><span class="set-meta"><b>Reminders</b></span>${rp.on ? `<select class="set-remind-at" data-remind-at aria-label="Remind me at">${hours.map(h => `<option value="${h}"${h === rp.at ? " selected" : ""}>${h}</option>`).join("")}</select>` : ""}<input type="checkbox" data-remind-on${rp.on ? " checked" : ""} aria-label="Study reminders"></label>`;
   const lives = `<label class="set-font set-switch"><span class="set-sample">🎭</span><span class="set-meta"><b>Many Lives</b></span><input type="checkbox" data-lives-on${readLocal(LIVES_ON_KEY) === true ? " checked" : ""} aria-label="Show Many Lives"></label>`;
   const pixel = document.documentElement.classList.contains("pixel");
   const wiz = document.documentElement.classList.contains("wizard");
@@ -27191,7 +27196,7 @@ function settingsPopHtml() {
   const camera = `<label class="set-font set-switch"><span class="set-sample">📷</span><span class="set-meta"><b>Camera</b></span><input type="checkbox" data-camera-on${readLocal(CAM_ON_KEY) === true ? " checked" : ""} aria-label="Camera in the study modes"></label>`;
   const full = fullCan() ? `<label class="set-font set-switch"><span class="set-sample">⛶</span><span class="set-meta"><b>Full screen</b></span><input type="checkbox" data-full-on${readLocal(FULL_KEY) !== false ? " checked" : ""} aria-label="Full screen while you study"></label>` : "";
   const voice = `<label class="set-font set-switch"><span class="set-sample">🗣️</span><span class="set-meta"><b>Online voice</b></span><input type="checkbox" data-online-voice${readLocal(ONLINE_VOICE_KEY) === true ? " checked" : ""} aria-label="Online voice"></label>`;
-  return `<div class="set-theme" role="group" aria-label="Theme">${theme}</div><div class="set-fonts">${wz}${px}${voice}${camera}${full}</div><div class="set-fonts">${fonts}</div><div class="set-fonts">${goal}${books}${lives}</div><div class="set-tools"><button type="button" data-tools="replace">🔁 Replace</button><button type="button" data-tools="clean">🧹 Clean up</button></div>`;
+  return `<div class="set-theme" role="group" aria-label="Theme">${theme}</div><div class="set-fonts">${wz}${px}${voice}${camera}${full}</div><div class="set-fonts">${fonts}</div><div class="set-fonts">${goal}${remind}${books}${lives}</div><div class="set-tools"><button type="button" data-tools="replace">🔁 Replace</button><button type="button" data-tools="clean">🧹 Clean up</button></div>`;
 }
 
 function tidyTools() {
@@ -28104,6 +28109,23 @@ document.getElementById("settingsPop").addEventListener("change", e => {
       localStorage.setItem(ONLINE_VOICE_KEY, JSON.stringify(e.target.checked));
     } catch (err) {}
     if (!e.target.checked) speechGone = 0;
+    return;
+  }
+  if (e.target.matches("[data-remind-on]")) {
+    const box = e.target;
+    box.disabled = true;
+    remindTurn(box.checked).then(ok => {
+      if (!ok) box.checked = !box.checked;
+      box.disabled = false;
+      if (!document.getElementById("settingsPop").hidden) paintSettingsPop();
+    });
+    return;
+  }
+  if (e.target.matches("[data-remind-at]")) {
+    remindKeep(Object.assign(remindPrefs(), {
+      at: e.target.value
+    }));
+    remindSave().catch(() => {});
     return;
   }
   if (e.target.matches("[data-lives-on]")) {
@@ -37768,6 +37790,120 @@ addEventListener("pointerdown", () => {
   once: true
 });
 
+const PUSH_PUBLIC = "BJwDC55-8DF4zGRv-rMxqFUa2qRxJIagquq7QmftBE9V2quXbvn5oVgUc1Rq5nDkyKhqDabs9guDvcN-Fvdgbhc";
+
+const REMIND_KEY = "flashcards.remind";
+
+let remindNoteTimer = 0, remindNoted = "", remindSynced = false;
+
+function remindPrefs() {
+  return Object.assign({
+    on: false,
+    at: "20:00"
+  }, readLocal(REMIND_KEY) || {});
+}
+
+function remindKeep(p) {
+  try {
+    localStorage.setItem(REMIND_KEY, JSON.stringify(p));
+  } catch (e) {}
+}
+
+function remindCan() {
+  return !!(window.Notification && navigator.serviceWorker && window.PushManager && window.isSecureContext);
+}
+
+function pushKey(b64) {
+  const s = atob((b64 + "===".slice((b64.length + 3) % 4)).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(s, c => c.charCodeAt(0));
+}
+
+function pushId(endpoint) {
+  let h = 0;
+  for (const c of endpoint) h = h * 31 + c.charCodeAt(0) >>> 0;
+  return "d" + h.toString(36) + endpoint.length.toString(36);
+}
+
+async function remindSub(make) {
+  const reg = await navigator.serviceWorker.ready, old = await reg.pushManager.getSubscription();
+  return old || (make ? reg.pushManager.subscribe({
+    userVisibleOnly: true,
+    applicationServerKey: pushKey(PUSH_PUBLIC)
+  }) : null);
+}
+
+async function remindSave(sub) {
+  sub = sub || await remindSub(false);
+  if (!sub || !cloud || !cloud.user) return;
+  await cloud.fs.setDoc(cloudRef("push", pushId(sub.endpoint)), {
+    sub: JSON.parse(JSON.stringify(sub)),
+    at: remindPrefs().at,
+    tz: Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC",
+    device: navigator.userAgent.slice(0, 160),
+    updatedAt: Date.now()
+  }, {
+    merge: true
+  });
+  remindSynced = true;
+}
+
+async function remindTurn(on) {
+  const p = remindPrefs();
+  if (!on) {
+    remindKeep(Object.assign(p, {
+      on: false
+    }));
+    try {
+      const sub = await remindSub(false);
+      if (sub) {
+        if (cloud && cloud.user) await cloud.fs.deleteDoc(cloudRef("push", pushId(sub.endpoint)));
+        await sub.unsubscribe();
+      }
+    } catch (e) {}
+    return true;
+  }
+  if (!remindCan()) return showToast(/iP(hone|ad|od)/.test(navigator.userAgent) ? "Add the app to your Home Screen first" : "This browser can't send reminders"), false;
+  if (!cloud || !cloud.user) {
+    showToast("Sign in to get reminders");
+    openCloudDialog();
+    return false;
+  }
+  if (await Notification.requestPermission() !== "granted") return showToast("Notifications are blocked"), false;
+  try {
+    await remindSave(await remindSub(true));
+  } catch (e) {
+    return showToast("Couldn't turn on reminders"), false;
+  }
+  remindKeep(Object.assign(p, {
+    on: true
+  }));
+  remindNoted = "";
+  return true;
+}
+
+function remindNote(tasks, x) {
+  if (!cloud || !cloud.user) return;
+  const st = streakInfo(), last = reviewLog.reduce((m, e) => Math.max(m, e.ts || 0), 0), d = new Date;
+  const note = {
+    day: d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"),
+    left: x.left,
+    words: todayWordsLeft(tasks),
+    done: !!x.done,
+    streak: st.current,
+    lastAt: last
+  }, key = JSON.stringify(note);
+  if (key === remindNoted) return;
+  clearTimeout(remindNoteTimer);
+  remindNoteTimer = setTimeout(() => {
+    if (!cloud || !cloud.user) return;
+    remindNoted = key;
+    cloud.fs.setDoc(cloudRef("plan", "remind"), Object.assign(note, {
+      updatedAt: Date.now()
+    })).catch(() => remindNoted = "");
+    if (remindPrefs().on && !remindSynced && remindCan() && Notification.permission === "granted") remindSave().catch(() => {});
+  }, 4e3);
+}
+
 function paintAppBadge(n) {
   if (!navigator.setAppBadge || n === badgeShown) return;
   badgeShown = n;
@@ -37778,6 +37914,7 @@ function todayItemHtml() {
   paintTodayArt();
   const tasks = routeTasks(todayTasks()), x = todayInfo(tasks), next = x.open[0];
   paintAppBadge(todayWordsLeft(tasks));
+  remindNote(tasks, x);
   bossUpdate(x);
   const active = currentView === "today" || !!taskRun;
   const label = x.left ? `${x.left} card${x.left === 1 ? "" : "s"} today` : x.done ? "Today is done" : "Nothing waiting today";

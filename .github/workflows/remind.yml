@@ -1,0 +1,36 @@
+name: Study reminders
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: remind
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      VAPID_PUBLIC_KEY: BJwDC55-8DF4zGRv-rMxqFUa2qRxJIagquq7QmftBE9V2quXbvn5oVgUc1Rq5nDkyKhqDabs9guDvcN-Fvdgbhc
+    steps:
+      - name: Skip until the keys are set
+        id: keys
+        run: |
+          if [ -z "$FIREBASE_SERVICE_ACCOUNT" ] || [ -z "$VAPID_PRIVATE_KEY" ]; then echo "ready=no" >> "$GITHUB_OUTPUT"; else echo "ready=yes" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.keys.outputs.ready == 'yes'
+      - uses: actions/setup-node@v4
+        if: steps.keys.outputs.ready == 'yes'
+        with:
+          node-version: 20
+      - name: Send what is due
+        if: steps.keys.outputs.ready == 'yes'
+        working-directory: .github/remind
+        run: |
+          npm install --no-audit --no-fund --silent
+          node remind.mjs
