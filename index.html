@@ -13449,7 +13449,7 @@ function memoText(map, key, fn) {
   let v = map.get(key);
   if (v === undefined) {
     v = fn();
-    if (map.size >= 2e4) map.clear();
+    if (map.size >= 1e5) map.clear();
     map.set(key, v);
   }
   return v;
@@ -14710,6 +14710,22 @@ function warmWordLookups(list) {
   });
 }
 
+function warmLessonOpens() {
+  const ids = [ ...new Set(routeTasks(todayTasks()).map(t => String(t.key || "")).filter(k => k.startsWith("l:")).map(k => k.slice(2)).concat(recentLessonIds())) ].slice(0, 8);
+  const cards = ids.flatMap(id => {
+    const l = library.find(x => x.id === id);
+    return l && !isVirtualId(l.id) && l.id !== currentLessonId ? l.cards : [];
+  });
+  const step = () => (window.requestIdleCallback || setTimeout)(d => {
+    const until = performance.now() + Math.min(40, d && d.timeRemaining ? Math.max(8, d.timeRemaining()) : 16);
+    while (cards.length && performance.now() < until) normalizeCard(cards.shift());
+    if (cards.length) step();
+  }, {
+    timeout: 5e3
+  });
+  step();
+}
+
 function vocabLookup() {
   if (vocabLookupChecked && vocabLookupCache && vocabLookupCache.rowsRef === rows) return vocabLookupCache;
   vocabLookupChecked = true;
@@ -15411,6 +15427,17 @@ function centreGlyph(btn) {
   mark.style.transform = dx || dy ? `translate(${dx}px, ${dy}px)` : "";
 }
 
+const glyphLater = new Set;
+
+function centreGlyphSoon(btn) {
+  if (!glyphLater.size) requestAnimationFrame(() => {
+    const els = [ ...glyphLater ];
+    glyphLater.clear();
+    els.forEach(centreGlyph);
+  });
+  glyphLater.add(btn);
+}
+
 const GLYPH_BUTTONS = "#btnDrawer, .toolbar .segmented button, #touchBar button, #selBar button";
 
 function centreGlyphs() {
@@ -15427,7 +15454,7 @@ function setTbContent(btn, icon, text) {
   btn.dataset.shows = key;
   if (TB_ICONS[icon]) btn.innerHTML = TB_ICONS[icon]; else {
     btn.textContent = text;
-    centreGlyph(btn);
+    centreGlyphSoon(btn);
   }
 }
 
@@ -26616,6 +26643,15 @@ document.getElementById("heatDay").addEventListener("click", e => {
   switchToLesson(card.dataset.lessonId);
 });
 
+const dateFmts = new Map;
+
+function dateFmt(opts) {
+  const key = JSON.stringify(opts);
+  let f = dateFmts.get(key);
+  if (!f) dateFmts.set(key, f = new Intl.DateTimeFormat(undefined, opts));
+  return f;
+}
+
 function renderHeatmap() {
   const today = new Date;
   today.setHours(0, 0, 0, 0);
@@ -26649,7 +26685,7 @@ function renderHeatmap() {
   const lastMonth = new Date(end.getFullYear(), end.getMonth() - heatmapPage * HEATMAP_MONTHS, 1);
   const months = [];
   for (let i = HEATMAP_MONTHS - 1; i >= 0; i--) months.push(new Date(lastMonth.getFullYear(), lastMonth.getMonth() - i, 1));
-  const fmtDay = d => d.toLocaleDateString(undefined, {weekday: "short", month: "short", day: "numeric", year: "numeric"});
+  const fmtDay = d => dateFmt({ weekday: "short", month: "short", day: "numeric", year: "numeric" }).format(d);
   const columns = [];
   let cells = "";
   document.getElementById("heatTitle").textContent = today.getFullYear() + "/" + String(today.getMonth() + 1).padStart(2, "0") + "/" + String(today.getDate()).padStart(2, "0");
@@ -30089,6 +30125,7 @@ async function initApp() {
   startReaderBridge();
   setTimeout(refreshReadCounts);
   warmWordLookups(library.slice());
+  setTimeout(warmLessonOpens, 1500);
   const brk = readBreak();
   if (brk) setTimeout(() => startBreak(brk), 600); else setTimeout(startGate, 600);
   if (location.hash === "#nest") {
@@ -35168,7 +35205,11 @@ function renderVocab() {
   const title = document.getElementById("vocabTitle");
   title.readOnly = currentLessonId === VOCAB_ALL_ID;
   if (document.activeElement !== title) title.value = document.getElementById("lessonName").value;
-  fitTextarea(title);
+  const fitKey = title.value + "|" + innerWidth + "|" + vocabView + "|" + document.documentElement.className + "|" + document.querySelector(".shell").className;
+  if (title.dataset.fit !== fitKey) {
+    fitTextarea(title);
+    title.dataset.fit = title.style.height && title.style.height !== "auto" ? fitKey : "";
+  }
   document.getElementById("vocabToolbar").hidden = !items.length;
   document.getElementById("vocabToolbar").style.display = "";
   document.getElementById("vocabToolbar").classList.remove("tb-done");
@@ -37088,7 +37129,7 @@ function todayStripHtml() {
   const by = studiedByDay(), todayKey = localDayKey(Date.now()), day = 864e5;
   const days = [ ...Array(30) ].map((_, i) => localDayKey(Date.now() - (29 - i) * day)).map(k => [ k, [ ...(by.get(k) || new Map).values() ].reduce((a, b) => a + b, 0) ]);
   const max = Math.max(20, ...days.map(d => d[1])), on = days.filter(d => d[1]).length;
-  const cells = days.map(([k, n]) => `<i class="strip-day lv${n ? Math.min(4, Math.max(1, Math.ceil(n / max * 4))) : 0}${k === todayKey ? " today" : ""}" title="${escapeAttr(keyDate(k).toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" }) + " · " + (n ? n + " card" + (n === 1 ? "" : "s") : "nothing studied"))}"></i>`).join("");
+  const cells = days.map(([k, n]) => `<i class="strip-day lv${n ? Math.min(4, Math.max(1, Math.ceil(n / max * 4))) : 0}${k === todayKey ? " today" : ""}" title="${escapeAttr(dateFmt({ weekday: "short", day: "numeric", month: "short" }).format(keyDate(k)) + " · " + (n ? n + " card" + (n === 1 ? "" : "s") : "nothing studied"))}"></i>`).join("");
   return `<div class="strip-head"><b>Last 30 days</b><span>${on} day${on === 1 ? "" : "s"} studied</span></div><div class="strip">${cells}</div>`;
 }
 
@@ -37363,7 +37404,7 @@ function todayUpNextHtml(tasks) {
 
 function todayStatsHtml() {
   const week = dueForecast(8).slice(1), max = Math.max(1, ...week), day = 864e5, start = todayStart();
-  const bars = week.map((n, i) => `<div class="wk-day" title="${n} review${n === 1 ? "" : "s"} due"><i style="height:${Math.max(4, Math.round(n / max * 64))}px"></i><span>${new Date(start + (i + 1) * day).toLocaleDateString(undefined, { weekday: "short" })}</span></div>`).join("");
+  const bars = week.map((n, i) => `<div class="wk-day" title="${n} review${n === 1 ? "" : "s"} due"><i style="height:${Math.max(4, Math.round(n / max * 64))}px"></i><span>${dateFmt({ weekday: "short" }).format(new Date(start + (i + 1) * day))}</span></div>`).join("");
   const now = new Date, monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime(), since = Date.now() - 30 * day;
   const month = reviewLog.filter(e => e.ts >= monthStart).length;
   const recent = reviewLog.filter(e => e.ts >= since && !e.fresh), good = recent.filter(e => e.grade !== GRADE_AGAIN).length;
