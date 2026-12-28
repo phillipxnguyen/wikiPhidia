@@ -25707,10 +25707,16 @@ function topicMenuHtml(value, home) {
   return `<span class="tp-lib-head">Pick a shelf</span><div class="tps-pair">${shelf("")}${shelf(TOPIC_NEW)}</div>` + all.map(shelf).join("");
 }
 
-window.addEventListener("resize", () => closeTopicPicks());
+function followTopicPicks() {
+  document.querySelectorAll(".topic-pick").forEach(el => {
+    if (el.tpMenu && !el.tpMenu.hidden) placeTopicMenu(el);
+  });
+}
+
+window.addEventListener("resize", followTopicPicks);
 
 document.addEventListener("scroll", e => {
-  if (!(e.target.closest && e.target.closest(".tp-menu"))) closeTopicPicks();
+  if (!(e.target.closest && e.target.closest(".tp-menu"))) followTopicPicks();
 }, {
   capture: true,
   passive: true
@@ -25729,6 +25735,19 @@ function pickMenu(el) {
   return el.tpMenu;
 }
 
+function placeTopicMenu(el) {
+  const menu = el.tpMenu, btn = el.querySelector(".tp-btn"), r = btn.getBoundingClientRect();
+  if (!r.width || r.bottom < 0 || r.top > viewH()) return closeTopicPicks();
+  if (!menu.style.maxHeight) {
+    const below = viewH() - r.bottom - 16, above = r.top - 16, up = below < menu.offsetHeight && above > below;
+    menu.dataset.up = up ? "1" : "";
+    menu.style.maxHeight = Math.round(Math.min(420, Math.max(160, up ? above : below))) + "px";
+  }
+  const w = menu.offsetWidth;
+  menu.style.left = Math.round(Math.max(8, Math.min(el.closest(".pick-bar") ? r.left + r.width / 2 - w / 2 : r.left, innerWidth - w - 8))) + "px";
+  menu.style.top = Math.round(menu.dataset.up ? r.top - 8 - menu.offsetHeight : r.bottom + 8) + "px";
+}
+
 function closeTopicPicks(except) {
   document.querySelectorAll(".topic-pick").forEach(el => {
     if (el === except) return;
@@ -25745,10 +25764,8 @@ document.addEventListener("click", e => {
     menu.hidden = !menu.hidden;
     if (!menu.hidden) {
       menu.innerHTML = topicMenuHtml(el.dataset.value || "", el.dataset.home);
-      const r = btn.getBoundingClientRect(), w = menu.offsetWidth, below = viewH() - r.bottom - 16, above = r.top - 16, up = below < menu.offsetHeight && above > below;
-      menu.style.maxHeight = Math.round(Math.min(420, Math.max(160, up ? above : below))) + "px";
-      menu.style.left = Math.round(Math.max(8, Math.min(el.closest(".pick-bar") ? r.left + r.width / 2 - w / 2 : r.left, innerWidth - w - 8))) + "px";
-      menu.style.top = Math.round(up ? r.top - 8 - menu.offsetHeight : r.bottom + 8) + "px";
+      menu.style.maxHeight = "";
+      placeTopicMenu(el);
       menu.querySelectorAll(".lesson-thumb.words").forEach(fitThumbWords);
       const on = menu.querySelector(".on");
       if (on && on.offsetTop + on.offsetHeight > menu.clientHeight) menu.scrollTop = on.offsetTop - 12;
