@@ -1374,6 +1374,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-72 | `9023ca2` | Ổ khóa xích bỏ thẻ chữ, chỉ còn số đỏ nhỏ ở góc; thanh và thông báo khóa chỉ còn biểu tượng và số (🔒 · 🔤 3, 🔓 ✓ 3), bỏ chữ "first" |
 | TODAY-73 | `3115f14` | Số đỏ của ổ khóa xích nằm đúng góc trên bên phải của ổ khóa (tâm số ở góc), rộng cố định theo số chữ số nên 3, 10, 128 đều cân |
 | TODAY-74 | `2c43ee6` | Số đỏ của ổ khóa xích nằm hẳn trong ổ khóa, sát góc trên bên phải |
+| TODAY-75 | `0171bf3` | Ổ khóa xích: số nằm giữa thân vàng thay lỗ khóa, chữ số pixel tối cùng kiểu ổ khóa, nhỏ dần khi số dài ra |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -1934,6 +1935,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-29 | `9023ca2` | 🔒 của level (bìa, đầu thư mục, kệ, Search) có số đỏ ở góc: số từ còn phải học; thông báo 🔒 Level B · 🔤 4 / 🔓 Level B |
 | BOOKS-30 | `3115f14` | Số đỏ trên 🔒 của level (bìa, Search) nằm đúng góc trên bên phải của icon, rộng cố định theo số chữ số |
 | BOOKS-31 | `2c43ee6` | Số đỏ trên 🔒 của level (bìa, Search) nằm hẳn trong icon, sát góc trên bên phải |
+| BOOKS-32 | `0171bf3` | Số đỏ trên 🔒 của level (bìa, Search) đặt tâm đúng góc trên bên phải của hình 🔒 thật, không còn lệch |
 
 ## Cách dùng
 
