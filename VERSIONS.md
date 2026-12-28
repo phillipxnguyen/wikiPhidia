@@ -1950,6 +1950,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-33 | `302a0e5` | Bìa level nhỏ nhất: số đỏ nở sang trái nên không bị cắt, từ 100 trở lên hiện 99+ |
 | BOOKS-34 | `856f4ab` | 🔒 của level trên bìa và trong Search chỉ còn hình khóa, bỏ số đỏ để không che gì |
 | BOOKS-35 | `1a82654` | Tắt Library là tắt hết: không còn trong Statistics, thùng rác, menu thư mục, gợi ý topic, câu tìm cho từ, đọc và extension |
+| BOOKS-36 | `8702420` | Tắt Library thì số lần ôn trong sách cũng không tính vào streak, lịch, Today, Statistics, số từ đã học |
 
 ## Cách dùng
 
