@@ -3679,15 +3679,19 @@ window.onYouTubeIframeAPIReady = function(){
   .stats-table th:last-child, .stats-table td:last-child{padding-right:16px;}
   .stats-table .clamp{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;line-height:1.4;}
   .stats-empty{color:var(--text-2);font-size:14px;padding:6px 0;}
-.trash-title{margin:0 0 4px;font-size:18px;line-height:24px;}
-.trash-note{margin:0 0 12px;color:var(--text-2);font-size:13px;line-height:18px;}
-.trash-list{display:flex;flex-direction:column;gap:8px;}
-.trash-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:var(--surface-2);}
-.trash-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
-.trash-main b{font-weight:600;line-height:20px;}
-.trash-main span{color:var(--text-2);font-size:13px;line-height:18px;}
-.trash-row button{flex:none;}
-.trash-kill{width:36px;padding-left:0;padding-right:0;}
+.trash-panel .trash-title{display:flex;align-items:center;gap:12px;margin:0 0 20px;color:var(--text);font-size:22px;line-height:28px;font-weight:900;text-transform:none;letter-spacing:0;}
+.trash-ico{flex:none;width:24px;height:28px;filter:drop-shadow(0 2px 2px rgba(43, 38, 34, .3));}
+.trash-count{min-width:28px;height:28px;padding:0 8px;box-sizing:border-box;border-radius:14px;background:var(--surface-2);color:var(--text-2);font-size:14px;line-height:28px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;}
+.trash-list{display:grid;grid-template-columns:repeat(auto-fill, minmax(min(120px, calc((100% - 40px) / 3)), 1fr));gap:24px 20px;}
+.trash-row{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:8px;min-width:0;}
+.trash-tile{display:block;width:100%;cursor:pointer;}
+.trash-tile .tb3-cv{filter:grayscale(.6) brightness(.9);transition:filter .15s;}
+.trash-back{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;border-radius:2px 6px 6px 2px;background:rgba(0, 0, 0, .45);color:#fff;font-size:15px;line-height:20px;font-weight:800;pointer-events:none;}
+.trash-kill{position:absolute;top:-8px;left:-8px;z-index:4;width:28px;height:28px;padding:0;border:2px solid var(--surface);border-radius:14px;background:var(--danger);color:#fff;font-size:12px;line-height:24px;font-weight:900;cursor:pointer;}
+@media (hover:hover){.trash-back, .trash-kill{opacity:0;transition:opacity .15s;}.trash-row:hover .trash-back, .trash-row:hover .trash-kill, .trash-tile:focus-visible .trash-back, .trash-kill:focus-visible{opacity:1;}.trash-row:hover .tb3-cv{filter:none;}}
+@media (hover:none){.trash-back{inset:auto;top:36%;left:50%;height:28px;padding:0 10px;border-radius:14px;transform:translate(-50%, -50%);background:rgba(0, 0, 0, .55);font-size:13px;line-height:28px;white-space:nowrap;}}
+.trash-left{position:absolute;top:-8px;right:-8px;z-index:3;box-sizing:border-box;min-width:32px;height:24px;padding:0 6px;border:2px solid var(--surface);border-radius:12px;background:var(--text-2);color:var(--surface);font-size:12px;line-height:20px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;}
+.trash-meta{color:var(--text-2);font-size:13px;line-height:18px;text-align:center;}
   #btnSaveFile.needs-save, #btnBackupAll.needs-save{color:var(--due-color);font-weight:700;background:color-mix(in srgb, var(--due-color) 14%, transparent);}
   .virtual-lesson #btnSaveFile, .virtual-lesson #btnResetLesson, .virtual-lesson .del-wrap,
   .virtual-lesson :is(.link-bar, .link-list){display:none !important;}
@@ -24767,16 +24771,21 @@ function purgeTrash() {
   trashBin.filter(l => l.trashedAt < old).forEach(l => purgeLesson(l.id));
 }
 
+const TRASH_SVG = '<svg class="trash-ico" viewBox="0 0 12 14" shape-rendering="crispEdges" aria-hidden="true"><path fill="#2b2622" d="M4 0h4v1H4zM3 1h1v1H3zM8 1h1v1H8zM0 2h12v1H0zM0 3h1v1H0zM11 3h1v1h-1zM0 4h12v1H0zM1 5h1v8H1zM10 5h1v8h-1zM1 13h10v1H1z"/><path fill="#dfe3e8" d="M1 3h10v1H1z"/><path fill="#a3a9b3" d="M2 5h8v8H2z"/><path fill="#dfe3e8" d="M2 5h1v8H2z"/><path fill="#6f7782" d="M4 6h1v6H4zM7 6h1v6H7z"/></svg>';
+
 function renderTrash() {
   purgeTrash();
   const el = document.getElementById("statTrash");
   el.hidden = !trashBin.length;
   if (!trashBin.length) return el.replaceChildren();
   const now = Date.now();
-  el.innerHTML = `<h2 class="trash-title">🗑 Recently deleted</h2><p class="trash-note">Kept ${TRASH_DAYS} days, then deleted for good.</p><div class="trash-list">` + trashBin.slice().sort((a, b) => b.trashedAt - a.trashedAt).map(l => {
-    const left = Math.max(1, Math.ceil((l.trashedAt + TRASH_DAYS * DAY_MS - now) / DAY_MS)), n = l.cards.length || lessonVocabItems(lessonCardsWithExtras(l)).length;
-    return `<div class="trash-row" data-id="${escapeAttr(l.id)}"><span class="trash-main"><b class="clamp">${escapeHtml(l.name || "Untitled lesson")}</b><span>${countOf(n, l.cards.length ? "card" : "word")} · ${countOf(left, "day")} left</span></span><button type="button" class="ghost trash-back" data-act="restore">Restore</button><button type="button" class="ghost danger trash-kill" data-act="kill" title="Delete forever" aria-label="Delete forever">✕</button></div>`;
+  el.innerHTML = `<h2 class="trash-title">${TRASH_SVG}<span>Recently deleted</span><b class="trash-count">${trashBin.length}</b></h2><div class="trash-list">` + trashBin.slice().sort((a, b) => b.trashedAt - a.trashedAt).map(l => {
+    const left = Math.max(1, Math.ceil((l.trashedAt + TRASH_DAYS * DAY_MS - now) / DAY_MS)), n = l.cards.length || lessonVocabItems(lessonCardsWithExtras(l)).length, name = l.name || "Untitled lesson";
+    const t = topicOf(l), [ c1, c2 ] = t ? topicColors(t) : [ "", "" ];
+    return `<div class="trash-row" data-id="${escapeAttr(l.id)}"><button type="button" class="lesson-item tile trash-tile" data-act="restore" aria-label="Restore ${escapeAttr(name)}"${c1 ? ` style="--c1:${c1};--c2:${c2}"` : ""}><span class="tb3"><span class="tb3-cv">${lessonThumbHtml(l)}<span class="lesson-item-name">${escapeHtml(name)}</span></span><span class="trash-back" aria-hidden="true">↩ Restore</span><span class="trash-left" title="${countOf(left, "day")} left">${left}d</span></span></button><button type="button" class="trash-kill" data-act="kill" title="Delete forever" aria-label="Delete ${escapeAttr(name)} forever">✕</button><span class="trash-meta">${countOf(n, l.cards.length ? "card" : "word")}</span></div>`;
   }).join("") + "</div>";
+  watchThumbWords(el);
+  fitBookNames(el);
 }
 
 document.getElementById("statTrash").addEventListener("click", e => {
