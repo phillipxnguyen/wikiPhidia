@@ -22,6 +22,7 @@ Cột "Hàm chính" là tên hàm hoặc hằng trong `index.html`. Tên không 
 | LISTEN-6 | `044b041` | Clip luôn phát từ đúng video của nó, không lẫn sang video bài khác (Today nhiều bài) |
 | LISTEN-7 | `50076ee` | Clip YouTube chưa ra tiếng sau 3 giây thì đọc tạm bằng TTS (Lessons và Vocabulary) |
 | LISTEN-8 | `df4ddc2` | Mặt trước lặp lại khi đang ở giai đoạn nghe (Podcast, Interpreter, flashcard video); Speaking và mặt dịch giữ nguyên |
+| LISTEN-9 | `8ec0afc` | Đếm nghe giống Vocabulary: nghe ít nhất nửa khi thẻ đã hiện vẫn được tính dù bị cắt ngang |
 
 Hàm chính: `isListenMode`, `listenBatch`, `startSequenceLoop`, `stopSequenceLoop`, `startLoop`, `toggleLoopForRow`, `segmentReached`, `seamTo`, `render`, `gradeCard`, `applyGrade`, `cardInMode`, `modeScopeRows`, `lessonStudyMode`.
 
@@ -762,6 +763,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-266 | `9023ca2` | Dọn code: bỏ biến vocabVideoId chỉ ghi mà không đọc; không đổi gì khi dùng |
 | FLASH-267 | `6e37743` | Chấm thẻ nhanh gấp ~2,5 lần (điện thoại giả lập: ~380 ms → ~150 ms): bỏ các luật CSS `:has()` khiến mỗi lần chấm phải tính lại style cả trang; không đổi gì khi nhìn |
 | FLASH-268 | `9a9a663` | Tính style mỗi lần chấm ~115 → ~65 ms (điện thoại giả lập); Vocab giữ class focus khi vẽ lại; Lessons cũng bớt một lần tính cả trang mỗi lần chấm |
+| FLASH-269 | `8ec0afc` | Đếm nghe: lần phát nghe được ít nhất nửa khi thẻ đã lật vẫn được tính (chấm/sang thẻ giữa chừng, hoặc bắt đầu từ mặt trước) |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
