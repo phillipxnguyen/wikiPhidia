@@ -1474,6 +1474,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-89 | `536b2e3` | Trượt thư mục: thư mục trượt qua dưới chuột đứng yên không còn tự xòe sách |
 | LAYOUT-90 | `c63b0d7` | Mở/đóng thư mục giữ nguyên khung Today, không vẽ lại nên hết nháy |
 | LAYOUT-91 | `e767a30` | Trượt thư mục không còn cuộn danh sách lên/xuống, khung Today đứng yên, chỉ còn một chuyển động ngang |
+| LAYOUT-92 | `9f1f6e9` | Bấm lại 📊/＋ thì vẫn ở nguyên trang; Add: "Add to … in [thư mục]" trên một dòng, nút chọn thư mục vẽ thành thư mục nằm ngang theo màu thư mục (cả hộp YouTube), bỏ chữ Topic |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
