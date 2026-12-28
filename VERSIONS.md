@@ -1140,6 +1140,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-121 | `e6cbe91` | Mở từ bản lưu trên máy (`sw.js`), cả khi mất mạng: có bản mới mà chưa chạm gì trong 10 s đầu thì mở ngay bản mới, không thì lần mở sau |
 | DATA-122 | `6e37743` | Nhanh hơn ở mọi chỗ: mở bài ~450 → ~300 ms, bắt đầu học Vocab ~720 → ~330 ms, gõ Search ~380 → ~150 ms; máu boss tính lúc rảnh; không đổi gì khi nhìn |
 | DATA-123 | `0be1993` | Search gõ nhanh gấp ~2,5 lần (điện thoại giả lập: ~100–130 → ~40–55 ms mỗi phím, phím chậm nhất ~245 → ~110 ms): chỉ mục chữ dựng sẵn khi mở Search; kết quả không đổi |
+| DATA-124 | `a350cad` | Mở bài lần đầu nhanh hơn (~390 → ~280 ms với bài trong Today/gần đây: làm sạch chữ thẻ trước lúc rảnh, bộ nhớ chữ đủ cho cả thư viện); Stats ~235–310 → ~185 ms (dùng chung bộ định dạng ngày); không đổi gì khi nhìn |
 
 Hàm chính: `newRow` (bản dịch vào notes khi tạo), `foldAnswer` + `keepsAnswer` (dòng thêm dưới câu khi sửa thẻ hoặc khi dán thì vào notes), `wordLike`, `belongsInVocab`, `isTranslationCard` (cho dòng `từ: nghĩa`), `autoSortLibrary`.
 
