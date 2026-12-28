@@ -1481,6 +1481,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-93 | `b6bcc95` | Menu chọn thư mục không còn tự đóng khi trang cuộn (bấm mà không mở); menu đi theo nút, chỉ đóng khi nút ra khỏi màn hình |
 | LAYOUT-94 | `ac05e3e` | Chỉ một tên "New topic" ở mọi nơi (không "…", không bị cắt trong Pick a shelf); bỏ chữ "in" ở Add; nút biểu tượng trong menu thư mục căn giữa khi chỉ có 2 |
 | LAYOUT-95 | `1a2a4d6` | Nút biểu tượng trong menu thư mục giãn đều (khoảng hai bên bằng khoảng giữa) |
+| LAYOUT-96 | `1a82654` | Nút thư mục liền một khối (tai xiên như sidebar); ô nét đứt No topic/New topic rộng hơn, căn giữa; mũi tên Restore thẳng hàng chữ |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
@@ -1947,6 +1948,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-32 | `0171bf3` | Số đỏ trên 🔒 của level (bìa, Search) đặt tâm đúng góc trên bên phải của hình 🔒 thật, không còn lệch |
 | BOOKS-33 | `302a0e5` | Bìa level nhỏ nhất: số đỏ nở sang trái nên không bị cắt, từ 100 trở lên hiện 99+ |
 | BOOKS-34 | `856f4ab` | 🔒 của level trên bìa và trong Search chỉ còn hình khóa, bỏ số đỏ để không che gì |
+| BOOKS-35 | `1a82654` | Tắt Library là tắt hết: không còn trong Statistics, thùng rác, menu thư mục, gợi ý topic, câu tìm cho từ, đọc và extension |
 
 ## Cách dùng
 
