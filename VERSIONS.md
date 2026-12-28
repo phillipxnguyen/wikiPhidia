@@ -1482,6 +1482,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-94 | `ac05e3e` | Chỉ một tên "New topic" ở mọi nơi (không "…", không bị cắt trong Pick a shelf); bỏ chữ "in" ở Add; nút biểu tượng trong menu thư mục căn giữa khi chỉ có 2 |
 | LAYOUT-95 | `1a2a4d6` | Nút biểu tượng trong menu thư mục giãn đều (khoảng hai bên bằng khoảng giữa) |
 | LAYOUT-96 | `1a82654` | Nút thư mục liền một khối (tai xiên như sidebar); ô nét đứt No topic/New topic rộng hơn, căn giữa; mũi tên Restore thẳng hàng chữ |
+| LAYOUT-97 | `bb2c7ef` | Tai nút thư mục vẽ y như thư mục ở sidebar; mũi tên Restore thẳng (←), cùng đường giữa với chữ |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
