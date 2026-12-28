@@ -1936,6 +1936,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-30 | `3115f14` | Số đỏ trên 🔒 của level (bìa, Search) nằm đúng góc trên bên phải của icon, rộng cố định theo số chữ số |
 | BOOKS-31 | `2c43ee6` | Số đỏ trên 🔒 của level (bìa, Search) nằm hẳn trong icon, sát góc trên bên phải |
 | BOOKS-32 | `0171bf3` | Số đỏ trên 🔒 của level (bìa, Search) đặt tâm đúng góc trên bên phải của hình 🔒 thật, không còn lệch |
+| BOOKS-33 | `302a0e5` | Bìa level nhỏ nhất: số đỏ nở sang trái nên không bị cắt, từ 100 trở lên hiện 99+ |
 
 ## Cách dùng
 
