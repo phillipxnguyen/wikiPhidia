@@ -1937,6 +1937,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-31 | `2c43ee6` | Số đỏ trên 🔒 của level (bìa, Search) nằm hẳn trong icon, sát góc trên bên phải |
 | BOOKS-32 | `0171bf3` | Số đỏ trên 🔒 của level (bìa, Search) đặt tâm đúng góc trên bên phải của hình 🔒 thật, không còn lệch |
 | BOOKS-33 | `302a0e5` | Bìa level nhỏ nhất: số đỏ nở sang trái nên không bị cắt, từ 100 trở lên hiện 99+ |
+| BOOKS-34 | `856f4ab` | 🔒 của level trên bìa và trong Search chỉ còn hình khóa, bỏ số đỏ để không che gì |
 
 ## Cách dùng
 
