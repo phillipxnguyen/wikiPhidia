@@ -11058,11 +11058,12 @@ function moreButtonHtml(more) {
 }
 
 function todayLog(vocab, lessons) {
+  const seenRev = seenLog();
   const start = new Date;
   start.setHours(0, 0, 0, 0);
   const seen = new Set, fresh = new Set;
-  for (let i = reviewLog.length - 1; i >= 0 && reviewLog[i].ts >= start.getTime(); i--) {
-    const e = reviewLog[i];
+  for (let i = seenRev.length - 1; i >= 0 && seenRev[i].ts >= start.getTime(); i--) {
+    const e = seenRev[i];
     if ((e.mode === "Vocab") !== vocab || !lessons.has(e.lessonId)) continue;
     const k = e.lessonId + ":" + (vocab ? e.word : e.cardUid);
     seen.add(k);
@@ -11167,18 +11168,19 @@ function wordOfKey(key) {
 }
 
 function wordsStudiedToday() {
+  const seenRev = seenLog();
   const start = todayStart();
-  if (wordDayMemo && wordDayMemo.n === reviewLog.length && wordDayMemo.start === start) return wordDayMemo.map;
+  if (wordDayMemo && wordDayMemo.n === seenRev.length && wordDayMemo.start === start) return wordDayMemo.map;
   const map = new Map;
-  for (let i = reviewLog.length - 1; i >= 0 && reviewLog[i].ts >= start; i--) {
-    const e = reviewLog[i];
+  for (let i = seenRev.length - 1; i >= 0 && seenRev[i].ts >= start; i--) {
+    const e = seenRev[i];
     if (e.mode !== "Vocab" || typeof e.word !== "string") continue;
     const w = wordOfKey(e.word);
     if (!map.has(w)) map.set(w, new Set);
     map.get(w).add(e.word);
   }
   wordDayMemo = {
-    n: reviewLog.length,
+    n: seenRev.length,
     start: start,
     map: map
   };
@@ -26374,13 +26376,14 @@ function localDayKey(ts) {
 const SHIELD_EVERY = 7, SHIELD_MAX = 2;
 
 function streakInfo() {
-  const days = new Set(reviewLog.map(e => localDayKey(e.ts)));
+  const seenRev = seenLog();
+  const days = new Set(seenRev.map(e => localDayKey(e.ts)));
   const today = new Date;
   today.setHours(0, 0, 0, 0);
   const studiedToday = days.has(localDayKey(today.getTime())), saved = new Set;
   let longest = 0, run = 0, shields = 0, toShield = 0;
-  if (reviewLog.length) {
-    const day = new Date(reviewLog.reduce((min, e) => Math.min(min, e.ts), Infinity));
+  if (seenRev.length) {
+    const day = new Date(seenRev.reduce((min, e) => Math.min(min, e.ts), Infinity));
     day.setHours(0, 0, 0, 0);
     for (; day <= today; day.setDate(day.getDate() + 1)) {
       const key = localDayKey(day.getTime());
@@ -26861,12 +26864,13 @@ function dateFmt(opts) {
 }
 
 function renderHeatmap() {
+  const seenRev = seenLog();
   const today = new Date;
   today.setHours(0, 0, 0, 0);
   const tomorrow = today.getTime() + DAY_MS;
   const learned = new Map;
   let firstTs = Infinity;
-  reviewLog.forEach(e => {
+  seenRev.forEach(e => {
     const k = localDayKey(e.ts);
     if (!learned.has(k)) learned.set(k, new Set);
     learned.get(k).add(e.lessonId + ":" + e.cardUid + (e.mode === "Vocab" ? ":" + (e.word || "") : ""));
@@ -26997,7 +27001,7 @@ function renderStats() {
       const b = cardBucket(c, mode, now);
       if (b === "new") fresh++; else if (b === "due") due++; else if (b === "done") done++;
     });
-    const reviews30 = reviewLog.filter(e => e.lessonId === l.id && e.ts >= since30).length;
+    const reviews30 = seenLog().filter(e => e.lessonId === l.id && e.ts >= since30).length;
     return {
       l: l,
       fresh: fresh,
@@ -37312,9 +37316,10 @@ function flagChip(lang) {
 }
 
 function dayStudy(dayKey) {
+  const seenRev = seenLog();
   const cache = new Map, mins = {};
   let cards = 0;
-  reviewLog.forEach(e => {
+  seenRev.forEach(e => {
     if (localDayKey(e.ts) !== dayKey) return;
     cards++;
     const lang = e.word ? langCode(e.word) : todayLangOf(e.lessonId, cache);
@@ -37380,8 +37385,9 @@ function logToday(all) {
 }
 
 function studiedByDay() {
+  const seenRev = seenLog();
   const by = new Map, seen = new Set;
-  reviewLog.forEach(e => {
+  seenRev.forEach(e => {
     const day = localDayKey(e.ts), k = day + "|" + e.lessonId + "|" + e.cardUid + "|" + (e.word || "");
     if (seen.has(k)) return;
     seen.add(k);
@@ -37670,11 +37676,12 @@ function todayUpNextHtml(tasks) {
 }
 
 function todayStatsHtml() {
+  const seenRev = seenLog();
   const week = dueForecast(8).slice(1), max = Math.max(1, ...week), day = 864e5, start = todayStart();
   const bars = week.map((n, i) => `<div class="wk-day" title="${n} review${n === 1 ? "" : "s"} due"><i style="height:${Math.max(4, Math.round(n / max * 64))}px"></i><span>${dateFmt({ weekday: "short" }).format(new Date(start + (i + 1) * day))}</span></div>`).join("");
   const now = new Date, monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime(), since = Date.now() - 30 * day;
-  const month = reviewLog.filter(e => e.ts >= monthStart).length;
-  const recent = reviewLog.filter(e => e.ts >= since && !e.fresh), good = recent.filter(e => e.grade !== GRADE_AGAIN).length;
+  const month = seenRev.filter(e => e.ts >= monthStart).length;
+  const recent = seenRev.filter(e => e.ts >= since && !e.fresh), good = recent.filter(e => e.grade !== GRADE_AGAIN).length;
   const streak = streakInfo().current;
   const stat = (b, label) => `<div class="st-box"><b>${b}</b><span>${label}</span></div>`;
   return bossPanelHtml() + todayStripHtml() + `<div class="strip-head wk-head"><b>Next 7 days</b><span>reviews falling due</span></div><div class="wk">${bars}</div><div class="st-row">${stat("🔥 " + streak, `day${streak === 1 ? "" : "s"} in a row`)}${stat(month, "cards this month")}${stat(recent.length ? Math.round(good / recent.length * 100) + "%" : "–", "remembered (Good)")}</div>`;
@@ -37888,8 +37895,9 @@ async function remindTurn(on) {
 }
 
 function remindNote(tasks, x) {
+  const seenRev = seenLog();
   if (!cloud || !cloud.user) return;
-  const st = streakInfo(), last = reviewLog.reduce((m, e) => Math.max(m, e.ts || 0), 0), d = new Date;
+  const st = streakInfo(), last = seenRev.reduce((m, e) => Math.max(m, e.ts || 0), 0), d = new Date;
   const note = {
     day: d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"),
     left: x.left,
@@ -47425,6 +47433,21 @@ new MutationObserver(fitBrandStack).observe(document.querySelector(".brand-stack
 syncLivesNav();
 
 
+let seenLogMemo = null;
+
+function seenLog() {
+  if (readLocal(LIBRARY_ON_KEY) === true || !reviewLog.length) return reviewLog;
+  const last = reviewLog[reviewLog.length - 1];
+  if (seenLogMemo && seenLogMemo.n === reviewLog.length && seenLogMemo.last === last) return seenLogMemo.out;
+  const out = reviewLog.filter(e => !String(e.lessonId || "").startsWith("bk-"));
+  seenLogMemo = {
+    n: reviewLog.length,
+    last: last,
+    out: out.length === reviewLog.length ? reviewLog : out
+  };
+  return seenLogMemo.out;
+}
+
 function bookHidden(l) {
   return !!l.book && readLocal(LIBRARY_ON_KEY) !== true;
 }
@@ -47601,8 +47624,9 @@ function wordRoute(world, n) {
 }
 
 function wordDays(world, items) {
+  const seenRev = seenLog();
   const keys = new Set(items.map(i => i.lessonId + "\n" + i.key)), days = new Map;
-  reviewLog.forEach(e => {
+  seenRev.forEach(e => {
     if (e.mode !== "Vocab" || !e.word || !keys.has(e.lessonId + "\n" + e.word)) return;
     const k = localDayKey(e.ts);
     if (!days.has(k)) days.set(k, {
@@ -47904,11 +47928,12 @@ document.getElementById("lessonList").addEventListener("keydown", e => {
 });
 
 function wordPadHtml() {
+  const seenRev = seenLog();
   const worlds = wordWorldItems();
   const open = Object.keys(WORD_WORLDS).filter(w => (worlds[w] || []).length);
   const active = currentView === "words" || currentLessonId === VOCAB_ALL_ID && (currentView === "vocab" || currentView === "study");
   const all = open.reduce((acc, w) => acc.concat(worlds[w]), []), n = wordNumbers(all), eggs = huntEggs().length;
-  const today = localDayKey(Date.now()), seen = new Set(reviewLog.filter(e => e.mode === "Vocab" && e.word && localDayKey(e.ts) === today).map(e => e.word));
+  const today = localDayKey(Date.now()), seen = new Set(seenRev.filter(e => e.mode === "Vocab" && e.word && localDayKey(e.ts) === today).map(e => e.word));
   const stat = (label, v, cls) => `<span class="wp-stat ${cls}"><b>${v}</b><span>${label}</span></span>`;
   const shown = currentLessonId === VOCAB_ALL_ID && rows.length && rows[0].wordWorld;
   const langs = open.map(w => {
@@ -47929,7 +47954,7 @@ function wordPadHtml() {
       n: 0
     };
   });
-  reviewLog.forEach(e => {
+  seenRev.forEach(e => {
     if (e.mode !== "Vocab") return;
     const d = days.find(x => x.key === localDayKey(e.ts));
     if (d) d.n++;
