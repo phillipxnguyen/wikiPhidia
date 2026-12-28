@@ -12888,6 +12888,7 @@ function heardCtx() {
 
 function heardBump(ctx) {
   if (!ctx || !ctx.st) return;
+  if (listenMeter && listenMeter.st === ctx.st) listenMeter = null;
   const counting = heardOf(ctx.st) < heardGoal(ctx.st);
   ctx.st.heard = heardOf(ctx.st) + 1;
   vocabItemsMemo = null;
@@ -12903,6 +12904,75 @@ function heardRow(row) {
     row: row
   });
 }
+
+let listenMeter = null;
+
+function listenState() {
+  const ctx = heardCtx();
+  if (!ctx || !ctx.st) return null;
+  if (ctx.item) {
+    const clip = loopingRowId !== null && soundSegment && soundSegment.end > soundSegment.start;
+    return {
+      ctx: ctx,
+      shown: !!vocabSession && (vocabSession.flipped || vocabViewOnly(ctx.item)),
+      playing: vocabSoundOn() && soundHeard,
+      len: clip ? (soundSegment.end - soundSegment.start) / (sequenceSpeed || 1) : speechBase(ctx.item.card.q || ctx.item.term) / (ttsSpeed || 1)
+    };
+  }
+  if (watch) {
+    let on = false;
+    try {
+      on = watch.player.getPlayerState() === 1;
+    } catch (e) {}
+    return {
+      ctx: ctx,
+      shown: !!watch.prefs.cabin && watchShownFront() && !watchBackTts(),
+      playing: on,
+      len: (lineStop(ctx.row, watch.lines[watch.at + 1]) - ctx.row.time) / (watch.prefs.rate || 1)
+    };
+  }
+  if (!document.querySelector(".sp-role")) return null;
+  return {
+    ctx: ctx,
+    shown: !ctx.row.aHidden,
+    playing: speakBusy,
+    len: speechBase(plainTextOf(ctx.row.q || "", " ") + " " + plainTextOf(ctx.row.a || "", " ")) / (ttsSpeed || 1)
+  };
+}
+
+function listenFresh(ctx) {
+  return ctx.item ? {
+    st: vocabStateOf(ctx.item),
+    item: ctx.item
+  } : {
+    st: srsOf(ctx.row),
+    row: ctx.row
+  };
+}
+
+function listenMeasure() {
+  const m = listenMeter;
+  if (!m && !vocabTtsOn && loopingRowId === null && !watch && !speakBusy) return;
+  const s = listenState(), t = performance.now();
+  if (m) {
+    m.acc += t - m.at;
+    m.at = t;
+  }
+  if (m && (!s || s.ctx.st !== m.st || !s.playing || !s.shown)) {
+    listenMeter = null;
+    if (m.acc >= m.len * 500) heardBump(listenFresh(m.ctx));
+  }
+  if (!s || !s.shown || !s.playing) return;
+  if (!listenMeter) listenMeter = {
+    st: s.ctx.st,
+    ctx: s.ctx,
+    acc: 0,
+    at: t,
+    len: s.len
+  }; else listenMeter.len = s.len;
+}
+
+setInterval(listenMeasure, 250);
 
 function heardPass(row) {
   if (currentView !== "vocab" || !row) return;
