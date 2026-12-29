@@ -25,9 +25,13 @@ function short(name) {
   return n.length > 40 ? n.slice(0, 39).trim() + "…" : n;
 }
 
+const AGAIN = 3 * 36e5, BUSY = 30 * 6e4;
+
 export function pick(s, prefs, sent, now) {
   const tz = prefs.tz || "UTC", t = local(now, tz), at = mins(prefs.at);
   if (t.min < 7 * 60 || t.min >= 23 * 60) return null;
+  const last = Object.values(sent || {}).reduce((m, x) => Math.max(m, x && x.ts || 0), 0);
+  if (s && s.lastAt && now - s.lastAt < BUSY) return null;
   const studied = !!(s && s.lastAt) && local(s.lastAt, tz).day === t.day;
   const fresh = !!s && s.day === t.day;
   const done = fresh && s.done;
@@ -37,19 +41,27 @@ export function pick(s, prefs, sent, now) {
   const streak = s && s.streak || 0;
   const next = s && s.next, resume = s && s.resume;
   const late = Math.min(22 * 60 + 30, Math.max(at + 120, 21 * 60 + 30));
-  const due = (kind, from) => t.min >= from && sent[kind] !== t.day && !done;
-  if (due("late", late)) {
-    if (!studied && streak > 0) return { kind: "late", day: t.day, title: `🔥 ${streak}-day streak`, body: "Study before midnight" };
-    if (studied && left > 0) return { kind: "late", day: t.day, title: "🎯 Almost there", body: `${plural(left, "card")} left today` };
-  }
-  if (due("daily", at) && !(fresh && left === 0) && !studied) {
-    if (away >= 2) return { kind: "daily", day: t.day, title: "👋 Your cards miss you", body: `${plural(away, "day")} since you last studied` };
-    if (next && next.name) return { kind: "daily", day: t.day, title: `📚 Next: ${short(next.name)}`, body: [ next.n ? plural(next.n, "card") : "", words ? plural(words, "word") : "" ].filter(Boolean).join(" · ") || "Your cards are waiting" };
-    return { kind: "daily", day: t.day, title: "📚 Time to study", body: left > 0 ? `${plural(left, "card")} waiting today` : "Your cards are waiting" };
-  }
-  if (due("resume", Math.min(at, 17 * 60)) && resume && resume.name && resume.n > 0 && sent.daily !== t.day) return { kind: "resume", day: t.day, title: `▶ Finish ${short(resume.name)}`, body: `${plural(resume.n, "card")} left` };
-  if (due("lock", Math.min(at, 12 * 60)) && words > 0 && !studied && sent.daily !== t.day) return { kind: "lock", day: t.day, title: `🔒 ${plural(words, "word")} to unlock`, body: "Learn them to open the lock" };
-  return null;
+  const mk = (kind, sig, n, title, body) => {
+    const p = sent && typeof sent[kind] === "object" ? sent[kind] : null;
+    const isNew = !p || p.day !== t.day || (typeof n === "number" && typeof p.n === "number" ? n > p.n : p.sig !== sig);
+    if (!isNew && (now - (p.ts || 0) < AGAIN || now - last < AGAIN)) return null;
+    return { kind, day: t.day, sig, n, title, body, isNew, ts: p ? p.ts || 0 : 0 };
+  };
+  const list = [];
+  if (done) return null;
+  if (words > 0) list.push(mk("lock", "w", words, `🔒 ${plural(words, "word")} to unlock`, "Learn them to open the lock"));
+  if (resume && resume.name && resume.n > 0) list.push(mk("resume", resume.name, null, `▶ Finish ${short(resume.name)}`, `${plural(resume.n, "card")} left`));
+  if (t.min >= late && !studied && streak > 0) list.push(mk("late", "s", null, `🔥 ${streak}-day streak`, "Study before midnight"));
+  if (t.min >= late && studied && left > 0) list.push(mk("late", "l", null, "🎯 Almost there", `${plural(left, "card")} left today`));
+  if (t.min >= at && !studied && away >= 2) list.push(mk("daily", "away", null, "👋 Your cards miss you", `${plural(away, "day")} since you last studied`));
+  else if (next && next.name && !(fresh && left === 0)) list.push(mk("daily", next.name, fresh ? left : null, `📚 Next: ${short(next.name)}`, [ next.n ? plural(next.n, "card") : "", words ? plural(words, "word") : "" ].filter(Boolean).join(" · ") || "Your cards are waiting"));
+  else if (t.min >= at && !studied && !(fresh && left === 0)) list.push(mk("daily", "t", null, "📚 Time to study", left > 0 ? `${plural(left, "card")} waiting today` : "Your cards are waiting"));
+  const ok = list.filter(Boolean);
+  const told = k => sent && sent[k] && sent[k].told && sent[k].day === t.day;
+  const msg = ok.find(x => x.isNew) || ok.sort((a, b) => told(a.kind) - told(b.kind) || a.ts - b.ts)[0];
+  if (!msg) return null;
+  msg.seen = Object.fromEntries(ok.map(x => [ x.kind, x === msg ? { day: t.day, sig: x.sig, n: x.n ?? null, ts: now, told: true } : { ...(sent && typeof sent[x.kind] === "object" ? sent[x.kind] : {}), day: t.day, sig: x.sig, n: x.n ?? null, ts: x.isNew ? now : x.ts, told: x.isNew ? false : told(x.kind) } ]));
+  return msg;
 }
 
 async function main() {
@@ -72,7 +84,7 @@ async function main() {
     }
     try {
       await webpush.sendNotification(d.sub, JSON.stringify({ title: msg.title, body: msg.body, tag: "remind", url: APP }), { TTL: 3 * 3600 });
-      await doc.ref.set({ sent: { ...sent, [msg.kind]: msg.day } }, { merge: true });
+      await doc.ref.set({ sent: { ...sent, ...msg.seen } }, { merge: true });
       sentN++;
     } catch (e) {
       if (e.statusCode === 404 || e.statusCode === 410) await doc.ref.delete();

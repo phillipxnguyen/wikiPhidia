@@ -1708,6 +1708,12 @@ window.onYouTubeIframeAPIReady = function(){
   .egg-bubble.boss-bubble .bp-pic{display:flex;pointer-events:none;}
   .egg-bubble.boss-bubble .pix-boss{width:50px;height:50px;}
   .egg-bubble.boss-bubble b{background:#eb5757;}
+  .boss-bubble .bp-say{position:absolute;top:50%;right:calc(100% + 12px);width:max-content;max-width:260px;padding:8px 12px;border-radius:14px;background:var(--surface);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:20px;font-weight:700;text-align:left;white-space:normal;overflow-wrap:anywhere;box-shadow:0 4px 14px rgba(0, 0, 0, .18);pointer-events:none;transform:translateY(-50%);animation:bp-say-in .2s ease-out;}
+  .boss-bubble .bp-say::after{content:"";position:absolute;top:50%;left:100%;margin-top:-6px;border:6px solid transparent;border-left-color:var(--surface);}
+  .boss-bubble.left .bp-say{right:auto;left:calc(100% + 12px);}
+  .boss-bubble.left .bp-say::after{left:auto;right:100%;border-left-color:transparent;border-right-color:var(--surface);}
+  .boss-bubble .bp-say[hidden]{display:none;}
+  @keyframes bp-say-in{from{opacity:0;}to{opacity:1;}}
   html.today-on #bossPeek{display:none;}
   .vocab-bubble .eb-egg{font-size:42px;line-height:50px;}
   .vocab-bubble b{background:#2f9c63;}
@@ -32429,6 +32435,45 @@ function bossTitle(b) {
   return `Today's boss, ${BOSS_NAMES[b.kind]}: ${b.hp ? `${b.hp} of ${b.max} HP left, each card or word you get through today hits it` : "defeated"}`;
 }
 
+let bossSaid = {}, bossSayTimer = 0;
+
+function bossTalk(note, st, open, began) {
+  if (note.done) return;
+  const busy = new Set([ currentLessonId, taskRun && taskRun.lessonId ].concat(taskRun && taskRun.parts ? taskRun.parts.map(t => t.lessonId) : []));
+  const half = open.find(t => began.has(t.id) && !busy.has(t.id)), next = open.find(t => !busy.has(t.id));
+  const h = (new Date).getHours(), now = Date.now(), lines = [];
+  if (note.words > 0 && !gate) lines.push([ "lock", note.words, `🔒 ${note.words} word${note.words === 1 ? "" : "s"} to unlock` ]);
+  if (half) lines.push([ "resume", half.id, `▶ Finish ${half.name} · ${half.n} card${half.n === 1 ? "" : "s"}` ]);
+  if (h >= 21 && st.current > 0 && !st.studiedToday) lines.push([ "late", st.current, `🔥 Keep your ${st.current}-day streak` ]);
+  if (next && !taskRun) lines.push([ "next", next.id, `📚 Next: ${next.name}` ]);
+  const fresh = lines.find(([k, v]) => {
+    const p = bossSaid[k];
+    return !p || p.day !== note.day || (typeof v === "number" && k === "lock" ? v > p.v : p.v !== v);
+  }), again = !fresh && lines.find(([k]) => now - bossSaid[k].at >= 3 * 36e5);
+  lines.forEach(([k, v]) => {
+    const p = bossSaid[k];
+    if (!p || p.day !== note.day || p.v !== v) bossSaid[k] = {
+      day: note.day,
+      v: v,
+      at: p && p.day === note.day && !(fresh && fresh[0] === k) ? p.at : now
+    };
+  });
+  const say = fresh || again;
+  if (!say) return;
+  bossSaid[say[0]].at = now;
+  bossSay(say[2]);
+}
+
+function bossSay(text) {
+  const el = paintBossPeek();
+  if (!el || el.hidden) return;
+  const box = el.querySelector(".bp-say");
+  box.textContent = text;
+  box.hidden = false;
+  clearTimeout(bossSayTimer);
+  bossSayTimer = setTimeout(() => box.hidden = true, 6e3);
+}
+
 function paintBossPeek() {
   const b = bossSeen, on = !!b && b.hp > 0 && b.day === todayPlan.day && !(taskRun && taskRun.book);
   let el = document.getElementById("bossPeek");
@@ -32441,7 +32486,7 @@ function paintBossPeek() {
       x: 1,
       y: .45
     }, () => openToday());
-    el.innerHTML = '<span class="bp-pic"></span><b></b>';
+    el.innerHTML = '<span class="bp-pic"></span><b></b><span class="bp-say" role="status" hidden></span>';
   }
   const was = el.hidden;
   el.hidden = false;
@@ -37902,7 +37947,6 @@ async function remindTurn(on) {
 
 function remindNote(tasks, x) {
   const seenRev = seenLog();
-  if (!cloud || !cloud.user) return;
   const st = streakInfo(), last = seenRev.reduce((m, e) => Math.max(m, e.ts || 0), 0), d = new Date;
   const start = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), began = new Set;
   for (let i = seenRev.length - 1; i >= 0 && seenRev[i].ts >= start - 864e5; i--) began.add(seenRev[i].lessonId);
@@ -37930,7 +37974,8 @@ function remindNote(tasks, x) {
       n: half.n
     } : null
   }, key = JSON.stringify(note);
-  if (key === remindNoted) return;
+  bossTalk(note, st, open, began);
+  if (!cloud || !cloud.user || key === remindNoted) return;
   clearTimeout(remindNoteTimer);
   remindNoteTimer = setTimeout(() => {
     if (!cloud || !cloud.user) return;
