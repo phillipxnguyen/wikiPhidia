@@ -20,6 +20,11 @@ function plural(n, w) {
   return `${n} ${w}${n === 1 ? "" : "s"}`;
 }
 
+function short(name) {
+  const n = String(name || "").trim();
+  return n.length > 40 ? n.slice(0, 39).trim() + "…" : n;
+}
+
 export function pick(s, prefs, sent, now) {
   const tz = prefs.tz || "UTC", t = local(now, tz), at = mins(prefs.at);
   if (t.min < 7 * 60 || t.min >= 23 * 60) return null;
@@ -27,17 +32,23 @@ export function pick(s, prefs, sent, now) {
   const fresh = !!s && s.day === t.day;
   const done = fresh && s.done;
   const left = fresh ? s.left : null;
+  const words = s && s.words || 0;
   const away = s && s.lastAt ? Math.floor((now - s.lastAt) / 864e5) : null;
   const streak = s && s.streak || 0;
+  const next = s && s.next, resume = s && s.resume;
   const late = Math.min(22 * 60 + 30, Math.max(at + 120, 21 * 60 + 30));
-  if (t.min >= late && sent.late !== t.day && !done) {
+  const due = (kind, from) => t.min >= from && sent[kind] !== t.day && !done;
+  if (due("late", late)) {
     if (!studied && streak > 0) return { kind: "late", day: t.day, title: `🔥 ${streak}-day streak`, body: "Study before midnight" };
     if (studied && left > 0) return { kind: "late", day: t.day, title: "🎯 Almost there", body: `${plural(left, "card")} left today` };
   }
-  if (t.min >= at && sent.daily !== t.day && !done && !(fresh && left === 0) && !studied) {
+  if (due("daily", at) && !(fresh && left === 0) && !studied) {
     if (away >= 2) return { kind: "daily", day: t.day, title: "👋 Your cards miss you", body: `${plural(away, "day")} since you last studied` };
+    if (next && next.name) return { kind: "daily", day: t.day, title: `📚 Next: ${short(next.name)}`, body: [ next.n ? plural(next.n, "card") : "", words ? plural(words, "word") : "" ].filter(Boolean).join(" · ") || "Your cards are waiting" };
     return { kind: "daily", day: t.day, title: "📚 Time to study", body: left > 0 ? `${plural(left, "card")} waiting today` : "Your cards are waiting" };
   }
+  if (due("resume", Math.min(at, 17 * 60)) && resume && resume.name && resume.n > 0 && sent.daily !== t.day) return { kind: "resume", day: t.day, title: `▶ Finish ${short(resume.name)}`, body: `${plural(resume.n, "card")} left` };
+  if (due("lock", Math.min(at, 12 * 60)) && words > 0 && !studied && sent.daily !== t.day) return { kind: "lock", day: t.day, title: `🔒 ${plural(words, "word")} to unlock`, body: "Learn them to open the lock" };
   return null;
 }
 

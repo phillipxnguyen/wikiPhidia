@@ -37904,13 +37904,31 @@ function remindNote(tasks, x) {
   const seenRev = seenLog();
   if (!cloud || !cloud.user) return;
   const st = streakInfo(), last = seenRev.reduce((m, e) => Math.max(m, e.ts || 0), 0), d = new Date;
+  const start = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(), began = new Set;
+  for (let i = seenRev.length - 1; i >= 0 && seenRev[i].ts >= start - 864e5; i--) began.add(seenRev[i].lessonId);
+  const open = x.open.filter(t => t.lesson).map(t => {
+    const n = todayTaskCounts(t);
+    return {
+      name: t.lesson.name || "",
+      id: t.lesson.id,
+      n: n.due + n.fresh
+    };
+  }).filter(t => t.n > 0), half = open.find(t => began.has(t.id));
   const note = {
     day: d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"),
     left: x.left,
     words: todayWordsLeft(tasks),
     done: !!x.done,
     streak: st.current,
-    lastAt: last
+    lastAt: last,
+    next: open[0] ? {
+      name: open[0].name.slice(0, 80),
+      n: open[0].n
+    } : null,
+    resume: half ? {
+      name: half.name.slice(0, 80),
+      n: half.n
+    } : null
   }, key = JSON.stringify(note);
   if (key === remindNoted) return;
   clearTimeout(remindNoteTimer);
