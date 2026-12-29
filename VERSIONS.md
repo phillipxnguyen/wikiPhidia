@@ -1380,6 +1380,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-74 | `2c43ee6` | Số đỏ của ổ khóa xích nằm hẳn trong ổ khóa, sát góc trên bên phải |
 | TODAY-75 | `0171bf3` | Ổ khóa xích: số nằm giữa thân vàng thay lỗ khóa, chữ số pixel tối cùng kiểu ổ khóa, nhỏ dần khi số dài ra |
 | TODAY-76 | `a22d1b9` | Nhắc học bằng thông báo đẩy: 🔔 Reminders trong Settings (chọn giờ), workflow mỗi 30 phút gửi Time to study / streak / Almost there |
+| TODAY-77 | `f26694e` | Thêm nhắc: từ chờ mở khóa (12:00), bài học dở (17:00), bài tiếp theo theo tên (giờ đã chọn) |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
