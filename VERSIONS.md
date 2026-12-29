@@ -1483,6 +1483,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-95 | `1a2a4d6` | Nút biểu tượng trong menu thư mục giãn đều (khoảng hai bên bằng khoảng giữa) |
 | LAYOUT-96 | `1a82654` | Nút thư mục liền một khối (tai xiên như sidebar); ô nét đứt No topic/New topic rộng hơn, căn giữa; mũi tên Restore thẳng hàng chữ |
 | LAYOUT-97 | `bb2c7ef` | Tai nút thư mục vẽ y như thư mục ở sidebar; mũi tên Restore thẳng (←), cùng đường giữa với chữ |
+| LAYOUT-98 | `31f6c16` | Nút thư mục: tai là mặt sau (tối hơn, thấp 6px), có đường sáng ngang ngăn với mặt trước |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
