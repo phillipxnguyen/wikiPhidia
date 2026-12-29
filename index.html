@@ -2625,6 +2625,9 @@ window.onYouTubeIframeAPIReady = function(){
   @media (hover:hover){.hero-go-pair.split .hero-go:hover, .hero-list:hover{box-shadow:none;transform:none;filter:brightness(1.04);}}
   .pad-list i{background:#4a7bd0;}
   .pad-list + .pad-go{margin-left:-4px;}
+  .gs-list{display:flex;align-items:center;justify-content:center;width:56px;height:56px;padding:0;border:0;border-radius:28px;background:var(--hero-card, #fbf3e4);box-shadow:0 6px 16px rgba(0, 0, 0, .24);cursor:pointer;pointer-events:auto;}
+  .gs-list i{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:18px;background:#4a7bd0;color:#fff;font-style:normal;font-size:14px;line-height:16px;}
+  .gate-screen.open .gs-list{opacity:0;pointer-events:none;}
   .qr-sheet{position:fixed;inset:0;z-index:1200;display:flex;justify-content:center;align-items:flex-start;padding:48px 16px 16px;background:rgba(20, 16, 12, .45);}
   .qr-box{display:flex;flex-direction:column;width:100%;max-width:640px;max-height:100%;border-radius:20px;background:var(--surface);box-shadow:0 20px 48px rgba(0, 0, 0, .3);overflow:hidden;}
   .qr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 12px 20px;border-bottom:1px solid var(--border);color:var(--text);font-size:18px;line-height:24px;}
@@ -30342,13 +30345,14 @@ async function startGate() {
   const el = document.createElement("div"), n = gate.left, html = document.documentElement;
   el.id = "gateScreen";
   el.className = "gate-screen";
-  el.innerHTML = `<i class="gs-chain gs-a"></i><i class="gs-chain gs-b"></i><div class="gs-mid"><button type="button" class="gs-lock" aria-label="Unlock: start the words">${GATE_LOCK_SVG}${gateNum(n === Infinity ? todayWordsLeft(routeTasks(todayTasks())) : n)}</button></div>`;
+  el.innerHTML = `<i class="gs-chain gs-a"></i><i class="gs-chain gs-b"></i><div class="gs-mid"><button type="button" class="gs-lock" aria-label="Unlock: start the words">${GATE_LOCK_SVG}${gateNum(Math.min(n, todayWordsLeft(routeTasks(todayTasks()))))}</button><button type="button" class="gs-list" aria-label="Unlock with a list of the words" title="Go through the words in a list"><i aria-hidden="true">☰</i></button></div>`;
   html.classList.add("gate-chained");
   document.body.appendChild(el);
   const btn = el.querySelector(".gs-lock");
   btn.focus({
     focusVisible: false
   });
+  el.querySelector(".gs-list").addEventListener("click", () => openQuickReview(gateListItems()));
   btn.addEventListener("click", () => {
     el.classList.add("open");
     html.classList.remove("gate-chained");
@@ -30377,6 +30381,35 @@ async function gateNext(first) {
   taskRun.gate = true;
   taskRun.title = `🔒 ${taskRun.title}`;
   renderTaskBar();
+}
+
+function gateListItems() {
+  const want = gate && gate.left !== Infinity ? gate.left : Infinity, out = [];
+  todayOpenTasks(routeTasks(todayTasks())).filter(t => t.lesson && todayTaskSides(t).v).forEach(t => {
+    if (out.length >= want) return;
+    const l = t.lesson, by = new Map(lessonVocabItems(l.id === currentLessonId ? vocabSource() : lessonCardsWithExtras(l)).map(i => [ i.key, i ]));
+    leftToday(l, "vocab").ids.forEach(k => {
+      const i = by.get(k);
+      if (i && out.length < want) out.push({
+        id: "v:" + l.id + ":" + k,
+        l: l,
+        item: i,
+        front: i.term,
+        back: oneLine(i.meaning || "")
+      });
+    });
+  });
+  return out;
+}
+
+function gateListDone() {
+  const el = document.getElementById("gateScreen"), html = document.documentElement;
+  if (el) {
+    el.classList.add("open");
+    html.classList.remove("gate-chained");
+    setTimeout(() => el.remove(), reducedMotion() ? 0 : 1050);
+  }
+  gatePass(false);
 }
 
 function gateStamp() {
@@ -38087,17 +38120,20 @@ function paintQuick() {
   el.querySelector(".qr-list").innerHTML = n ? quick.items.map(quickRowHtml).join("") : '<li class="qr-empty">All caught up ✓</li>';
 }
 
-function openQuickReview() {
+function openQuickReview(list) {
   closeQuickReview();
+  const play = Array.isArray(list);
   const el = document.createElement("div");
   el.className = "qr-sheet";
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-label", "Quick review");
-  el.innerHTML = '<div class="qr-box"><div class="qr-head"><b>☰ Quick review <span class="qr-n"></span></b><button type="button" class="qr-x" aria-label="Close">✕</button></div><ul class="qr-list"></ul></div>';
+  el.innerHTML = `<div class="qr-box"><div class="qr-head"><b>${play ? "🔒" : "☰ Quick review"} <span class="qr-n"></span></b><button type="button" class="qr-x" aria-label="Close">✕</button></div><ul class="qr-list"></ul></div>`;
+  if (play) el.classList.add("play");
   document.body.appendChild(el);
   quick = {
     el: el,
-    items: quickItems()
+    play: play,
+    items: play ? list : quickItems()
   };
   paintQuick();
   el.addEventListener("click", e => {
@@ -38120,6 +38156,29 @@ function quickShow(row) {
   row.querySelector(".qr-q").setAttribute("aria-expanded", open);
 }
 
+function quickPass(row, q, isAgain) {
+  if (isAgain) {
+    quick.items = quick.items.filter(x => x !== q).concat(q);
+    quickShow(row);
+    row.classList.add("no");
+    return setTimeout(() => {
+      if (!quick) return;
+      row.classList.remove("no");
+      row.parentNode.appendChild(row);
+    }, reducedMotion() ? 0 : 300);
+  }
+  quick.items = quick.items.filter(x => x !== q);
+  row.classList.add("ok");
+  setTimeout(() => {
+    if (!quick) return;
+    row.remove();
+    quick.el.querySelector(".qr-n").textContent = quick.items.length;
+    if (quick.items.length) return;
+    closeQuickReview();
+    gateListDone();
+  }, reducedMotion() ? 0 : 300);
+}
+
 function closeQuickReview() {
   if (!quick) return;
   quick.el.remove();
@@ -38129,6 +38188,7 @@ function closeQuickReview() {
 function quickGrade(row, isAgain) {
   const q = quick && quick.items.find(x => x.id === row.dataset.qr);
   if (!q) return;
+  if (quick.play) return quickPass(row, q, isAgain);
   const now = Date.now(), grade = isAgain ? GRADE_AGAIN : GRADE_GOOD, live = q.l.id === currentLessonId;
   if (q.item) {
     const st = vocabStateOf(q.item), fresh = !st.reps;
