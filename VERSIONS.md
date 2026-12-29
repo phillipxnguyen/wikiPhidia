@@ -1383,6 +1383,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-77 | `f26694e` | Thêm nhắc: từ chờ mở khóa (12:00), bài học dở (17:00), bài tiếp theo theo tên (giờ đã chọn) |
 | TODAY-78 | `b406a00` | Nhắc ngay khi có việc mới, việc còn đó nhắc lại sau 3 giờ; con boss nói lời nhắc bằng bong bóng chat |
 | TODAY-79 | `adec302` | Quick review: nút Start chia đôi ▶ | ☰ (chỉ icon); ☰ mở danh sách thẻ và từ đến hạn, chạm xem mặt sau, chấm ✗/✓ ngay tại dòng |
+| TODAY-80 | `2e425d2` | Ổ khóa có nút ☰: lướt danh sách từ không tính điểm (✓ bỏ khỏi list, ✗ xuống cuối), ✓ hết thì mở khóa; số trên khóa không quá số từ đang chờ |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
