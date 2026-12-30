@@ -17221,6 +17221,7 @@ function ownDictSetMeaning(found, meaning) {
     notes: next.notes,
     notesHtml: next.notesHtml
   });
+  trackGone(l, l);
   l.updatedAt = Date.now();
   dbPut("lessons", l).catch(() => {});
   return true;
@@ -17504,6 +17505,7 @@ function ownDictFloatPick() {
     const f = notes != null && ownDictFindWord(w), it = f && f.item;
     if (!it || !setWordNotes(it.card, it.key, (pop.notedLine || "") + notes)) return;
     if (f.lesson) {
+      trackGone(f.lesson, f.lesson);
       f.lesson.updatedAt = Date.now();
       dbPut("lessons", f.lesson).catch(() => {});
     } else scheduleAutoSave();
@@ -18065,6 +18067,7 @@ function ownDictFloatDelete() {
       notesHtml: next.notesHtml,
       vocab: row.vocab || {}
     }));
+    trackGone(f.lesson, f.lesson);
     f.lesson.updatedAt = Date.now();
     dbPut("lessons", f.lesson).catch(() => {});
   } else {
@@ -27429,9 +27432,23 @@ function toolCardsOf(home) {
   return home.cards.concat(home.extras ? [ home.extras ] : []);
 }
 
+const toolPrev = new WeakMap;
+
+function toolSnap(homes) {
+  homes.forEach(h => {
+    if (!h.lesson) return;
+    trackGone(h.lesson, h.lesson);
+    toolPrev.set(h.lesson, Object.assign({}, h.lesson, {
+      cards: h.lesson.cards.slice()
+    }));
+  });
+}
+
 function toolSave(home) {
   if (!home.lesson) return scheduleAutoSave();
   home.lesson.extraWords = serializeExtras(home.extras);
+  trackGone(toolPrev.get(home.lesson) || home.lesson, home.lesson);
+  toolPrev.delete(home.lesson);
   home.lesson.updatedAt = Date.now();
   dbPut("lessons", home.lesson).catch(() => {});
 }
@@ -27496,6 +27513,7 @@ function toolReplaceAll(find, to, cased) {
   if (!n) return 0;
   const homes = toolHomes().map(h => [ h, toolCardsOf(h).filter(c => toolHitsIn(c, re)) ]).filter(([, hit]) => hit.length);
   pushUndo(`Replaced “${find}”`).others = toolBackup(homes.map(([h]) => h));
+  toolSnap(homes.map(([h]) => h));
   homes.forEach(([h, hit]) => {
     hit.forEach(c => replaceInCard(c, re, to));
     toolSave(h);
@@ -28082,6 +28100,7 @@ async function cleanRun() {
     const homes = [ ...new Set(notes.concat(empty, pinyin).map(x => x.home)) ];
     pushDeleteUndo("Cleaned up").others = toolBackup(homes);
   }
+  toolSnap([ ...new Set(notes.concat(empty, pinyin).map(x => x.home)) ]);
   let lines = 0;
   notes.forEach(x => {
     if (setWordNotes(x.card, x.key, x.got.html)) lines += x.got.count;
@@ -28128,6 +28147,7 @@ async function toolKeepAll() {
   if (!drop.length) return;
   const homes = [ ...new Set(drop.map(x => x.home)) ];
   pushDeleteUndo("Deleted " + countOf(drop.length, "duplicate")).others = toolBackup(homes);
+  toolSnap(homes);
   drop.forEach(x => {
     if (x.row) {
       const at = x.home.cards.indexOf(x.row);
@@ -28153,6 +28173,7 @@ function closeTools() {
 function toolDelete(x) {
   if (!x.home.lesson) return x.row ? deleteRow(x.row.id) : deleteVocabEntry(x.word);
   pushDeleteUndo("Deleted — " + truncate(x.text, 30)).others = toolBackup([ x.home ]);
+  toolSnap([ x.home ]);
   if (x.row) x.home.lesson.cards = x.home.lesson.cards.filter(c => c !== x.row); else {
     const card = x.word.card, next = rewrittenVocabNotes(card, x.word, null, null);
     if (!next) return;
@@ -33870,6 +33891,7 @@ function smashSave(o, row) {
       notesHtml: row.notesHtml,
       vocab: row.vocab || {}
     }));
+    trackGone(o.lesson, o.lesson);
     o.lesson.updatedAt = Date.now();
     dbPut("lessons", o.lesson).catch(() => {});
   } else scheduleAutoSave();
@@ -38565,17 +38587,33 @@ function quickDelete() {
   if (quick && quick.busy) quickFinish();
   const q = quick && quick.q[0];
   if (!q) return;
-  const live = quickLive(q.l), card = quick.el.querySelector(".qk-card");
-  let undo;
-  if (q.item) {
-    const c = q.item.card, had = c.vocab && c.vocab[q.item.key];
-    if (!c.vocab) c.vocab = {};
-    c.vocab[q.item.key] = Object.assign({}, vocabStateOf(q.item), {
-      due: SUB_GONE
+  const live = quickLive(q.l), card = quick.el.querySelector(".qk-card"), snap = () => {
+    if (live) return null;
+    trackGone(q.l, q.l);
+    return Object.assign({}, q.l, {
+      cards: q.l.cards.slice()
     });
+  };
+  let undo, prev = snap();
+  if (q.item) {
+    const c = q.item.card, had = c.vocab && c.vocab[q.item.key], notes = c.notes, notesHtml = c.notesHtml;
+    const next = !q.item.sub && rewrittenVocabNotes(c, q.item, null, null);
+    if (next) {
+      c.notes = next.notes;
+      c.notesHtml = next.notesHtml;
+      if (c.vocab) delete c.vocab[q.item.key];
+    } else {
+      if (!c.vocab) c.vocab = {};
+      c.vocab[q.item.key] = Object.assign({}, vocabStateOf(q.item), {
+        due: SUB_GONE
+      });
+    }
     vocabItemsMemo = null;
     if (live) dropVocabSessionKey(q.item.key);
     undo = () => {
+      c.notes = notes;
+      c.notesHtml = notesHtml;
+      if (!c.vocab) c.vocab = {};
       if (had) c.vocab[q.item.key] = had; else delete c.vocab[q.item.key];
       vocabItemsMemo = null;
     };
@@ -38592,6 +38630,8 @@ function quickDelete() {
       scheduleAutoSave();
       flushAutoSave();
     } else {
+      trackGone(prev || q.l, q.l);
+      prev = null;
       q.l.updatedAt = Date.now();
       dbPut("lessons", q.l).catch(() => {});
     }
@@ -38601,6 +38641,7 @@ function quickDelete() {
   quickPush({
     redo: () => quickDelete(),
     undo: () => {
+      prev = snap();
       undo();
       save();
       quick.q = before;
@@ -38638,6 +38679,7 @@ function quickSave(q) {
     scheduleAutoSave();
     flushAutoSave();
   } else {
+    trackGone(q.l, q.l);
     q.l.updatedAt = Date.now();
     dbPut("lessons", q.l).catch(() => {});
   }
