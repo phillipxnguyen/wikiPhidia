@@ -1414,6 +1414,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-106 | `b09fce9` | Chọn ⚡ Quick hay ▶ Focus trong ⚙️ thì mỗi chỗ chỉ còn đúng 1 nút theo kiểu đó, bỏ dòng All due |
 | TODAY-107 | `8bcb947` | Thẻ lớn thành hàng sách cần học (mỗi chủ đề một cuốn), bỏ nút Continue/Quick to |
 | TODAY-108 | `92ef745` | Nút ▶/⚡/★ trên sách vẽ lại: đĩa trắng, icon vẽ to có màu |
+| TODAY-109 | `fe0fa64` | Ô thanh bên cùng hàng sách như thẻ lớn, chữ rút gọn; các khu trang Vocab cách đều 20px |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
