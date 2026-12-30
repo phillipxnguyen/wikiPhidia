@@ -2652,6 +2652,11 @@ window.onYouTubeIframeAPIReady = function(){
   .lw-t{display:block;padding:0 4px;color:var(--text-2);font-size:13px;line-height:20px;font-weight:700;}
   .mp-road.lw-free{flex-wrap:wrap;gap:12px 28px;overflow:visible;}
   .mp-node{cursor:pointer;}
+  .td-books-main{min-width:0;}
+  .td-shelf{display:flex;gap:16px;margin:12px 0 16px;padding:4px 4px 8px;overflow-x:auto;scrollbar-width:thin;}
+  .td-shelf .mp-node{flex:none;}
+  #todayGoal .mp-name{color:#fff;text-shadow:0 1px 3px rgba(0, 0, 0, .5);}
+  #todayGoal .mp-sub{color:#fbf3e4;}
   .mp-link{flex:none;width:28px;height:4px;margin-top:54px;border-radius:2px;background:var(--surface-3);}
   .mp-node.done + .mp-link{background:#2f9e5b;}
   .mp-node{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:96px;padding:0;border:0;background:none;color:var(--text);font:inherit;cursor:pointer;}
@@ -37989,14 +37994,11 @@ async function openLessonWords(id) {
 }
 
 function todayHeroHtml(paths) {
-  const g = paths[0], streak = streakInfo().current, today = reviewLog.filter(e => e.ts >= todayStart()).length, qn = quickCount();
-  const quick = qn ? `<button class="hero-quick" aria-label="Quick: ${qn} to go through" title="Quick: the words due (Q)"><i aria-hidden="true">⚡</i><b>Quick</b><span>${qn}</span></button>` : "";
+  const g = paths[0], streak = streakInfo().current, today = reviewLog.filter(e => e.ts >= todayStart()).length;
   const stats = `<div class="td-stats"><span title="Days in a row">🔥 <b>${streak}</b></span><span title="Reviews today">✓ <b>${today}</b> today</span></div>`;
-  if (!g) return `<div class="hero-main"><div class="hero-kicker">${new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</div><div class="td-title">Nothing is locked</div><div class="td-line">Every level is open. Review what is due with ⚡ Quick.</div>${stats}</div><div class="hero-side"><div class="hero-gos">${quick}</div></div>`;
-  const n = g.gate, pct = n.need ? Math.round(n.w.known / n.need * 100) : 0, next = n.gate.next, gq = quickCount(mapQuickScope(n.l.id));
-  const lq = gq ? `<button class="hero-quick" data-mp-quick="${escapeAttr(n.l.id)}" aria-label="Quick: ${gq} words of this level" title="Quick: this level's words as flashcards"><i aria-hidden="true">⚡</i><b>Quick</b><span>${gq}</span></button>` : quick;
-  const [c1, c2] = topicColors(g.t), book = `<span class="sb-cover td-book" style="--c1:${c1};--c2:${c2}" aria-hidden="true">${lessonThumbHtml(n.l)}<i class="mp-lv">${n.v.n}</i></span>`;
-  return `<div class="hero-main"><div class="td-top">${book}<div class="td-head"><div class="hero-kicker">${escapeHtml(g.t)} · Level ${n.v.n}</div><div class="td-title">${escapeHtml(n.l.name || "Untitled lesson")}</div></div></div><div class="td-line"><b>${g.left}</b> more word${g.left === 1 ? "" : "s"} open 🔒 ${escapeHtml(next.name || "Untitled lesson")}</div><div class="td-bar"><i style="width:${pct}%"></i><span>${n.w.known} / ${n.need}</span></div>${stats}</div><div class="hero-side"><div class="hero-gos">${vocabHowQuick() && gq ? lq : `<button class="hero-go td-go" data-mp-go="${escapeAttr(n.l.id)}" aria-label="Continue: ${g.left} words to learn"><i aria-hidden="true">▶</i><b>Continue</b><span>${g.left}</span></button>`}</div></div>`;
+  if (!g) return `<div class="hero-main"><div class="hero-kicker">${new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</div><div class="td-title">Nothing is locked</div><div class="td-line">Every level is open. Review what is due with ⚡ Quick.</div>${stats}</div>`;
+  const left = paths.reduce((a, p) => a + p.left, 0), books = paths.map(p => mapNodeHtml(p.gate)).join("");
+  return `<div class="hero-main td-books-main"><div class="hero-kicker">${countOf(paths.length, "book")} to learn · ${countOf(left, "word")}</div><div class="td-shelf">${books}</div>${stats}</div>`;
 }
 
 function levelLearn(b, forId) {
@@ -39542,7 +39544,7 @@ document.getElementById("lessonList").addEventListener("keydown", e => {
   }
 });
 
-[ "todayNext", "viewWords" ].forEach(id => document.getElementById(id).addEventListener("click", e => {
+[ "todayNext", "viewWords", "todayGoal" ].forEach(id => document.getElementById(id).addEventListener("click", e => {
   const lw = e.target.closest("[data-lw-quick], [data-lw-go], [data-lw-list]");
   if (lw) {
     if (lw.dataset.lwQuick) return openQuick(wordQuickScope(lw.dataset.lwQuick));
@@ -39564,10 +39566,8 @@ document.getElementById("lessonList").addEventListener("keydown", e => {
 }));
 
 document.getElementById("todayGoal").addEventListener("click", e => {
-  const go = e.target.closest("[data-mp-go]");
-  if (go) return todayMapClick(go.dataset.mpGo);
-  const hq = e.target.closest(".hero-quick");
-  if (hq) return openQuick(hq.dataset.mpQuick ? mapQuickScope(hq.dataset.mpQuick) : null);
+  const hq = e.target.closest(".hero-quick:not([data-mp-quick])");
+  if (hq) openQuick(null);
 });
 
 const BOOK_PARTS = [ [ "vocab", "📖", "Vocabulary", "어휘", "生词", "語彙" ], [ "examples", "💡", "Examples", "예문", "例句", "例文" ], [ "text", "📜", "Text", "본문", "课文" ], [ "grammar", "📐", "Grammar", "문법", "注释" ], [ "speak", "💬", "Speaking", "말하기", "口语" ], [ "listen", "🎧", "Listening", "듣기", "听力" ], [ "read", "📰", "Reading", "읽기", "阅读" ], [ "write", "✍️", "Writing", "쓰기", "写作" ], [ "practice", "✏️", "Exercises", "연습", "练习" ], [ "hanzi", "🀄", "Characters", "한자", "汉字" ], [ "apply", "🤝", "Activities", "활용", "运用" ], [ "culture", "🏮", "Culture", "문화", "文化" ], [ "saying", "🪭", "Saying", "속담", "俗语" ] ];
