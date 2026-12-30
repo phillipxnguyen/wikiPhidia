@@ -1520,6 +1520,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-100 | `9becb4c` | Nút thư mục vẽ như thư mục Mac: mặt sau có tai cong mượt, tờ giấy trắng ló ra, mặt trước thấp hơn |
 | LAYOUT-101 | `3cb7206` | Nút thư mục ở giao diện pixel: tai vuông, xuống thẳng, không bậc thang |
 | LAYOUT-102 | `89c4c31` | Gộp một bên: thanh bên chia thư mục theo ngôn ngữ, trang bài có tab Cards / Words, logo 字 mở Vocab (Today cũ), bỏ trang Words và lộ trình 7 bước |
+| LAYOUT-103 | `541cefc` | Hoàn tác bản gộp vào Lessons; bỏ chuyển đổi, chỉ còn Lessons, toàn bộ Vocab (thẻ ngôn ngữ, banner, nút, sách bài theo ngôn ngữ thay lộ trình, kết quả) nằm trong trang task |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
