@@ -1386,6 +1386,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-80 | `2e425d2` | Ổ khóa có nút ☰: lướt danh sách từ không tính điểm (✓ bỏ khỏi list, ✗ xuống cuối), ✓ hết thì mở khóa; số trên khóa không quá số từ đang chờ |
 | TODAY-81 | `a1dab67` | Tile sidebar: ▶ | ☰ thành một viên chia đôi, không che số; icon vẽ bằng hình nên nằm đúng tâm |
 | TODAY-82 | `17b4a14` | Quick review thành chế độ học dạng bảng 2 cột: tab All/Cards/Words, 👁 hiện hết, 🔊, phím tắt; nút ▶ ☰ ở sidebar xếp dọc, không nền chung |
+| TODAY-83 | `118e395` | Quick review thành trang riêng toàn màn hình như một mode, có thanh tiến độ; ✗ đưa hàng xuống cuối để gặp lại |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
