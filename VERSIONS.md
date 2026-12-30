@@ -1401,6 +1401,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-95 | `7b60844` | Tên bài dài không kéo dài ô thanh bên và thẻ Today nữa: tối đa 2 dòng, bài sau 1 dòng, ô ghi 🔒 n left |
 | TODAY-96 | `a210ca6` | ⚡ Quick: sửa ngay trên mặt đang xem, không lật; không tự chọn ô nào |
 | TODAY-97 | `840b58a` | ⚡ Quick: công tắc A | B thay A→B, tên bài gắn liền trên thẻ thành một khối cân giữa, điện thoại có thanh tiến độ mảnh dưới hàng nút |
+| TODAY-98 | `300a72b` | ⚡ Quick: nút ⇄ đổi mặt trước (sáng xanh khi hiện nghĩa) thay chữ A/B, từ–nghĩa–câu cách đều, thanh trên vừa điện thoại hẹp |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
