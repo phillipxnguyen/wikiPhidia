@@ -1409,6 +1409,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-103 | `9eb35c3` | Bài khóa không học được ở đâu cả, rê chuột lên sách (bản đồ, thư mục) hiện ▶ và ⚡, ô trái chỉ còn sách, tên và ▶ n / ⚡ n |
 | TODAY-104 | `343505b` | Nút ▶ ⚡ trên sách tô màu đặc viền trắng (▶ ở thanh bên hết trắng tinh), số trên nút bỏ khung xám |
 | TODAY-105 | `611f179` | ⚙️ có 🔤 ⚡ Quick / ▶ Focus: chọn Quick thì mọi nút học vocab mở Quick |
+| TODAY-106 | `b09fce9` | Chọn ⚡ Quick hay ▶ Focus trong ⚙️ thì mỗi chỗ chỉ còn đúng 1 nút theo kiểu đó, bỏ dòng All due |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
