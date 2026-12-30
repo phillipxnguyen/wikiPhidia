@@ -766,6 +766,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-269 | `8ec0afc` | Đếm nghe: lần phát nghe được ít nhất nửa khi thẻ đã lật vẫn được tính (chấm/sang thẻ giữa chừng, hoặc bắt đầu từ mặt trước) |
 | FLASH-270 | `a15f083` | Quick: undo sang phải shuffle, bỏ thẻ lót dưới, kéo/chấm thì viền xanh/đỏ thay dấu ✓ ✗ |
 | FLASH-271 | `044bb43` | Quick: chấm ngay, âm thanh lặp, chữ màu, sửa qua popup chung, thẻ sau nằm dưới, khoảng đều, mặt sau xanh, câu to, bỏ xám |
+| FLASH-272 | `d7d1521` | Quick: chấm bay ngay không rung, xóa dùng hiệu ứng cắt của Focus, lặp âm dùng cài đặt Loop chung |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
