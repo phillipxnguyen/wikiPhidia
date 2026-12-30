@@ -1395,6 +1395,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-89 | `4deb829` | ⚡ Quick đủ phím của Vocabulary: E sửa ngay trên thẻ (cả bài không mở), ⌘C chép, ⌘Z hoàn tác lần chấm/xóa, ⌘⇧Z làm lại, [ ] chỉnh tốc độ |
 | TODAY-90 | `6ce806d` | ⚡ Quick nút kiểu Quizlet: ✏️ và 🔊 ở góc thẻ, ↩ hoàn tác, 🔀 trộn, 🗑, 🔈 trên thanh; dưới chỉ còn ✗ ✓ |
 | TODAY-91 | `d93b777` | ⚡ Quick: ✗ để lần mở sau xem lại (lên đầu tới khi ✓), cuối có ôn ✗ ngay / học lại từ đầu, nút A→B / B→A, ô sửa vừa chữ, bỏ dòng hướng dẫn, căn lại khoảng cách |
+| TODAY-92 | `da473d3` | ⚡ Quick: đổi icon hoàn tác sang mũi tên vòng tròn cho cân |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
