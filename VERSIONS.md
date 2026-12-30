@@ -1404,6 +1404,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-98 | `300a72b` | ⚡ Quick: nút ⇄ đổi mặt trước (sáng xanh khi hiện nghĩa) thay chữ A/B, từ–nghĩa–câu cách đều, thanh trên vừa điện thoại hẹp |
 | TODAY-99 | `b2ee1db` | Bản đồ: mỗi chủ đề có nút ⚡ Quick học nhanh từ của level đang mở |
 | TODAY-100 | `a7abac8` | ⚡ Quick song song mọi nút ▶: thẻ Today, ô bên trái, trong focus cả hai bên, và khi học chung nhiều bài |
+| TODAY-101 | `7108e22` | ⚡ chọn từ bên ngoài, cạnh mọi ▶ (bỏ khỏi focus, thêm ở trang Words, Quick check thành 🎲), nút tốc độ gọn để hàng focus một dòng trên điện thoại |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
