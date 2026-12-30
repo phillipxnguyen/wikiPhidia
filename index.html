@@ -2750,15 +2750,8 @@ window.onYouTubeIframeAPIReady = function(){
   .qk-term.qk-sent{font-size:26px;line-height:38px;}
   .qk-term rt{font-size:16px;line-height:20px;font-weight:500;color:var(--text-2);}
   .qk-mean{font-size:22px;line-height:30px;font-weight:600;color:var(--accent);}
-  .qk-mean.qk-big{font-size:30px;line-height:40px;}
-  .qk-ask{color:var(--text-2);font-size:14px;line-height:20px;}
   .qk-ctx{max-width:440px;color:var(--text-2);font-size:15px;line-height:22px;}
   .qk-ctx b{color:var(--text);font-weight:700;}
-  .qk-cloze{max-width:460px;font-size:24px;line-height:40px;font-weight:600;}
-  .qk-gap{display:inline-block;margin:0 4px;border-bottom:3px solid var(--accent);font-style:normal;line-height:32px;}
-  .qk-hint{color:var(--accent);font-size:17px;line-height:24px;font-weight:600;}
-  .qk .qk-play{width:96px;height:96px;padding:0;border:0;border-radius:48px;background:color-mix(in srgb, var(--accent) 14%, var(--surface));font-size:40px;line-height:48px;}
-  @media (hover:hover){.qk .qk-play:hover{background:color-mix(in srgb, var(--accent) 22%, var(--surface));}}
   .qk-stamp{position:absolute;top:56px;padding:4px 16px;border:4px solid;border-radius:12px;font-style:normal;font-size:40px;line-height:48px;font-weight:900;pointer-events:none;}
   .qk-stamp.ok{left:24px;color:#2f9e5b;opacity:var(--ok);transform:rotate(-12deg);}
   .qk-stamp.no{right:24px;color:var(--danger);opacity:var(--no);transform:rotate(12deg);}
@@ -38059,23 +38052,16 @@ function quickCtx(q) {
   return ctx && ctx !== q.item.term && ctx.includes(q.item.term) ? ctx : "";
 }
 
-function quickKind(q) {
-  if (!q.item) return "sent";
-  if (!vocabStateOf(q.item).reps) return "word";
-  const can = [ "word", "listen" ].concat(meaningText(q.item.meaning || "").trim() ? [ "rev" ] : [], quickCtx(q) ? [ "cloze", "cloze" ] : []).filter(k => k !== quick.last);
-  return can[Math.floor(Math.random() * can.length)];
+function quickFront(q) {
+  if (!q.item) return `<span class="qk-term qk-sent">${escapeHtml(oneLine(q.r.q || ""))}</span>`;
+  const t = q.item.term;
+  return `<span class="qk-term${[ ...t ].length <= 8 ? " big" : ""}">${escapeHtml(t)}</span>`;
 }
 
-function quickFront(q, kind) {
-  if (kind === "sent") return `<span class="qk-term qk-sent">${escapeHtml(oneLine(q.r.q || ""))}</span><span class="qk-ask">Meaning?</span>`;
-  const t = q.item.term, big = [ ...t ].length <= 8 ? " big" : "";
-  if (kind === "rev") return `<span class="qk-mean qk-big">${meaningHtml(q.item.meaning || "")}</span><span class="qk-ask">Which word?</span>`;
-  if (kind === "listen") return '<button type="button" class="qk-play" aria-label="Play again">🔊</button><span class="qk-ask">What do you hear?</span>';
-  if (kind === "cloze") {
-    const gap = `<i class="qk-gap">${"　".repeat(Math.max(2, [ ...t ].length))}</i>`;
-    return `<span class="qk-cloze">${quickCtx(q).split(t).map(escapeHtml).join(gap)}</span><span class="qk-hint">${meaningHtml(q.item.meaning || "")}</span>`;
-  }
-  return `<span class="qk-term${big}">${escapeHtml(t)}</span><span class="qk-ask">Meaning?</span>`;
+function quickPress(isAgain) {
+  if (quick && quick.busy) return quickFinish();
+  if (quick && !quick.open) return quickFlip(true);
+  quickGrade(isAgain);
 }
 
 function quickBack(q) {
@@ -38092,7 +38078,7 @@ function openQuick(scope) {
   el.className = "qk";
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-label", "Quick");
-  el.innerHTML = `<div class="qk-top"><button type="button" class="qk-x" aria-label="Close" title="Close (Esc)">✕</button><div class="qk-bar" aria-hidden="true"><i></i></div><b class="qk-n"></b><span class="qk-combo" aria-live="polite"></span><button type="button" class="qk-del" aria-label="Delete" title="Delete this card (Delete)">🗑</button><button type="button" class="qk-mute" aria-pressed="${mute}" aria-label="Sound" title="Sound on flip (M)">${mute ? "🔇" : "🔈"}</button></div><div class="qk-stage"></div><div class="qk-acts"><button type="button" class="qk-no" aria-label="Again" title="Again (1)">✗</button><button type="button" class="qk-say" aria-label="Play" title="Play (P)">🔊</button><button type="button" class="qk-ok" aria-label="Got it" title="Got it (2)">✓</button></div>`;
+  el.innerHTML = `<div class="qk-top"><button type="button" class="qk-x" aria-label="Close" title="Close (Esc)">✕</button><div class="qk-bar" aria-hidden="true"><i></i></div><b class="qk-n"></b><span class="qk-combo" aria-live="polite"></span><button type="button" class="qk-del" aria-label="Delete" title="Delete this card (Delete)">🗑</button><button type="button" class="qk-mute" aria-pressed="${mute}" aria-label="Sound" title="Sound on flip">${mute ? "🔇" : "🔈"}</button></div><div class="qk-stage"></div><div class="qk-acts"><button type="button" class="qk-no" aria-label="Again" title="Again (←, Shift+Enter)">✗</button><button type="button" class="qk-say" aria-label="Play" title="Play (S)">🔊</button><button type="button" class="qk-ok" aria-label="Got it" title="Good (→, Enter)">✓</button></div>`;
   document.body.appendChild(el);
   document.documentElement.classList.add("qk-on");
   document.querySelector(".shell").classList.remove("drawer-open");
@@ -38150,11 +38136,8 @@ function quickPaint() {
     });
     return;
   }
-  const kind = quickKind(q);
-  quick.kind = quick.last = kind;
   quick.open = false;
-  stage.innerHTML = `<div class="qk-pile">${quick.q.length > 1 ? '<i class="qk-under" aria-hidden="true"></i>' : ""}<div class="qk-card in" tabindex="0" role="button" aria-label="Flip"><div class="qk-in"><div class="qk-face qk-f">${quickFront(q, kind)}</div><div class="qk-face qk-b">${quickBack(q)}</div></div><i class="qk-stamp ok" aria-hidden="true">✓</i><i class="qk-stamp no" aria-hidden="true">✗</i></div></div>`;
-  if (kind === "listen") quickSay(true);
+  stage.innerHTML = `<div class="qk-pile">${quick.q.length > 1 ? '<i class="qk-under" aria-hidden="true"></i>' : ""}<div class="qk-card in" tabindex="0" role="button" aria-label="Flip"><div class="qk-in"><div class="qk-face qk-f">${quickFront(q)}</div><div class="qk-face qk-b">${quickBack(q)}</div></div><i class="qk-stamp ok" aria-hidden="true">✓</i><i class="qk-stamp no" aria-hidden="true">✗</i></div></div>`;
 }
 
 function quickFlip(to) {
@@ -38165,7 +38148,7 @@ function quickFlip(to) {
   quick.open = open;
   card.classList.toggle("flipped", open);
   card.classList.remove("in");
-  if (open && quick.kind !== "listen" && !quick.mute) quickSay();
+  if (open && !quick.mute) quickSay();
 }
 
 function quickSay(force) {
@@ -38292,7 +38275,7 @@ function quickDelete() {
   };
   quick.q = quick.q.filter(x => x !== q);
   quick.total = Math.max(0, quick.total - 1);
-  showToast(`Deleted — ${q.item ? q.item.term : oneLine(q.r.q || "").slice(0, 40)} · Z undoes`);
+  showToast(`Deleted — ${q.item ? q.item.term : oneLine(q.r.q || "").slice(0, 40)} · ⌘Z undoes`);
   quick.busy = true;
   const next = () => {
     if (!quick || !quick.busy) return;
@@ -38346,16 +38329,16 @@ function quickClick(e) {
   if (e.target.closest(".qk-x, .qk-close")) return closeQuick();
   if (e.target.closest(".qk-mute")) return quickMute();
   if (e.target.closest(".qk-del")) return quickDelete();
-  if (e.target.closest(".qk-no")) return quickGrade(true);
-  if (e.target.closest(".qk-ok")) return quickGrade(false);
-  if (e.target.closest(".qk-say, .qk-play")) return quickSay("tap");
+  if (e.target.closest(".qk-no")) return quickPress(true);
+  if (e.target.closest(".qk-ok")) return quickPress(false);
+  if (e.target.closest(".qk-say")) return quickSay("tap");
   if (e.target.closest(".qk-card") && !quick.swiped) quick.busy ? quickFinish() : quickFlip();
 }
 
 function quickDown(e) {
   const card = e.target.closest(".qk-card");
   quick.swiped = false;
-  if (!card || e.target.closest(".qk-play")) return;
+  if (!card) return;
   quickFinish();
   const x0 = e.clientX, y0 = e.clientY, t0 = performance.now();
   let dx = 0, dy = 0, vert = false;
@@ -38397,9 +38380,9 @@ function quickKey(e) {
     return quickUndo();
   }
   if (e.ctrlKey || e.metaKey) return;
-  const k = e.key, end = !quick.q.length;
+  const k = e.key, end = !quick.q.length, g = gradeKey(e);
   let hit = true;
-  if (k === "Escape") closeQuick(); else if (k === "m" || k === "M") quickMute(); else if (end && (k === "Enter" || k === " ")) closeQuick(); else if (end) hit = k !== "Tab"; else if (k === " ") quick.busy ? quickFinish() : quick.open ? quickSay("tap") : quickFlip(true); else if (k === "Enter" || k === "ArrowUp" || k === "ArrowDown") quick.busy ? quickFinish() : quickFlip(); else if (k === "Delete" || k === "Backspace") quickDelete(); else if ((k === "z" || k === "Z") && !e.shiftKey) quickUndo(); else if (k === "1" || k === "ArrowLeft") quickGrade(true); else if (k === "2" || k === "ArrowRight") quickGrade(false); else if (k === "p" || k === "P") quickSay("tap"); else hit = k !== "Tab";
+  if (k === "Escape" || end && (k === "Enter" || k === " ")) closeQuick(); else if (end) hit = k !== "Tab"; else if (e.repeat) hit = k !== "Tab"; else if (e.code === "Space") quick.busy ? quickFinish() : quickFlip(); else if (e.code === "KeyS" && !e.shiftKey) quickSay("tap"); else if (g) quickPress(g === "again"); else if (e.code === "Delete" || e.code === "Backspace") quickDelete(); else hit = k !== "Tab";
   if (!hit) return;
   e.preventDefault();
   e.stopImmediatePropagation();
