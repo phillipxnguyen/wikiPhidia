@@ -1392,6 +1392,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-86 | `81bca77` | ⚡ Quick lướt nhanh: một mạch không ngắt lượt, hất nhẹ cũng tính, vuốt lên để lật, hiệu ứng nhanh hơn, bấm liên tục không phải chờ |
 | TODAY-87 | `22d8d59` | ⚡ Quick theo từng bài, từng mode (nút ⚡ trong bài và trên từng dòng Up next, Today chỉ lấy bài trong kế hoạch); Delete xóa thẻ, Z hoàn tác; Space lật rồi đọc lại; bỏ nhãn trên thẻ; Today đưa bài đang chặn level sau lên đầu kèm chip 🔒 |
 | TODAY-88 | `a09e80c` | ⚡ Quick trở lại là Vocabulary trên giao diện flashcard: chỉ một dạng (từ → nghĩa), dùng đúng phím của Vocabulary, chấm khi chưa lật thì lật trước |
+| TODAY-89 | `4deb829` | ⚡ Quick đủ phím của Vocabulary: E sửa ngay trên thẻ (cả bài không mở), ⌘C chép, ⌘Z hoàn tác lần chấm/xóa, ⌘⇧Z làm lại, [ ] chỉnh tốc độ |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
