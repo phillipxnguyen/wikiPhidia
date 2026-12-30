@@ -1406,6 +1406,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-100 | `a7abac8` | ⚡ Quick song song mọi nút ▶: thẻ Today, ô bên trái, trong focus cả hai bên, và khi học chung nhiều bài |
 | TODAY-101 | `7108e22` | ⚡ chọn từ bên ngoài, cạnh mọi ▶ (bỏ khỏi focus, thêm ở trang Words, Quick check thành 🎲), nút tốc độ gọn để hàng focus một dòng trên điện thoại |
 | TODAY-102 | `bcc229e` | Today: bìa sách ở thẻ lớn và ô trái, cặp nút ▶/⚡ bằng nhau, bấm sách trên bản đồ cho chọn ▶ hay ⚡, sách khóa không học được, bỏ nền khi rê chuột |
+| TODAY-103 | `9eb35c3` | Bài khóa không học được ở đâu cả, rê chuột lên sách (bản đồ, thư mục) hiện ▶ và ⚡, ô trái chỉ còn sách, tên và ▶ n / ⚡ n |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
