@@ -2731,17 +2731,17 @@ window.onYouTubeIframeAPIReady = function(){
   .qk-stage{position:relative;flex:1;display:flex;align-items:center;justify-content:center;min-height:0;padding:8px 16px 16px;perspective:1600px;}
   .qk-pile{position:relative;width:100%;max-width:560px;height:100%;max-height:420px;}
   .qk-under{position:absolute;inset:0;border-radius:24px;background:var(--surface);box-shadow:var(--shadow-md);opacity:.6;transform:translateY(20px) scale(.94);}
-  .qk-card{position:relative;box-sizing:border-box;width:100%;height:100%;cursor:pointer;touch-action:pan-y;user-select:none;-webkit-user-select:none;outline:0;--ok:0;--no:0;transition:transform .26s ease, opacity .26s ease;}
+  .qk-card{position:relative;box-sizing:border-box;width:100%;height:100%;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;outline:0;--ok:0;--no:0;transition:transform .16s ease-in, opacity .16s ease-in;}
   .qk-card.drag{transition:none;}
-  .qk-card.in{animation:qkIn2 .22s ease-out;}
+  .qk-card.in{animation:qkIn2 .12s ease-out;}
   @keyframes qkIn2{from{transform:translateY(12px) scale(.96);opacity:.4;}to{transform:none;opacity:1;}}
-  .qk-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.3,1);}
+  .qk-in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .3s cubic-bezier(.3,.7,.3,1);}
   .qk-card.flipped .qk-in{transform:rotateY(180deg);}
   .qk-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;box-sizing:border-box;padding:56px 24px 44px;border-radius:24px;background:var(--surface);box-shadow:var(--shadow-md);text-align:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;}
   .qk-b{transform:rotateY(180deg);background:linear-gradient(var(--surface), color-mix(in srgb, var(--accent) 6%, var(--surface)));}
   .qk-card:focus-visible .qk-face{box-shadow:0 0 0 3px var(--accent), var(--shadow-md);}
   .qk-card.miss .qk-face{box-shadow:0 0 0 3px var(--danger), var(--shadow-md);}
-  .qk-card.miss{animation:qkShake .35s ease;}
+  .qk-card.miss{animation:qkShake .25s ease;}
   @keyframes qkShake{0%, 100%{translate:0;}25%{translate:-8px;}75%{translate:8px;}}
   .qk-tag{position:absolute;top:16px;left:20px;right:20px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;line-height:18px;}
   .qk-tag b{flex:none;padding:2px 10px;border-radius:12px;background:var(--surface-2);color:var(--text-2);font-weight:700;}
@@ -37972,8 +37972,6 @@ function todayItemHtml() {
   return `<div class="today-pad${active ? " active" : ""}${x.done ? " done" : ""}" data-today-pad="1" role="button" tabindex="0" aria-label="${escapeAttr(label)}" title="${escapeAttr(label)}"${active ? ' aria-current="page"' : ""}><div class="pad-row"><div class="pad-ring">${todayRingSvg(28, 6, x.done ? 100 : x.pct, 64)}<b>${x.left || (x.done ? "✓" : x.sum.did || 0)}</b></div><div class="pad-text">${head}</div>${go}</div>${foot}</div>`;
 }
 
-const QUICK_ROUND = 10;
-
 let quick = null;
 
 function quickPool(skip) {
@@ -38082,9 +38080,8 @@ function openQuick() {
 
 function quickRound() {
   const pool = quickPool(quick.seen);
-  quick.q = pool.slice(0, QUICK_ROUND);
+  quick.q = pool;
   quick.q.forEach(q => quick.seen.add(q.id));
-  quick.left = pool.length - quick.q.length;
   quick.did = 0;
   quick.ok = 0;
   quick.no = 0;
@@ -38109,9 +38106,8 @@ function quickPaint() {
   el.classList.toggle("end", !q);
   quickPaintCombo(false);
   if (!q) {
-    const more = Math.min(QUICK_ROUND, quick.left);
-    stage.innerHTML = `<div class="qk-done"><b>✓</b><span>${quick.ok} got it${quick.no ? ` · ${quick.no} again` : ""}</span>${quick.best >= 2 ? `<span class="qk-best">🔥 Best combo ×${quick.best}</span>` : ""}<div class="qk-end">${more ? `<button type="button" class="qk-more">⚡ ${more} more</button>` : ""}<button type="button" class="qk-close">Done</button></div></div>`;
-    stage.querySelector(".qk-more, .qk-close").focus({
+    stage.innerHTML = `<div class="qk-done"><b>✓</b><span>${quick.ok} got it${quick.no ? ` · ${quick.no} again` : ""}</span>${quick.best >= 2 ? `<span class="qk-best">🔥 Best combo ×${quick.best}</span>` : ""}<div class="qk-end"><button type="button" class="qk-close">Done</button></div></div>`;
+    stage.querySelector(".qk-close").focus({
       preventScroll: true,
       focusVisible: false
     });
@@ -38147,8 +38143,13 @@ function quickSay(force) {
 }
 
 function quickGrade(isAgain) {
+  if (quick && quick.busy) {
+    const peek = quick.peek;
+    quickFinish();
+    if (peek) return;
+  }
   const q = quick && quick.q[0];
-  if (!q || quick.busy) return;
+  if (!q) return;
   const now = Date.now(), grade = isAgain ? GRADE_AGAIN : GRADE_GOOD, live = q.l.id === currentLessonId;
   if (q.item) {
     const st = vocabStateOf(q.item), fresh = !st.reps;
@@ -38186,24 +38187,33 @@ function quickGrade(isAgain) {
   quickPaintCombo(!isAgain);
   if (!isAgain && quick.combo >= 5 && quick.combo % 5 === 0) quickBurst(`Combo ×${quick.combo}!`);
   quick.busy = true;
+  const next = () => {
+    if (!quick || !quick.busy) return;
+    clearTimeout(quick.timer);
+    quick.busy = false;
+    quick.peek = false;
+    quick.finish = null;
+    quickPaint();
+  };
   const fly = () => {
-    if (!quick) return;
+    if (!quick || !quick.busy) return;
+    quick.peek = false;
     if (card) {
       card.style.transform = "";
       card.classList.add(isAgain ? "fly-no" : "fly-ok");
     }
-    setTimeout(() => {
-      if (!quick) return;
-      quick.busy = false;
-      quickPaint();
-    }, reducedMotion() ? 0 : 260);
+    quick.timer = setTimeout(next, reducedMotion() ? 0 : 160);
   };
-  if (!card) return fly();
-  card.classList.remove("lean-ok", "lean-no");
-  if (!isAgain) return fly();
+  quick.finish = next;
+  if (!card || !isAgain) return fly();
   card.classList.add("miss");
+  quick.peek = true;
   quickFlip(true);
-  setTimeout(fly, look ? 1400 : 500);
+  quick.timer = setTimeout(fly, look ? 900 : 200);
+}
+
+function quickFinish() {
+  if (quick && quick.finish) quick.finish();
 }
 
 function quickBurst(text) {
@@ -38227,23 +38237,26 @@ function quickMute() {
 
 function quickClick(e) {
   if (e.target.closest(".qk-x, .qk-close")) return closeQuick();
-  if (e.target.closest(".qk-more")) return quickRound();
   if (e.target.closest(".qk-mute")) return quickMute();
   if (e.target.closest(".qk-no")) return quickGrade(true);
   if (e.target.closest(".qk-ok")) return quickGrade(false);
   if (e.target.closest(".qk-say, .qk-play")) return quickSay("tap");
-  if (e.target.closest(".qk-card") && !quick.swiped && !quick.busy) quickFlip();
+  if (e.target.closest(".qk-card") && !quick.swiped) quick.busy ? quickFinish() : quickFlip();
 }
 
 function quickDown(e) {
   const card = e.target.closest(".qk-card");
   quick.swiped = false;
-  if (!card || quick.busy || e.target.closest(".qk-play")) return;
-  const x0 = e.clientX, y0 = e.clientY;
-  let dx = 0;
+  if (!card || e.target.closest(".qk-play")) return;
+  quickFinish();
+  const x0 = e.clientX, y0 = e.clientY, t0 = performance.now();
+  let dx = 0, dy = 0, vert = false;
   const move = ev => {
     dx = ev.clientX - x0;
-    if (!quick.swiped && (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(ev.clientY - y0))) return;
+    dy = ev.clientY - y0;
+    if (!quick.swiped && Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) vert = true;
+    if (vert) return void (quick.swiped = true);
+    if (!quick.swiped && Math.abs(dx) < 8) return;
     quick.swiped = true;
     card.classList.add("drag");
     card.style.transform = `translateX(${Math.round(dx)}px) rotate(${Math.round(dx / 20)}deg)`;
@@ -38258,7 +38271,9 @@ function quickDown(e) {
     card.style.setProperty("--ok", 0);
     card.style.setProperty("--no", 0);
     if (!quick || !quick.swiped) return;
-    if (Math.abs(dx) > 90) return quickGrade(dx < 0);
+    if (vert) return void (Math.abs(dy) > 40 && quickFlip());
+    const fast = Math.abs(dx) > 36 && Math.abs(dx) / Math.max(1, performance.now() - t0) > .5;
+    if (Math.abs(dx) > 80 || fast) return quickGrade(dx < 0);
     card.style.transform = "";
   };
   addEventListener("pointermove", move);
@@ -38270,7 +38285,7 @@ function quickKey(e) {
   if (!quick || e.ctrlKey || e.metaKey || e.altKey) return;
   const k = e.key, end = !quick.q.length;
   let hit = true;
-  if (k === "Escape") closeQuick(); else if (k === "m" || k === "M") quickMute(); else if (end && (k === "Enter" || k === " ")) (quick.el.querySelector(".qk-more") || quick.el.querySelector(".qk-close")).click(); else if (end) hit = k !== "Tab"; else if (k === " " || k === "Enter" || k === "ArrowUp" || k === "ArrowDown") quick.busy || quickFlip(); else if (k === "1" || k === "ArrowLeft") quickGrade(true); else if (k === "2" || k === "ArrowRight") quickGrade(false); else if (k === "p" || k === "P") quickSay("tap"); else hit = k !== "Tab";
+  if (k === "Escape") closeQuick(); else if (k === "m" || k === "M") quickMute(); else if (end && (k === "Enter" || k === " ")) closeQuick(); else if (end) hit = k !== "Tab"; else if (k === " " || k === "Enter" || k === "ArrowUp" || k === "ArrowDown") quick.busy ? quickFinish() : quickFlip(); else if (k === "1" || k === "ArrowLeft") quickGrade(true); else if (k === "2" || k === "ArrowRight") quickGrade(false); else if (k === "p" || k === "P") quickSay("tap"); else hit = k !== "Tab";
   if (!hit) return;
   e.preventDefault();
   e.stopPropagation();
