@@ -1399,6 +1399,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-93 | `429659e` | Today làm lại thành bản đồ level: thẻ lớn là bài gần mở level sau nhất với ▶ Continue (học hết từ còn thiếu, không giới hạn 30/50), mỗi chủ đề có bài khóa là một con đường ✓ / đang học / 🔒, 🎉 khi qua level; ô thanh bên theo cùng; ⚡ Quick đi từng bài, 🔀 chỉ trộn trong bài |
 | TODAY-94 | `dfa4c6c` | Bản đồ level dùng bìa sách theo màu chủ đề thay cho vòng tròn: ✓ ruy băng khi qua, viền + số + thanh khi đang học, xám 🔒 khi khóa |
 | TODAY-95 | `7b60844` | Tên bài dài không kéo dài ô thanh bên và thẻ Today nữa: tối đa 2 dòng, bài sau 1 dòng, ô ghi 🔒 n left |
+| TODAY-96 | `a210ca6` | ⚡ Quick: sửa ngay trên mặt đang xem, không lật; không tự chọn ô nào |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
