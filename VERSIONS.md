@@ -1396,6 +1396,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-90 | `6ce806d` | ⚡ Quick nút kiểu Quizlet: ✏️ và 🔊 ở góc thẻ, ↩ hoàn tác, 🔀 trộn, 🗑, 🔈 trên thanh; dưới chỉ còn ✗ ✓ |
 | TODAY-91 | `d93b777` | ⚡ Quick: ✗ để lần mở sau xem lại (lên đầu tới khi ✓), cuối có ôn ✗ ngay / học lại từ đầu, nút A→B / B→A, ô sửa vừa chữ, bỏ dòng hướng dẫn, căn lại khoảng cách |
 | TODAY-92 | `da473d3` | ⚡ Quick: đổi icon hoàn tác sang mũi tên vòng tròn cho cân |
+| TODAY-93 | `429659e` | Today làm lại thành bản đồ level: thẻ lớn là bài gần mở level sau nhất với ▶ Continue (học hết từ còn thiếu, không giới hạn 30/50), mỗi chủ đề có bài khóa là một con đường ✓ / đang học / 🔒, 🎉 khi qua level; ô thanh bên theo cùng; ⚡ Quick đi từng bài, 🔀 chỉ trộn trong bài |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
