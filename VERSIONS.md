@@ -764,6 +764,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-267 | `6e37743` | Chấm thẻ nhanh gấp ~2,5 lần (điện thoại giả lập: ~380 ms → ~150 ms): bỏ các luật CSS `:has()` khiến mỗi lần chấm phải tính lại style cả trang; không đổi gì khi nhìn |
 | FLASH-268 | `9a9a663` | Tính style mỗi lần chấm ~115 → ~65 ms (điện thoại giả lập); Vocab giữ class focus khi vẽ lại; Lessons cũng bớt một lần tính cả trang mỗi lần chấm |
 | FLASH-269 | `8ec0afc` | Đếm nghe: lần phát nghe được ít nhất nửa khi thẻ đã lật vẫn được tính (chấm/sang thẻ giữa chừng, hoặc bắt đầu từ mặt trước) |
+| FLASH-270 | `a15f083` | Quick: undo sang phải shuffle, bỏ thẻ lót dưới, kéo/chấm thì viền xanh/đỏ thay dấu ✓ ✗ |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
