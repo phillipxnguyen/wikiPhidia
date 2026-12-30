@@ -1400,6 +1400,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-94 | `dfa4c6c` | Bản đồ level dùng bìa sách theo màu chủ đề thay cho vòng tròn: ✓ ruy băng khi qua, viền + số + thanh khi đang học, xám 🔒 khi khóa |
 | TODAY-95 | `7b60844` | Tên bài dài không kéo dài ô thanh bên và thẻ Today nữa: tối đa 2 dòng, bài sau 1 dòng, ô ghi 🔒 n left |
 | TODAY-96 | `a210ca6` | ⚡ Quick: sửa ngay trên mặt đang xem, không lật; không tự chọn ô nào |
+| TODAY-97 | `840b58a` | ⚡ Quick: công tắc A | B thay A→B, tên bài gắn liền trên thẻ thành một khối cân giữa, điện thoại có thanh tiến độ mảnh dưới hàng nút |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
