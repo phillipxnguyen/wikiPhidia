@@ -1390,6 +1390,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-84 | `615ea42` | Bỏ Quick review cũ và ổ khóa ép học; thay bằng ⚡ Quick: từng thẻ một, từ trước câu sau, chạm hiện nghĩa, ✗/✓ hoặc vuốt, mỗi lượt 10 thẻ |
 | TODAY-85 | `24566db` | ⚡ Quick thành flashcard lật 3D thật, xấp bài, trộn 4 kiểu (Word, Reverse, Listen, Fill in), dấu ✓/✗ khi vuốt, combo 🔥, đọc khi lật có nút tắt tiếng |
 | TODAY-86 | `81bca77` | ⚡ Quick lướt nhanh: một mạch không ngắt lượt, hất nhẹ cũng tính, vuốt lên để lật, hiệu ứng nhanh hơn, bấm liên tục không phải chờ |
+| TODAY-87 | `22d8d59` | ⚡ Quick theo từng bài, từng mode (nút ⚡ trong bài và trên từng dòng Up next, Today chỉ lấy bài trong kế hoạch); Delete xóa thẻ, Z hoàn tác; Space lật rồi đọc lại; bỏ nhãn trên thẻ; Today đưa bài đang chặn level sau lên đầu kèm chip 🔒 |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
