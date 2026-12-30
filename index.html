@@ -25763,7 +25763,8 @@ function lockedToast(l) {
 function bookActsHtml(l) {
   if (levelLocked(l)) return "";
   const id = escapeAttr(l.id);
-  return `<span class="bk-acts"><span class="bk-act bk-go" role="button" tabindex="-1" data-bk-go="${id}" title="Study (focus)" aria-label="Study ${escapeAttr(l.name || "this lesson")}">▶</span><span class="bk-act bk-q" role="button" tabindex="-1" data-bk-quick="${id}" title="Quick" aria-label="Quick: ${escapeAttr(l.name || "this lesson")}">⚡</span></span>`;
+  const go = `<span class="bk-act bk-go" role="button" tabindex="-1" data-bk-go="${id}" title="Study (focus)" aria-label="Study ${escapeAttr(l.name || "this lesson")}">▶</span>`, q = `<span class="bk-act bk-q" role="button" tabindex="-1" data-bk-quick="${id}" title="Quick" aria-label="Quick: ${escapeAttr(l.name || "this lesson")}">⚡</span>`;
+  return `<span class="bk-acts">${appMode !== "vocab" ? go + q : vocabHowQuick() ? q : go}</span>`;
 }
 
 async function bookStudy(id, how) {
@@ -28245,6 +28246,10 @@ document.getElementById("settingsPop").addEventListener("click", e => {
       x.classList.toggle("active", on);
       x.setAttribute("aria-pressed", on);
     });
+    renderLessonList();
+    if (currentView === "today") renderToday();
+    if (currentView === "vocab") renderVocab();
+    if (currentView === "words") renderWords();
     return;
   }
   const goalBtn = e.target.closest("[data-day-goal]");
@@ -35726,8 +35731,9 @@ function renderVocab() {
   document.getElementById("viewVocab").classList.toggle("focus-study", vocabStudying && vocabView !== "list");
   const anyDue = !!currentVocabItem() || items.some(i => vocabStateOf(i).due <= now);
   document.getElementById("vocabFlag").hidden = vocabView === "list";
-  document.getElementById("vocabViewToggle").hidden = studyOnly || vocabView !== "list" || !anyDue;
-  document.getElementById("vocabQuick").hidden = vocabView !== "list" || !quickHere() || !quickCount(quickHere());
+  const qOne = vocabView === "list" && vocabHowQuick() && !!quickHere() && !!quickCount(quickHere());
+  document.getElementById("vocabViewToggle").hidden = studyOnly || vocabView !== "list" || !anyDue || qOne;
+  document.getElementById("vocabQuick").hidden = !qOne;
   if (vocabView === "list") {
     paintWordListHead(items);
     const ready = readyCounts(limitVocab(items.filter(i => vocabStudyable(i) && vocabStateOf(i).due <= now)), vocabStateOf, now);
@@ -37913,8 +37919,8 @@ function mapNodeHtml(n) {
   const mark = st === "lock" ? lockMark() : st === "done" ? '<i class="mp-ok" aria-hidden="true">✓</i>' : `<i class="mp-lv" aria-hidden="true">${n.v.n}</i><i class="mp-fill" aria-hidden="true"><b style="width:${pct}%"></b></i>`;
   const sub = st === "done" ? `<span class="mp-stars">${[ 0, 1, 2 ].map(i => `<i class="${i < (n.l.stars || 0) ? "on" : ""}">★</i>`).join("")}</span>` : st === "cur" ? `<span class="mp-sub">${n.w.known}/${n.need}</span>` : "";
   const tip = st === "done" ? `${name}: cleared, ★ quiz for stars` : st === "lock" ? `${name}: locked, the level before must be learnt first` : `${name}: ${Math.max(0, n.need - n.w.known)} more words to clear`;
-  const qn = st === "lock" ? 0 : quickCount(mapQuickScope(n.l.id));
-  const acts = st === "lock" ? "" : `<span class="bk-acts"><span class="bk-act bk-go" role="button" tabindex="0" data-mp-go="${id}" title="${st === "done" ? "★ Quiz" : "Learn (focus)"}" aria-label="${st === "done" ? "Quiz" : "Learn"}: ${escapeAttr(name)}">${st === "done" ? "★" : "▶"}</span>${qn ? `<span class="bk-act bk-q" role="button" tabindex="0" data-mp-quick="${id}" title="Quick: ${qn} words" aria-label="Quick: ${escapeAttr(name)}">⚡</span>` : ""}</span>`;
+  const qn = st === "lock" || !vocabHowQuick() ? 0 : quickCount(mapQuickScope(n.l.id));
+  const acts = st === "lock" ? "" : `<span class="bk-acts">${st === "cur" && qn ? "" : `<span class="bk-act bk-go" role="button" tabindex="0" data-mp-go="${id}" title="${st === "done" ? "★ Quiz" : "Learn (focus)"}" aria-label="${st === "done" ? "Quiz" : "Learn"}: ${escapeAttr(name)}">${st === "done" ? "★" : "▶"}</span>`}${qn ? `<span class="bk-act bk-q" role="button" tabindex="0" data-mp-quick="${id}" title="Quick: ${qn} words" aria-label="Quick: ${escapeAttr(name)}">⚡</span>` : ""}</span>`;
   return `<div class="mp-node ${st}${n.gate ? " gate" : ""}" data-mp="${id}" title="${escapeAttr(tip)}"><span class="sb-cover mp-book${st === "lock" ? " is-lock" : ""}">${lessonThumbHtml(n.l)}${mark}${acts}</span><span class="mp-name">${escapeHtml(name)}</span>${sub}</div>`;
 }
 
@@ -37947,7 +37953,7 @@ function mapQuickHtml(l) {
 
 function todayMapHtml(paths) {
   if (!paths.length) return `<p class="up-empty">${library.some(l => topicOf(l)) ? "Every level is open 🎉 Nothing is locked right now." : "No level paths yet: lessons that share a topic line up here as levels, each opening the next."}</p>`;
-  return paths.map(p => `<div class="mp-path"><div class="mp-head"><b>${escapeHtml(p.t)}</b><span>${p.nodes.filter(n => n.v.cleared).length} / ${p.nodes.length} levels</span>${mapQuickHtml(p.gate.l)}<button type="button" class="mp-learn" data-mp-go="${escapeAttr(p.gate.l.id)}" title="Learn: the words that open the next level">▶ Learn <b>${p.left}</b></button></div><div class="mp-road" style="--c1:${topicColors(p.t)[0]};--c2:${topicColors(p.t)[1]}">${p.nodes.map(mapNodeHtml).join('<i class="mp-link" aria-hidden="true"></i>')}</div></div>`).join("");
+  return paths.map(p => `<div class="mp-path"><div class="mp-head"><b>${escapeHtml(p.t)}</b><span>${p.nodes.filter(n => n.v.cleared).length} / ${p.nodes.length} levels</span>${vocabHowQuick() && mapQuickHtml(p.gate.l) || `<button type="button" class="mp-learn" data-mp-go="${escapeAttr(p.gate.l.id)}" title="Learn: the words that open the next level">▶ Learn <b>${p.left}</b></button>`}</div><div class="mp-road" style="--c1:${topicColors(p.t)[0]};--c2:${topicColors(p.t)[1]}">${p.nodes.map(mapNodeHtml).join('<i class="mp-link" aria-hidden="true"></i>')}</div></div>`).join("");
 }
 
 function todayHeroHtml(paths) {
@@ -37958,7 +37964,7 @@ function todayHeroHtml(paths) {
   const n = g.gate, pct = n.need ? Math.round(n.w.known / n.need * 100) : 0, next = n.gate.next, gq = quickCount(mapQuickScope(n.l.id));
   const lq = gq ? `<button class="hero-quick" data-mp-quick="${escapeAttr(n.l.id)}" aria-label="Quick: ${gq} words of this level" title="Quick: this level's words as flashcards"><i aria-hidden="true">⚡</i><b>Quick</b><span>${gq}</span></button>` : quick;
   const [c1, c2] = topicColors(g.t), book = `<span class="sb-cover td-book" style="--c1:${c1};--c2:${c2}" aria-hidden="true">${lessonThumbHtml(n.l)}<i class="mp-lv">${n.v.n}</i></span>`;
-  return `<div class="hero-main"><div class="td-top">${book}<div class="td-head"><div class="hero-kicker">${escapeHtml(g.t)} · Level ${n.v.n}</div><div class="td-title">${escapeHtml(n.l.name || "Untitled lesson")}</div></div></div><div class="td-line"><b>${g.left}</b> more word${g.left === 1 ? "" : "s"} open 🔒 ${escapeHtml(next.name || "Untitled lesson")}</div><div class="td-bar"><i style="width:${pct}%"></i><span>${n.w.known} / ${n.need}</span></div>${stats}</div><div class="hero-side"><div class="hero-gos"><button class="hero-go td-go" data-mp-go="${escapeAttr(n.l.id)}" aria-label="Continue: ${g.left} words to learn"><i aria-hidden="true">▶</i><b>Continue</b><span>${g.left}</span></button>${lq}</div></div>`;
+  return `<div class="hero-main"><div class="td-top">${book}<div class="td-head"><div class="hero-kicker">${escapeHtml(g.t)} · Level ${n.v.n}</div><div class="td-title">${escapeHtml(n.l.name || "Untitled lesson")}</div></div></div><div class="td-line"><b>${g.left}</b> more word${g.left === 1 ? "" : "s"} open 🔒 ${escapeHtml(next.name || "Untitled lesson")}</div><div class="td-bar"><i style="width:${pct}%"></i><span>${n.w.known} / ${n.need}</span></div>${stats}</div><div class="hero-side"><div class="hero-gos">${vocabHowQuick() && gq ? lq : `<button class="hero-go td-go" data-mp-go="${escapeAttr(n.l.id)}" aria-label="Continue: ${g.left} words to learn"><i aria-hidden="true">▶</i><b>Continue</b><span>${g.left}</span></button>`}</div></div>`;
 }
 
 function levelLearn(b, forId) {
@@ -38193,9 +38199,8 @@ function todayItemHtml() {
   const active = currentView === "today" || !!taskRun, g = mapPaths()[0], n = g && g.gate, pct = n && n.need ? Math.round(n.w.known / n.need * 100) : 0;
   const label = n ? `${g.left} more word${g.left === 1 ? "" : "s"} open ${n.gate.next.name || "Untitled lesson"}` : "Nothing is locked";
   const head = n ? `<b>${escapeHtml(n.l.name || "Untitled lesson")}</b>` : `<b>Nothing locked</b><span>${x.streak ? "🔥 " + x.streak : "Every level is open"}</span>`;
-  const gq = n && quickCount(mapQuickScope(n.l.id)), go = n ? `<div class="pad-btns"><button type="button" class="pad-btn" data-pad-go="${escapeAttr(n.l.id)}" title="Learn: ${g.left} words open the next level" aria-label="Learn ${g.left}"><i aria-hidden="true">▶</i><b>${g.left}</b></button>${gq ? `<button type="button" class="pad-btn pad-btn-q" data-pad-quick="${escapeAttr(n.l.id)}" title="Quick: ${gq} words of this level as flashcards" aria-label="Quick ${gq}"><i aria-hidden="true">⚡</i><b>${gq}</b></button>` : ""}</div>` : "";
-  const qn = quickCount(), foot = qn ? `<div class="pad-next pad-quick" data-pad-quick="1" title="Quick: every word due, all lessons"><span>⚡ All due</span><b>${qn}</b></div>` : "";
-  return `<div class="today-pad${active ? " active" : ""}${n ? "" : " done"}" data-today-pad="1" role="button" tabindex="0" aria-label="${escapeAttr(label)}" title="${escapeAttr(label)}"${active ? ' aria-current="page"' : ""}><div class="pad-row">${n ? `<span class="sb-cover pad-book" style="--c1:${topicColors(g.t)[0]};--c2:${topicColors(g.t)[1]}" aria-hidden="true">${lessonThumbHtml(n.l)}<i class="pad-fill"><b style="width:${pct}%"></b></i></span>` : `<div class="pad-ring">${todayRingSvg(28, 6, 100, 64)}<b>✓</b></div>`}<div class="pad-text">${head}</div></div>${go}${foot}</div>`;
+  const vq = vocabHowQuick(), gq = n && vq && quickCount(mapQuickScope(n.l.id)), go = n ? `<div class="pad-btns">${gq ? "" : `<button type="button" class="pad-btn" data-pad-go="${escapeAttr(n.l.id)}" title="Learn: ${g.left} words open the next level" aria-label="Learn ${g.left}"><i aria-hidden="true">▶</i><b>${g.left}</b></button>`}${gq ? `<button type="button" class="pad-btn pad-btn-q" data-pad-quick="${escapeAttr(n.l.id)}" title="Quick: ${gq} words of this level as flashcards" aria-label="Quick ${gq}"><i aria-hidden="true">⚡</i><b>${gq}</b></button>` : ""}</div>` : "";
+  return `<div class="today-pad${active ? " active" : ""}${n ? "" : " done"}" data-today-pad="1" role="button" tabindex="0" aria-label="${escapeAttr(label)}" title="${escapeAttr(label)}"${active ? ' aria-current="page"' : ""}><div class="pad-row">${n ? `<span class="sb-cover pad-book" style="--c1:${topicColors(g.t)[0]};--c2:${topicColors(g.t)[1]}" aria-hidden="true">${lessonThumbHtml(n.l)}<i class="pad-fill"><b style="width:${pct}%"></b></i></span>` : `<div class="pad-ring">${todayRingSvg(28, 6, 100, 64)}<b>✓</b></div>`}<div class="pad-text">${head}</div></div>${go}</div>`;
 }
 
 let quick = null;
@@ -48663,7 +48668,7 @@ function wordHeroHtml(world, items, n, route) {
   const done = route.filter(s => s.state === "passed").length;
   const left = wordWorldLeft(items);
   const stat = (k, v) => `<div class="ta-stat"><span>${k}</span><b>${v}</b></div>`;
-  return `<section class="ta-hero w-${world}"><div class="ta-glyph" aria-hidden="true">${WORD_WORLDS[world][1]}</div><div class="ta-hero-main"><div class="ta-kicker">${WORD_WORLDS[world][0]} · ${countOf(items.lessons.size, "lesson")}</div><h2 class="ta-hero-title">${cur ? "Step " + cur.n + " · " + cur.name : "Route complete"}</h2><p class="ta-hero-desc">${cur ? cur.desc : "Every step passed. Keep your words fresh with the reviews that come due."}</p><div class="ta-hero-btns"><button class="ta-go" data-act="study">▶ ${left ? "Study " + left : "Nothing due · study"}</button>${wordQuickHtml(world)}<button class="ta-ghost" data-act="list">☰ Word list</button><button class="ta-ghost" data-act="weak">🎯 Weak words</button><button class="ta-ghost" data-act="quick">🎲 Quick check</button><button class="ta-ghost${wordBuild ? " on" : ""}" data-act="build" aria-expanded="${wordBuild}">✎ Build a session</button></div></div><div class="ta-ring">${ringSvg(done, route.length)}<b>${done}/${route.length}<small>Steps</small></b></div><div class="ta-stats">${stat("Words", n.total)}${stat("New", n.fresh)}${stat("Due", n.due)}${stat("Done", n.done)}</div></section>`;
+  return `<section class="ta-hero w-${world}"><div class="ta-glyph" aria-hidden="true">${WORD_WORLDS[world][1]}</div><div class="ta-hero-main"><div class="ta-kicker">${WORD_WORLDS[world][0]} · ${countOf(items.lessons.size, "lesson")}</div><h2 class="ta-hero-title">${cur ? "Step " + cur.n + " · " + cur.name : "Route complete"}</h2><p class="ta-hero-desc">${cur ? cur.desc : "Every step passed. Keep your words fresh with the reviews that come due."}</p><div class="ta-hero-btns">${vocabHowQuick() && wordQuickHtml(world, "ta-go") || `<button class="ta-go" data-act="study">▶ ${left ? "Study " + left : "Nothing due · study"}</button>`}<button class="ta-ghost" data-act="list">☰ Word list</button><button class="ta-ghost" data-act="weak">🎯 Weak words</button><button class="ta-ghost" data-act="quick">🎲 Quick check</button><button class="ta-ghost${wordBuild ? " on" : ""}" data-act="build" aria-expanded="${wordBuild}">✎ Build a session</button></div></div><div class="ta-ring">${ringSvg(done, route.length)}<b>${done}/${route.length}<small>Steps</small></b></div><div class="ta-stats">${stat("Words", n.total)}${stat("New", n.fresh)}${stat("Due", n.due)}${stat("Done", n.done)}</div></section>`;
 }
 
 function wordBuildHtml(world, items) {
@@ -48723,7 +48728,7 @@ function wordRouteHtml(world, route, n) {
     const pct = Math.round(st.value * 100);
     const chips = st.of === "started" ? [ "🆕 " + n.fresh + " new", "🌱 " + n.started + " met" ] : st.of === "clear" ? [ "🆕 " + n.fresh + " new", "⏳ " + n.due + " due" ] : [ "✅ " + n.done + " done", "⏳ " + n.due + " due", "🌱 " + n.later + " learning" ];
     const meta = st.of === "clear" ? n.total - n.fresh - n.due + " of " + countOf(n.total, "word") + " clear" : Math.min(n[st.of], Math.ceil(n.total * st.goal)) + " of " + countOf(Math.ceil(n.total * st.goal), "word") + " · " + Math.round(st.goal * 100) + "% of " + n.total;
-    const btns = st.state === "locked" ? '<span class="ta-lock">Pass the step before to open it</span>' : `<button class="ta-btn${st.state === "open" ? " ta-main" : ""}" data-act="study">${st.state === "open" ? "▶ Study" : "↻ Study"}</button>` + (st.state === "open" ? wordQuickHtml(world, "ta-btn") : "") + (n.started ? '<button class="ta-btn" data-act="quick">🎲 Quick check</button>' : "");
+    const btns = st.state === "locked" ? '<span class="ta-lock">Pass the step before to open it</span>' : (st.state === "open" && vocabHowQuick() && wordQuickHtml(world, "ta-btn ta-main") || `<button class="ta-btn${st.state === "open" ? " ta-main" : ""}" data-act="study">${st.state === "open" ? "▶ Study" : "↻ Study"}</button>`) + (n.started ? '<button class="ta-btn" data-act="quick">🎲 Quick check</button>' : "");
     return `<li class="ta-step is-${st.state}" style="--r:${i + 1};--i:${i}"><div class="ta-node" aria-hidden="true">${icon}</div><div class="ta-card"><div class="ta-step-top"><span class="ta-step-n">Step ${st.n}</span>${tag}</div><b class="ta-step-name">${escapeHtml(st.name)}</b><p>${escapeHtml(st.desc)}</p><div class="ta-chips">${chips.map(c => `<span class="ta-chip">${c}</span>`).join("")}</div><div class="ta-step-meta">${escapeHtml(meta)}</div><div class="ta-meter"><span style="width:${st.state === "passed" ? 100 : pct}%"></span></div><div class="ta-step-btns">${btns}</div></div></li>`;
   }).join("");
   return `<section class="ta-route w-${world}"><h3 class="ta-h">The route</h3><ol class="ta-path">${steps}</ol></section>`;
