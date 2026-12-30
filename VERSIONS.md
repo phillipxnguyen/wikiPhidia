@@ -1408,6 +1408,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-102 | `bcc229e` | Today: bìa sách ở thẻ lớn và ô trái, cặp nút ▶/⚡ bằng nhau, bấm sách trên bản đồ cho chọn ▶ hay ⚡, sách khóa không học được, bỏ nền khi rê chuột |
 | TODAY-103 | `9eb35c3` | Bài khóa không học được ở đâu cả, rê chuột lên sách (bản đồ, thư mục) hiện ▶ và ⚡, ô trái chỉ còn sách, tên và ▶ n / ⚡ n |
 | TODAY-104 | `343505b` | Nút ▶ ⚡ trên sách tô màu đặc viền trắng (▶ ở thanh bên hết trắng tinh), số trên nút bỏ khung xám |
+| TODAY-105 | `611f179` | ⚙️ có 🔤 ⚡ Quick / ▶ Focus: chọn Quick thì mọi nút học vocab mở Quick |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
