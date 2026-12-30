@@ -49,7 +49,7 @@ export function pick(s, prefs, sent, now) {
   };
   const list = [];
   if (done) return null;
-  if (words > 0) list.push(mk("lock", "w", words, `🔒 ${plural(words, "word")} to unlock`, "Learn them to open the lock"));
+  if (words > 0) list.push(mk("words", "w", words, `⚡ ${plural(words, "word")} to review`, "A quick round fits in a break"));
   if (resume && resume.name && resume.n > 0) list.push(mk("resume", resume.name, null, `▶ Finish ${short(resume.name)}`, `${plural(resume.n, "card")} left`));
   if (t.min >= late && !studied && streak > 0) list.push(mk("late", "s", null, `🔥 ${streak}-day streak`, "Study before midnight"));
   if (t.min >= late && studied && left > 0) list.push(mk("late", "l", null, "🎯 Almost there", `${plural(left, "card")} left today`));
@@ -83,7 +83,7 @@ async function main() {
       continue;
     }
     try {
-      await webpush.sendNotification(d.sub, JSON.stringify({ title: msg.title, body: msg.body, tag: "remind", url: APP }), { TTL: 3 * 3600 });
+      await webpush.sendNotification(d.sub, JSON.stringify({ title: msg.title, body: msg.body, tag: "remind", url: msg.kind === "words" ? APP + "#quick" : APP }), { TTL: 3 * 3600 });
       await doc.ref.set({ sent: { ...sent, ...msg.seen } }, { merge: true });
       sentN++;
     } catch (e) {
