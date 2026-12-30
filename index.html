@@ -2640,6 +2640,9 @@ window.onYouTubeIframeAPIReady = function(){
   .mp-head{display:flex;align-items:center;gap:12px;margin-bottom:12px;}
   .mp-head b{font-size:18px;line-height:24px;font-weight:800;}
   .mp-head span{flex:1;color:var(--text-2);font-size:14px;line-height:20px;}
+  .mp-quick{height:32px;padding:0 12px;border:0;border-radius:16px;background:color-mix(in srgb, var(--warm) 14%, var(--surface));color:var(--text);font:inherit;font-size:14px;line-height:20px;font-weight:700;}
+  .mp-quick b{color:var(--warm);}
+  @media (hover:hover){.mp-quick:hover{background:color-mix(in srgb, var(--warm) 24%, var(--surface));}}
   .mp-learn{height:32px;padding:0 14px;border:0;border-radius:16px;background:var(--warm);color:#fff;font:inherit;font-size:14px;line-height:20px;font-weight:700;}
   .mp-road{display:flex;align-items:flex-start;overflow-x:auto;padding:8px 4px 4px;scrollbar-width:thin;scroll-behavior:smooth;}
   .mp-link{flex:none;width:28px;height:4px;margin-top:54px;border-radius:2px;background:var(--surface-3);}
@@ -37842,9 +37845,22 @@ function mapNodeHtml(n) {
   return `<button type="button" class="mp-node ${st}${n.gate ? " gate" : ""}" data-mp="${escapeAttr(n.l.id)}" title="${escapeAttr(tip)}"><span class="sb-cover mp-book${st === "lock" ? " is-lock" : ""}">${lessonThumbHtml(n.l)}${mark}</span><span class="mp-name">${escapeHtml(name)}</span>${sub}</button>`;
 }
 
+function mapQuickScope(id) {
+  return {
+    ids: new Set([ id ]),
+    c: false,
+    v: true
+  };
+}
+
+function mapQuickHtml(l) {
+  const n = quickCount(mapQuickScope(l.id));
+  return n ? `<button type="button" class="mp-quick" data-mp-quick="${escapeAttr(l.id)}" title="Quick: flip through this level's words" aria-label="Quick: ${n} words of ${escapeAttr(l.name || "this lesson")}">⚡ <b>${n}</b></button>` : "";
+}
+
 function todayMapHtml(paths) {
   if (!paths.length) return `<p class="up-empty">${library.some(l => topicOf(l)) ? "Every level is open 🎉 Nothing is locked right now." : "No level paths yet: lessons that share a topic line up here as levels, each opening the next."}</p>`;
-  return paths.map(p => `<div class="mp-path"><div class="mp-head"><b>${escapeHtml(p.t)}</b><span>${p.nodes.filter(n => n.v.cleared).length} / ${p.nodes.length} levels</span><button type="button" class="mp-learn" data-mp-go="${escapeAttr(p.gate.l.id)}">▶ ${p.left} words</button></div><div class="mp-road" style="--c1:${topicColors(p.t)[0]};--c2:${topicColors(p.t)[1]}">${p.nodes.map(mapNodeHtml).join('<i class="mp-link" aria-hidden="true"></i>')}</div></div>`).join("");
+  return paths.map(p => `<div class="mp-path"><div class="mp-head"><b>${escapeHtml(p.t)}</b><span>${p.nodes.filter(n => n.v.cleared).length} / ${p.nodes.length} levels</span>${mapQuickHtml(p.gate.l)}<button type="button" class="mp-learn" data-mp-go="${escapeAttr(p.gate.l.id)}">▶ ${p.left} words</button></div><div class="mp-road" style="--c1:${topicColors(p.t)[0]};--c2:${topicColors(p.t)[1]}">${p.nodes.map(mapNodeHtml).join('<i class="mp-link" aria-hidden="true"></i>')}</div></div>`).join("");
 }
 
 function todayHeroHtml(paths) {
@@ -39352,6 +39368,8 @@ document.getElementById("lessonList").addEventListener("keydown", e => {
 });
 
 document.getElementById("todayNext").addEventListener("click", e => {
+  const qb = e.target.closest("[data-mp-quick]");
+  if (qb) return openQuick(mapQuickScope(qb.dataset.mpQuick));
   const go = e.target.closest("[data-mp-go]");
   if (go) return todayMapClick(go.dataset.mpGo);
   const n = e.target.closest(".mp-node[data-mp]");
