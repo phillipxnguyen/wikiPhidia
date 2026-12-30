@@ -1219,6 +1219,11 @@ window.onYouTubeIframeAPIReady = function(){
   html:not(.touch) .touch-bar button{flex:0 0 auto;min-width:64px;padding:0 16px;}
   html:not(.touch) .touch-bar :is(.tb-again, .tb-good, #tbShow){min-width:96px;}
   .lesson-header{display:flex;align-items:center;gap:10px;margin:-11px 0 16px;}
+  .side-tabs{display:flex;flex:none;gap:4px;padding:4px;border-radius:12px;background:var(--surface-2);}
+  .side-tabs button{display:flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:0;border-radius:8px;background:none;color:var(--text-2);font:600 14px/20px system-ui, sans-serif;cursor:pointer;}
+  .side-tabs button b{font-weight:700;font-variant-numeric:tabular-nums;opacity:.7;}
+  .side-tabs button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, .12));}
+  @media (hover:hover){.side-tabs button:not(.on):hover{color:var(--text);}}
   .lesson-name-input{
     flex:1;min-width:0;
     font-size:24px !important;font-weight:700;letter-spacing:-.015em;
@@ -4233,7 +4238,7 @@ window.onYouTubeIframeAPIReady = function(){
 <div class="shell">
 
 <aside class="sidebar">
-  <div class="brand"><button id="btnDrawer" class="ghost drawer-btn" aria-label="Menu">☰</button><button id="btnAppMode" class="brand-switch" title="Switch to Vocabulary"><span class="brand-mark">字</span><span id="brandName">Flashcard</span></button><div class="brand-stack"><div class="brand-stack-in"><button id="booksNav" class="test-chip books-chip" aria-label="Books" title="Books: your textbooks"><span class="test-chip-icon" aria-hidden="true">📚</span></button><button id="livesNav" class="test-chip lives-chip" aria-label="Many Lives" title="Many Lives: a life's worth of moments to speak through" hidden><span class="test-chip-icon" aria-hidden="true">🎭</span></button><button id="streakChip" class="streak-chip" tabindex="-1"><span class="streak-chip-flame">🔥</span><span id="streakChipCount">0</span></button><button id="btnCloud" class="cloud-chip" hidden></button></div></div></div>
+  <div class="brand"><button id="btnDrawer" class="ghost drawer-btn" aria-label="Menu">☰</button><button id="btnAppMode" class="brand-switch" title="Vocab"><span class="brand-mark">字</span><span id="brandName">Flashcard</span></button><div class="brand-stack"><div class="brand-stack-in"><button id="booksNav" class="test-chip books-chip" aria-label="Books" title="Books: your textbooks"><span class="test-chip-icon" aria-hidden="true">📚</span></button><button id="livesNav" class="test-chip lives-chip" aria-label="Many Lives" title="Many Lives: a life's worth of moments to speak through" hidden><span class="test-chip-icon" aria-hidden="true">🎭</span></button><button id="streakChip" class="streak-chip" tabindex="-1"><span class="streak-chip-flame">🔥</span><span id="streakChipCount">0</span></button><button id="btnCloud" class="cloud-chip" hidden></button></div></div></div>
   <button id="lessonSearch" class="spot-open" type="button" aria-haspopup="dialog" aria-controls="spot"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13.5 13.5L18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search or Ask</span><kbd>⌘/</kbd></button>
   <nav id="lessonList" class="lesson-list" aria-label="Lessons"></nav>
   <div class="sidebar-footer">
@@ -4447,6 +4452,7 @@ window.onYouTubeIframeAPIReady = function(){
         <option value="multi" hidden>🌐</option>
       </select></label>
     <textarea id="vocabTitle" rows="1" autocomplete="off" class="stats-title lesson-name-input autofit oneline" placeholder="Untitled lesson" aria-label="Lesson name"></textarea>
+    <div class="side-tabs" role="group" aria-label="Cards or words" hidden><button type="button" data-side="cards" title="The lesson's cards">Cards <b></b></button><button type="button" data-side="vocab" title="The lesson's words">Words <b></b></button></div>
     <div class="header-actions">
       <button id="vocabSaveBtn" class="ghost" title="Save this lesson as a .json file. Shift-click to pick a different file.">Save</button>
       <button id="vocabResetBtn" class="ghost" title="Make every card in this lesson New again. Cards and statistics stay.">Reset</button>
@@ -4489,6 +4495,7 @@ window.onYouTubeIframeAPIReady = function(){
         <option value="vi">🇻🇳 Vietnamese</option>
       </select></label>
     <textarea id="lessonName" name="lesson-name" rows="1" autocomplete="off" class="lesson-name-input autofit oneline" placeholder="Untitled lesson" aria-label="Lesson name"></textarea>
+    <div class="side-tabs" role="group" aria-label="Cards or words" hidden><button type="button" data-side="cards" title="The lesson's cards">Cards <b></b></button><button type="button" data-side="vocab" title="The lesson's words">Words <b></b></button></div>
     <div class="header-actions">
       <button id="btnSaveFile" class="ghost" title="Save this lesson as a .json file. The first time you pick the file; after that it is overwritten in place. Shift-click to pick a different file.">Save</button>
       <button id="btnResetLesson" class="ghost" title="Make every card in this lesson New again in all modes, to study it from the start. Cards, notes and statistics stay.">Reset</button>
@@ -12394,9 +12401,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-web-back]");
   if (!b) return;
   b.blur();
-  wordWorld = b.dataset.world;
-  if (appMode !== "vocab") setAppMode("vocab");
-  leaveLessonPage().then(() => showView("words"));
+  leaveLessonPage().then(() => openToday());
 });
 
 function updateLessonChrome() {
@@ -22090,7 +22095,8 @@ async function settleImportMode(cards, words) {
   const target = cards && !words ? "cards" : words && !cards ? "vocab" : appMode;
   if (target !== appMode) {
     await flushAutoSave();
-    document.getElementById("btnAppMode").click();
+    setAppMode(target);
+    showView(target === "vocab" ? "vocab" : "study");
   } else if (appMode === "vocab" && currentView === "study") showView("vocab");
 }
 
@@ -24142,6 +24148,7 @@ async function discardIfEmptyDraft() {
 async function switchToLesson(id) {
   const want = library.find(l => l.id === id);
   if (want && id !== currentLessonId && levelLocked(want)) return lockedToast(want), false;
+  if (want && !taskRun && !lessonInMode(want)) setAppMode(appMode === "vocab" ? "cards" : "vocab");
   if (taskRun && !taskParts(taskRun).some(p => p.lessonId === id)) endTask();
   ytWarm = false;
   if (id === currentLessonId) {
@@ -25560,13 +25567,16 @@ let revealLessonId = null;
 let listHeadHtml = "";
 
 function renderLessonList() {
-  document.querySelector(".shell").classList.toggle("bare", !library.some(l => lessonShown(l, taskRun && taskRun.homeMode || undefined)));
+  document.querySelector(".shell").classList.toggle("bare", !sideLibrary().length);
   if (lessonListOff()) return void (lessonListLate = true);
   lessonListLate = false;
   document.getElementById("lessonList").classList.add("fan-still");
   const cur = revealLessonId && library.find(l => l.id === revealLessonId);
   revealLessonId = null;
-  if (cur && !pickMode) openTopic = topicOf(cur) || null;
+  if (cur && !pickMode) {
+    openTopic = topicOf(cur) || null;
+    openLang = lessonWorld(cur);
+  }
   buildLessonList();
   placeImportTile(document.getElementById("lessonList"));
   const tile = cur && document.querySelector(`#lessonList [data-lesson-id="${CSS.escape(cur.id)}"]`);
@@ -25578,12 +25588,16 @@ function renderLessonList() {
 
 function buildLessonList() {
   const list = document.getElementById("lessonList");
-  document.querySelector(".shell").classList.toggle("bare", !modeLibrary().length);
-  if (!modeLibrary().length) {
+  document.querySelector(".shell").classList.toggle("bare", !sideLibrary().length);
+  if (!sideLibrary().length) {
     list.innerHTML = '<div class="lesson-list-empty">No lessons yet.</div>';
     return;
   }
-  const items = modeLibrary().filter(l => appMode !== "vocab" || !isVocabOnlyLesson(l));
+  const all = sideLibrary(), worlds = sideWorlds(all), many = worlds.size > 1;
+  if (openLang && !worlds.has(openLang)) openLang = null;
+  const inLang = many && (openLang || openTopic || pickMode);
+  if (many && !openLang && (openTopic || pickMode)) openLang = openTopic ? lessonWorld(all.find(l => topicOf(l) === openTopic)) : null;
+  const items = many && openLang ? all.filter(l => lessonWorld(l) === openLang) : all;
   const itemHtml = l => {
     const active = l.id === currentLessonId && (currentView === "study" || currentView === "vocab");
     const name = l.name || "Untitled lesson";
@@ -25594,15 +25608,15 @@ function buildLessonList() {
   const ordered = orderLessonTiles(items);
   if (openTopic && !ordered.some(l => topicOf(l) === openTopic)) openTopic = null;
   const path = openTopic ? levelPath(openTopic) : [], inPath = ordered.filter(l => topicOf(l) === openTopic).sort((a, b) => path.indexOf(a.id) - path.indexOf(b.id));
-  const seen = new Set, tiles = openTopic ? topicHeadHtml(openTopic, inPath) + inPath.map(itemHtml).join("") : ordered.filter(l => !topicOf(l)).map(itemHtml).join("") + ordered.map(l => {
+  const seen = new Set, tiles = many && !inLang ? [ ...worlds.keys() ].map(w => langTileHtml(w, worlds.get(w))).join("") : (many && openLang && !openTopic ? langHeadHtml(openLang, items) : "") + (openTopic ? topicHeadHtml(openTopic, inPath) + inPath.map(itemHtml).join("") : ordered.filter(l => !topicOf(l)).map(itemHtml).join("") + ordered.map(l => {
     const t = topicOf(l);
     if (!t || seen.has(t)) return "";
     seen.add(t);
     return topicTileHtml(t, ordered.filter(x => topicOf(x) === t));
-  }).join("");
-  const extra = tiles && !openTopic && !pickMode ? topicSuggestHtml() : "", bar = pickMode && tiles ? pickBarHtml() : "";
-  const head = appMode === "vocab" ? `<div class="lesson-group vocab words-side${tiles ? " with-lessons" : ""}">${todayItemHtml()}${wordPadHtml()}</div>` : `<div class="lesson-group vocab">${todayItemHtml()}</div>`;
-  const rest = (appMode === "vocab" ? tiles ? `<div class="lesson-group lessons">${extra}${tiles}</div>` : "" : `<div class="lesson-group lessons">${extra}${tiles}</div>`) + bar, kept = list.firstElementChild;
+  }).join(""));
+  const extra = tiles && !openTopic && !pickMode && (!many || openLang) ? topicSuggestHtml() : "", bar = pickMode && tiles ? pickBarHtml() : "";
+  const head = `<div class="lesson-group vocab">${todayItemHtml()}</div>`;
+  const rest = `<div class="lesson-group lessons">${extra}${tiles}</div>` + bar, kept = list.firstElementChild;
   if (kept && kept.matches(".lesson-group.vocab") && listHeadHtml === head) {
     while (kept.nextSibling) kept.nextSibling.remove();
     kept.insertAdjacentHTML("afterend", rest);
@@ -25626,7 +25640,52 @@ function buildLessonList() {
   fitBookNames(list);
 }
 
-let openTopic = null;
+const OPEN_LANG_KEY = "flashcards.openLang";
+
+let openTopic = null, openLang = readLocal(OPEN_LANG_KEY) || null;
+
+const sideWorldMemo = new Map;
+
+function lessonWorld(l) {
+  if (!l) return "";
+  const sig = l.id + "|" + (l.id === currentLessonId ? studyLang : l.studyLang || "") + "|" + (l.cards || []).length;
+  const had = sideWorldMemo.get(l.id);
+  if (had && had.sig === sig) return had.w;
+  const w = WORD_WORLDS[worldOf(lessonLangFor(l))] ? worldOf(lessonLangFor(l)) : "en";
+  sideWorldMemo.set(l.id, {
+    sig: sig,
+    w: w
+  });
+  return w;
+}
+
+function sideLibrary() {
+  return sortedLibrary().filter(l => lessonShown(l, "cards") || lessonShown(l, "vocab"));
+}
+
+function sideWorlds(all) {
+  const m = new Map;
+  Object.keys(WORD_WORLDS).forEach(w => {
+    const ls = all.filter(l => lessonWorld(l) === w);
+    if (ls.length) m.set(w, ls);
+  });
+  return m;
+}
+
+function setOpenLang(w) {
+  openLang = w || null;
+  try {
+    localStorage.setItem(OPEN_LANG_KEY, JSON.stringify(openLang));
+  } catch (e) {}
+}
+
+function langTileHtml(w, ls) {
+  return topicTileHtml(WORD_WORLDS[w][0], ls).replace('class="topic-tile topic-fan', 'class="lang-tile topic-fan').replace(/data-topic="[^"]*"/, `data-lang="${w}"`);
+}
+
+function langHeadHtml(w, ls) {
+  return topicHeadHtml(WORD_WORLDS[w][0], ls).replace('class="topic-back th-fan', 'class="lang-back th-fan').replace('aria-label="All lessons" title="All lessons"', 'aria-label="All languages" title="All languages"');
+}
 
 function cleanTopic(t) {
   return typeof t === "string" ? cleanText(t).replace(/\s+/g, " ").trim().slice(0, 60) : "";
@@ -26406,8 +26465,34 @@ function showView(view) {
   if (view === "add") renderAddView();
   if (view === "vocab" && changed) lessonListSoon(); else renderLessonList();
   syncTheater();
+  paintSideTabs();
   if (changed) window.scrollTo(0, 0);
 }
+
+function paintSideTabs() {
+  const l = currentLessonId && !isVirtualLesson() && library.find(x => x.id === currentLessonId);
+  const nc = l ? rows.filter(r => r.uid !== EXTRA_UID && ((r.q || "").trim() || (r.a || "").trim())).length : 0, nv = l ? lessonVocabItems(vocabSource()).length : 0;
+  document.querySelectorAll(".side-tabs").forEach(g => {
+    g.hidden = !nc || !nv || !!taskRun;
+    g.querySelectorAll("[data-side]").forEach(b => {
+      const on = (b.dataset.side === "vocab") === (appMode === "vocab");
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on);
+      b.querySelector("b").textContent = b.dataset.side === "vocab" ? nv : nc;
+    });
+  });
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest(".side-tabs [data-side]");
+  if (!b) return;
+  const want = b.dataset.side;
+  if ((want === "vocab") === (appMode === "vocab")) return;
+  commitActiveEdit();
+  setAppMode(want);
+  if (want === "vocab") vocabView = "list";
+  showView(want === "vocab" ? "vocab" : "study");
+});
 
 function quickAddInline() {
   return !document.getElementById("quickAdd").hidden && document.getElementById("addForm").parentNode === document.getElementById("inlineAddSlot");
@@ -28527,7 +28612,7 @@ document.getElementById("lessonList").addEventListener("click", e => {
     return;
   }
   if (pickMode) {
-    const one = e.target.closest("[data-lesson-id]:not([data-today-pad])"), head = !one && e.target.closest(".ts-head");
+    const one = e.target.closest("[data-lesson-id]:not([data-today-pad])"), head = !one && e.target.closest(".topic-tile .ts-head");
     if (one || head) {
       e.preventDefault();
       e.stopImmediatePropagation();
@@ -28544,13 +28629,24 @@ document.getElementById("lessonList").addEventListener("click", e => {
     hideTooltip();
     return void openLevelQuiz(quizAt.dataset.quiz);
   }
-  const book = !pickMode && matchMedia("(hover:hover)").matches && e.target.closest(".tf-b[data-book]");
+  const book = !pickMode && matchMedia("(hover:hover)").matches && !e.target.closest(".lang-tile") && e.target.closest(".tf-b[data-book]");
   if (book) {
     e.preventDefault();
     e.stopImmediatePropagation();
     hideTooltip();
     document.querySelector(".shell").classList.remove("drawer-open");
     return void switchToLesson(book.dataset.book);
+  }
+  const lb = e.target.closest(".lang-back"), lt = !lb && e.target.closest(".lang-tile .ts-head") && e.target.closest(".lang-tile");
+  if (lb || lt) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    hideTooltip();
+    setOpenLang(lt ? lt.dataset.lang : null);
+    openTopic = null;
+    renderLessonList();
+    document.getElementById("lessonList").scrollTop = 0;
+    return;
   }
   const back = e.target.closest(".topic-back"), topic = !back && e.target.closest(".ts-head") && e.target.closest(".topic-tile");
   if (!back && !topic) return;
@@ -32612,7 +32708,7 @@ function paintBossPeek() {
   const was = el.hidden;
   el.hidden = false;
   if (was) bubbleHome(el);
-  el.title = bossTitle(b) + ". Click for Today; drag to move.";
+  el.title = bossTitle(b) + ". Click for Vocab; drag to move.";
   el.setAttribute("aria-label", bossTitle(b));
   if (el.dataset.kind !== b.kind + b.body) {
     el.dataset.kind = b.kind + b.body;
@@ -36918,49 +37014,14 @@ function setAppMode(mode) {
     localStorage.setItem(APP_MODE_KEY, JSON.stringify(mode));
   } catch (e) {}
   document.documentElement.classList.toggle("vocab-mode", mode === "vocab");
-  document.getElementById("btnAppMode").title = mode === "vocab" ? "Switch to Lessons" : "Switch to Vocabulary";
+  document.getElementById("btnAppMode").title = "Vocab";
 }
 
 setAppMode(appMode);
 
-function replayAnimation(el, cls) {
-  if (!el) return;
-  el.classList.remove(cls);
-  void el.offsetWidth;
-  el.classList.add(cls);
-  el.addEventListener("animationend", () => el.classList.remove(cls), {
-    once: true
-  });
-}
-
 document.getElementById("btnAppMode").onclick = () => {
-  const taskLesson = taskRun && library.find(l => l.id === taskRun.lessonId);
-  endTask();
-  stopAllSound();
-  setAppMode(appMode === "vocab" ? "cards" : "vocab");
-  fairyFly({
-    kind: "pass",
-    fromLeft: appMode === "vocab",
-    box: {
-      left: 0,
-      top: Math.round(viewH() * .35),
-      width: window.innerWidth,
-      height: 0
-    }
-  });
-  replayAnimation(document.querySelector("#btnAppMode .brand-mark"), "mode-flip");
-  replayAnimation(document.getElementById("brandName"), "mode-name");
-  const main = document.querySelector(".main-inner");
-  if (main.scrollHeight < viewH() * 3) replayAnimation(main, appMode === "vocab" ? "mode-in-right" : "mode-in-left");
-  replayAnimation(document.getElementById("lessonList"), "mode-fade");
-  document.getElementById("lessonList").scrollTop = 0;
   document.querySelector(".shell").classList.remove("drawer-open");
-  if (taskLesson && lessonInMode(taskLesson)) return switchToLesson(taskLesson.id);
-  if (appMode === "vocab") return showWords();
-  if (currentView === "today") return showView("today");
-  const cur = library.find(l => l.id === currentLessonId);
-  if (cur && lessonInMode(cur)) return showView("study");
-  openDefaultLesson();
+  openToday();
 };
 
 async function openDefaultLesson() {
@@ -36978,7 +37039,7 @@ async function openDefaultLesson() {
     renderLessonList();
     return;
   }
-  if (appMode === "vocab") await showWords(); else await openToday();
+  await openToday();
 }
 
 const TODAY_KEY = "flashcards.today";
@@ -39253,7 +39314,7 @@ async function finishTask(run) {
   if (run.brk) return breakBack(run.back, run.count ? `✓ ${run.count}` : "✓");
   if (run.then) return run.then(run);
   if (back) return showToast(`Done for now ✓ Cards marked Again come back in ${Math.max(1, Math.ceil((back - Date.now()) / 6e4))} min`);
-  return celebrateTaskDone(run.mix ? todayOpenTasks(routeTasks(todayTasks())).length ? "Done ✓" : "Today is done 🎉" : "Lesson done ✓");
+  return celebrateTaskDone(run.mix ? todayOpenTasks(routeTasks(todayTasks())).length ? "Done ✓" : "Vocab is done 🎉" : "Lesson done ✓");
 }
 
 function taskShowPick(run, pick) {
@@ -48664,9 +48725,7 @@ function openWordWorld(world, keys, title, since, view) {
 }
 
 async function showWords() {
-  await leaveLessonPage();
-  wordAnim = true;
-  showView("words");
+  return openToday();
 }
 
 function paintWordListHead(items) {
@@ -48825,43 +48884,6 @@ document.getElementById("lessonList").addEventListener("keydown", e => {
     e.target.click();
   }
 });
-
-function wordPadHtml() {
-  const seenRev = seenLog();
-  const worlds = wordWorldItems();
-  const open = Object.keys(WORD_WORLDS).filter(w => (worlds[w] || []).length);
-  const active = currentView === "words" || currentLessonId === VOCAB_ALL_ID && (currentView === "vocab" || currentView === "study");
-  const all = open.reduce((acc, w) => acc.concat(worlds[w]), []), n = wordNumbers(all), eggs = huntEggs().length;
-  const today = localDayKey(Date.now()), seen = new Set(seenRev.filter(e => e.mode === "Vocab" && e.word && localDayKey(e.ts) === today).map(e => e.word));
-  const stat = (label, v, cls) => `<span class="wp-stat ${cls}"><b>${v}</b><span>${label}</span></span>`;
-  const shown = currentLessonId === VOCAB_ALL_ID && rows.length && rows[0].wordWorld;
-  const langs = open.map(w => {
-    const m = wordNumbers(worlds[w]), route = wordRoute(w, m), cur = route.find(st => st.state === "open");
-    const pct = m.total ? Math.round(m.done / m.total * 100) : 0;
-    return `<span class="wp-lang w-${w}${w === shown ? " on" : ""}" data-world="${w}" title="${escapeAttr(WORD_WORLDS[w][0] + ": " + countOf(m.total, "word") + ", " + pct + "% done")}"><i aria-hidden="true">${WORD_WORLDS[w][1]}</i><span class="wp-lang-main"><b>${WORD_WORLDS[w][0]}</b><span>🆕 ${m.fresh} · ⏳ ${m.due}</span></span><span class="wp-step">${cur ? "Step " + cur.n + " · " + escapeHtml(cur.name) : "Route complete"}</span><span class="wp-bar"><span style="width:${pct}%"></span></span></span>`;
-  }).join("");
-  const plans = liveWordPlans().length;
-  const days = [ ...Array(7) ].map((_, i) => {
-    const d = new Date();
-    d.setHours(0, 0, 0, 0);
-    d.setDate(d.getDate() - 6 + i);
-    return {
-      key: localDayKey(d.getTime()),
-      label: d.toLocaleDateString(undefined, {
-        weekday: "narrow"
-      }),
-      n: 0
-    };
-  });
-  seenRev.forEach(e => {
-    if (e.mode !== "Vocab") return;
-    const d = days.find(x => x.key === localDayKey(e.ts));
-    if (d) d.n++;
-  });
-  const top = Math.max(1, ...days.map(d => d.n));
-  const week = `<span class="wp-week"><span class="wp-week-head"><span>7 days</span><b>${countOf(days.reduce((a, d) => a + d.n, 0), "review")}</b></span><span class="wp-week-bars">${days.map((d, i) => `<span class="wp-day${i === 6 ? " today" : ""}" title="${countOf(d.n, "review")}"><span class="wp-col"><span style="height:${d.n ? Math.max(4, Math.round(d.n / top * 48)) : 0}px"></span></span><span>${escapeHtml(d.label)}</span></span>`).join("")}</span></span>`;
-  return `<div class="word-pad${active ? " active" : ""}" data-word-pad="1" role="button" tabindex="0" aria-label="Vocabulary, ${countOf(n.total, "word")}"${active ? ' aria-current="page"' : ""}><span class="wp-glow" aria-hidden="true">字</span><span class="wp-head"><b>Vocabulary</b><span>${countOf(n.total, "word")}</span></span><span class="wp-stats">${stat("New", n.fresh, "s-new")}${stat("Due", n.due, "s-due")}${stat("Today", seen.size, "s-today")}</span>${langs ? `<span class="wp-langs">${langs}</span>` : '<span class="wp-empty">Click a word in a sentence in Lessons and give it a meaning: it comes here under its language.</span>'}${week}<span class="wp-foot"><span>${plans ? "📅 " + countOf(plans, "session") + " waiting" : "✅ " + n.done + " done"}</span>${eggs ? eggBadgeHtml() : ""}</span></div>`;
-}
 
 document.getElementById("viewWords").addEventListener("click", e => {
   const b = e.target.closest("button");
