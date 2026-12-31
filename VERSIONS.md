@@ -2046,6 +2046,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-38 | d49e033 | Hover ⚡ on a book: thin outline in the accent colour |
 | BOOKS-39 | 8f1af96 | Every tile shows the same ⚡, no ▶ |
 | BOOKS-40 | 01c2998 | 📖 words lock in both modes and on folder books and covers, lesson flag kept |
+| BOOKS-41 | de5ddd5 | Book ⚡ ring with no background; side buttons accent ring |
 
 ## Cách dùng
 
