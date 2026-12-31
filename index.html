@@ -17613,7 +17613,7 @@ document.addEventListener("input", e => {
   if (ex) ex.dataset.dirty = "1";
 });
 
-const SW_ZONES = "#viewStudy .cell.shown, #vocabCard.flipped :is(.vocab-term, .vocab-ctx)";
+const SW_ZONES = "#viewStudy .cell.shown, #vocabCard.flipped :is(.vocab-term, .vocab-ctx), .qk-pile > .qk-card.flipped .qk-b :is(.qk-term, .qk-ctx)";
 
 const OD_SENT = ".od-float .od-more-s";
 
@@ -17665,6 +17665,20 @@ function sentenceWordAt(x, y, zones = SW_ZONES) {
 }
 
 function sentenceWordCtx(hit) {
+  const qk = quick && quick.q[0] && hit.zone.closest(".qk-pile > .qk-card");
+  if (qk) {
+    const q = quick.q[0], item = q.item, src = quickSrc(q.l), head = item.sub ? subParentItem(item, src) : item, own = head ? (vocabContext(head).sentence || "").replace(/\s+/g, " ").trim() : "";
+    const line = hit.zone.closest(".qk-sent, .qk-ctx"), lineText = line ? line.textContent.replace(/\s+/g, " ").trim() : "";
+    const world = lineText && sentenceKey(lineText) !== sentenceKey(own) ? lineText : "";
+    return {
+      lang: hit.lang,
+      row: item.card,
+      onAdd: (term, meaning) => {
+        world ? addWorldWord(item.card, world, term, meaning, src) : addVocabToRow(item.card, term, meaning);
+        quickSave(q);
+      }
+    };
+  }
   const vc = hit.zone.closest("#vocabCard");
   if (vc) {
     const item = currentVocabItem();
@@ -37403,9 +37417,9 @@ function quickCtx(q) {
 
 function quickSubHtml(q, back) {
   const it = q.item, [ t, x ] = subPair(it), m = headMeaning(it);
-  const line = v => v ? `<span class="qk-term qk-sent${[ ...v ].length > 80 ? " long" : ""}">${vocabSentenceHtml(v, it.term, it.card)}</span>` : "";
+  const line = v => v ? `<span class="qk-term qk-sent${[ ...v ].length > 80 ? " long" : ""}">${back ? lookupOthers(vocabSentenceHtml(v, it.term, it.card), it) : vocabSentenceHtml(v, it.term, it.card)}</span>` : "";
   if (!back) return quick.side === "b" && m ? `<span class="qk-mean qk-big">${escapeHtml(oneLine(m))}</span>` : line(t);
-  return line(t) + (m ? `<span class="qk-mean">${escapeHtml(oneLine(m))}</span>` : t && navigator.onLine && !trGaveUp(oneLine(t)) ? quickTrWait(q, oneLine(t)) : "") + (x && x !== t ? `<span class="qk-ctx">${vocabSentenceHtml(x, it.term, it.card)}</span>` : "");
+  return line(t) + (m ? `<span class="qk-mean">${escapeHtml(oneLine(m))}</span>` : t && navigator.onLine && !trGaveUp(oneLine(t)) ? quickTrWait(q, oneLine(t)) : "") + (x && x !== t ? `<span class="qk-ctx">${lookupOthers(vocabSentenceHtml(x, it.term, it.card), it)}</span>` : "");
 }
 
 function quickTrWait(q, t) {
@@ -37434,7 +37448,7 @@ function quickPress(isAgain) {
 function quickBack(q) {
   if (q.item.sub) return quickSubHtml(q, true);
   const t = q.item.term, ctx = quickCtx(q), big = [ ...t ].length <= 8 ? " big" : "";
-  return `<span class="qk-term${big}">${rubyWord(t, q.item.card)}</span><span class="qk-mean">${meaningHtml(q.item.meaning || "")}</span>${ctx ? `<span class="qk-ctx">${escapeHtml(ctx).split(escapeHtml(t)).join(`<b>${escapeHtml(t)}</b>`)}</span>` : ""}`;
+  return `<span class="qk-term${big}">${rubyWord(t, q.item.card)}</span><span class="qk-mean">${meaningHtml(q.item.meaning || "")}</span>${ctx ? `<span class="qk-ctx">${lookupOthers(vocabSentenceHtml(ctx, t, q.item.card), q.item)}</span>` : ""}`;
 }
 
 function openQuick(scope) {
@@ -38058,7 +38072,7 @@ function quickDown(e) {
 
 function quickKey(e) {
   if (!quick || e.altKey || e.isComposing || e.keyCode === 229) return;
-  if (quick.editing) return;
+  if (quick.editing || ownDictFloat) return;
   const k = e.key, end = !quick.q.length, g = gradeKey(e), mod = e.metaKey || e.ctrlKey;
   let hit = true;
   if (mod) {
@@ -43919,9 +43933,9 @@ function sentenceOrderAnchor(list, term, text) {
   }) || null;
 }
 
-function addWorldWord(card, sentence, term, meaning) {
+function addWorldWord(card, sentence, term, meaning, src) {
   addVocabToRow(card, term, meaning);
-  const key = normalizeVocabText(cleanPunct(term)), it = lessonVocabItems(vocabSource()).find(i => i.card === card && i.tkey === key);
+  const key = normalizeVocabText(cleanPunct(term)), it = lessonVocabItems(src || vocabSource()).find(i => i.card === card && i.tkey === key);
   if (!it || !sentence || wordNotesOf(it) || !setWordNotes(card, it.key, "<div>" + escapeHtml(sentence) + "</div>")) return;
   scheduleAutoSave();
   refreshWordMarks();
