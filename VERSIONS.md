@@ -798,6 +798,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-301 | df1a974 | Round Quick button in a lesson shows ⚡ |
 | FLASH-302 | 78c60a0 | Quick ✓ makes a word Done; all Done → finished flag, no more lock |
 | FLASH-303 | d7e2063 | Quick fully random by default, mixed across lessons; 🔀 reshuffles |
+| FLASH-304 | 9265dc7 | Lesson unlocks only when every word has its ✓; ✗ keeps it locked |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1736,6 +1737,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-51 | `7bab499` | Xoá bài: trang bài vỡ bằng thảm họa ngẫu nhiên như xoá thẻ, không mờ dần nữa; bỏ code hiệu ứng mờ cũ |
 | MOVE-52 | `3e14e52` | Xoá bài: trang vỡ là tờ giấy bo góc 24 px; thứ nhỏ nằm ở góc (quả bom 💣) bỏ khỏi bản vỡ |
 | MOVE-53 | 8f1af96 | Delete tear: what is shown, real background, rounded, no paper texture |
+| MOVE-54 | 9265dc7 | Delete tear: exactly the area shown, no frame around a card |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
