@@ -20789,7 +20789,15 @@ function stormAway(parts, round) {
   if (reducedMotion()) return false;
   const shown = parts.filter(el => el && el.isConnected && el.getBoundingClientRect().height > 1);
   if (!shown.length) return false;
-  const flat = shown.every(el => /^(transparent|rgba\([^)]*,\s*0\))$/.test(getComputedStyle(el).backgroundColor)), pad = flat ? 8 : 0;
+  const clear = el => /^(transparent|rgba\([^)]*,\s*0\))$/.test(getComputedStyle(el).backgroundColor);
+  const covered = el => {
+    const r = el.getBoundingClientRect();
+    return [ ...el.querySelectorAll(":scope > *, :scope > * > *") ].some(d => {
+      const q = d.getBoundingClientRect();
+      return !clear(d) && Math.abs(q.width - r.width) < 2 && Math.abs(q.height - r.height) < 2;
+    });
+  };
+  const flat = shown.every(el => clear(el) && !covered(el)), pad = flat ? 8 : 0;
   const rs = shown.map(el => el.getBoundingClientRect()), L = Math.min(...rs.map(r => r.left)) - pad, T = Math.min(...rs.map(r => r.top)) - pad, R = Math.max(...rs.map(r => r.right)) + pad, B = Math.max(...rs.map(r => r.bottom)) + pad;
   let vl = 0, vt = 0, vr = innerWidth, vb = viewH();
   for (let a = shown[0].parentElement; a && a !== document.body; a = a.parentElement) {
@@ -25525,7 +25533,7 @@ async function bookStudy(id, how, words, past) {
   if (how === "quick" || words || !past && appMode !== "vocab" && wordsFirstLeft(l)) return openQuick({
     ids: new Set([ id ]),
     v: true,
-    then: how === "quick" || words ? null : () => bookStudy(id, how, words, true)
+    then: how === "quick" || words ? null : () => !wordsFirstLeft(l) && bookStudy(id, how, words, true)
   });
   if (currentLessonId !== id && await switchToLesson(id) === false || currentLessonId !== id) return;
   showView("study");
@@ -28165,7 +28173,6 @@ function wordsChk(l) {
 }
 
 function wordsFirstLeft(l) {
-  if (l && l.wordsDone) return 0;
   return studyRules.wordsFirst && l && !isVirtualId(l.id) ? vocabNudgeLeft(l) : 0;
 }
 
@@ -28181,7 +28188,7 @@ function openLessonFirst(id) {
   openQuick({
     ids: new Set([ id ]),
     v: true,
-    then: go
+    then: () => !wordsFirstLeft(l) && go()
   });
 }
 
@@ -31871,8 +31878,8 @@ function refreshReadCountsSoon() {
 const VOCAB_NUDGE_KEY = "flashcards.vocabNudge";
 
 function vocabNudgeLeft(l) {
-  const now = Date.now(), cards = l.id === currentLessonId ? vocabSource() : lessonCardsWithExtras(l);
-  return limitVocab(lessonVocabItems(cards).filter(i => vocabStudyable(i) && vocabStateOf(i).due <= now)).length;
+  if (l.wordsDone) return 0;
+  return limitVocab(lessonVocabItems(quickSrc(l)).filter(i => vocabStudyable(i) && !isDoneState(vocabStateOf(i)))).length;
 }
 
 function vocabNudgeSave(v) {
