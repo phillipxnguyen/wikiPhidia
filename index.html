@@ -19711,18 +19711,23 @@ function dueScoreCompare(mode) {
   };
 }
 
+function shuffled(list) {
+  const out = list.slice();
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ out[i], out[j] ] = [ out[j], out[i] ];
+  }
+  return out;
+}
+
 function shuffleReviewSlots(list, reviewed) {
-  const at = [], items = [];
+  const at = [], picked = [];
   list.forEach((x, i) => {
     if (!reviewed(x)) return;
     at.push(i);
-    items.push(x);
+    picked.push(x);
   });
-  for (let i = items.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [ items[i], items[j] ] = [ items[j], items[i] ];
-  }
-  const out = list.slice();
+  const items = shuffled(picked), out = list.slice();
   at.forEach((i, k) => out[i] = items[k]);
   return out;
 }
@@ -25473,11 +25478,7 @@ function openLevelQuiz(id) {
   const l = library.find(x => x.id === id), v = l && levelOf(l);
   if (!v || !v.cleared) return;
   if (taskRun) endTask();
-  const pool = levelItems(l).map(i => i.key);
-  for (let i = pool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [ pool[i], pool[j] ] = [ pool[j], pool[i] ];
-  }
+  const pool = shuffled(levelItems(l).map(i => i.key));
   openQuick({
     ids: new Set([ id ]),
     v: true,
@@ -37435,7 +37436,7 @@ function openQuick(scope) {
 }
 
 function quickRound() {
-  const pool = quickPool(quick.seen, quick.scope);
+  const pool = shuffled(quickPool(quick.seen, quick.scope));
   quick.q = pool;
   quick.q.forEach(q => quick.seen.add(q.id));
   quick.did = 0;
@@ -37449,7 +37450,7 @@ function quickRound() {
 
 function quickAgain(list) {
   if (quick.busy) quickFinish();
-  quick.q = list.slice();
+  quick.q = shuffled(list);
   quick.miss = [];
   quick.did = quick.ok = quick.no = 0;
   quick.total = quick.q.length;
@@ -37842,15 +37843,8 @@ const QK_ON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" strok
 function quickShuffle() {
   if (!quick || quick.q.length < 2) return;
   if (quick.busy) quickFinish();
-  const was = quick.q.slice(), groups = new Map;
-  was.forEach(q => (groups.get(q.l.id) || groups.set(q.l.id, []).get(q.l.id)).push(q));
-  quick.q = [ ...groups.values() ].flatMap(g => {
-    for (let i = g.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [ g[i], g[j] ] = [ g[j], g[i] ];
-    }
-    return g;
-  });
+  const was = quick.q.slice();
+  quick.q = shuffled(was);
   quickPush({
     redo: () => quickShuffle(),
     undo: () => quick.q = was
