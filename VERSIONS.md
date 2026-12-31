@@ -769,6 +769,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-272 | `d7d1521` | Quick: chấm bay ngay không rung, xóa dùng hiệu ứng cắt của Focus, lặp âm dùng cài đặt Loop chung |
 | FLASH-273 | 8e909f9 | Quick: listen-loop or off, full headphones icon, no Aa (focus random look fixed per card), smoother flip/swipe, sound stops on every step |
 | FLASH-274 | 6d5fcf0 | Quick end screen: score ring, chips, one solid next step, trimmed top bar, Enter/R keys |
+| FLASH-275 | 3149155 | Quick: collected sentences/definitions show as their own cards |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
