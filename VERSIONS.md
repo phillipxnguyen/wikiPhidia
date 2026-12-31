@@ -1453,6 +1453,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-114 | f600025 | Language banner: name and a ring of words Done; steps and description gone |
 | TODAY-115 | dd35ff7 | Word book: the cover goes back to Vocab, no ‹ Vocab button |
 | TODAY-116 | 358a290 | Book cover keeps its colours, no pills on the shelf banner, language banner spread out |
+| TODAY-117 | 00337ad | Word book: round words ring replaces the long Study button |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
