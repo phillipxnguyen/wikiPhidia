@@ -780,6 +780,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-283 | bd0ae4f | Quick: Good/Again fly-off slowed to half a second, easing in |
 | FLASH-284 | 93e0001 | Quick: back sizes in order — word/sentence biggest, meaning smaller, example no bigger than meaning |
 | FLASH-285 | 0c54189 | Quick: fly-off 0.4 s |
+| FLASH-286 | 035e7f9 | Quick: fly-off 0.3 s |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
