@@ -789,6 +789,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-292 | 2fdcc25 | Torn strip of a deleted line: one flat colour |
 | FLASH-293 | f600025 | Quick end screen: one ring of the whole run, one button |
 | FLASH-294 | fe9418a | Only example sentences are cards (definition examples too); no definitions, synonyms or phrases; end button Again |
+| FLASH-295 | dd35ff7 | Quick: small tools, close ring, copy the card itself; Words first lock in the sidebar; eggs stay while studied; caret in an emptied pill; name not a button |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1444,6 +1445,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-112 | 1fddacf | Word book banner balanced: Quick and Delete on the right, centred on a phone |
 | TODAY-113 | 78b92db | Vocabulary's study buttons read ▶ Study again; one ▶ on its books and levels |
 | TODAY-114 | f600025 | Language banner: name and a ring of words Done; steps and description gone |
+| TODAY-115 | dd35ff7 | Word book: the cover goes back to Vocab, no ‹ Vocab button |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
