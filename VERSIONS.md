@@ -1425,6 +1425,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-109 | `fe0fa64` | Ô thanh bên cùng hàng sách như thẻ lớn, chữ rút gọn; các khu trang Vocab cách đều 20px |
 | TODAY-110 | d7f155f | Vocab: Quick only, every word, no New/Due/Done; Weak words, Quick check, Build a session gone; extension Web break gone |
 | TODAY-111 | 5c8ee0d | A lesson's words open as a word book (book banner, Quick, Delete; no link box) |
+| TODAY-112 | 1fddacf | Word book banner balanced: Quick and Delete on the right, centred on a phone |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
