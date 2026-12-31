@@ -782,6 +782,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-285 | 0c54189 | Quick: fly-off 0.4 s |
 | FLASH-286 | 035e7f9 | Quick: fly-off 0.3 s |
 | FLASH-287 | dfec204 | Quick: fly-off 0.35 s |
+| FLASH-288 | ac62792 | Quick: bigger card (up to 880×550, keeps 8:5), round sound button lit while playing, reads word + sentence, no grey ink |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
