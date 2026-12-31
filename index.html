@@ -8530,7 +8530,6 @@ function onPlayerReady() {
   }
   updateSequenceBtnUI();
   render();
-  startPendingVocabVideo();
 }
 
 function safeDestroyPlayer() {
@@ -8641,7 +8640,6 @@ function onPlayerStateChange(event) {
   if (event.data === 1 || event.data === 5) ytNoCaptions(event.target);
   if (event.data === YT.PlayerState.CUED) {
     ytCueing = false;
-    vocabCueDone();
     runRetryPlay();
   }
   if (event.data === YT.PlayerState.PLAYING) {
@@ -8723,13 +8721,6 @@ function retryVideo(play) {
   retryLoop = null;
   clearTimeout(retryTimer);
   if (retryPlay) retryTimer = setTimeout(() => retryPlay === id && ytReady && ytHasVideo && !ytHasError && runRetryPlay(), 5e3);
-  if (play && currentView === "vocab" && vocabShownRowId !== null) {
-    const item = lessonVocabItems(vocabSource()).find(i => i.card.id === vocabShownRowId);
-    if (item) {
-      vocabPendingKey = item.key;
-      vocabAwaitCue = true;
-    }
-  }
   createYtPlayer(id);
 }
 
@@ -8749,8 +8740,6 @@ function onPlayerError(e) {
   retryLoop = null;
   if (id && [ 2, 100, 101, 150 ].includes(code)) unplayableVideos.add(id);
   stopSequenceLoop();
-  vocabPendingKey = null;
-  vocabAwaitCue = false;
   syncVocabSound();
   showToast((code === 101 || code === 150 ? "The owner of this video only lets it play on YouTube" : code === 100 ? "This video was removed or made private" : code === 2 ? "This video link isn't valid" : "YouTube can't play this video") + (code != null ? ` (YouTube error ${code})` : ""));
 }
@@ -9877,13 +9866,7 @@ function startLoop(row, clip) {
   const want = row.srcLessonId ? vocabVideoIdFor(row) : null;
   if (want && (want !== ytCuedId || ytOtherVideo(want))) {
     document.getElementById("mediaUrl").value = vocabVideoUrlFor(row);
-    const item = currentView === "vocab" && lessonVocabItems(vocabSource()).find(i => i.card === row);
-    if (item) {
-      vocabPendingKey = item.key;
-      vocabAwaitCue = true;
-      clearTimeout(vocabAwaitCueTimer);
-      vocabAwaitCueTimer = setTimeout(vocabCueDone, 4e3);
-    } else if (currentView === "study") {
+    if (currentView === "study") {
       retryPlay = want;
       retryLoop = {
         row: row,
@@ -13980,13 +13963,14 @@ function morphCloth(cloth, url) {
   setTimeout(set, 800);
 }
 
-function flagPeek(cc) {
+function flagPeek(cc, still) {
   if (reducedMotion() || !FLAG_SVGS[cc]) return;
   const old = document.querySelector(".flag-peek"), run = old && old.getAnimations().find(a => a.animationName === "fpRun");
   if (run) {
     const t = Number(run.currentTime) || 0;
     run.currentTime = t < 480 ? t : t <= 1920 ? 480 : 2400 - t;
     morphCloth(old.querySelector(".fp-cloth"), flagUrl(cc));
+    old.still = still;
     return;
   }
   document.querySelectorAll(".flag-peek").forEach(el => el.remove());
@@ -13994,8 +13978,17 @@ function flagPeek(cc) {
   el.className = "flag-peek";
   el.setAttribute("aria-hidden", "true");
   el.innerHTML = `<i class="fp-pole"></i><i class="fp-cloth" style='--flag:${flagUrl(cc)}'></i>`;
+  el.still = still;
   document.body.appendChild(el);
   el.addEventListener("animationend", e => e.target === el && el.remove());
+  const watchT = setInterval(() => {
+    const a = el.isConnected && el.getAnimations().find(x => x.animationName === "fpRun");
+    if (!a) return clearInterval(watchT);
+    if (!el.still || el.still()) return;
+    clearInterval(watchT);
+    const t = Number(a.currentTime) || 0;
+    a.currentTime = t < 480 ? 2400 - t : Math.max(t, 1920);
+  }, 100);
 }
 
 function showFlags(langs) {
@@ -14004,7 +13997,7 @@ function showFlags(langs) {
   if (!ccs.length) ccs = MANY_FLAGS.map(l => LANG_COUNTRY[l]);
   const key = ccs.join(",");
   if (shownFlags === key) return;
-  if (ccs.length === 1 && shownFlags && !shownFlags.includes(",") && (groupState || taskRun || watch || currentView === "vocab" && vocabSession)) flagPeek(ccs[0]);
+  if (ccs.length === 1 && shownFlags && !shownFlags.includes(",") && (groupState || taskRun || watch || currentView === "vocab" && vocabSession)) flagPeek(ccs[0], () => !!(groupState || taskRun || watch || currentView === "vocab" && vocabSession));
   shownFlags = key;
   const was = document.querySelectorAll(".flag-set:not(.qk-flag) .flag-unit:not(.on-rope) > .flag-cloth");
   if (ccs.length === 1 && was.length && [ ...was ].every(c => c.parentElement.children.length === 1)) {
@@ -17649,7 +17642,10 @@ function sentenceWordCtx(hit) {
   const qk = quick && quick.q[0] && hit.zone.closest(".qk-pile > .qk-card");
   if (qk) {
     const q = quick.q[0];
-    return itemCtx(q.item, quickSrc(q.l), hit.zone.closest(".qk-sent, .qk-ctx"), () => quickSave(q));
+    return itemCtx(q.item, quickSrc(q.l), hit.zone.closest(".qk-sent, .qk-ctx"), () => {
+      quickSave(q);
+      quickRepaintBack(q);
+    });
   }
   const vl = hit.zone.closest(".vl-sub");
   if (vl) {
@@ -25204,7 +25200,7 @@ function lessonChk(lesson) {
 
 function lessonCountsFor(lesson) {
   const items = appMode === "vocab" ? lessonVocabItems(lessonCardsWithExtras(lesson)) : null, c = items ? vocabCounts(items) : lessonCounts(lesson);
-  return Object.assign(c, items ? wordsChk(lesson) : lessonChk(lesson));
+  return Object.assign(c, isVocabOnlyLesson(lesson) ? wordsChk(lesson) : lessonChk(lesson));
 }
 
 let checkedTimer = 0;
@@ -25276,8 +25272,8 @@ function updateLessonListItem(lesson) {
     return;
   }
   const c = lessonCountsFor(lesson);
-  const tip = lessonTileTip(name, c), lv = item.querySelector(".lv-stars, .lv-lock");
-  if ((lv ? lv.outerHTML : "") !== levelStarsHtml(lesson)) {
+  const tip = lessonTileTip(name, c), lv = item.querySelector(".lv-stars, .lv-lock:not(.w-mark)");
+  if ((lv ? lv.outerHTML : "") !== levelStarsHtml(lesson) || item.classList.contains("w-lock") !== (!levelLocked(lesson) && !!wordsFirstLeft(lesson))) {
     renderLessonList();
     return;
   }
@@ -25384,8 +25380,8 @@ function buildLessonList() {
     const active = l.id === currentLessonId && (currentView === "study" || currentView === "vocab");
     const name = l.name || "Untitled lesson";
     const c = lessonCountsFor(l);
-    const tip = lessonTileTip(name, c), lv = levelStarsHtml(l), locked = levelLocked(l), wl = !locked && appMode !== "vocab" && wordsFirstLeft(l);
-    return `<button class="lesson-item tile${active ? " active" : ""}${locked ? " locked" : ""}${wl ? " w-lock" : ""}" data-lesson-id="${escapeAttr(l.id)}"${isTouch() ? "" : ' draggable="true"'} data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}><span class="tb3"><span class="tb3-cv">` + lessonThumbHtml(l).replace(/<\/span>$/, (wl ? `<span class="lv-lock" title="Study its ${countOf(wl, "word")} first">📖</span>` : tileChkHtml(c)) + "</span>") + bookActsHtml(l) + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + lessonTileBar(c) + lv + '</span><span class="tile-pick" aria-hidden="true"></span>' + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + "</span></button>";
+    const tip = lessonTileTip(name, c), lv = levelStarsHtml(l), locked = levelLocked(l), wl = !locked && wordsFirstLeft(l);
+    return `<button class="lesson-item tile${active ? " active" : ""}${locked ? " locked" : ""}${wl ? " w-lock" : ""}" data-lesson-id="${escapeAttr(l.id)}"${isTouch() ? "" : ' draggable="true"'} data-tip="${escapeAttr(tip)}" aria-label="${escapeAttr(tip.replace("\n", ", "))}"${active ? ' aria-current="page"' : ""}><span class="tb3"><span class="tb3-cv">` + lessonThumbHtml(l).replace(/<\/span>$/, wordLockMark(l, wl) + tileChkHtml(c) + "</span>") + bookActsHtml(l) + `<span class="lesson-item-name">${escapeHtml(name)}</span>` + lessonTileBar(c) + lv + '</span><span class="tile-pick" aria-hidden="true"></span>' + (l.unseen && !active ? `<span class="tile-new" aria-label="${countOf(Number(l.unseen) || 1, "new word")}">${badgeCount(Number(l.unseen) || 1)}</span>` : "") + "</span></button>";
   };
   const ordered = orderLessonTiles(items);
   if (openTopic && !ordered.some(l => topicOf(l) === openTopic)) openTopic = null;
@@ -25597,13 +25593,18 @@ function topicColors(t) {
   return TOPIC_COLORS[topicHash(t)];
 }
 
+function wordLockMark(l, n) {
+  n = n === undefined ? !levelLocked(l) && wordsFirstLeft(l) : n;
+  return n ? `<span class="lv-lock w-mark" title="Study its ${countOf(n, "word")} first">📖</span>` : "";
+}
+
 function lockMark() {
   return '<span class="lv-lock" aria-hidden="true">🔒</span>';
 }
 
 function shelfCoverHtml(l, cls) {
-  const lock = levelLocked(l);
-  return `<span class="sb-cover${cls ? " " + cls : ""}${lock ? " is-lock" : ""}">${lessonThumbHtml(l)}${lock ? lockMark() : tileChkHtml(lessonCountsFor(l))}</span>`;
+  const lock = levelLocked(l), wm = !lock && wordLockMark(l);
+  return `<span class="sb-cover${cls ? " " + cls : ""}${lock || wm ? " is-lock" : ""}">${lessonThumbHtml(l)}${lock ? lockMark() : wm + tileChkHtml(lessonCountsFor(l))}</span>`;
 }
 
 function topicSum(ls) {
@@ -25630,8 +25631,8 @@ function topicTileHtml(t, ls) {
   const [ c1, c2 ] = topicColors(t), sum = topicSum(ls), books = recentFirst(ls).slice(0, 5);
   const active = ls.some(l => l.id === currentLessonId && (currentView === "study" || currentView === "vocab"));
   return `<div class="topic-tile topic-fan${active ? " active" : ""}" data-topic="${escapeAttr(t)}" data-tip="${escapeAttr(lessonTileTip(t, sum))}" style="--c1:${c1};--c2:${c2}"><button type="button" class="ts-head" aria-label="${escapeAttr(t)}"><span class="tf-back"></span><span class="tf-books" style="--c:${(books.length - 1) / 2}">${books.map((l, i) => {
-    const c = lessonCountsFor(l);
-    return `<span class="tf-b" style="--i:${i}" data-book="${l.id}" data-tip="${escapeAttr(lessonTileTip(l.name || "Untitled lesson", c))}"><span class="tf-bi${levelLocked(l) ? " is-lock" : ""}">${lessonThumbHtml(l)}${levelLocked(l) ? lockMark() : ""}${tileChkHtml(c)}</span></span>`;
+    const c = lessonCountsFor(l), lock = levelLocked(l), wm = !lock && wordLockMark(l);
+    return `<span class="tf-b" style="--i:${i}" data-book="${l.id}" data-tip="${escapeAttr(lessonTileTip(l.name || "Untitled lesson", c))}"><span class="tf-bi${lock || wm ? " is-lock" : ""}">${lessonThumbHtml(l)}${lock ? lockMark() : wm}${tileChkHtml(c)}</span></span>`;
   }).join("")}</span><span class="tf-front"><b class="tf-name">${escapeHtml(t)}</b>${lessonTileBar(sum)}</span><span class="tile-pick" aria-hidden="true"></span>${ls.length > 5 ? `<em class="sb-due">${ls.length}</em>` : ""}</button></div>`;
 }
 
@@ -30238,9 +30239,6 @@ let vocabTtsOn = false, vocabFrontWait = 0;
 
 let vocabTtsToken = 0;
 
-let vocabPendingKey = null;
-
-let vocabRestart = null;
 
 let vocabHoveredKey = null;
 
@@ -30278,9 +30276,6 @@ function watchVocabMore() {
   vocabMoreObserver.observe(btn);
 }
 
-let vocabAwaitCue = false;
-
-let vocabAwaitCueTimer = null;
 
 let vocabEditingInList = false;
 
@@ -31022,8 +31017,8 @@ document.getElementById("vocabList").addEventListener("click", e => {
     if (!isTouch() ? clickOnContent(e, t) : isDoubleTap("s" + t.dataset.sub)) openVocabEditor(t.dataset.sub, true);
     return;
   }
-  const row = t.closest(".vl-sub"), item = row && lessonVocabItems(vocabSource()).find(i => i.key === row.dataset.sub);
-  if (item) deleteVocabEntry(item, row, true);
+  const row = t.closest(".vl-sub"), item = row && lessonVocabItems(vocabSource()).find(i => i.key === row.dataset.sub), whole = row && row.closest(".vocab-list-row");
+  if (item) deleteVocabEntry(item, whole && whole.querySelectorAll(".vl-sub-del").length < 2 ? whole : row, true);
 }, true);
 
 function vocabStatusIcon(st) {
@@ -31273,7 +31268,6 @@ function withPill(pill, html) {
 
 function linePillHtml(item, text, own, cls) {
   const c = cls ? " " + cls : "";
-  if (own && item.card.time != null && vocabClipFor(item)) return `<button type="button" class="own-ts${c}" data-line="${escapeAttr(text)}" title="Play this line">${fmtTime((vocabContext(item).part || item.card).t ?? item.card.time)}</button>`;
   return `<button type="button" class="own-ts say-ts${c}" data-say="${escapeAttr(text)}" title="Play this sentence" aria-label="Play this sentence">${SAY_ICONS}</button>`;
 }
 
@@ -35547,7 +35541,7 @@ function updateVocabEntry(item, termRaw, meaningRaw) {
 }
 
 function vocabSoundOn() {
-  return vocabTtsOn || !!vocabFrontWait || vocabPendingKey !== null || loopingRowId !== null && loopingRowId === vocabShownRowId;
+  return vocabTtsOn || !!vocabFrontWait || loopingRowId !== null && loopingRowId === vocabShownRowId;
 }
 
 function deleteWordGroup(head, part) {
@@ -35672,13 +35666,10 @@ function stopVocabSound() {
   clearTimeout(vocabFrontWait);
   vocabFrontWait = 0;
   vocabThenBack = null;
-  vocabRestart = null;
   stopWordAudio();
   const wasTts = vocabTtsOn;
   vocabTtsOn = false;
   vocabTtsToken++;
-  vocabPendingKey = null;
-  vocabAwaitCue = false;
   if (wasTts || loopingRowId !== null) haltAllPlayback();
   syncVocabSound();
 }
@@ -35689,78 +35680,28 @@ function vocabVideoUrlFor(row) {
   return (lesson ? lesson.mediaUrl : row.srcLessonId ? "" : document.getElementById("mediaUrl").value).trim();
 }
 
-function vocabClipFor(item) {
-  const ctx = vocabContext(item), line = (item.card.q || "").replace(/\s*\n+\s*/g, " ").trim();
-  return ctx.noted || ctx.sentence && !ctx.part && ctx.sentence !== line ? "" : vocabVideoIdFor(item.card);
-}
-
 function vocabVideoIdFor(row) {
   const url = vocabVideoUrlFor(row);
   return url ? extractYouTubeId(url) : null;
 }
 
-function vocabCueDone() {
-  if (!vocabAwaitCue) return;
-  vocabAwaitCue = false;
-  clearTimeout(vocabAwaitCueTimer);
-  startPendingVocabVideo();
-}
-
-function startPendingVocabVideo() {
-  if (vocabPendingKey === null || vocabAwaitCue || !ytPlayer || !ytReady || !ytHasVideo) return;
-  const item = lessonVocabItems(vocabSource()).find(i => i.key === vocabPendingKey);
-  vocabPendingKey = null;
-  if (item && !ytHasError) startLoop(item.card, vocabContext(item).part);
-  if (item && vocabOnce && loopingRowId === item.card.id) {
-    const again = vocabRestart && vocabRestart.key === item.key ? vocabRestart : null;
-    passThen = () => again ? playVocabSound(again, false, false, false, true) : stopVocabSound();
-    passThen.once = true;
-  }
-  syncVocabSound();
-}
-
 let vocabOnce = false;
 
-function playVocabSound(item, once, ownClip, thenRestart, fromClip, noClip) {
+function playVocabSound(item, once) {
   stopVocabSound();
-  vocabRestart = thenRestart ? item : null;
   vocabOnce = !!once || !soundLoopOn();
   if (!item) return;
   if (navigator.userActivation && !navigator.userActivation.hasBeenActive) {
-    afterFirstTouch(() => currentView === "vocab" && vocabShownRowId === item.card.id && playVocabSound(item, once, ownClip, thenRestart));
+    afterFirstTouch(() => currentView === "vocab" && vocabShownRowId === item.card.id && playVocabSound(item, once));
     return;
   }
-  const row = item.card, vc = document.getElementById("vocabCard");
-  const pair = item.sub ? vocabSession && vocabSession.flipped ? subPair(item) : subPair(item) : null;
-  const shown = item.sub ? pair[0] : ownDefAsked(item) || !ownClip && vc && vc.dataset.lookKey === item.key && vc.dataset.ex === "other" && vc.dataset.other || "";
-  const videoId = shown || noClip || ytHasError && ownClip ? "" : vocabClipFor(item);
-  if (videoId) {
-    if (row.srcLessonId && (ytCuedId !== videoId || !ytHasVideo || ytOtherVideo(videoId))) {
-      vocabAwaitCue = true;
-      clearTimeout(vocabAwaitCueTimer);
-      vocabAwaitCueTimer = setTimeout(vocabCueDone, 4e3);
-      document.getElementById("mediaUrl").value = vocabVideoUrlFor(row);
-      applyMediaUrl(true);
-    } else if (!row.srcLessonId && !ytHasVideo && !pendingVideoId) {
-      applyMediaUrl(true);
-    } else if (ytCueing) {
-      vocabAwaitCue = true;
-      clearTimeout(vocabAwaitCueTimer);
-      vocabAwaitCueTimer = setTimeout(vocabCueDone, 4e3);
-    }
-    if (ytHasError) return playVocabSound(item, once, false);
-    beginSound();
-    vocabPendingKey = item.key;
-    startPendingVocabVideo();
-    const token = vocabTtsToken;
-    watchSlowClip(row.id, () => token === vocabTtsToken && currentView === "vocab" && vocabShownRowId === row.id, () => playVocabSound(item, once, ownClip, thenRestart, fromClip, true));
-    syncVocabSound();
-    return;
-  }
+  const vc = document.getElementById("vocabCard");
+  const pair = item.sub ? subPair(item) : null;
+  const shown = item.sub ? pair[0] : ownDefAsked(item) || vc && vc.dataset.lookKey === item.key && vc.dataset.ex === "other" && vc.dataset.other || "";
   const ctx = vocabContext(item);
   const own = item.sub ? pair[1] : ctx.sentence && findWordForm(ctx.sentence.normalize("NFC"), item.term) ? ctx.sentence : "";
-  const clipAfter = !item.sub && !!shown && vocabSession && vocabSession.flipped && !!own && !ytHasError && !!vocabClipFor(item) && !(fromClip && once);
-  const texts = shown ? vocabSession && vocabSession.flipped && own && own !== shown && !clipAfter && !fromClip ? [ shown, own ] : [ shown ] : [ own || item.term ];
+  const flipped = vocabSession && vocabSession.flipped;
+  const texts = shown ? flipped && own && own !== shown ? [ shown, own ] : [ shown ] : own && flipped ? [ item.term, own ] : [ own || item.term ];
   let at = vocabSkipText && texts.length > 1 && cleanForSpeech(texts[0]) === vocabSkipText ? 1 : 0;
   vocabSkipText = null;
   soundHeard = false;
@@ -35772,18 +35713,15 @@ function playVocabSound(item, once, ownClip, thenRestart, fromClip, noClip) {
   };
   const afterNext = () => setTimeout(() => {
     if (token !== vocabTtsToken) return;
-    const once = vocabOnce || !soundLoopOn();
-    if (clipAfter && at >= texts.length) return playVocabSound(item, true, true, !once);
-    if (once && at >= texts.length) {
+    if ((vocabOnce || !soundLoopOn()) && at >= texts.length) {
       vocabTtsOn = false;
       return syncVocabSound();
     }
     speak();
   }, 700);
-  const speak = (tts) => {
+  const speak = () => {
     if (!vocabTtsOn || token !== vocabTtsToken) return;
-    const text = tts || texts[at++ % texts.length];
-    if (!tts && text === item.term && playWordAudio(text, ownDictLang(text, item.card), after, () => token === vocabTtsToken && vocabTtsOn && speak(text))) return;
+    const text = texts[at++ % texts.length];
     const utter = new SpeechSynthesisUtterance(cleanForSpeech(text));
     utter.lang = cardSpeechLang(text, item.card);
     utter.rate = ttsSpeed;
@@ -35798,7 +35736,7 @@ function playVocabSound(item, once, ownClip, thenRestart, fromClip, noClip) {
     };
     speakSpeech(utter);
   };
-  setTimeout(() => speak(), 0);
+  setTimeout(speak, 0);
   syncVocabSound();
 }
 
@@ -37501,7 +37439,7 @@ function quickPaintFlag(q) {
   const row = q && q.item.card, lg = q && textLang(q.item.term || cardMainText(row), chosenLangOf(q.l.id)), cc = lg && LANG_COUNTRY[lg], f = quick.el.querySelector(".qk-flag");
   if (!cc || f.dataset.cc === cc) return;
   f.dataset.cc = cc;
-  if (!matchMedia("(max-width:820px), (hover:none) and (pointer:coarse)").matches) flagPeek(cc);
+  if (!matchMedia("(max-width:820px), (hover:none) and (pointer:coarse)").matches) flagPeek(cc, () => !!quick);
   f.innerHTML = `<span class="flag-unit" style="--n:1"><span class="flag-cloth" style='--k:0;--flag:${flagUrl(cc)}'></span></span>`;
 }
 
@@ -37564,11 +37502,11 @@ function quickLines(q) {
 function quickSay(force) {
   const q = quick && quick.q[0];
   if (!q || quick.mute && force !== true && force !== "tap") return;
-  const w = q.item.term, lines = quickLines(q);
+  const lines = quickLines(q);
   if (!lines.length) return;
   stopTts();
   speechSynthesis.cancel();
-  const tok = quick.sayTok, live = () => quick && quick.sayTok === tok, c = quickClip(q);
+  const tok = quick.sayTok, live = () => quick && quick.sayTok === tok;
   const read = list => {
     if (!list.length || !live()) return;
     const u = trackSpeech(new SpeechSynthesisUtterance(list[0]));
@@ -37579,19 +37517,7 @@ function quickSay(force) {
     u.addEventListener("end", () => read(list.slice(1)));
     speakSpeech(u);
   };
-  const say = () => read(lines);
-  if (c) {
-    quickPlayClip(c);
-    let n = 0;
-    const retry = () => {
-      if (!quick || quick.sayTok !== tok || loopingRowId === c.row.id || ++n > 12) return;
-      if (ytReady && ytHasVideo && !ytCueing) quickPlayClip(c);
-      quick.sayT = setTimeout(retry, 400);
-    };
-    quick.sayT = setTimeout(retry, 400);
-    return;
-  }
-  if (lines[0] !== w || !playWordAudio(w, resolveSpeechLang(w), () => setTimeout(() => read(lines.slice(1)), 300), say)) say();
+  read(lines);
 }
 
 function quickGrade(isAgain) {
@@ -37891,6 +37817,13 @@ function quickLookVars(q) {
   return q.look;
 }
 
+function quickRepaintBack(q) {
+  const b = quick && quick.q[0] === q && quick.el.querySelector(".qk-pile > .qk-card:not(.qk-next) .qk-b");
+  if (!b) return;
+  [ ...b.children ].forEach(x => x.matches(".qk-tools") || x.remove());
+  b.insertAdjacentHTML("beforeend", quickBack(q));
+}
+
 function quickPaintLook() {
   const q = quick && quick.q[0];
   if (!q) return;
@@ -37912,39 +37845,6 @@ function quickHush() {
   clearTimeout(quick && quick.sayT);
   haltAllPlayback();
   speechSynthesis.cancel();
-  quickUntag();
-}
-
-function quickClip(q) {
-  const row = q.item.card, away = !quickLive(q.l);
-  if (!row || row.time == null || ytHasError || q.item.sub || !extractYouTubeId(away ? q.l.mediaUrl || "" : vocabVideoUrlFor(row))) return null;
-  const ctx = vocabContext(q.item);
-  if (ctx.noted || ctx.sentence && !ctx.part && ctx.sentence !== oneLine(row.q || "")) return null;
-  return {
-    row: row,
-    clip: ctx.part || null,
-    away: away && q.l.id
-  };
-}
-
-function quickPlayClip(c) {
-  if (!c.away) return startLoop(c.row, c.clip);
-  const box = document.getElementById("mediaUrl"), was = box.value;
-  if (c.row.srcLessonId !== c.away) Object.defineProperty(c.row, "srcLessonId", {
-    value: c.away,
-    configurable: true,
-    writable: true
-  });
-  quick.tagged = c.row;
-  quick.away = true;
-  startLoop(c.row, c.clip);
-  box.value = was;
-}
-
-function quickUntag() {
-  if (!quick || !quick.tagged) return;
-  if (!Object.keys(quick.tagged).includes("srcLessonId")) delete quick.tagged.srcLessonId;
-  quick.tagged = null;
 }
 
 function quickBusySound() {
@@ -38065,10 +37965,6 @@ function closeQuick() {
   if (then) setTimeout(then, 0);
   quickHush();
   clearInterval(quick.ringT);
-  if (quick.away) {
-    const id = extractYouTubeId(document.getElementById("mediaUrl").value.trim());
-    if (id !== ytCuedId) id ? createYtPlayer(id) : destroyYtPlayer();
-  }
   quick.el.remove();
   quick = null;
   document.documentElement.classList.remove("qk-on");
