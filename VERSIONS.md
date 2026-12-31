@@ -788,6 +788,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-291 | 38e3c15 | Quick: only the word and its sentences, A/B only, translating letters; clean torn strip on delete |
 | FLASH-292 | 2fdcc25 | Torn strip of a deleted line: one flat colour |
 | FLASH-293 | f600025 | Quick end screen: one ring of the whole run, one button |
+| FLASH-294 | fe9418a | Only example sentences are cards (definition examples too); no definitions, synonyms or phrases; end button Again |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
