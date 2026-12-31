@@ -776,6 +776,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-279 | 8ca15e7 | Quick: no card behind at rest or while flipping; next card shows only on swipe, grade or delete |
 | FLASH-280 | 34bfe2f | Quick words only (none in Lessons); flag runs in from the left on a computer, small in place of ✕ on a phone; YouTube clips from any lesson |
 | FLASH-281 | 3ae72e9 | Quick: ✕ back at the left of the top bar on a computer |
+| FLASH-282 | 34e756f | Quick: sound off is the headphones faded, no slash |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
