@@ -793,6 +793,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-296 | 10e0a28 | The word and its own sentence are one card; no example card repeats it |
 | FLASH-297 | ddedb90 | Quick: icons, card and ✗/✓ evenly spaced as seen, computer and phone |
 | FLASH-298 | a70eb1f | Quick ⌘C copies only the sentence, no meaning |
+| FLASH-299 | 4611618 | Quick: words on the back look up and make cards as in Focus; Esc closes only the popup |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1942,6 +1943,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-174 | `67ff148` | Extension 1.6.98: ô chọn trong Settings chỉ rộng vừa lựa chọn đang hiện |
 | LOOKUP-175 | `97d52d7` | Extension 1.6.99: lấy độ dài từng câu phụ đề YouTube khi tạo bài |
 | LOOKUP-176 | `f982cf9` | Popup từ: chữ kana không có furigana giờ cách pill nghĩa bằng chữ Hán, không còn xa hơn |
+| LOOKUP-177 | 4611618 | Quick back sentences join the look-up zones |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
