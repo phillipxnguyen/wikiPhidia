@@ -2830,9 +2830,9 @@ window.onYouTubeIframeAPIReady = function(){
   .qk-top{display:flex;align-items:center;gap:8px;width:100%;max-width:672px;margin:0 auto;padding:16px 16px 0;box-sizing:border-box;}
   .qk button:focus{outline:none;}
   .qk :is(.qk-ic, .qk-x, .qk-tool):focus-visible{background:var(--surface-3);}
-  .qk .qk-flag{flex:none;display:flex;margin:0 8px 0 0;--cw:48px;--ch:36px;}
+  .qk .qk-flag{display:none;}
   .qk .qk-x{order:9;margin-left:8px;}
-  @media (max-width:820px), (hover:none) and (pointer:coarse){.qk .qk-flag{--cw:32px;--ch:24px;cursor:pointer;}.qk .qk-x{display:none;}}
+  @media (max-width:820px), (hover:none) and (pointer:coarse){.qk .qk-flag{flex:none;display:flex;margin:0 8px 0 0;cursor:pointer;}.qk .qk-x{display:none;}}
   .qk .qk-x{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:20px;background:var(--surface-2);color:var(--text);font-size:16px;line-height:20px;}
   .qk-bar{flex:1;height:8px;border-radius:4px;background:var(--surface-3);overflow:hidden;}
   .qk-bar i{display:block;width:0;height:100%;border-radius:4px;background:var(--accent);transition:width .25s ease;}
@@ -4589,7 +4589,6 @@ window.onYouTubeIframeAPIReady = function(){
   </div>
   <div id="studyCard">
   <div class="fab-dock">
-    <button id="lessonQuick" class="add-fab words-fab quick-fab" title="Quick: flick through this lesson's cards due (Q)" aria-label="Quick" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 2L4 11h5l-1 7 7-9h-5z"/></svg></button>
     <button id="fullModeBtn" class="add-fab words-fab" title="Speaking" aria-label="Speaking" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 5h12v8H9l-4 3v-3H4z"/></svg></button>
     <button id="listWatch" class="add-fab words-fab" title="Theater: study the video line by line" aria-label="Theater" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="10" rx="2"/><path d="M9 7.5v3l2.5-1.5zM7 17h6"/></svg></button>
     <button id="listWords" class="add-fab words-fab" data-words title="Words in this lesson" aria-label="Words in this lesson" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h14M3 10h10M3 15h6"/></svg></button>
@@ -12457,7 +12456,6 @@ function renderStudy() {
   document.getElementById("listAddCard").hidden = !!groupState || isVirtualLesson() || !rows.length;
 
   document.getElementById("listWords").hidden = document.getElementById("listAddCard").hidden;
-  document.getElementById("lessonQuick").hidden = !!groupState || !rows.length || !quickHere() || !quickCount(quickHere());
 
   if (leaveEmptiedLesson("study", rows.length)) return;
   if (rows.length === 0 || quickAddInline()) {
@@ -19196,7 +19194,6 @@ function closeEditPopup() {
   pop.classList.remove("sub-edit");
   hideDictOverlay();
   pop.querySelector(".le-content").innerHTML = "";
-  if (quick && quick.editing === "card") setTimeout(() => quick && quick.editing === "card" && quickCardDone(), 0);
   if (document.activeElement && document.activeElement.tagName === "IFRAME") document.activeElement.blur();
   window.focus();
   if (wordsOpen()) setTimeout(openWords);
@@ -25626,7 +25623,6 @@ function openLevelQuiz(id) {
   }
   openQuick({
     ids: new Set([ id ]),
-    c: false,
     v: true,
     keys: new Set(pool.slice(0, QUIZ_SIZE))
   });
@@ -25659,9 +25655,8 @@ function lockedToast(l) {
 function bookActsHtml(l) {
   if (levelLocked(l)) return "";
   const id = escapeAttr(l.id), name = escapeAttr(l.name || "this lesson");
-  const q = `<span class="bk-act bk-q" role="button" tabindex="-1" data-bk-quick="${id}" title="${appMode === "vocab" ? "Study" : "Quick"}" aria-label="${appMode === "vocab" ? "Study" : "Quick"}: ${name}">${appMode === "vocab" ? "▶" : "⚡"}</span>`;
-  if (appMode === "vocab") return `<span class="bk-acts">${q}</span>`;
-  return `<span class="bk-acts"><span class="bk-act bk-go" role="button" tabindex="-1" data-bk-go="${id}" title="Study (focus)" aria-label="Study ${name}">▶</span>${q}</span>`;
+  if (appMode === "vocab") return `<span class="bk-acts"><span class="bk-act bk-q" role="button" tabindex="-1" data-bk-quick="${id}" title="Study" aria-label="Study: ${name}">▶</span></span>`;
+  return `<span class="bk-acts"><span class="bk-act bk-go" role="button" tabindex="-1" data-bk-go="${id}" title="Study (focus)" aria-label="Study ${name}">▶</span></span>`;
 }
 
 async function bookStudy(id, how, words) {
@@ -25669,15 +25664,8 @@ async function bookStudy(id, how, words) {
   if (!l) return;
   if (levelLocked(l)) return lockedToast(l);
   document.querySelector(".shell").classList.remove("drawer-open");
-  const v = !!words;
-  if (how === "quick") return openQuick({
+  if (how === "quick" || words) return openQuick({
     ids: new Set([ id ]),
-    c: !v,
-    v: v
-  });
-  if (v) return openQuick({
-    ids: new Set([ id ]),
-    c: false,
     v: true
   });
   if (currentLessonId !== id && await switchToLesson(id) === false || currentLessonId !== id) return;
@@ -32124,7 +32112,6 @@ function vocabNudgeGo() {
     renderLessonList();
     openQuick({
       ids: new Set([ l.id ]),
-      c: false,
       v: true
     });
   }
@@ -36139,7 +36126,7 @@ function leaveTheater() {
   render();
 }
 
-[ "lessonQuick", "vocabQuick" ].forEach(id => document.getElementById(id).addEventListener("click", () => openQuick(quickHere())));
+document.getElementById("vocabQuick").addEventListener("click", () => openQuick(quickHere()));
 
 function stackFabs(dock) {
   const shown = [ ...dock.querySelectorAll(".add-fab") ].filter(b => !b.hidden);
@@ -37223,7 +37210,6 @@ function mapNodeHtml(n) {
 function wordQuickScope(world) {
   return {
     ids: new Set(library.filter(l => !isVirtualId(l.id) && lessonVocabItems(lessonCardsWithExtras(l)).some(i => wordWorldOf(i.term, l.studyLang) === world)).map(l => l.id)),
-    c: false,
     v: true,
     world: world
   };
@@ -37237,7 +37223,6 @@ function wordQuickHtml(world, cls) {
 function mapQuickScope(id) {
   return {
     ids: new Set([ id ]),
-    c: false,
     v: true
   };
 }
@@ -37311,7 +37296,6 @@ function levelLearn(b) {
   }, keys = levelItems(b).filter(i => !known(i)).map(i => i.key);
   openQuick({
     ids: new Set([ b.id ]),
-    c: false,
     v: true,
     keys: keys.length ? new Set(keys) : null
   });
@@ -37538,7 +37522,6 @@ function quickToday() {
   const open = todayOpenTasks(routeTasks(todayTasks())).filter(t => t.lesson);
   return {
     ids: new Set(open.map(t => t.lesson.id)),
-    c: true,
     v: true
   };
 }
@@ -37547,23 +37530,15 @@ function quickLive(l) {
   return l.id === currentLessonId || isVirtualLesson() && rows.some(r => r.srcLessonId === l.id);
 }
 
-function quickRows(l, vocab) {
-  if (l.id === currentLessonId) return vocab ? vocabSource() : rows;
-  return rows.filter(r => r.srcLessonId === l.id && (vocab || r.uid !== EXTRA_UID));
+function quickRows(l) {
+  return l.id === currentLessonId ? vocabSource() : rows.filter(r => r.srcLessonId === l.id);
 }
 
 function quickHere() {
-  if (!currentLessonId) return null;
-  const v = currentView === "vocab" || currentLessonId === VOCAB_ALL_ID;
-  if (isVirtualLesson()) return {
-    ids: new Set(rows.map(r => r.srcLessonId).filter(Boolean)),
-    c: !v,
-    v: v
-  };
+  if (!currentLessonId || currentView !== "vocab" && currentLessonId !== VOCAB_ALL_ID) return null;
   return {
-    ids: new Set([ currentLessonId ]),
-    c: !v,
-    v: v
+    ids: isVirtualLesson() ? new Set(rows.map(r => r.srcLessonId).filter(Boolean)) : new Set([ currentLessonId ]),
+    v: true
   };
 }
 
@@ -37585,11 +37560,10 @@ function quickMissSet(id, on) {
 function quickPool(skip, scope) {
   const sc = scope || quickToday(), had = new Set(quickMissed()), out = [], first = new Map(mapPaths().map((p, i) => [ p.gate.l.id, i ]));
   library.filter(l => sc.ids.has(l.id) && !isVirtualId(l.id) && !bookHidden(l) && !levelLocked(l)).sort((a, b) => (first.has(a.id) ? first.get(a.id) : 1e3) - (first.has(b.id) ? first.get(b.id) : 1e3)).forEach(l => {
-    const miss = [], words = [], fresh = [], cards = [];
-    const live = quickLive(l), c = sc.c ? leftToday(l, "cards") : NO_LEFT;
-    const vp = "v:" + l.id + ":", cp = "c:" + l.id + ":", mv = sc.v ? [ ...had ].filter(x => x.startsWith(vp)) : [], mc = sc.c ? [ ...had ].filter(x => x.startsWith(cp)) : [];
-    if (sc.v) {
-      const all = lessonVocabItems(live ? quickRows(l, true) : lessonCardsWithExtras(l)).filter(i => vocabStateOf(i).due < SUB_GONE), by = new Map(all.map(i => [ i.key, i ]));
+    const miss = [], words = [];
+    const live = quickLive(l), vp = "v:" + l.id + ":", mv = [ ...had ].filter(x => x.startsWith(vp));
+    {
+      const all = lessonVocabItems(live ? quickRows(l) : lessonCardsWithExtras(l)).filter(i => vocabStateOf(i).due < SUB_GONE), by = new Map(all.map(i => [ i.key, i ]));
       mv.forEach(id => {
         const i = by.get(id.slice(vp.length));
         if (i && !skip.has(id)) miss.push({
@@ -37607,27 +37581,8 @@ function quickPool(skip, scope) {
         });
       });
     }
-    if (c.dueIds.length || mc.length) {
-      const by = new Map((live ? quickRows(l, false) : l.cards).map(r => [ r.uid, r ]));
-      mc.forEach(id => {
-        const r = by.get(id.slice(cp.length));
-        if (r && (r.q || "").trim() && !skip.has(id)) miss.push({
-          id: id,
-          l: l,
-          r: r
-        });
-      });
-      c.dueIds.forEach(uid => {
-        const r = by.get(uid), id = cp + uid;
-        if (r && (r.q || "").trim() && !had.has(id) && !skip.has(id)) cards.push({
-          id: id,
-          l: l,
-          r: r
-        });
-      });
-    }
-    const inWorld = q => (!sc.world || !q.item || wordWorldOf(q.item.term, l.studyLang) === sc.world) && (!sc.keys || q.item && sc.keys.has(q.item.key));
-    out.push(...[ ...miss, ...words, ...fresh, ...cards ].filter(inWorld));
+    const inWorld = q => (!sc.world || wordWorldOf(q.item.term, l.studyLang) === sc.world) && (!sc.keys || sc.keys.has(q.item.key));
+    out.push(...[ ...miss, ...words ].filter(inWorld));
   });
   return out;
 }
@@ -37649,9 +37604,8 @@ function quickSubHtml(q, back) {
 }
 
 function quickFront(q) {
-  if (q.item && q.item.sub) return quickSubHtml(q, false);
-  if (quick.side === "b") return `<span class="qk-mean qk-big">${q.item ? meaningHtml(q.item.meaning || "") : escapeHtml(oneLine(q.r.a || ""))}</span>`;
-  if (!q.item) return `<span class="qk-term qk-sent">${escapeHtml(oneLine(q.r.q || ""))}</span>`;
+  if (q.item.sub) return quickSubHtml(q, false);
+  if (quick.side === "b") return `<span class="qk-mean qk-big">${meaningHtml(q.item.meaning || "")}</span>`;
   const t = q.item.term;
   return `<span class="qk-term${[ ...t ].length <= 8 ? " big" : ""}">${escapeHtml(t)}</span>`;
 }
@@ -37662,8 +37616,7 @@ function quickPress(isAgain) {
 }
 
 function quickBack(q) {
-  if (q.item && q.item.sub) return quickSubHtml(q, true);
-  if (!q.item) return `<span class="qk-term qk-sent">${escapeHtml(oneLine(q.r.q || ""))}</span><span class="qk-mean">${escapeHtml(oneLine(q.r.a || ""))}</span>`;
+  if (q.item.sub) return quickSubHtml(q, true);
   const t = q.item.term, ctx = quickCtx(q), big = [ ...t ].length <= 8 ? " big" : "";
   return `<span class="qk-term${big}">${rubyWord(t, q.item.card)}</span><span class="qk-mean">${meaningHtml(q.item.meaning || "")}</span>${ctx ? `<span class="qk-ctx">${escapeHtml(ctx).split(escapeHtml(t)).join(`<b>${escapeHtml(t)}</b>`)}</span>` : ""}`;
 }
@@ -37747,9 +37700,10 @@ function quickPaintCombo(pop) {
 }
 
 function quickPaintFlag(q) {
-  const row = q && (q.item ? q.item.card : q.r), lg = q && (chosenLangOf(q.l.id) || row && langCode(cardMainText(row))), cc = lg && LANG_COUNTRY[lg], f = quick.el.querySelector(".qk-flag");
+  const row = q && q.item.card, lg = q && (chosenLangOf(q.l.id) || row && langCode(cardMainText(row))), cc = lg && LANG_COUNTRY[lg], f = quick.el.querySelector(".qk-flag");
   if (!cc || f.dataset.cc === cc) return;
   f.dataset.cc = cc;
+  if (!matchMedia("(max-width:820px), (hover:none) and (pointer:coarse)").matches) flagPeek(cc);
   f.innerHTML = `<span class="flag-unit" style="--n:1"><span class="flag-cloth" style='--k:0;--flag:${flagUrl(cc)}'></span></span>`;
 }
 
@@ -37802,23 +37756,23 @@ function quickFlip(to) {
 function quickSay(force) {
   const q = quick && quick.q[0];
   if (!q || quick.mute && force !== true && force !== "tap") return;
-  const w = q.item ? q.item.term : oneLine(q.r.q || "");
+  const w = q.item.term;
   if (!w) return;
   stopTts();
   speechSynthesis.cancel();
   const tok = quick.sayTok, say = () => quick && quick.sayTok === tok && ownDictTts(w), c = quickClip(q);
   if (c) {
-    startLoop(c.row, c.clip);
+    quickPlayClip(c);
     let n = 0;
     const retry = () => {
       if (!quick || quick.sayTok !== tok || loopingRowId === c.row.id || ++n > 12) return;
-      if (ytReady && ytHasVideo && !ytCueing) startLoop(c.row, c.clip);
+      if (ytReady && ytHasVideo && !ytCueing) quickPlayClip(c);
       quick.sayT = setTimeout(retry, 400);
     };
     quick.sayT = setTimeout(retry, 400);
     return;
   }
-  if (!q.item || !playWordAudio(w, resolveSpeechLang(w), null, say)) say();
+  if (!playWordAudio(w, resolveSpeechLang(w), null, say)) say();
 }
 
 function quickGrade(isAgain) {
@@ -37836,10 +37790,10 @@ function quickGrade(isAgain) {
     miss: quick.miss.slice(),
     store: JSON.stringify(quickMissed()),
     n: [ quick.did, quick.ok, quick.no, quick.combo, quick.best, quick.total ],
-    st: JSON.stringify(q.item ? q.item.card.vocab && q.item.card.vocab[q.item.key] || null : srsOf(q.r)),
+    st: JSON.stringify(q.item.card.vocab && q.item.card.vocab[q.item.key] || null),
     log: reviewLog.length
   };
-  if (q.item) {
+  {
     const st = vocabStateOf(q.item), fresh = !st.reps;
     scheduleReview(st, grade, now);
     if (!q.item.card.vocab) q.item.card.vocab = {};
@@ -37848,10 +37802,6 @@ function quickGrade(isAgain) {
     logReview(q.item.card, "Vocab", grade, now, fresh, q.item.key, q.l.id);
     retireVocab(q.item, st);
     if (live) dropVocabSessionKey(q.item.key);
-  } else {
-    const st = srsOf(q.r), fresh = !st.reps;
-    scheduleReview(st, grade, now);
-    logReview(q.r, "Table", grade, now, fresh, null, q.l.id);
   }
   if (live) {
     scheduleAutoSave();
@@ -37865,11 +37815,9 @@ function quickGrade(isAgain) {
     redo: () => quickGrade(isAgain),
     undo: () => {
       const old = JSON.parse(was.st);
-      if (q.item) {
-        if (!q.item.card.vocab) q.item.card.vocab = {};
-        if (old) q.item.card.vocab[q.item.key] = old; else delete q.item.card.vocab[q.item.key];
-        vocabItemsMemo = null;
-      } else q.r.srs.Table = old;
+      if (!q.item.card.vocab) q.item.card.vocab = {};
+      if (old) q.item.card.vocab[q.item.key] = old; else delete q.item.card.vocab[q.item.key];
+      vocabItemsMemo = null;
       logged.forEach(e => {
         const at = reviewLog.indexOf(e);
         if (at >= 0) reviewLog.splice(at, 1);
@@ -37937,7 +37885,7 @@ function quickDelete() {
     });
   };
   let undo, prev = snap();
-  if (q.item) {
+  {
     const c = q.item.card, had = c.vocab && c.vocab[q.item.key], notes = c.notes, notesHtml = c.notesHtml;
     const next = !q.item.sub && rewrittenVocabNotes(c, q.item, null, null);
     if (next) {
@@ -37958,13 +37906,6 @@ function quickDelete() {
       if (!c.vocab) c.vocab = {};
       if (had) c.vocab[q.item.key] = had; else delete c.vocab[q.item.key];
       vocabItemsMemo = null;
-    };
-  } else {
-    const list = live ? rows : q.l.cards, at = list.indexOf(q.r);
-    if (at < 0) return;
-    if (live) rows = rows.filter(r => r !== q.r); else q.l.cards.splice(at, 1);
-    undo = () => {
-      if (live) rows.splice(Math.min(at, rows.length), 0, q.r); else q.l.cards.splice(Math.min(at, q.l.cards.length), 0, q.r);
     };
   }
   const save = () => {
@@ -37996,7 +37937,7 @@ function quickDelete() {
   quick.all = quick.all.filter(x => x !== q);
   quick.miss = quick.miss.filter(x => x !== q);
   quick.total = Math.max(0, quick.total - 1);
-  showToast(`Deleted — ${q.item ? q.item.term : oneLine(q.r.q || "").slice(0, 40)}`);
+  showToast(`Deleted — ${q.item.term}`);
   quick.busy = true;
   const next = () => {
     if (!quick || !quick.busy) return;
@@ -38057,7 +37998,7 @@ function quickRedo() {
 function quickCopy() {
   const q = quick && quick.q[0];
   if (!q) return;
-  copyText(q.item ? [ q.item.term + (q.item.meaning ? " — " + oneLine(meaningText(q.item.meaning)) : ""), quickCtx(q) ].filter(Boolean).join("\n") : [ oneLine(q.r.q || ""), oneLine(q.r.a || "") ].filter(Boolean).join("\n"));
+  copyText([ q.item.term + (q.item.meaning ? " — " + oneLine(meaningText(q.item.meaning)) : ""), quickCtx(q) ].filter(Boolean).join("\n"));
 }
 
 function quickEdit() {
@@ -38066,23 +38007,10 @@ function quickEdit() {
   if (!q || quick.editing) return;
   quick.editOpen = quick.open;
   quickHush();
-  if (q.item && q.item.card) {
-    quick.editing = "pop";
-    const b = quick.el.querySelector(quick.open ? ".qk-b .qk-edit-b" : ".qk-f .qk-edit-b") || quick.el.querySelector(".qk-card");
-    editOwnWord(q.item.card, q.item, b.getBoundingClientRect());
-    if (!ownDictFloat) quick.editing = false;
-    return;
-  }
-  quick.editing = "card";
-  openSingleCardEdit(q.r);
-  if (document.getElementById("editPopup").hidden) quick.editing = false;
-}
-
-function quickCardDone() {
-  const q = quick.q[0];
-  quick.editing = false;
-  if (q && !q.item && !quickLive(q.l)) quickSave(q);
-  quickRepaint(true);
+  quick.editing = "pop";
+  const b = quick.el.querySelector(quick.open ? ".qk-b .qk-edit-b" : ".qk-f .qk-edit-b") || quick.el.querySelector(".qk-card");
+  editOwnWord(q.item.card, q.item, b.getBoundingClientRect());
+  if (!ownDictFloat) quick.editing = false;
 }
 
 function quickRepaint(keep) {
@@ -38101,7 +38029,7 @@ function quickRepaint(keep) {
 function quickPopDone() {
   const q = quick.q[0];
   quick.editing = false;
-  if (!q || !q.item) return quickPaint();
+  if (!q) return quickPaint();
   const items = lessonVocabItems(quickLive(q.l) ? vocabSource() : lessonCardsWithExtras(q.l)).filter(i => i.card === q.item.card);
   const got = items.find(i => i.key === q.item.key) || items.find(i => normalizeVocabText(i.term) === normalizeVocabText(q.item.term));
   if (got) q.item = got; else {
@@ -38151,11 +38079,7 @@ function quickLookVars(q) {
   if (!q.look) {
     const tmp = document.createElement("div");
     tmp.dataset.look = "plain";
-    cardType(tmp, q.item || {
-      term: oneLine(q.r.q || ""),
-      meaning: oneLine(q.r.a || ""),
-      card: q.r
-    });
+    cardType(tmp, q.item);
     q.look = tmp.style.cssText;
   }
   return q.look;
@@ -38182,22 +38106,39 @@ function quickHush() {
   clearTimeout(quick && quick.sayT);
   haltAllPlayback();
   speechSynthesis.cancel();
+  quickUntag();
 }
 
 function quickClip(q) {
-  const row = q.item ? q.item.card : q.r;
-  if (!row || row.time == null || ytHasError || !quickLive(q.l) || !vocabVideoIdFor(row)) return null;
-  if (!q.item) return {
-    row: row,
-    clip: null
-  };
-  if (q.item.sub) return null;
+  const row = q.item.card, away = !quickLive(q.l);
+  if (!row || row.time == null || ytHasError || q.item.sub || !extractYouTubeId(away ? q.l.mediaUrl || "" : vocabVideoUrlFor(row))) return null;
   const ctx = vocabContext(q.item);
   if (ctx.noted || ctx.sentence && !ctx.part && ctx.sentence !== oneLine(row.q || "")) return null;
   return {
     row: row,
-    clip: ctx.part || null
+    clip: ctx.part || null,
+    away: away && q.l.id
   };
+}
+
+function quickPlayClip(c) {
+  if (!c.away) return startLoop(c.row, c.clip);
+  const box = document.getElementById("mediaUrl"), was = box.value;
+  if (c.row.srcLessonId !== c.away) Object.defineProperty(c.row, "srcLessonId", {
+    value: c.away,
+    configurable: true,
+    writable: true
+  });
+  quick.tagged = c.row;
+  quick.away = true;
+  startLoop(c.row, c.clip);
+  box.value = was;
+}
+
+function quickUntag() {
+  if (!quick || !quick.tagged) return;
+  if (!Object.keys(quick.tagged).includes("srcLessonId")) delete quick.tagged.srcLessonId;
+  quick.tagged = null;
 }
 
 function quickBusySound() {
@@ -38317,6 +38258,10 @@ function closeQuick() {
   const then = !quick.q.length && quick.scope.then;
   if (then) setTimeout(then, 0);
   quickHush();
+  if (quick.away) {
+    const id = extractYouTubeId(document.getElementById("mediaUrl").value.trim());
+    if (id !== ytCuedId) id ? createYtPlayer(id) : destroyYtPlayer();
+  }
   quick.el.remove();
   quick = null;
   document.documentElement.classList.remove("qk-on");
@@ -38377,7 +38322,6 @@ function lessonWordsTask(id) {
 function wordsGate(t, then) {
   const sc = {
     ids: new Set([ t.lesson.id ]),
-    c: false,
     v: true,
     then: then
   };
@@ -43901,7 +43845,6 @@ async function openBookPart(n, part) {
   document.documentElement.classList.toggle("home-vocab", taskRun.homeMode === "vocab");
   const run = taskRun, sc = {
     ids: new Set([ id ]),
-    c: false,
     v: true,
     then: () => taskRun === run && startTaskSide()
   };
@@ -47996,7 +47939,6 @@ function paintLessonBookHead(items) {
   const world = vocabWorld(l), name = (document.getElementById("lessonName").value || l.name || "Untitled lesson").trim();
   const words = items.filter(i => !i.sub).length, subs = items.length - words, qn = quickCount({
     ids: new Set([ l.id ]),
-    c: false,
     v: true
   });
   head.innerHTML = `<section class="book-hero lb-hero w-${world}"><span class="sb-cover lb-cover">${lessonThumbHtml(l)}</span><div class="bh-main"><button class="bh-back" data-lbh="back">‹ Vocab</button><span class="bh-kicker">${WORD_WORLDS[world][0]} · Word book</span><b class="bh-title">${escapeHtml(name)}</b><span class="bh-stats">${countOf(words, "word")}${subs ? " · " + countOf(subs, "sentence") : ""}</span></div><div class="lb-btns">${qn ? `<button class="bh-go" data-lbh="quick">▶ Study ${qn}</button>` : ""}<button class="bh-back lb-del" data-lbh="del" title="Delete this word book">Delete</button></div></section>`;
@@ -48024,7 +47966,6 @@ document.getElementById("wordListHead").addEventListener("click", e => {
     if (lb.dataset.lbh === "del") return deleteCurrentLesson();
     return openQuick({
       ids: new Set([ currentLessonId ]),
-      c: false,
       v: true
     });
   }
