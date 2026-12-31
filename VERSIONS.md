@@ -796,6 +796,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-299 | 4611618 | Quick: words on the back look up and make cards as in Focus; Esc closes only the popup |
 | FLASH-300 | 358a290 | Quick flag from the word's own language |
 | FLASH-301 | df1a974 | Round Quick button in a lesson shows ⚡ |
+| FLASH-302 | 78c60a0 | Quick ✓ makes a word Done; all Done → finished flag, no more lock |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1564,6 +1565,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-101 | `3cb7206` | Nút thư mục ở giao diện pixel: tai vuông, xuống thẳng, không bậc thang |
 | LAYOUT-102 | `89c4c31` | Gộp một bên: thanh bên chia thư mục theo ngôn ngữ, trang bài có tab Cards / Words, logo 字 mở Vocab (Today cũ), bỏ trang Words và lộ trình 7 bước |
 | LAYOUT-103 | `541cefc` | Hoàn tác bản gộp vào Lessons; bỏ chuyển đổi, chỉ còn Lessons, toàn bộ Vocab (thẻ ngôn ngữ, banner, nút, sách bài theo ngôn ngữ thay lộ trình, kết quả) nằm trong trang task |
+| LAYOUT-104 | 78c60a0 | Word books and lessons show the finished flag when all their words are Done |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
