@@ -1955,6 +1955,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-175 | `97d52d7` | Extension 1.6.99: lấy độ dài từng câu phụ đề YouTube khi tạo bài |
 | LOOKUP-176 | `f982cf9` | Popup từ: chữ kana không có furigana giờ cách pill nghĩa bằng chữ Hán, không còn xa hơn |
 | LOOKUP-177 | 4611618 | Quick back sentences join the look-up zones |
+| LOOKUP-178 | 821916b | Click looks up despite stray selection; word page sentences and examples look up; popup pills evenly spaced |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
