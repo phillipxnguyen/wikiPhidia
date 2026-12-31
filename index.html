@@ -2866,8 +2866,8 @@ window.onYouTubeIframeAPIReady = function(){
   .qk-face .qk-mean.qk-big{max-width:440px;color:var(--text);font-size:32px;line-height:44px;font-weight:700;}
   .qk .qk-side[aria-pressed="true"]{background:color-mix(in srgb, var(--accent) 16%, var(--surface));color:var(--accent);}
   .qk-card[data-look] .qk-f .qk-term, .qk-card[data-look] .qk-f .qk-mean.qk-big{font-family:var(--tf);font-weight:var(--tw);font-style:var(--ts);text-transform:var(--tt);letter-spacing:var(--tk);font-size:var(--tz);line-height:var(--tl);color:var(--tc);}
-  .qk .cloze-gap{opacity:1;}
-  .qk .cloze-gap > .cloze-word{visibility:hidden;}
+  .qk .tr-search{grid-template-columns:repeat(var(--n), 24px);gap:4px;padding:0;}
+  .qk .tr-search .tg{width:24px;height:28px;border-radius:8px;font-size:16px;line-height:20px;}
   .qk-card[data-look] .qk-face .qk-term.qk-sent{font-family:var(--bf);text-transform:none;letter-spacing:0;font-size:var(--bz);line-height:var(--bl);}
   .qk-card[data-look] .qk-face .qk-term.qk-sent.long{font-size:max(18px, var(--bz) - 8px);line-height:calc(max(18px, var(--bz) - 8px) + 10px);}
   .qk-card[data-look] .qk-b{font-family:var(--bf);}
@@ -20939,7 +20939,8 @@ function stormAway(parts, round) {
   if (reducedMotion()) return false;
   const shown = parts.filter(el => el && el.isConnected && el.getBoundingClientRect().height > 1);
   if (!shown.length) return false;
-  const rs = shown.map(el => el.getBoundingClientRect()), L = Math.min(...rs.map(r => r.left)), T = Math.min(...rs.map(r => r.top)), R = Math.max(...rs.map(r => r.right)), B = Math.max(...rs.map(r => r.bottom));
+  const flat = shown.every(el => /^(transparent|rgba\([^)]*,\s*0\))$/.test(getComputedStyle(el).backgroundColor)), pad = flat ? 8 : 0;
+  const rs = shown.map(el => el.getBoundingClientRect()), L = Math.min(...rs.map(r => r.left)) - pad, T = Math.min(...rs.map(r => r.top)) - pad, R = Math.max(...rs.map(r => r.right)) + pad, B = Math.max(...rs.map(r => r.bottom)) + pad;
   let vl = 0, vt = 0, vr = innerWidth, vb = viewH();
   for (let a = shown[0].parentElement; a && a !== document.body; a = a.parentElement) {
     const st = getComputedStyle(a);
@@ -20967,7 +20968,10 @@ function stormAway(parts, round) {
       borderRadius: radius
     });
     stage.appendChild(sheet);
-    shown.forEach(el => stage.appendChild(liveCopy(el, false, round ? radius : "")));
+    shown.forEach(el => {
+      const cp = stage.appendChild(liveCopy(el, false, round ? radius : ""));
+      if (flat) cp.querySelectorAll("button, .vl-sub-st, [style*=background]").forEach(b => b.matches("[style*=background]") ? b.style.backgroundColor = "transparent" : b.style.visibility = "hidden");
+    });
     return stage;
   }, box, 1500, false);
 }
@@ -21061,6 +21065,7 @@ function swipe(parts, dir, update, next, label = dir > 0 ? "Good" : "Again") {
     if (dragGhost) dragGhost.remove();
     dragGhost = null;
     cutAt = stormAway(parts) || 0;
+    if (cutAt) parts.forEach(el => el && (el.style.visibility = "hidden"));
   }
   const ghost = sliced ? null : dragGhost || (motion ? ghostFor(parts) : null);
   const from = dragGhost && dragGhost.style.transform || "none";
@@ -37565,7 +37570,7 @@ function quickPool(skip, scope) {
     const miss = [], words = [];
     const vp = "v:" + l.id + ":", mv = [ ...had ].filter(x => x.startsWith(vp));
     {
-      const all = lessonVocabItems(quickSrc(l)).filter(i => vocabStateOf(i).due < SUB_GONE), by = new Map(all.map(i => [ i.key, i ]));
+      const all = lessonVocabItems(quickSrc(l)).filter(i => vocabStudyable(i) && vocabStateOf(i).due < SUB_GONE), by = new Map(all.map(i => [ i.key, i ]));
       mv.forEach(id => {
         const i = by.get(id.slice(vp.length));
         if (i && !skip.has(id)) miss.push({
@@ -37601,10 +37606,19 @@ function quickCtx(q) {
 function quickSubHtml(q, back) {
   const it = q.item, [ t, x ] = subPair(it), m = headMeaning(it);
   const line = v => v ? `<span class="qk-term qk-sent${[ ...v ].length > 80 ? " long" : ""}">${vocabSentenceHtml(v, it.term, it.card)}</span>` : "";
-  const spans = t ? wordSpans(t, it.term) : [];
-  if (!back) return quick.side === "b" && m ? `<span class="qk-mean qk-big">${escapeHtml(oneLine(m))}</span>` : spans.length ? `<span class="qk-term qk-sent${[ ...t ].length > 80 ? " long" : ""}">${gappedHtml(t, spans, it)}</span>` : line(t);
-  if (it.sub.kind === "def") return `<span class="qk-term">${rubyWord(it.term, it.card)}</span><span class="qk-mean">${escapeHtml(oneLine(t))}</span>${x && x !== t ? `<span class="qk-ctx">${vocabSentenceHtml(x, it.term, it.card)}</span>` : ""}`;
-  return line(t) + (m ? `<span class="qk-mean">${escapeHtml(oneLine(m))}</span>` : "") + (x && x !== t ? `<span class="qk-ctx">${vocabSentenceHtml(x, it.term, it.card)}</span>` : "");
+  if (!back) return quick.side === "b" && m ? `<span class="qk-mean qk-big">${escapeHtml(oneLine(m))}</span>` : line(t);
+  return line(t) + (m ? `<span class="qk-mean">${escapeHtml(oneLine(m))}</span>` : t && navigator.onLine && !trGaveUp(oneLine(t)) ? quickTrWait(q, oneLine(t)) : "") + (x && x !== t ? `<span class="qk-ctx">${vocabSentenceHtml(x, it.term, it.card)}</span>` : "");
+}
+
+function quickTrWait(q, t) {
+  mtFetch([ t ]).then(() => {
+    const w = quick && quick.q[0] === q && quick.el.querySelector(".qk-b .qk-tr-wait"), m = w && headMeaning(q.item);
+    if (w) m ? w.replaceWith(Object.assign(document.createElement("span"), {
+      className: "qk-mean",
+      textContent: oneLine(m)
+    })) : w.remove();
+  });
+  return `<span class="qk-mean qk-tr-wait">${trSearchHtml(t)}</span>`;
 }
 
 function quickFront(q) {
@@ -37755,8 +37769,7 @@ function quickLines(q) {
   if (!open && quick.side === "b") return [];
   if (it.sub) {
     const [ t, x ] = subPair(it), ex = open && x && x !== t ? x : "";
-    if (!open && t && wordSpans(t, it.term).length) return [];
-    return (open && it.sub.kind === "def" ? [ it.term, t, ex ] : [ t, ex ]).map(clean).filter(Boolean);
+    return [ t, ex ].map(clean).filter(Boolean);
   }
   return [ it.term, open ? quickCtx(q) : "" ].map(clean).filter(Boolean);
 }
