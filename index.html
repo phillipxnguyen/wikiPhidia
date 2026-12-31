@@ -23327,6 +23327,9 @@ function serializeCurrentLesson() {
     ...(prev && prev.web ? {
       web: prev.web
     } : {}),
+    ...(prev && prev.wordsDone ? {
+      wordsDone: prev.wordsDone
+    } : {}),
     ...(prev && prev.wordDict ? {
       wordDict: prev.wordDict
     } : {}),
@@ -25171,7 +25174,7 @@ function lessonChk(lesson) {
 
 function lessonCountsFor(lesson) {
   const items = appMode === "vocab" ? lessonVocabItems(lessonCardsWithExtras(lesson)) : null, c = items ? vocabCounts(items) : lessonCounts(lesson);
-  return Object.assign(c, items ? { chk: 0, all: 0 } : lessonChk(lesson));
+  return Object.assign(c, items ? wordsChk(lesson) : lessonChk(lesson));
 }
 
 let checkedTimer = 0;
@@ -28150,7 +28153,21 @@ document.getElementById("fileInput").addEventListener("change", e => {
   importLessonFiles(files);
 });
 
+function wordsAllDone(l) {
+  const c = wordsChk(l);
+  return c.all > 0 && c.chk >= c.all;
+}
+
+function wordsChk(l) {
+  const items = lessonVocabItems(quickSrc(l)).filter(vocabStudyable);
+  return {
+    chk: items.filter(i => isDoneState(vocabStateOf(i))).length,
+    all: items.length
+  };
+}
+
 function wordsFirstLeft(l) {
+  if (l && l.wordsDone) return 0;
   return studyRules.wordsFirst && l && !isVirtualId(l.id) ? vocabNudgeLeft(l) : 0;
 }
 
@@ -37572,11 +37589,19 @@ function quickGrade(isAgain) {
   {
     const st = vocabStateOf(q.item), fresh = !st.reps;
     scheduleReview(st, grade, now);
+    if (!isAgain) Object.assign(st, {
+      dueGood: Math.max(st.dueGood || 0, DONE_GOODS),
+      retire: 0,
+      due: now + doneEveryMs()
+    });
     if (!q.item.card.vocab) q.item.card.vocab = {};
     q.item.card.vocab[q.item.key] = st;
     vocabItemsMemo = null;
     logReview(q.item.card, "Vocab", grade, now, fresh, q.item.key, q.l.id);
-    retireVocab(q.item, st);
+    if (!isAgain && !q.l.wordsDone && wordsAllDone(q.l)) {
+      q.l.wordsDone = now;
+      updateLessonListItem(q.l);
+    }
     if (live) dropVocabSessionKey(q.item.key);
   }
   if (live) {
