@@ -778,6 +778,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-281 | 3ae72e9 | Quick: ✕ back at the left of the top bar on a computer |
 | FLASH-282 | 34e756f | Quick: sound off is the headphones faded, no slash |
 | FLASH-283 | bd0ae4f | Quick: Good/Again fly-off slowed to half a second, easing in |
+| FLASH-284 | 93e0001 | Quick: back sizes in order — word/sentence biggest, meaning smaller, example no bigger than meaning |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
