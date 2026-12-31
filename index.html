@@ -483,6 +483,7 @@ window.onYouTubeIframeAPIReady = function(){
   html.in-task.home-vocab:not(.vocab-mode) :is(.main, #touchBar, #selBar){--od-play:var(--play-g);--badge:var(--mode-blue);--accent:var(--mode-blue);--accent-hover:color-mix(in srgb, var(--mode-blue) 85%, black);--accent-soft:color-mix(in srgb, var(--mode-blue) 13%, transparent);}
   .stats-title, .lesson-name-input{color:var(--accent);}
   #viewVocab.word-list-on :is(.vocab-head, #vocabToolbar, #vocabViewToggle){display:none;}
+  html:has(#viewVocab.word-list-on:not([hidden])) .lesson-meta{display:none;}
   .wlh{position:relative;display:grid;grid-template-columns:minmax(0, 1fr) auto;align-items:end;gap:16px 24px;margin-bottom:24px;padding:24px 28px;overflow:hidden;border-radius:24px;color:#fff;background:radial-gradient(circle at 88% 12%, rgba(255,255,255,.28), transparent 42%), linear-gradient(135deg, var(--w1), var(--w2));box-shadow:0 24px 40px -28px var(--w1);}
   .wlh > *{position:relative;}
   .wlh > .wlh-glyph{position:absolute;right:24px;top:-48px;font-size:200px;line-height:200px;font-weight:900;opacity:.12;pointer-events:none;}
@@ -2974,6 +2975,11 @@ window.onYouTubeIframeAPIReady = function(){
   @media (max-width:600px){.web-row{padding:14px 16px;gap:12px;}}
   .book-hero{display:flex;align-items:center;gap:24px;padding:24px;border-radius:20px;background:radial-gradient(circle at 85% 20%, color-mix(in srgb, var(--c2, #3db4e8) 45%, transparent), transparent 55%), linear-gradient(135deg, var(--c1, #1d4fa3), color-mix(in srgb, var(--c1, #1d4fa3) 45%, #0b1430));color:#fff;box-shadow:0 12px 32px rgba(15,47,110,.28);}
   .bh-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;}
+  .lb-hero{--c1:var(--w1);--c2:var(--w2);margin-bottom:20px;}
+  .lb-cover{flex:none;}
+  .lb-btns{display:flex;align-items:center;gap:12px;margin-top:8px;}
+  .lb-btns .bh-go{margin-top:0;}
+  .lb-btns .lb-del{margin:0 0 0 auto;}
   .bh-kicker{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.7);}
   .bh-title{font-size:24px;line-height:30px;font-weight:800;}
   .bh-ko{font-size:15px;line-height:20px;color:rgba(255,255,255,.82);}
@@ -47966,9 +47972,24 @@ async function showWords() {
   return openToday();
 }
 
+function paintLessonBookHead(items) {
+  const l = library.find(x => x.id === currentLessonId), head = document.getElementById("wordListHead");
+  if (!l || isVirtualId(l.id)) return;
+  const world = vocabWorld(l), name = (document.getElementById("lessonName").value || l.name || "Untitled lesson").trim();
+  const words = items.filter(i => !i.sub).length, subs = items.length - words, qn = quickCount({
+    ids: new Set([ l.id ]),
+    c: false,
+    v: true
+  });
+  head.innerHTML = `<section class="book-hero lb-hero w-${world}"><span class="sb-cover lb-cover">${lessonThumbHtml(l)}</span><div class="bh-main"><button class="bh-back" data-lbh="back">‹ Vocab</button><span class="bh-kicker">${WORD_WORLDS[world][0]} · Word book</span><b class="bh-title">${escapeHtml(name)}</b><span class="bh-stats">${countOf(words, "word")}${subs ? " · " + countOf(subs, "sentence") : ""}</span><div class="lb-btns">${qn ? `<button class="bh-go" data-lbh="quick">⚡ Quick ${qn}</button>` : ""}<button class="bh-back lb-del" data-lbh="del" title="Delete this word book">Delete</button></div></div></section>`;
+  head.hidden = false;
+  document.getElementById("viewVocab").classList.add("word-list-on");
+}
+
 function paintWordListHead(items) {
   const world = currentLessonId === VOCAB_ALL_ID && rows.length && rows[0].wordWorld;
   const head = document.getElementById("wordListHead");
+  if (!world && items.length) return paintLessonBookHead(items);
   if (!world || !WORD_WORLDS[world]) return;
   const n = wordNumbers(items.filter(vocabStudyable));
   const name = (document.getElementById("lessonName").value || WORD_WORLDS[world][0]).trim();
@@ -47979,6 +48000,16 @@ function paintWordListHead(items) {
 }
 
 document.getElementById("wordListHead").addEventListener("click", e => {
+  const lb = e.target.closest("[data-lbh]");
+  if (lb) {
+    if (lb.dataset.lbh === "back") return openToday();
+    if (lb.dataset.lbh === "del") return deleteCurrentLesson();
+    return openQuick({
+      ids: new Set([ currentLessonId ]),
+      c: false,
+      v: true
+    });
+  }
   const b = e.target.closest("[data-wlh]"), world = rows.length && rows[0].wordWorld;
   if (!b || !world) return;
   if (b.dataset.wlh === "back") showWords(); else if (b.dataset.wlh === "study") openQuick(wordQuickScope(world));
