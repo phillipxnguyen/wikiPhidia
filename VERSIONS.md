@@ -799,6 +799,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-302 | 78c60a0 | Quick ✓ makes a word Done; all Done → finished flag, no more lock |
 | FLASH-303 | d7e2063 | Quick fully random by default, mixed across lessons; 🔀 reshuffles |
 | FLASH-304 | 9265dc7 | Lesson unlocks only when every word has its ✓; ✗ keeps it locked |
+| FLASH-305 | 01c2998 | Words TTS only, word then sentence; Quick recolours after add; flag pulls back on exit |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1738,6 +1739,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-52 | `3e14e52` | Xoá bài: trang vỡ là tờ giấy bo góc 24 px; thứ nhỏ nằm ở góc (quả bom 💣) bỏ khỏi bản vỡ |
 | MOVE-53 | 8f1af96 | Delete tear: what is shown, real background, rounded, no paper texture |
 | MOVE-54 | 9265dc7 | Delete tear: exactly the area shown, no frame around a card |
+| MOVE-55 | 01c2998 | List delete of a word's last card tears the whole word |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
@@ -2043,6 +2045,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-37 | 83be9b0 | Collected words go into the book that already holds the word |
 | BOOKS-38 | d49e033 | Hover ⚡ on a book: thin outline in the accent colour |
 | BOOKS-39 | 8f1af96 | Every tile shows the same ⚡, no ▶ |
+| BOOKS-40 | 01c2998 | 📖 words lock in both modes and on folder books and covers, lesson flag kept |
 
 ## Cách dùng
 
