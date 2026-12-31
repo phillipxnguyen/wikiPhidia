@@ -2866,6 +2866,8 @@ window.onYouTubeIframeAPIReady = function(){
   .qk-face .qk-mean.qk-big{max-width:440px;color:var(--text);font-size:32px;line-height:44px;font-weight:700;}
   .qk .qk-side[aria-pressed="true"]{background:color-mix(in srgb, var(--accent) 16%, var(--surface));color:var(--accent);}
   .qk-card[data-look] .qk-f .qk-term, .qk-card[data-look] .qk-f .qk-mean.qk-big{font-family:var(--tf);font-weight:var(--tw);font-style:var(--ts);text-transform:var(--tt);letter-spacing:var(--tk);font-size:var(--tz);line-height:var(--tl);color:var(--tc);}
+  .qk .cloze-gap{opacity:1;}
+  .qk .cloze-gap > .cloze-word{visibility:hidden;}
   .qk-card[data-look] .qk-face .qk-term.qk-sent{font-family:var(--bf);text-transform:none;letter-spacing:0;font-size:var(--bz);line-height:var(--bl);}
   .qk-card[data-look] .qk-face .qk-term.qk-sent.long{font-size:max(18px, var(--bz) - 8px);line-height:calc(max(18px, var(--bz) - 8px) + 10px);}
   .qk-card[data-look] .qk-b{font-family:var(--bf);}
@@ -35107,9 +35109,9 @@ function subEditorHtml(item) {
   return '<div class="vocab-editor">' + `<div class="od-card ed-card">${levelHtml(ownDictLang(it.term, it.card), it.term, "ed-lv")}${say}${area}${card}${editCtxHtml(item)}</div>` + '<div class="vocab-editor-actions"><button id="vocabEditSave" class="primary">Save</button></div>' + "</div>";
 }
 
-function subParentItem(item) {
+function subParentItem(item, src) {
   const tk = item.sub ? subParentKey(item.key) : "";
-  return tk ? lessonVocabItems(vocabSource()).find(i => !i.sub && i.tkey === tk) || null : null;
+  return tk ? lessonVocabItems(src || vocabSource()).find(i => !i.sub && i.tkey === tk) || null : null;
 }
 
 function editCtxText(item) {
@@ -37530,6 +37532,10 @@ function quickRows(l) {
   return l.id === currentLessonId ? vocabSource() : rows.filter(r => r.srcLessonId === l.id);
 }
 
+function quickSrc(l) {
+  return quickLive(l) ? quickRows(l) : lessonCardsWithExtras(l);
+}
+
 function quickHere() {
   if (!currentLessonId || currentView !== "vocab" && currentLessonId !== VOCAB_ALL_ID) return null;
   return {
@@ -37557,9 +37563,9 @@ function quickPool(skip, scope) {
   const sc = scope || quickToday(), had = new Set(quickMissed()), out = [], first = new Map(mapPaths().map((p, i) => [ p.gate.l.id, i ]));
   library.filter(l => sc.ids.has(l.id) && !isVirtualId(l.id) && !bookHidden(l) && !levelLocked(l)).sort((a, b) => (first.has(a.id) ? first.get(a.id) : 1e3) - (first.has(b.id) ? first.get(b.id) : 1e3)).forEach(l => {
     const miss = [], words = [];
-    const live = quickLive(l), vp = "v:" + l.id + ":", mv = [ ...had ].filter(x => x.startsWith(vp));
+    const vp = "v:" + l.id + ":", mv = [ ...had ].filter(x => x.startsWith(vp));
     {
-      const all = lessonVocabItems(live ? quickRows(l) : lessonCardsWithExtras(l)).filter(i => vocabStateOf(i).due < SUB_GONE), by = new Map(all.map(i => [ i.key, i ]));
+      const all = lessonVocabItems(quickSrc(l)).filter(i => vocabStateOf(i).due < SUB_GONE), by = new Map(all.map(i => [ i.key, i ]));
       mv.forEach(id => {
         const i = by.get(id.slice(vp.length));
         if (i && !skip.has(id)) miss.push({
@@ -37595,7 +37601,8 @@ function quickCtx(q) {
 function quickSubHtml(q, back) {
   const it = q.item, [ t, x ] = subPair(it), m = headMeaning(it);
   const line = v => v ? `<span class="qk-term qk-sent${[ ...v ].length > 80 ? " long" : ""}">${vocabSentenceHtml(v, it.term, it.card)}</span>` : "";
-  if (!back) return quick.side === "b" && m ? `<span class="qk-mean qk-big">${escapeHtml(oneLine(m))}</span>` : line(t);
+  const spans = t ? wordSpans(t, it.term) : [];
+  if (!back) return quick.side === "b" && m ? `<span class="qk-mean qk-big">${escapeHtml(oneLine(m))}</span>` : spans.length ? `<span class="qk-term qk-sent${[ ...t ].length > 80 ? " long" : ""}">${gappedHtml(t, spans, it)}</span>` : line(t);
   if (it.sub.kind === "def") return `<span class="qk-term">${rubyWord(it.term, it.card)}</span><span class="qk-mean">${escapeHtml(oneLine(t))}</span>${x && x !== t ? `<span class="qk-ctx">${vocabSentenceHtml(x, it.term, it.card)}</span>` : ""}`;
   return line(t) + (m ? `<span class="qk-mean">${escapeHtml(oneLine(m))}</span>` : "") + (x && x !== t ? `<span class="qk-ctx">${vocabSentenceHtml(x, it.term, it.card)}</span>` : "");
 }
@@ -37748,6 +37755,7 @@ function quickLines(q) {
   if (!open && quick.side === "b") return [];
   if (it.sub) {
     const [ t, x ] = subPair(it), ex = open && x && x !== t ? x : "";
+    if (!open && t && wordSpans(t, it.term).length) return [];
     return (open && it.sub.kind === "def" ? [ it.term, t, ex ] : [ t, ex ]).map(clean).filter(Boolean);
   }
   return [ it.term, open ? quickCtx(q) : "" ].map(clean).filter(Boolean);
@@ -38013,7 +38021,8 @@ function quickEdit() {
   quickHush();
   quick.editing = "pop";
   const b = quick.el.querySelector(quick.open ? ".qk-b .qk-edit-b" : ".qk-f .qk-edit-b") || quick.el.querySelector(".qk-card");
-  editOwnWord(q.item.card, q.item, b.getBoundingClientRect());
+  const parent = q.item.sub && subParentItem(q.item, quickSrc(q.l));
+  parent && parent.card ? editOwnWord(parent.card, parent, b.getBoundingClientRect(), q.item) : editOwnWord(q.item.card, q.item, b.getBoundingClientRect());
   if (!ownDictFloat) quick.editing = false;
 }
 
