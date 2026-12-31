@@ -106,7 +106,6 @@
           lessons: e.data.lessons || [],
           words: e.data.words || [],
           wordsDue: e.data.wordsDue,
-          breakWords: e.data.breakWords,
           at: e.data.at || Date.now()
         }
       }).then(() => {
@@ -116,7 +115,6 @@
       });
     }
     if (e.data.type === "added") settle(e.data);
-    if (e.data.type === "breakDone") chrome.storage.local.set({ breakOk: Number(e.data.at) || Date.now() });
     if (e.data.type === "readsDone") readsDone(e.data.ids);
     if (e.data.type === "ytDone") chrome.storage.local.set({ ytDone: { id: e.data.id, ok: !!e.data.ok, text: String(e.data.text || ""), at: Date.now() } });
     if (e.data.type === "ytTaken") chrome.storage.local.get("ytPending").then(({ ytPending }) => {
