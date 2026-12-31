@@ -797,6 +797,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-300 | 358a290 | Quick flag from the word's own language |
 | FLASH-301 | df1a974 | Round Quick button in a lesson shows ⚡ |
 | FLASH-302 | 78c60a0 | Quick ✓ makes a word Done; all Done → finished flag, no more lock |
+| FLASH-303 | d7e2063 | Quick fully random by default, mixed across lessons; 🔀 reshuffles |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
