@@ -1423,6 +1423,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-108 | `92ef745` | Nút ▶/⚡/★ trên sách vẽ lại: đĩa trắng, icon vẽ to có màu |
 | TODAY-109 | `fe0fa64` | Ô thanh bên cùng hàng sách như thẻ lớn, chữ rút gọn; các khu trang Vocab cách đều 20px |
 | TODAY-110 | d7f155f | Vocab: Quick only, every word, no New/Due/Done; Weak words, Quick check, Build a session gone; extension Web break gone |
+| TODAY-111 | 5c8ee0d | A lesson's words open as a word book (book banner, Quick, Delete; no link box) |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
