@@ -30529,9 +30529,11 @@ function lessonVocabItemsNow(cards) {
   const idx = wordDictIndex();
   const gone = item => item.card.vocab && item.card.vocab[item.key] && item.card.vocab[item.key].due >= SUB_GONE;
   if (!idx.size) return items.filter(i => !gone(i));
-  const out = [], owners = new Map, tkOf = i => i.tkey || normalizeVocabText(i.term);
+  const out = [], owners = new Map, owns = new Map, tkOf = i => i.tkey || normalizeVocabText(i.term), flat = sentenceKey;
   items.forEach(item => {
     if (!(item.meaning || "").trim()) return;
+    const ot = owns.get(tkOf(item)) || owns.set(tkOf(item), new Set).get(tkOf(item));
+    ot.add(flat(vocabContext(item).sentence));
     const tk = tkOf(item), o = owners.get(tk);
     if (!o || (item.card.uid || "") + item.key < (o.card.uid || "") + o.key) owners.set(tk, item);
   });
@@ -30540,7 +30542,7 @@ function lessonVocabItemsNow(cards) {
     const tk = tkOf(item);
     if (owners.get(tk) !== item) return;
     const entry = idx.get(tk);
-    if (entry) subItemsOf(item, entry, tk).forEach(x => out.push(x));
+    if (entry) subItemsOf(item, entry, tk).forEach(x => owns.get(tk).has(flat(x.sub.t)) || out.push(x));
   });
   return out;
 }
@@ -30628,6 +30630,10 @@ function textHash(t) {
   return h.toString(36);
 }
 
+function sentenceKey(t) {
+  return oneLine(t || "").toLowerCase().replace(/[\p{P}\s]+/gu, " ").trim();
+}
+
 function subItemsOf(item, entry, tk) {
   const ck = item.key + "|" + (entry.at || 0);
   let tmpl = subCache.get(ck);
@@ -30636,7 +30642,7 @@ function subItemsOf(item, entry, tk) {
     const seen = new Set, all = (entry.ex || []).filter(x => x && x.t).concat((entry.defs || []).flatMap(d => d && Array.isArray(d.x) ? d.x : d && d.x ? [ d.x ] : []).filter(Boolean).map(t => ({
       t: t
     })));
-    all.forEach(x => !seen.has(x.t) && seen.add(x.t) && findWordForm(x.t, item.term) && tmpl.push({
+    all.forEach(x => !seen.has(sentenceKey(x.t)) && seen.add(sentenceKey(x.t)) && findWordForm(x.t, item.term) && tmpl.push({
       key: "x:" + tk + "|e" + (x.k || textHash(x.t)),
       base: item.key,
       sub: {
