@@ -1734,6 +1734,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-50 | `6c146c7` | Hiệu ứng bài mới chỉ nổ khi bài thật sự có thẻ/từ (không nổ khi mới bấm ＋); nội dung bên phải chỉ chớp sáng, không trồi từ dưới lên |
 | MOVE-51 | `7bab499` | Xoá bài: trang bài vỡ bằng thảm họa ngẫu nhiên như xoá thẻ, không mờ dần nữa; bỏ code hiệu ứng mờ cũ |
 | MOVE-52 | `3e14e52` | Xoá bài: trang vỡ là tờ giấy bo góc 24 px; thứ nhỏ nằm ở góc (quả bom 💣) bỏ khỏi bản vỡ |
+| MOVE-53 | 8f1af96 | Delete tear: what is shown, real background, rounded, no paper texture |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
@@ -2037,6 +2038,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-36 | `8702420` | Tắt Library thì số lần ôn trong sách cũng không tính vào streak, lịch, Today, Statistics, số từ đã học |
 | BOOKS-37 | 83be9b0 | Collected words go into the book that already holds the word |
 | BOOKS-38 | d49e033 | Hover ⚡ on a book: thin outline in the accent colour |
+| BOOKS-39 | 8f1af96 | Every tile shows the same ⚡, no ▶ |
 
 ## Cách dùng
 
