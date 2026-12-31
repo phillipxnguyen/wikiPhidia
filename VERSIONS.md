@@ -774,6 +774,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-277 | 2c02905 | Quick: no title, 8:5 card, equal gaps, whole-card delete cut, meaning sized apart, YouTube clips; word-only lessons off the Lessons sidebar |
 | FLASH-278 | 3087fb4 | Quick: language flag on the top bar (big left on a computer, ✕ right; small on a phone, tap to leave) |
 | FLASH-279 | 8ca15e7 | Quick: no card behind at rest or while flipping; next card shows only on swipe, grade or delete |
+| FLASH-280 | 34bfe2f | Quick words only (none in Lessons); flag runs in from the left on a computer, small in place of ✕ on a phone; YouTube clips from any lesson |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
