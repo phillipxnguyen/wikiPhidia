@@ -2034,6 +2034,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-35 | `1a82654` | Tắt Library là tắt hết: không còn trong Statistics, thùng rác, menu thư mục, gợi ý topic, câu tìm cho từ, đọc và extension |
 | BOOKS-36 | `8702420` | Tắt Library thì số lần ôn trong sách cũng không tính vào streak, lịch, Today, Statistics, số từ đã học |
 | BOOKS-37 | 83be9b0 | Collected words go into the book that already holds the word |
+| BOOKS-38 | d49e033 | Hover ⚡ on a book: thin outline in the accent colour |
 
 ## Cách dùng
 
