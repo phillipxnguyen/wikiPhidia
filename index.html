@@ -2282,6 +2282,10 @@ window.onYouTubeIframeAPIReady = function(){
   .od-card:not(.od-long) > .od-top:not(.od-desc):not(:has(> .od-word.cjk)){margin-bottom:-4px;}
   .od-float .od-card:not(.od-long) .od-top:has(.od-word.cjk) + .od-py{margin-top:3px;}
   .od-float .od-card:not(.od-long) :is(.od-top:has(.od-word.cjk), .od-top.od-desc) + .od-body, .od-float .od-card:not(.od-long) .od-py.od-desc + .od-body:not(:has(> .od-lensrow)){margin-top:4px;}
+  .od-float .od-card:not(.od-long) > .od-top.od-desc + .od-body:has(> .od-lensrow){margin-top:2px;}
+  .od-float .od-card:not(.od-long) > .od-top:has(.od-word.cjk) + .od-body:has(> .od-lensrow){margin-top:0;}
+  .od-float .od-card > .od-body:has(> .od-lensrow) + *{margin-top:-4px;}
+  @media (max-width:600px){.od-float .od-card:not(.od-long) > .od-top:not(.od-desc):not(:has(> .od-word.cjk)):has(+ .od-body > .od-lensrow){margin-bottom:-5px;}.od-float .od-card:not(.od-long) > .od-top.od-desc + .od-body:has(> .od-lensrow){margin-top:0;}.od-float .od-card:not(.od-long) > .od-top:has(.od-word.cjk) + .od-body:has(> .od-lensrow){margin-top:-1px;}}
   .od-float .od-card:not(.od-long) .od-top:has(.od-word.cjk) + .od-py + .od-body:has(> .od-lensrow){margin-top:-2px;}
   @media (max-width:600px){.od-float .od-card:not(.od-long) .od-top:has(.od-word.cjk) + .od-py{margin-top:1px;}}
   .od-lensrow:is(.typing, :not(:has(.od-lp))) .od-lens-in:empty::before{content:"Typing…";vertical-align:top;color:var(--od-soft);font-family:"Doto", system-ui, sans-serif;font-weight:800;background:linear-gradient(currentColor, currentColor);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:phDots 1.6s steps(1, end) infinite;}
@@ -17570,9 +17574,16 @@ document.addEventListener("input", e => {
   if (ex) ex.dataset.dirty = "1";
 });
 
-const SW_ZONES = "#viewStudy .cell.shown, #vocabCard.flipped :is(.vocab-term, .vocab-ctx), .qk-pile > .qk-card.flipped .qk-b :is(.qk-term, .qk-ctx)";
+const SW_ZONES = "#viewStudy .cell.shown, #viewVocab .vl-sub :is(.vl-sub-q, .vl-x), #vocabCard.flipped :is(.vocab-term, .vocab-ctx), .qk-pile > .qk-card.flipped .qk-b :is(.qk-term, .qk-ctx)";
 
 const OD_SENT = ".od-float .od-more-s";
+
+function selectingAt(el) {
+  const sel = getSelection();
+  if (sel.isCollapsed) return false;
+  const zone = el && el.closest && el.closest(MARK_ZONES + ", " + OD_SENT);
+  return !zone || zone.contains(sel.anchorNode) || zone.contains(sel.focusNode);
+}
 
 function sentenceWordAt(x, y, zones = SW_ZONES) {
   let node = null, off = 0;
@@ -17622,19 +17633,28 @@ function sentenceWordAt(x, y, zones = SW_ZONES) {
 }
 
 function sentenceWordCtx(hit) {
-  const qk = quick && quick.q[0] && hit.zone.closest(".qk-pile > .qk-card");
-  if (qk) {
-    const q = quick.q[0], item = q.item, src = quickSrc(q.l), head = item.sub ? subParentItem(item, src) : item, own = head ? (vocabContext(head).sentence || "").replace(/\s+/g, " ").trim() : "";
-    const line = hit.zone.closest(".qk-sent, .qk-ctx"), lineText = line ? line.textContent.replace(/\s+/g, " ").trim() : "";
+  const itemCtx = (item, src, line, save) => {
+    const head = item.sub ? subParentItem(item, src) : item, own = head ? (vocabContext(head).sentence || "").replace(/\s+/g, " ").trim() : "";
+    const lineText = line ? line.textContent.replace(/\s+/g, " ").trim() : "";
     const world = lineText && sentenceKey(lineText) !== sentenceKey(own) ? lineText : "";
     return {
       lang: hit.lang,
       row: item.card,
       onAdd: (term, meaning) => {
         world ? addWorldWord(item.card, world, term, meaning, src) : addVocabToRow(item.card, term, meaning);
-        quickSave(q);
+        save();
       }
     };
+  };
+  const qk = quick && quick.q[0] && hit.zone.closest(".qk-pile > .qk-card");
+  if (qk) {
+    const q = quick.q[0];
+    return itemCtx(q.item, quickSrc(q.l), hit.zone.closest(".qk-sent, .qk-ctx"), () => quickSave(q));
+  }
+  const vl = hit.zone.closest(".vl-sub");
+  if (vl) {
+    const src = vocabSource(), item = lessonVocabItems(src).find(i => i.key === vl.dataset.sub);
+    return item && item.card ? itemCtx(item, src, hit.zone, () => currentView === "vocab" && renderVocab()) : null;
   }
   const vc = hit.zone.closest("#vocabCard");
   if (vc) {
@@ -17726,7 +17746,7 @@ document.addEventListener("mousemove", e => {
 const MARK_ZONES = SW_ZONES + ", #watchPop .w-capline.reveal, #watchPop:not(.cabin) .w-capline, #watchPop .w-row";
 
 document.addEventListener("click", e => {
-  if (!getSelection().isCollapsed || e.button || e.shiftKey || !e.target.closest) return;
+  if (selectingAt(e.target) || e.button || e.shiftKey || !e.target.closest) return;
   const mk = e.target.closest("mark.vocab-hit, mark.vocab-own"), mz = mk && mk.closest(MARK_ZONES + ", #editPopup :is(#editQ, #editA), #vocabEditSubText");
   if (!mz || mk.classList.contains("vem-w")) return;
   const editing = mz.matches("#vocabEditSubText") && lessonVocabItems(vocabSource()).find(i => i.key === vocabEditingKey);
@@ -17762,7 +17782,7 @@ document.addEventListener("click", e => {
 }, true);
 
 document.addEventListener("click", e => {
-  if (!getSelection().isCollapsed || e.button || e.shiftKey) return;
+  if (selectingAt(e.target) || e.button || e.shiftKey) return;
   if (e.target.closest && e.target.closest(".sp-role .sp-seg[data-k]")) return;
   const hit = sentenceWordAt(e.clientX, e.clientY);
   if (!hit) return;
@@ -30996,6 +31016,7 @@ document.getElementById("vocabList").addEventListener("click", e => {
   }
   const t = e.target.closest && e.target.closest(".vl-sub-del, .vl-sub");
   if (!t) return;
+  if (!t.matches(".vl-sub-del") && (markWordAt(e.target) || sentenceWordAt(e.clientX, e.clientY))) return;
   e.stopPropagation();
   if (!t.matches(".vl-sub-del")) {
     if (!isTouch() ? clickOnContent(e, t) : isDoubleTap("s" + t.dataset.sub)) openVocabEditor(t.dataset.sub, true);
