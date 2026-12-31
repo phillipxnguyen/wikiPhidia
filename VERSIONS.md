@@ -771,6 +771,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-274 | 6d5fcf0 | Quick end screen: score ring, chips, one solid next step, trimmed top bar, Enter/R keys |
 | FLASH-275 | 3149155 | Quick: collected sentences/definitions show as their own cards |
 | FLASH-276 | 080c754 | Vocabulary focus flashcards removed, all word study opens Quick (M too); headphones right of shuffle, centred slash |
+| FLASH-277 | 2c02905 | Quick: no title, 8:5 card, equal gaps, whole-card delete cut, meaning sized apart, YouTube clips; word-only lessons off the Lessons sidebar |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
