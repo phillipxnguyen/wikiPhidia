@@ -1454,6 +1454,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-115 | dd35ff7 | Word book: the cover goes back to Vocab, no ‹ Vocab button |
 | TODAY-116 | 358a290 | Book cover keeps its colours, no pills on the shelf banner, language banner spread out |
 | TODAY-117 | 00337ad | Word book: round words ring replaces the long Study button |
+| TODAY-118 | 83be9b0 | No From the web section or ‹ language button; language banner even and as tall as its ring; long counts fit the ring |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -2032,6 +2033,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-34 | `856f4ab` | 🔒 của level trên bìa và trong Search chỉ còn hình khóa, bỏ số đỏ để không che gì |
 | BOOKS-35 | `1a82654` | Tắt Library là tắt hết: không còn trong Statistics, thùng rác, menu thư mục, gợi ý topic, câu tìm cho từ, đọc và extension |
 | BOOKS-36 | `8702420` | Tắt Library thì số lần ôn trong sách cũng không tính vào streak, lịch, Today, Statistics, số từ đã học |
+| BOOKS-37 | 83be9b0 | Collected words go into the book that already holds the word |
 
 ## Cách dùng
 
