@@ -784,6 +784,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-287 | dfec204 | Quick: fly-off 0.35 s |
 | FLASH-288 | ac62792 | Quick: bigger card (up to 880×550, keeps 8:5), round sound button lit while playing, reads word + sentence, no grey ink |
 | FLASH-289 | d35889d | Quick: Enter flips then grades; no combo; definition cards show the word on the back; long fronts fit; running ring on 🔊 |
+| FLASH-290 | 74376f3 | Quick: sentence and definition cards hide the word on the front; ✏️ edits that card itself |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
