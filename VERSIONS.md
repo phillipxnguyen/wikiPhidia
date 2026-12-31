@@ -786,6 +786,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-289 | d35889d | Quick: Enter flips then grades; no combo; definition cards show the word on the back; long fronts fit; running ring on 🔊 |
 | FLASH-290 | 74376f3 | Quick: sentence and definition cards hide the word on the front; ✏️ edits that card itself |
 | FLASH-291 | 38e3c15 | Quick: only the word and its sentences, A/B only, translating letters; clean torn strip on delete |
+| FLASH-292 | 2fdcc25 | Torn strip of a deleted line: one flat colour |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
