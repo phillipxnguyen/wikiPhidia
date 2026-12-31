@@ -794,6 +794,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-297 | ddedb90 | Quick: icons, card and ✗/✓ evenly spaced as seen, computer and phone |
 | FLASH-298 | a70eb1f | Quick ⌘C copies only the sentence, no meaning |
 | FLASH-299 | 4611618 | Quick: words on the back look up and make cards as in Focus; Esc closes only the popup |
+| FLASH-300 | 358a290 | Quick flag from the word's own language |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1450,6 +1451,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-113 | 78b92db | Vocabulary's study buttons read ▶ Study again; one ▶ on its books and levels |
 | TODAY-114 | f600025 | Language banner: name and a ring of words Done; steps and description gone |
 | TODAY-115 | dd35ff7 | Word book: the cover goes back to Vocab, no ‹ Vocab button |
+| TODAY-116 | 358a290 | Book cover keeps its colours, no pills on the shelf banner, language banner spread out |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
