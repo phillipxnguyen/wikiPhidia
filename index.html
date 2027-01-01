@@ -2594,8 +2594,8 @@ window.onYouTubeIframeAPIReady = function(){
   .lb-hero{--c1:var(--w1);--c2:var(--w2);margin-bottom:20px;}
   .lb-cover{flex:none;padding:0;border:0;font:inherit;color:inherit;cursor:pointer;}
   .lb-cover{position:relative;}
-  .lb-out{position:absolute;right:8px;bottom:8px;display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:16px;background:#fff;color:var(--w1, #4b5563);box-shadow:0 2px 6px rgba(0, 0, 0, .25);}
-  @media (hover:hover){.lb-cover:hover .lb-out{transform:translateX(2px);}}
+  .lb-out{position:absolute;left:50%;top:50%;display:flex;width:48px;height:48px;margin:-24px 0 0 -24px;color:#ffd21f;filter:drop-shadow(0 0 1px rgba(0, 0, 0, .9)) drop-shadow(0 2px 4px rgba(0, 0, 0, .6));}
+  @media (hover:hover){.lb-cover:hover .lb-out{transform:translateX(-4px);}}
   .lb-out{transition:transform .15s ease;}
   .lb-hero{padding:24px 32px;}
   .lb-btns{flex:none;display:flex;flex-direction:column;align-items:center;gap:8px;}
@@ -24830,7 +24830,7 @@ function baseItems(l, items) {
 }
 
 function levelItems(l) {
-  return baseItems(l, lessonVocabItems(l.id === currentLessonId ? vocabSource() : lessonCardsWithExtras(l)).filter(vocabStudyable));
+  return baseItems(l, lessonVocabItems(l.id === currentLessonId ? vocabSource() : lessonCardsWithExtras(l)).filter(i => vocabStudyable(i) && !i.sub));
 }
 
 function levelWords(l) {
@@ -24888,22 +24888,30 @@ function levelGate(l) {
 
 const BOLT_TONES = [ "sly", "rav", "gry" ];
 
-function boltRound(l) {
-  const items = lessonVocabItems(quickSrc(l)).filter(vocabStudyable), base = baseItems(l, items), more = items.filter(i => !base.includes(i));
-  const done = i => isDoneState(vocabStateOf(i)), share = xs => xs.length ? Math.floor(xs.filter(done).length * 100 / xs.length) : 0;
+function wordRound(l, items) {
+  const base = baseItems(l, items.filter(i => !i.sub)), more = items.filter(i => !base.includes(i)), done = i => isDoneState(vocabStateOf(i));
   if (!base.every(done) && !l.wordsDone) return {
-    f: share(base),
+    items: base,
     tone: ""
   };
   if (!more.length || more.every(done)) return {
-    f: items.length || l.wordsDone ? 100 : 0,
-    tone: ""
+    items: items,
+    tone: "",
+    all: true
   };
   let h = 0;
   for (const c of l.id + Math.max(...more.map(wordAdded))) h = Math.imul(h, 31) + c.charCodeAt(0) | 0;
   return {
-    f: share(more),
+    items: more,
     tone: BOLT_TONES[Math.abs(h) % BOLT_TONES.length]
+  };
+}
+
+function boltRound(l) {
+  const items = lessonVocabItems(quickSrc(l)).filter(vocabStudyable), r = wordRound(l, items), xs = r.items;
+  return {
+    f: r.all ? items.length || l.wordsDone ? 100 : 0 : xs.length ? Math.floor(xs.filter(i => isDoneState(vocabStateOf(i))).length * 100 / xs.length) : 0,
+    tone: r.tone
   };
 }
 
@@ -27586,7 +27594,7 @@ function wordsAllDone(l) {
 }
 
 function wordsChk(l) {
-  const items = lessonVocabItems(quickSrc(l)).filter(vocabStudyable);
+  const items = baseItems(l, lessonVocabItems(quickSrc(l)).filter(i => vocabStudyable(i) && !i.sub));
   return {
     chk: items.filter(i => isDoneState(vocabStateOf(i))).length,
     all: items.length
@@ -31135,7 +31143,7 @@ const VOCAB_NUDGE_KEY = "flashcards.vocabNudge";
 
 function vocabNudgeLeft(l) {
   if (l.wordsDone) return 0;
-  return limitVocab(lessonVocabItems(quickSrc(l)).filter(i => vocabStudyable(i) && !isDoneState(vocabStateOf(i)))).length;
+  return limitVocab(baseItems(l, lessonVocabItems(quickSrc(l)).filter(i => vocabStudyable(i) && !i.sub)).filter(i => !isDoneState(vocabStateOf(i)))).length;
 }
 
 function vocabNudgeSave(v) {
@@ -35624,27 +35632,23 @@ function paintTodayArt() {
 
 const LEVEL_SEEN_KEY = "flashcards.levelSeen";
 
-function mapPaths() {
-  const ts = [ ...new Set(library.filter(l => !isVirtualId(l.id) && !bookHidden(l) && topicOf(l)).map(topicOf)) ];
-  return ts.map(t => {
-    const nodes = levelPath(t).map(id => library.find(x => x.id === id)).filter(Boolean).map(l => {
-      const v = levelOf(l) || {}, w = levelWords(l);
-      return {
+function taskBooks() {
+  return library.filter(l => !isVirtualId(l.id) && !bookHidden(l)).map(l => {
+    const left = wordsFirstLeft(l);
+    if (!left) return null;
+    const w = levelWords(l);
+    return {
+      t: topicOf(l),
+      left: left,
+      gate: {
         l: l,
-        v: v,
+        v: levelOf(l) || {},
         w: w,
         need: levelNeed(w),
-        gate: levelGate(l)
-      };
-    });
-    const gate = nodes.find(n => n.gate);
-    return {
-      t: t,
-      nodes: nodes,
-      gate: gate,
-      left: gate ? Math.max(0, gate.need - gate.w.known) : 1e9
+        gate: true
+      }
     };
-  }).filter(p => p.gate).sort((a, b) => a.left - b.left || a.t.localeCompare(b.t));
+  }).filter(Boolean).sort((a, b) => a.left - b.left || (a.gate.l.name || "").localeCompare(b.gate.l.name || ""));
 }
 
 function mapNodeHtml(n) {
@@ -35780,7 +35784,7 @@ function renderToday() {
   const all = todayTasks();
   logToday(all);
   todayShown = routeTasks(all);
-  const paths = mapPaths();
+  const paths = taskBooks();
   document.getElementById("todayGoal").innerHTML = todayHeroHtml(paths);
   document.getElementById("todayNext").innerHTML = "";
   document.getElementById("todayNext").hidden = true;
@@ -35951,7 +35955,7 @@ function todayItemHtml() {
   paintAppBadge(todayWordsLeft(tasks));
   remindNote(tasks, x);
   bossUpdate(x);
-  const active = currentView === "today" || !!taskRun, paths = mapPaths(), vq = true, left = paths.reduce((a, p) => a + p.left, 0);
+  const active = currentView === "today" || !!taskRun, paths = taskBooks(), vq = true, left = paths.reduce((a, p) => a + p.left, 0);
   const label = paths.length ? `${countOf(paths.length, "book")} to learn · ${countOf(left, "word")}` : "All books learnt";
   const book = p => {
     const n = p.gate, id = escapeAttr(n.l.id), name = n.l.name || "Untitled lesson", pct = n.need ? Math.round(n.w.known / n.need * 100) : 0, qn = vq ? quickCount(mapQuickScope(n.l.id)) : 0;
@@ -36008,12 +36012,12 @@ function quickMissSet(id, on) {
 }
 
 function quickPool(skip, scope) {
-  const sc = scope || quickToday(), had = new Set(quickMissed()), out = [], first = new Map(mapPaths().map((p, i) => [ p.gate.l.id, i ]));
+  const sc = scope || quickToday(), had = new Set(quickMissed()), out = [], first = new Map(taskBooks().map((p, i) => [ p.gate.l.id, i ]));
   library.filter(l => sc.ids.has(l.id) && !isVirtualId(l.id) && !bookHidden(l)).sort((a, b) => (first.has(a.id) ? first.get(a.id) : 1e3) - (first.has(b.id) ? first.get(b.id) : 1e3)).forEach(l => {
     const miss = [], words = [];
     const vp = "v:" + l.id + ":", mv = [ ...had ].filter(x => x.startsWith(vp));
     {
-      const all = lessonVocabItems(quickSrc(l)).filter(i => vocabStudyable(i) && vocabStateOf(i).due < SUB_GONE), by = new Map(all.map(i => [ i.key, i ]));
+      const every = lessonVocabItems(quickSrc(l)).filter(i => vocabStudyable(i) && vocabStateOf(i).due < SUB_GONE), all = sc.keys ? every : wordRound(l, every).items, by = new Map(all.map(i => [ i.key, i ]));
       mv.forEach(id => {
         const i = by.get(id.slice(vp.length));
         if (i && !skip.has(id)) miss.push({
@@ -36022,8 +36026,7 @@ function quickPool(skip, scope) {
           item: i
         });
       });
-      const base = new Set(baseItems(l, all));
-      all.filter(i => base.has(i)).concat(all.filter(i => !base.has(i))).forEach(i => {
+      all.forEach(i => {
         const id = vp + i.key;
         if (!had.has(id) && !skip.has(id)) words.push({
           id: id,
@@ -46350,11 +46353,11 @@ function paintLessonBookHead(items) {
   const l = library.find(x => x.id === currentLessonId), head = document.getElementById("wordListHead");
   if (!l || isVirtualId(l.id)) return;
   const world = vocabWorld(l), name = (document.getElementById("lessonName").value || l.name || "Untitled lesson").trim();
-  const heads = items.filter(i => !i.sub), nb = wordNumbers(heads), words = heads.length, subs = items.length - words, qn = quickCount({
+  const heads = items.filter(i => !i.sub), nb = wordNumbers(wordRound(l, items.filter(vocabStudyable)).items), words = heads.length, subs = items.length - words, qn = quickCount({
     ids: new Set([ l.id ]),
     v: true
   });
-  head.innerHTML = `<section class="book-hero lb-hero w-${world}"><button type="button" class="sb-cover lb-cover" data-lbh="back" title="Back to Vocab" aria-label="Back to Vocab">${lessonThumbHtml(l)}<span class="lb-out" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></svg></span></button><div class="bh-main"><span class="bh-kicker">${WORD_WORLDS[world][0]} · Word book</span><b class="bh-title">${escapeHtml(name)}</b><span class="bh-stats">${countOf(words, "word")}${subs ? " · " + countOf(subs, "sentence") : ""}</span></div><div class="lb-btns">${qn ? `<button type="button" class="ta-ring lb-ring" data-lbh="quick" title="⚡ Quick: study ${countOf(qn, "card")}" aria-label="Study ${countOf(qn, "card")}">${ringSvg(nb.done, nb.total)}<b${String(nb.done).length + String(nb.total).length > 4 ? ' class="long"' : ""}>${nb.done}/${nb.total}<small>Words</small></b></button>` : ""}<button class="bh-back lb-del" data-lbh="del" title="Delete this word book">Delete</button></div></section>`;
+  head.innerHTML = `<section class="book-hero lb-hero w-${world}"><button type="button" class="sb-cover lb-cover" data-lbh="back" title="Back to Vocab" aria-label="Back to Vocab">${lessonThumbHtml(l)}<span class="lb-out" aria-hidden="true"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M9 8l-4 4 4 4M5 12h10"/></svg></span></button><div class="bh-main"><span class="bh-kicker">${WORD_WORLDS[world][0]} · Word book</span><b class="bh-title">${escapeHtml(name)}</b><span class="bh-stats">${countOf(words, "word")}${subs ? " · " + countOf(subs, "sentence") : ""}</span></div><div class="lb-btns">${qn ? `<button type="button" class="ta-ring lb-ring" data-lbh="quick" title="⚡ Quick: study ${countOf(qn, "card")}" aria-label="Study ${countOf(qn, "card")}">${ringSvg(nb.done, nb.total)}<b${String(nb.done).length + String(nb.total).length > 4 ? ' class="long"' : ""}>${nb.done}/${nb.total}<small>Words</small></b></button>` : ""}<button class="bh-back lb-del" data-lbh="del" title="Delete this word book">Delete</button></div></section>`;
   head.hidden = false;
   document.getElementById("viewVocab").classList.add("word-list-on");
 }
