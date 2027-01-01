@@ -805,6 +805,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-308 | `608c003` | Quick 🔀: a big hand with a cloth wipes the old card away left to right, uncovering the new one (0.56 s) |
 | FLASH-309 | `ca137e2` | Vocabulary's old flashcard engine removed (session, faces, front sounds, scenes, hidden 🔊/speed/loop), about 1,200 lines |
 | FLASH-310 | `374da2b` | Quick: text fitted to the card, board-eraser wipe, no button backgrounds but 🗑, end ring type fits long counts |
+| FLASH-311 | `800cd8b` | Quick wipe clears the whole card, edges and top buttons included |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
