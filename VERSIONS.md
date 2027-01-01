@@ -804,6 +804,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-307 | `f126485` | A word keeps at most 5 collected sentences (first five, deleted ones still counting) |
 | FLASH-308 | `608c003` | Quick 🔀: a big hand with a cloth wipes the old card away left to right, uncovering the new one (0.56 s) |
 | FLASH-309 | `ca137e2` | Vocabulary's old flashcard engine removed (session, faces, front sounds, scenes, hidden 🔊/speed/loop), about 1,200 lines |
+| FLASH-310 | `374da2b` | Quick: text fitted to the card, board-eraser wipe, no button backgrounds but 🗑, end ring type fits long counts |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1465,6 +1466,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-117 | `00337ad` | Word book: round words ring replaces the long Study button |
 | TODAY-118 | `83be9b0` | No From the web section or ‹ language button; language banner even and as tall as its ring; long counts fit the ring |
 | TODAY-119 | `4455490` | Cleanup: dead CSS of removed Today/task/word-pad/mode-switch parts taken out (about 23 KB), nothing on screen changes |
+| TODAY-120 | `374da2b` | Level cleared card renamed Level up |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
