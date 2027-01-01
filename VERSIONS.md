@@ -1580,6 +1580,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-103 | `541cefc` | Hoàn tác bản gộp vào Lessons; bỏ chuyển đổi, chỉ còn Lessons, toàn bộ Vocab (thẻ ngôn ngữ, banner, nút, sách bài theo ngôn ngữ thay lộ trình, kết quả) nằm trong trang task |
 | LAYOUT-104 | `78c60a0` | Word books and lessons show the finished flag when all their words are Done |
 | LAYOUT-105 | `a029b85` | Sidebar keeps the Today notepad when every lesson is a word book |
+| LAYOUT-106 | `8d6faeb` | Topic folder button level with the box beside it in Add and the YouTube box |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
