@@ -1462,6 +1462,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-116 | 358a290 | Book cover keeps its colours, no pills on the shelf banner, language banner spread out |
 | TODAY-117 | 00337ad | Word book: round words ring replaces the long Study button |
 | TODAY-118 | 83be9b0 | No From the web section or ‹ language button; language banner even and as tall as its ring; long counts fit the ring |
+| TODAY-119 | 4455490 | Cleanup: dead CSS of removed Today/task/word-pad/mode-switch parts taken out (about 23 KB), nothing on screen changes |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
