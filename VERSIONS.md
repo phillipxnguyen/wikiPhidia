@@ -2048,6 +2048,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-39 | 8f1af96 | Every tile shows the same ⚡, no ▶ |
 | BOOKS-40 | 01c2998 | 📖 words lock in both modes and on folder books and covers, lesson flag kept |
 | BOOKS-41 | de5ddd5 | Book ⚡ ring with no background; side buttons accent ring |
+| BOOKS-42 | 3727b51 | Book ⚡ ring and bolt in a light accent tint with a soft dark edge; not greyed on locked covers |
 
 ## Cách dùng
 
