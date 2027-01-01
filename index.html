@@ -2815,6 +2815,13 @@ window.onYouTubeIframeAPIReady = function(){
   .qk-card{position:relative;box-sizing:border-box;width:100%;height:100%;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;outline:0;--ok:0;--no:0;transition:transform .32s cubic-bezier(.2,.7,.3,1), opacity .32s ease-in;will-change:transform;}
   .qk-card.drag{transition:none;}
   .qk-pile > .qk-card:not(.qk-next){z-index:1;}
+  .qk-pile > .qk-card.qk-ghost{position:absolute;inset:0;z-index:0;pointer-events:none;}
+  .qk-card.qk-ghost.l{animation:qkShufL .36s cubic-bezier(.3,.6,.3,1) both;}
+  .qk-card.qk-ghost.r{animation:qkShufR .36s cubic-bezier(.3,.6,.3,1) both;}
+  .qk-card.shuf{animation:qkShufC .36s ease-out;}
+  @keyframes qkShufL{0%{transform:none;}50%{transform:translateX(-10%) rotate(-5deg);}100%{transform:none;}}
+  @keyframes qkShufR{0%{transform:none;}50%{transform:translateX(10%) rotate(5deg);}100%{transform:none;}}
+  @keyframes qkShufC{50%{transform:scale(.96);}100%{transform:none;}}
   .qk-card.qk-next{position:absolute;inset:0;z-index:0;pointer-events:none;--p:0;transform:translateY(calc(12px - var(--p) * 12px)) scale(calc(.96 + var(--p) * .04));transition:transform .32s cubic-bezier(.2,.7,.3,1);animation:qkIn .2s ease-out;}
   .qk-pile:not(.drag):not(.fly) .qk-next{visibility:hidden;}
   .qk-pile.drag .qk-next{transition:none;}
@@ -37803,8 +37810,26 @@ function quickShuffle() {
     redo: () => quickShuffle(),
     undo: () => quick.q = was
   });
-  showToast("Shuffled 🔀");
   quickPaint();
+  const pile = quick.el.querySelector(".qk-pile"), card = pile && pile.querySelector(".qk-card:not(.qk-next)");
+  if (!card) return;
+  pile.querySelectorAll(".qk-ghost").forEach(g => g.remove());
+  ["l", "r"].forEach(side => {
+    const g = document.createElement("div");
+    g.className = "qk-card qk-ghost " + side;
+    g.style.cssText = card.style.cssText;
+    g.setAttribute("aria-hidden", "true");
+    g.innerHTML = '<div class="qk-face"></div>';
+    g.addEventListener("animationend", () => g.remove(), {
+      once: true
+    });
+    pile.appendChild(g);
+  });
+  card.classList.remove("in");
+  card.classList.add("shuf");
+  card.addEventListener("animationend", () => card.classList.remove("shuf"), {
+    once: true
+  });
 }
 
 function quickLookVars(q) {
