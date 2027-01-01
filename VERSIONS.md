@@ -1472,6 +1472,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-119 | `4455490` | Cleanup: dead CSS of removed Today/task/word-pad/mode-switch parts taken out (about 23 KB), nothing on screen changes |
 | TODAY-120 | `374da2b` | Level cleared card renamed Level up |
 | TODAY-121 | `b361333` | Levels need all of a lesson's own words; collected words go to a later round with a green/blue/red ⚡ |
+| TODAY-122 | `7b4d46f` | Levels never lock another lesson; lock marks, toasts and gates removed |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
