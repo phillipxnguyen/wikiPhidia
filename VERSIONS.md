@@ -807,6 +807,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-310 | `374da2b` | Quick: text fitted to the card, board-eraser wipe, no button backgrounds but 🗑, end ring type fits long counts |
 | FLASH-311 | `800cd8b` | Quick wipe clears the whole card, edges and top buttons included |
 | FLASH-312 | `4e1138a` | Quick: smaller text caps, wipe reveals as it goes and spares ✏️ 🔊, centred shuffle icon |
+| FLASH-313 | `d3a1de2` | Quick end screen without the top bar; ✕ and Again side by side, same size |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
