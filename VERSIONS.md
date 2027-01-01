@@ -1487,6 +1487,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-124 | `7014f40` | Level quiz, stars, ✓ ribbon and the 🎯 day-goal picker removed |
 | TODAY-125 | `766f87d` | ⚡ centred and larger on small covers; rounds blue, green, red |
 | TODAY-126 | `0779d75` | Later-round ⚡ colour follows progress: blue, green, red when full |
+| TODAY-127 | `05ffc3c` | Level up shows the topic road; 🗺️ Map; desk books joined as a road |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -2088,6 +2089,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-45 | `b4a9cba` | Name covers for books without video everywhere (map, banner), no undefined level badge, ⚡ at the cover top; no white hover on clear buttons; side buttons edge = background |
 | BOOKS-46 | `6df7639` | Map books: one ⚡ each, also for books without a level (no ▶ Learn beside Quick) |
 | BOOKS-47 | `a029b85` | No level number on book covers (map, shelf, sidebar notepad) |
+| BOOKS-48 | `05ffc3c` | Open topic header right-click menu; YouTube imports side by side, tile where the lesson goes |
 
 ## Cách dùng
 
