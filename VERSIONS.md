@@ -1961,6 +1961,7 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-177 | 4611618 | Quick back sentences join the look-up zones |
 | LOOKUP-178 | 821916b | Click looks up despite stray selection; word page sentences and examples look up; popup pills evenly spaced |
 | LOOKUP-179 | 82d00f5 | Return in the word popup keeps an edited example translation (as a click outside); Quick repaints its card after a popup from its sentence |
+| LOOKUP-180 | 630ebbf | Clicking a sentence card's own word opens the same popup as ✏️ (sentence and translation editable) |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
