@@ -810,6 +810,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-313 | `d3a1de2` | Quick end screen without the top bar; ✕ and Again side by side, same size |
 | FLASH-314 | `866808b` | Quick end screen: ✕ solid red |
 | FLASH-315 | `9d7a605` | Quick: 🔀 hidden with one card left |
+| FLASH-316 | `10b83fb` | Quick: Shift makes a word from a selection on the back |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
