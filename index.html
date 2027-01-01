@@ -2369,6 +2369,9 @@ window.onYouTubeIframeAPIReady = function(){
   @media (hover:hover){.bk-act.bk-bolt:hover{transform:scale(1.12);}}
   .tb3-cv .bk-act.bk-bolt{top:24px;}
   :is(.bk-act.bk-bolt, .lv-lock.w-mark){--bolt:#ffd21f;}
+  :is(.bk-act.bk-bolt, .lv-lock.w-mark)[data-tone=sly]{--bolt:#2fb36a;}
+  :is(.bk-act.bk-bolt, .lv-lock.w-mark)[data-tone=rav]{--bolt:#3b7ff0;}
+  :is(.bk-act.bk-bolt, .lv-lock.w-mark)[data-tone=gry]{--bolt:#e0433a;}
   :is(.bk-act.bk-bolt, .lv-lock.w-mark)::before{content:"";width:28px;height:28px;background:var(--bolt);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h8l-1 8 9-12h-8l1-8z' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h8l-1 8 9-12h-8l1-8z' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;}
   :is(.bk-act.bk-bolt, .lv-lock.w-mark)::after{content:"";position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;background:var(--bolt);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h8l-1 8 9-12h-8l1-8z' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h8l-1 8 9-12h-8l1-8z' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;clip-path:inset(calc(100% - var(--f, 0%)) 0 0 0);transition:clip-path .6s ease;}
   .bk-go{--ic:var(--accent);--ico:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h8l-1 8 9-12h-8l1-8z' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");}
@@ -24637,7 +24640,7 @@ function updateLessonListItem(lesson) {
     const th = item.querySelector(".lesson-thumb");
     if (th) th.insertAdjacentHTML("beforeend", tileChkHtml(c));
   }
-  item.querySelectorAll(".bk-bolt").forEach(b => boltSet(b, boltFill(lesson)));
+  item.querySelectorAll(".bk-bolt").forEach(b => boltSet(b, boltRound(lesson)));
   const all = document.querySelector("#lessonList [data-today-pad]");
   if (all) {
     all.outerHTML = todayItemHtml();
@@ -24785,7 +24788,7 @@ function topicOf(l) {
   return l && typeof l.topic === "string" ? l.topic : "";
 }
 
-const LEVEL_PASS = .8, QUIZ_SIZE = 10;
+const QUIZ_SIZE = 10, WORD_BASE_MS = 6e5;
 
 let levelMemo = {
   key: "",
@@ -24810,8 +24813,22 @@ function levelPath(t) {
   })).map(l => l.id));
 }
 
+function wordAdded(i) {
+  const st = i.card.vocab && i.card.vocab[i.key];
+  return st && st.added || 0;
+}
+
+function wordBase(l, i) {
+  return wordAdded(i) <= (l.createdAt || 0) + WORD_BASE_MS;
+}
+
+function baseItems(l, items) {
+  const base = items.filter(i => wordBase(l, i));
+  return base.length ? base : items;
+}
+
 function levelItems(l) {
-  return lessonVocabItems(l.id === currentLessonId ? vocabSource() : lessonCardsWithExtras(l)).filter(vocabStudyable);
+  return baseItems(l, lessonVocabItems(l.id === currentLessonId ? vocabSource() : lessonCardsWithExtras(l)).filter(vocabStudyable));
 }
 
 function levelWords(l) {
@@ -24828,7 +24845,7 @@ function levelWords(l) {
 }
 
 function levelNeed(w) {
-  return Math.ceil(w.all * LEVEL_PASS);
+  return w.all;
 }
 
 function levelOf(l) {
@@ -24891,10 +24908,29 @@ function lockedToast(l) {
   showToast(b ? `🔒 Locked: learn “${b.name || "Untitled lesson"}” first (${countOf(left, "more word")})` : "🔒 Locked");
 }
 
+const BOLT_TONES = [ "sly", "rav", "gry" ];
+
+function boltRound(l) {
+  const items = lessonVocabItems(quickSrc(l)).filter(vocabStudyable), base = baseItems(l, items), more = items.filter(i => !base.includes(i));
+  const done = i => isDoneState(vocabStateOf(i)), share = xs => xs.length ? Math.floor(xs.filter(done).length * 100 / xs.length) : 0;
+  if (!base.every(done) && !l.wordsDone) return {
+    f: share(base),
+    tone: ""
+  };
+  if (!more.length || more.every(done)) return {
+    f: items.length || l.wordsDone ? 100 : 0,
+    tone: ""
+  };
+  let h = 0;
+  for (const c of l.id + Math.max(...more.map(wordAdded))) h = Math.imul(h, 31) + c.charCodeAt(0) | 0;
+  return {
+    f: share(more),
+    tone: BOLT_TONES[Math.abs(h) % BOLT_TONES.length]
+  };
+}
+
 function boltFill(l) {
-  if (l.wordsDone) return 100;
-  const items = lessonVocabItems(quickSrc(l)).filter(vocabStudyable);
-  return items.length ? Math.floor(items.filter(i => isDoneState(vocabStateOf(i))).length * 100 / items.length) : 0;
+  return boltRound(l).f;
 }
 
 const BOLT_FULL_KEY = "flashcards.boltFull";
@@ -24902,12 +24938,12 @@ const BOLT_FULL_KEY = "flashcards.boltFull";
 let boltScanQueued = false;
 
 function boltAttrs(l) {
-  const f = boltFill(l);
+  const {f: f, tone: tone} = boltRound(l);
   if (!boltScanQueued) {
     boltScanQueued = true;
     requestAnimationFrame(boltScan);
   }
-  return ` data-bolt="${escapeAttr(l.id)}" style="--f:${f}%"${f >= 100 ? ' data-full=""' : ""}`;
+  return ` data-bolt="${escapeAttr(l.id)}" style="--f:${f}%"${tone ? ` data-tone="${tone}"` : ""}${f >= 100 ? ' data-full=""' : ""}`;
 }
 
 function boltScan() {
@@ -24926,8 +24962,9 @@ function boltScan() {
   } catch (e) {}
 }
 
-function boltSet(b, f) {
+function boltSet(b, {f: f, tone: tone}) {
   b.style.setProperty("--f", f + "%");
+  if (tone) b.dataset.tone = tone; else delete b.dataset.tone;
   b.toggleAttribute("data-full", f >= 100);
   if (f >= 100) boltScan();
 }
@@ -36016,7 +36053,8 @@ function quickPool(skip, scope) {
           item: i
         });
       });
-      all.forEach(i => {
+      const base = new Set(baseItems(l, all));
+      all.filter(i => base.has(i)).concat(all.filter(i => !base.has(i))).forEach(i => {
         const id = vp + i.key;
         if (!had.has(id) && !skip.has(id)) words.push({
           id: id,
