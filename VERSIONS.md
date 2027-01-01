@@ -868,6 +868,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-16 | `56b5725` | Popup từ: chữ Latin (rhythmic) sát nghĩa hơn, khoảng cách bằng chữ Trung/Nhật/Hàn |
 | WORDS-17 | `aea85fb` | Nghĩa tiếng Trung bỏ pinyin ở đầu ở mọi chỗ: tooltip hover, list, Nest, Search, extension |
 | WORDS-18 | `446b407` | Sửa thật nghĩa kèm pinyin trong dữ liệu; popup mở thì Space/phím học không lọt ra ngoài; bể đầy chạm mép; bỏ CSS thừa |
+| WORDS-19 | `4deb125` | Word list: no 🆕 ⏳ ✅ mark on its cards; README describes Vocabulary as ⚡ Quick only |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
