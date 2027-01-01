@@ -801,6 +801,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-304 | 9265dc7 | Lesson unlocks only when every word has its ✓; ✗ keeps it locked |
 | FLASH-305 | 01c2998 | Words TTS only, word then sentence; Quick recolours after add; flag pulls back on exit |
 | FLASH-306 | 8609c09 | Quick 🔀: two plain cards fan out and drop back in 0.36 s; no Shuffled toast |
+| FLASH-307 | f126485 | A word keeps at most 5 collected sentences (first five, deleted ones still counting) |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
