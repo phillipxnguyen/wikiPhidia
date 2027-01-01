@@ -875,6 +875,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-18 | `446b407` | Sửa thật nghĩa kèm pinyin trong dữ liệu; popup mở thì Space/phím học không lọt ra ngoài; bể đầy chạm mép; bỏ CSS thừa |
 | WORDS-19 | `4deb125` | Word list: no 🆕 ⏳ ✅ mark on its cards; README describes Vocabulary as ⚡ Quick only |
 | WORDS-20 | `d36f159` | Exit-arrow badge on the word book cover that leads back to Vocab |
+| WORDS-21 | `89ceb1f` | Exit arrow centred on the word book cover, pointing back, large and yellow |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
@@ -1473,6 +1474,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-120 | `374da2b` | Level cleared card renamed Level up |
 | TODAY-121 | `b361333` | Levels need all of a lesson's own words; collected words go to a later round with a green/blue/red ⚡ |
 | TODAY-122 | `7b4d46f` | Levels never lock another lesson; lock marks, toasts and gates removed |
+| TODAY-123 | `89ceb1f` | Task book lists every book held back by its words; rounds shared by ⚡, ring and Quick |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
