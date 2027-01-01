@@ -2056,6 +2056,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-42 | 3727b51 | Book ⚡ ring and bolt in a light accent tint with a soft dark edge; not greyed on locked covers |
 | BOOKS-43 | 7f86b74 | Words-first lock mark is a light ⚡ (not 📖), never greyed, hidden while the round ⚡ button shows |
 | BOOKS-44 | db54cd3 | Book ⚡ always shown, bright yellow, no ring; fills with words ✓ in Quick; crackles when it becomes full and on hover |
+| BOOKS-45 | b4a9cba | Name covers for books without video everywhere (map, banner), no undefined level badge, ⚡ at the cover top; no white hover on clear buttons; side buttons edge = background |
 
 ## Cách dùng
 
