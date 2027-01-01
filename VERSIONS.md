@@ -813,6 +813,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-316 | `10b83fb` | Quick: Shift makes a word from a selection on the back |
 | FLASH-317 | `42d36a4` | Quick: S/🔊 stop, shuffle changes the top word, back in 3 sizes |
 | FLASH-318 | `766f87d` | Quick keeps a run left part way; only the studied word yellow |
+| FLASH-319 | `0779d75` | Quick end screen animation, bold ✕, keys go to windows over Quick |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1485,6 +1486,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-123 | `89ceb1f` | Task book lists every book held back by its words; rounds shared by ⚡, ring and Quick |
 | TODAY-124 | `7014f40` | Level quiz, stars, ✓ ribbon and the 🎯 day-goal picker removed |
 | TODAY-125 | `766f87d` | ⚡ centred and larger on small covers; rounds blue, green, red |
+| TODAY-126 | `0779d75` | Later-round ⚡ colour follows progress: blue, green, red when full |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -1598,6 +1600,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-105 | `a029b85` | Sidebar keeps the Today notepad when every lesson is a word book |
 | LAYOUT-106 | `8d6faeb` | Topic folder button level with the box beside it in Add and the YouTube box |
 | LAYOUT-107 | `42d36a4` | No focus ring after a click, app-wide |
+| LAYOUT-108 | `0779d75` | YouTube window: rows split evenly, topic menu inside |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
