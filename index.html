@@ -17055,6 +17055,10 @@ function closeOwnDictFloat() {
   if (hoverTooltip && ownDictFloat.contains(hoverTooltip.anchor)) hideTooltip();
   ownDictFloat.remove();
   ownDictFloat = null;
+  if (quick && quick.q[0] && !quick.editing) {
+    quick.editOpen = quick.open;
+    quick.editing = "pop";
+  }
   if (quick && quick.editing === "pop") setTimeout(() => quick && quick.editing === "pop" && quickPopDone(), 0);
   if (watch && watch.jaStale) {
     watch.jaStale = false;
@@ -17527,14 +17531,6 @@ function editMeaningPill(chip, e) {
 document.addEventListener("keydown", e => {
   if (!e.target.closest || !e.target.closest(".od-mean-in, .od-notes, .od-ex-tr, .od-sub-t")) return;
   e.stopPropagation();
-  if (e.key !== "Enter" || e.shiftKey || e.isComposing || e.keyCode === 229) return;
-  e.preventDefault();
-  if (e.target.closest(".od-ex-tr, .od-sub-t")) {
-    odSubSave(ownDictFloat);
-    return closeOwnDictFloat();
-  }
-  const save = ownDictFloat && ownDictFloat.querySelector(".od-save, .od-add");
-  if (save) ownDictFloatPick();
 }, true);
 
 document.addEventListener("keydown", e => {
@@ -17821,15 +17817,19 @@ let floatClosedAt = 0;
 
 document.addEventListener("pointerdown", e => {
   if (!ownDictFloat || !e.target.closest || e.target.closest(".od-float")) return;
-  lensCommit(ownDictFloat);
-  const save = ownDictFloat.querySelector(".od-save:not([hidden])");
   floatClosedAt = Date.now();
-  if (odNeedMeaning(ownDictFloat)) return e.preventDefault();
-  if (save) ownDictFloatPick(); else {
+  if (!odLeave(".od-save:not([hidden])")) e.preventDefault();
+}, true);
+
+function odLeave(save) {
+  lensCommit(ownDictFloat);
+  if (odNeedMeaning(ownDictFloat)) return false;
+  if (ownDictFloat.querySelector(save)) ownDictFloatPick(); else {
     odSubSave(ownDictFloat);
     closeOwnDictFloat();
   }
-}, true);
+  return true;
+}
 
 window.addEventListener("click", e => {
   if (Date.now() - floatClosedAt > 800) return;
@@ -17895,8 +17895,7 @@ window.addEventListener("keydown", e => {
   if (!inPop && t.closest && t.closest("input, textarea, select, [contenteditable=true]") || inPop && t.closest(".od-term[contenteditable=true], .od-lens-in, .od-lp-t[contenteditable=true], .od-rd")) return;
   e.preventDefault();
   e.stopImmediatePropagation();
-  const b = ownDictFloat.querySelector(".od-acts .od-add:not([hidden])");
-  if (b) ownDictFloatPick(); else if (!odNeedMeaning(ownDictFloat)) closeOwnDictFloat();
+  odLeave(".od-acts .od-add:not([hidden])");
 }, true);
 
 window.addEventListener("keydown", e => {
