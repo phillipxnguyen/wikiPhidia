@@ -1574,6 +1574,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-102 | `89c4c31` | Gộp một bên: thanh bên chia thư mục theo ngôn ngữ, trang bài có tab Cards / Words, logo 字 mở Vocab (Today cũ), bỏ trang Words và lộ trình 7 bước |
 | LAYOUT-103 | `541cefc` | Hoàn tác bản gộp vào Lessons; bỏ chuyển đổi, chỉ còn Lessons, toàn bộ Vocab (thẻ ngôn ngữ, banner, nút, sách bài theo ngôn ngữ thay lộ trình, kết quả) nằm trong trang task |
 | LAYOUT-104 | `78c60a0` | Word books and lessons show the finished flag when all their words are Done |
+| LAYOUT-105 | `a029b85` | Sidebar keeps the Today notepad when every lesson is a word book |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
@@ -2060,6 +2061,7 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-44 | `db54cd3` | Book ⚡ always shown, bright yellow, no ring; fills with words ✓ in Quick; crackles when it becomes full and on hover |
 | BOOKS-45 | `b4a9cba` | Name covers for books without video everywhere (map, banner), no undefined level badge, ⚡ at the cover top; no white hover on clear buttons; side buttons edge = background |
 | BOOKS-46 | `6df7639` | Map books: one ⚡ each, also for books without a level (no ▶ Learn beside Quick) |
+| BOOKS-47 | `a029b85` | No level number on book covers (map, shelf, sidebar notepad) |
 
 ## Cách dùng
 
