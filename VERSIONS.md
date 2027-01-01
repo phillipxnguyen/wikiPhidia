@@ -1467,6 +1467,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-118 | `83be9b0` | No From the web section or ‹ language button; language banner even and as tall as its ring; long counts fit the ring |
 | TODAY-119 | `4455490` | Cleanup: dead CSS of removed Today/task/word-pad/mode-switch parts taken out (about 23 KB), nothing on screen changes |
 | TODAY-120 | `374da2b` | Level cleared card renamed Level up |
+| TODAY-121 | `b361333` | Levels need all of a lesson's own words; collected words go to a later round with a green/blue/red ⚡ |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
