@@ -1475,6 +1475,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-121 | `b361333` | Levels need all of a lesson's own words; collected words go to a later round with a green/blue/red ⚡ |
 | TODAY-122 | `7b4d46f` | Levels never lock another lesson; lock marks, toasts and gates removed |
 | TODAY-123 | `89ceb1f` | Task book lists every book held back by its words; rounds shared by ⚡, ring and Quick |
+| TODAY-124 | `7014f40` | Level quiz, stars, ✓ ribbon and the 🎯 day-goal picker removed |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
