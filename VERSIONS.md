@@ -365,7 +365,7 @@ Hàm chính: `render`, `openEdit`, `openEditPopup`, `deleteRow`, `deleteRows`, `
 | THEATER-241 | `cf23bbd` | List YouTube: khoảng cách câu–dịch–notes đều nhau (~12px), lề trên dưới khớp, lệch tối đa 2px ở cả 100/125/150% |
 | THEATER-242 | `0657872` | List YouTube: lề trên, khoảng câu–dịch–notes và lề dưới bằng nhau (12/13/14px theo cỡ); dòng một dòng có lề dưới riêng tính theo pill |
 | THEATER-243 | `90cf46f` | Danh sách theater: câu đang phát tự cuộn mượt lên sát mép trên danh sách (trước đây ở giữa) |
-| THEATER-244 | `f08f7aa` | THEATER-244|Rating keeps the list on the next line while the player is still seeking (no jerk on the first rate) |
+| THEATER-244 | `f08f7aa` | Rating keeps the list on the next line while the player is still seeking (no jerk on the first rate) |
 | THEATER-245 | `bf1ca2d` | Task: chấm câu cuối thì list YouTube giữ đủ các câu đã chấm thêm 1,2 giây rồi mới đi tiếp (trước đây đóng ngay); Easy/Medium/Hard: xoá một câu không làm đoạn Medium/Hard mất tiến độ (cả khi đoạn bị chia lại), Medium và Hard không còn dùng chung tiến độ khi trùng câu |
 | THEATER-246 | `51186b2` | List YouTube: bấm vào câu mở popup sửa câu; bấm pill giờ mới phát từ câu đó (điện thoại: chạm chọn, chạm 2 lần mở popup, pill phát) |
 | THEATER-247 | `be88e5d` | Chọn bản dịch (🌐) trong theater của Today's Start (trộn nhiều bài) giờ hoạt động; trước đó bấm cờ không có tác dụng |
@@ -767,42 +767,42 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-270 | `a15f083` | Quick: undo sang phải shuffle, bỏ thẻ lót dưới, kéo/chấm thì viền xanh/đỏ thay dấu ✓ ✗ |
 | FLASH-271 | `044bb43` | Quick: chấm ngay, âm thanh lặp, chữ màu, sửa qua popup chung, thẻ sau nằm dưới, khoảng đều, mặt sau xanh, câu to, bỏ xám |
 | FLASH-272 | `d7d1521` | Quick: chấm bay ngay không rung, xóa dùng hiệu ứng cắt của Focus, lặp âm dùng cài đặt Loop chung |
-| FLASH-273 | 8e909f9 | Quick: listen-loop or off, full headphones icon, no Aa (focus random look fixed per card), smoother flip/swipe, sound stops on every step |
-| FLASH-274 | 6d5fcf0 | Quick end screen: score ring, chips, one solid next step, trimmed top bar, Enter/R keys |
-| FLASH-275 | 3149155 | Quick: collected sentences/definitions show as their own cards |
-| FLASH-276 | 080c754 | Vocabulary focus flashcards removed, all word study opens Quick (M too); headphones right of shuffle, centred slash |
-| FLASH-277 | 2c02905 | Quick: no title, 8:5 card, equal gaps, whole-card delete cut, meaning sized apart, YouTube clips; word-only lessons off the Lessons sidebar |
-| FLASH-278 | 3087fb4 | Quick: language flag on the top bar (big left on a computer, ✕ right; small on a phone, tap to leave) |
-| FLASH-279 | 8ca15e7 | Quick: no card behind at rest or while flipping; next card shows only on swipe, grade or delete |
-| FLASH-280 | 34bfe2f | Quick words only (none in Lessons); flag runs in from the left on a computer, small in place of ✕ on a phone; YouTube clips from any lesson |
-| FLASH-281 | 3ae72e9 | Quick: ✕ back at the left of the top bar on a computer |
-| FLASH-282 | 34e756f | Quick: sound off is the headphones faded, no slash |
-| FLASH-283 | bd0ae4f | Quick: Good/Again fly-off slowed to half a second, easing in |
-| FLASH-284 | 93e0001 | Quick: back sizes in order — word/sentence biggest, meaning smaller, example no bigger than meaning |
-| FLASH-285 | 0c54189 | Quick: fly-off 0.4 s |
-| FLASH-286 | 035e7f9 | Quick: fly-off 0.3 s |
-| FLASH-287 | dfec204 | Quick: fly-off 0.35 s |
-| FLASH-288 | ac62792 | Quick: bigger card (up to 880×550, keeps 8:5), round sound button lit while playing, reads word + sentence, no grey ink |
-| FLASH-289 | d35889d | Quick: Enter flips then grades; no combo; definition cards show the word on the back; long fronts fit; running ring on 🔊 |
-| FLASH-290 | 74376f3 | Quick: sentence and definition cards hide the word on the front; ✏️ edits that card itself |
-| FLASH-291 | 38e3c15 | Quick: only the word and its sentences, A/B only, translating letters; clean torn strip on delete |
-| FLASH-292 | 2fdcc25 | Torn strip of a deleted line: one flat colour |
-| FLASH-293 | f600025 | Quick end screen: one ring of the whole run, one button |
-| FLASH-294 | fe9418a | Only example sentences are cards (definition examples too); no definitions, synonyms or phrases; end button Again |
-| FLASH-295 | dd35ff7 | Quick: small tools, close ring, copy the card itself; Words first lock in the sidebar; eggs stay while studied; caret in an emptied pill; name not a button |
-| FLASH-296 | 10e0a28 | The word and its own sentence are one card; no example card repeats it |
-| FLASH-297 | ddedb90 | Quick: icons, card and ✗/✓ evenly spaced as seen, computer and phone |
-| FLASH-298 | a70eb1f | Quick ⌘C copies only the sentence, no meaning |
-| FLASH-299 | 4611618 | Quick: words on the back look up and make cards as in Focus; Esc closes only the popup |
-| FLASH-300 | 358a290 | Quick flag from the word's own language |
-| FLASH-301 | df1a974 | Round Quick button in a lesson shows ⚡ |
-| FLASH-302 | 78c60a0 | Quick ✓ makes a word Done; all Done → finished flag, no more lock |
-| FLASH-303 | d7e2063 | Quick fully random by default, mixed across lessons; 🔀 reshuffles |
-| FLASH-304 | 9265dc7 | Lesson unlocks only when every word has its ✓; ✗ keeps it locked |
-| FLASH-305 | 01c2998 | Words TTS only, word then sentence; Quick recolours after add; flag pulls back on exit |
-| FLASH-306 | 8609c09 | Quick 🔀: two plain cards fan out and drop back in 0.36 s; no Shuffled toast |
-| FLASH-307 | f126485 | A word keeps at most 5 collected sentences (first five, deleted ones still counting) |
-| FLASH-308 | 608c003 | Quick 🔀: a big hand with a cloth wipes the old card away left to right, uncovering the new one (0.56 s) |
+| FLASH-273 | `8e909f9` | Quick: listen-loop or off, full headphones icon, no Aa (focus random look fixed per card), smoother flip/swipe, sound stops on every step |
+| FLASH-274 | `6d5fcf0` | Quick end screen: score ring, chips, one solid next step, trimmed top bar, Enter/R keys |
+| FLASH-275 | `3149155` | Quick: collected sentences/definitions show as their own cards |
+| FLASH-276 | `080c754` | Vocabulary focus flashcards removed, all word study opens Quick (M too); headphones right of shuffle, centred slash |
+| FLASH-277 | `2c02905` | Quick: no title, 8:5 card, equal gaps, whole-card delete cut, meaning sized apart, YouTube clips; word-only lessons off the Lessons sidebar |
+| FLASH-278 | `3087fb4` | Quick: language flag on the top bar (big left on a computer, ✕ right; small on a phone, tap to leave) |
+| FLASH-279 | `8ca15e7` | Quick: no card behind at rest or while flipping; next card shows only on swipe, grade or delete |
+| FLASH-280 | `34bfe2f` | Quick words only (none in Lessons); flag runs in from the left on a computer, small in place of ✕ on a phone; YouTube clips from any lesson |
+| FLASH-281 | `3ae72e9` | Quick: ✕ back at the left of the top bar on a computer |
+| FLASH-282 | `34e756f` | Quick: sound off is the headphones faded, no slash |
+| FLASH-283 | `bd0ae4f` | Quick: Good/Again fly-off slowed to half a second, easing in |
+| FLASH-284 | `93e0001` | Quick: back sizes in order — word/sentence biggest, meaning smaller, example no bigger than meaning |
+| FLASH-285 | `0c54189` | Quick: fly-off 0.4 s |
+| FLASH-286 | `035e7f9` | Quick: fly-off 0.3 s |
+| FLASH-287 | `dfec204` | Quick: fly-off 0.35 s |
+| FLASH-288 | `ac62792` | Quick: bigger card (up to 880×550, keeps 8:5), round sound button lit while playing, reads word + sentence, no grey ink |
+| FLASH-289 | `d35889d` | Quick: Enter flips then grades; no combo; definition cards show the word on the back; long fronts fit; running ring on 🔊 |
+| FLASH-290 | `74376f3` | Quick: sentence and definition cards hide the word on the front; ✏️ edits that card itself |
+| FLASH-291 | `38e3c15` | Quick: only the word and its sentences, A/B only, translating letters; clean torn strip on delete |
+| FLASH-292 | `2fdcc25` | Torn strip of a deleted line: one flat colour |
+| FLASH-293 | `f600025` | Quick end screen: one ring of the whole run, one button |
+| FLASH-294 | `fe9418a` | Only example sentences are cards (definition examples too); no definitions, synonyms or phrases; end button Again |
+| FLASH-295 | `dd35ff7` | Quick: small tools, close ring, copy the card itself; Words first lock in the sidebar; eggs stay while studied; caret in an emptied pill; name not a button |
+| FLASH-296 | `10e0a28` | The word and its own sentence are one card; no example card repeats it |
+| FLASH-297 | `ddedb90` | Quick: icons, card and ✗/✓ evenly spaced as seen, computer and phone |
+| FLASH-298 | `a70eb1f` | Quick ⌘C copies only the sentence, no meaning |
+| FLASH-299 | `4611618` | Quick: words on the back look up and make cards as in Focus; Esc closes only the popup |
+| FLASH-300 | `358a290` | Quick flag from the word's own language |
+| FLASH-301 | `df1a974` | Round Quick button in a lesson shows ⚡ |
+| FLASH-302 | `78c60a0` | Quick ✓ makes a word Done; all Done → finished flag, no more lock |
+| FLASH-303 | `d7e2063` | Quick fully random by default, mixed across lessons; 🔀 reshuffles |
+| FLASH-304 | `9265dc7` | Lesson unlocks only when every word has its ✓; ✗ keeps it locked |
+| FLASH-305 | `01c2998` | Words TTS only, word then sentence; Quick recolours after add; flag pulls back on exit |
+| FLASH-306 | `8609c09` | Quick 🔀: two plain cards fan out and drop back in 0.36 s; no Shuffled toast |
+| FLASH-307 | `f126485` | A word keeps at most 5 collected sentences (first five, deleted ones still counting) |
+| FLASH-308 | `608c003` | Quick 🔀: a big hand with a cloth wipes the old card away left to right, uncovering the new one (0.56 s) |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1162,7 +1162,7 @@ Hàm chính: `dictLoad`, `dictSlot`, `dictFit`, `showDictSite`, `hideDictOverlay
 | DATA-101 | `ecb72e6` | Bỏ hẳn tính năng 💣 tự hủy bài (cài đặt, ngòi trên thư mục, huy hiệu, chip Today, ưu tiên cứu bài) |
 | DATA-102 | `73474ef` | Bài từ YouTube: chọn 简/繁 thì luôn chuyển chữ, kể cả khi phụ đề chỉ ghi "tiếng Trung" mà thật ra là phồn thể |
 | DATA-103 | `0284089` | Hộp YouTube: bấm đúp 简/繁 = chuyển chữ rồi tạo bài không nghĩa (như Subtitles only), giống bấm đúp ở trang Add |
-| DATA-104 | `5a9e437` | Hộp YouTube: với phụ đề tiếng Trung, cặp 简|繁 thay chỗ nút Subtitles only (bấm đúp = tạo bài không nghĩa), không còn ở cạnh danh sách phụ đề |
+| DATA-104 | `5a9e437` | Hộp YouTube: với phụ đề tiếng Trung, cặp 简\|繁 thay chỗ nút Subtitles only (bấm đúp = tạo bài không nghĩa), không còn ở cạnh danh sách phụ đề |
 | DATA-105 | `8d7e251` | Nhập YouTube từ extension: bảng luôn hiện (cả khi đang ở Vocabulary), bấm lại cùng video thì bảng hiện lại thay vì im lặng |
 | DATA-106 | `93166a1` | Dọn dữ liệu cũ của bộ đếm Seen once (không dùng nữa) khỏi bộ nhớ trình duyệt |
 | DATA-107 | `c698192` | Xóa toàn bộ code chỉ dành cho dữ liệu cũ: chuyển đổi tiến độ kiểu cũ, các lần dọn dẹp một lần khi mở app, khóa từ cũ, cài đặt giới hạn kiểu cũ |
@@ -1422,9 +1422,9 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-76 | `a22d1b9` | Nhắc học bằng thông báo đẩy: 🔔 Reminders trong Settings (chọn giờ), workflow mỗi 30 phút gửi Time to study / streak / Almost there |
 | TODAY-77 | `f26694e` | Thêm nhắc: từ chờ mở khóa (12:00), bài học dở (17:00), bài tiếp theo theo tên (giờ đã chọn) |
 | TODAY-78 | `b406a00` | Nhắc ngay khi có việc mới, việc còn đó nhắc lại sau 3 giờ; con boss nói lời nhắc bằng bong bóng chat |
-| TODAY-79 | `adec302` | Quick review: nút Start chia đôi ▶ | ☰ (chỉ icon); ☰ mở danh sách thẻ và từ đến hạn, chạm xem mặt sau, chấm ✗/✓ ngay tại dòng |
+| TODAY-79 | `adec302` | Quick review: nút Start chia đôi ▶ \| ☰ (chỉ icon); ☰ mở danh sách thẻ và từ đến hạn, chạm xem mặt sau, chấm ✗/✓ ngay tại dòng |
 | TODAY-80 | `2e425d2` | Ổ khóa có nút ☰: lướt danh sách từ không tính điểm (✓ bỏ khỏi list, ✗ xuống cuối), ✓ hết thì mở khóa; số trên khóa không quá số từ đang chờ |
-| TODAY-81 | `a1dab67` | Tile sidebar: ▶ | ☰ thành một viên chia đôi, không che số; icon vẽ bằng hình nên nằm đúng tâm |
+| TODAY-81 | `a1dab67` | Tile sidebar: ▶ \| ☰ thành một viên chia đôi, không che số; icon vẽ bằng hình nên nằm đúng tâm |
 | TODAY-82 | `17b4a14` | Quick review thành chế độ học dạng bảng 2 cột: tab All/Cards/Words, 👁 hiện hết, 🔊, phím tắt; nút ▶ ☰ ở sidebar xếp dọc, không nền chung |
 | TODAY-83 | `118e395` | Quick review thành trang riêng toàn màn hình như một mode, có thanh tiến độ; ✗ đưa hàng xuống cuối để gặp lại |
 | TODAY-84 | `615ea42` | Bỏ Quick review cũ và ổ khóa ép học; thay bằng ⚡ Quick: từng thẻ một, từ trước câu sau, chạm hiện nghĩa, ✗/✓ hoặc vuốt, mỗi lượt 10 thẻ |
@@ -1440,7 +1440,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-94 | `dfa4c6c` | Bản đồ level dùng bìa sách theo màu chủ đề thay cho vòng tròn: ✓ ruy băng khi qua, viền + số + thanh khi đang học, xám 🔒 khi khóa |
 | TODAY-95 | `7b60844` | Tên bài dài không kéo dài ô thanh bên và thẻ Today nữa: tối đa 2 dòng, bài sau 1 dòng, ô ghi 🔒 n left |
 | TODAY-96 | `a210ca6` | ⚡ Quick: sửa ngay trên mặt đang xem, không lật; không tự chọn ô nào |
-| TODAY-97 | `840b58a` | ⚡ Quick: công tắc A | B thay A→B, tên bài gắn liền trên thẻ thành một khối cân giữa, điện thoại có thanh tiến độ mảnh dưới hàng nút |
+| TODAY-97 | `840b58a` | ⚡ Quick: công tắc A \| B thay A→B, tên bài gắn liền trên thẻ thành một khối cân giữa, điện thoại có thanh tiến độ mảnh dưới hàng nút |
 | TODAY-98 | `300a72b` | ⚡ Quick: nút ⇄ đổi mặt trước (sáng xanh khi hiện nghĩa) thay chữ A/B, từ–nghĩa–câu cách đều, thanh trên vừa điện thoại hẹp |
 | TODAY-99 | `b2ee1db` | Bản đồ: mỗi chủ đề có nút ⚡ Quick học nhanh từ của level đang mở |
 | TODAY-100 | `a7abac8` | ⚡ Quick song song mọi nút ▶: thẻ Today, ô bên trái, trong focus cả hai bên, và khi học chung nhiều bài |
@@ -1453,16 +1453,16 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-107 | `8bcb947` | Thẻ lớn thành hàng sách cần học (mỗi chủ đề một cuốn), bỏ nút Continue/Quick to |
 | TODAY-108 | `92ef745` | Nút ▶/⚡/★ trên sách vẽ lại: đĩa trắng, icon vẽ to có màu |
 | TODAY-109 | `fe0fa64` | Ô thanh bên cùng hàng sách như thẻ lớn, chữ rút gọn; các khu trang Vocab cách đều 20px |
-| TODAY-110 | d7f155f | Vocab: Quick only, every word, no New/Due/Done; Weak words, Quick check, Build a session gone; extension Web break gone |
-| TODAY-111 | 5c8ee0d | A lesson's words open as a word book (book banner, Quick, Delete; no link box) |
-| TODAY-112 | 1fddacf | Word book banner balanced: Quick and Delete on the right, centred on a phone |
-| TODAY-113 | 78b92db | Vocabulary's study buttons read ▶ Study again; one ▶ on its books and levels |
-| TODAY-114 | f600025 | Language banner: name and a ring of words Done; steps and description gone |
-| TODAY-115 | dd35ff7 | Word book: the cover goes back to Vocab, no ‹ Vocab button |
-| TODAY-116 | 358a290 | Book cover keeps its colours, no pills on the shelf banner, language banner spread out |
-| TODAY-117 | 00337ad | Word book: round words ring replaces the long Study button |
-| TODAY-118 | 83be9b0 | No From the web section or ‹ language button; language banner even and as tall as its ring; long counts fit the ring |
-| TODAY-119 | 4455490 | Cleanup: dead CSS of removed Today/task/word-pad/mode-switch parts taken out (about 23 KB), nothing on screen changes |
+| TODAY-110 | `d7f155f` | Vocab: Quick only, every word, no New/Due/Done; Weak words, Quick check, Build a session gone; extension Web break gone |
+| TODAY-111 | `5c8ee0d` | A lesson's words open as a word book (book banner, Quick, Delete; no link box) |
+| TODAY-112 | `1fddacf` | Word book banner balanced: Quick and Delete on the right, centred on a phone |
+| TODAY-113 | `78b92db` | Vocabulary's study buttons read ▶ Study again; one ▶ on its books and levels |
+| TODAY-114 | `f600025` | Language banner: name and a ring of words Done; steps and description gone |
+| TODAY-115 | `dd35ff7` | Word book: the cover goes back to Vocab, no ‹ Vocab button |
+| TODAY-116 | `358a290` | Book cover keeps its colours, no pills on the shelf banner, language banner spread out |
+| TODAY-117 | `00337ad` | Word book: round words ring replaces the long Study button |
+| TODAY-118 | `83be9b0` | No From the web section or ‹ language button; language banner even and as tall as its ring; long counts fit the ring |
+| TODAY-119 | `4455490` | Cleanup: dead CSS of removed Today/task/word-pad/mode-switch parts taken out (about 23 KB), nothing on screen changes |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -1572,7 +1572,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-101 | `3cb7206` | Nút thư mục ở giao diện pixel: tai vuông, xuống thẳng, không bậc thang |
 | LAYOUT-102 | `89c4c31` | Gộp một bên: thanh bên chia thư mục theo ngôn ngữ, trang bài có tab Cards / Words, logo 字 mở Vocab (Today cũ), bỏ trang Words và lộ trình 7 bước |
 | LAYOUT-103 | `541cefc` | Hoàn tác bản gộp vào Lessons; bỏ chuyển đổi, chỉ còn Lessons, toàn bộ Vocab (thẻ ngôn ngữ, banner, nút, sách bài theo ngôn ngữ thay lộ trình, kết quả) nằm trong trang task |
-| LAYOUT-104 | 78c60a0 | Word books and lessons show the finished flag when all their words are Done |
+| LAYOUT-104 | `78c60a0` | Word books and lessons show the finished flag when all their words are Done |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
@@ -1741,10 +1741,10 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-50 | `6c146c7` | Hiệu ứng bài mới chỉ nổ khi bài thật sự có thẻ/từ (không nổ khi mới bấm ＋); nội dung bên phải chỉ chớp sáng, không trồi từ dưới lên |
 | MOVE-51 | `7bab499` | Xoá bài: trang bài vỡ bằng thảm họa ngẫu nhiên như xoá thẻ, không mờ dần nữa; bỏ code hiệu ứng mờ cũ |
 | MOVE-52 | `3e14e52` | Xoá bài: trang vỡ là tờ giấy bo góc 24 px; thứ nhỏ nằm ở góc (quả bom 💣) bỏ khỏi bản vỡ |
-| MOVE-53 | 8f1af96 | Delete tear: what is shown, real background, rounded, no paper texture |
-| MOVE-54 | 9265dc7 | Delete tear: exactly the area shown, no frame around a card |
-| MOVE-55 | 01c2998 | List delete of a word's last card tears the whole word |
-| MOVE-56 | eb847d0 | Delete tear keeps the exact look: backdrop composited from real colours, no margin or sheet, no drop shadow |
+| MOVE-53 | `8f1af96` | Delete tear: what is shown, real background, rounded, no paper texture |
+| MOVE-54 | `9265dc7` | Delete tear: exactly the area shown, no frame around a card |
+| MOVE-55 | `01c2998` | List delete of a word's last card tears the whole word |
+| MOVE-56 | `eb847d0` | Delete tear keeps the exact look: backdrop composited from real colours, no margin or sheet, no drop shadow |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
@@ -1961,10 +1961,10 @@ Hàm chính: `paintRing`, `dropRing`, `setDash`.
 | LOOKUP-174 | `67ff148` | Extension 1.6.98: ô chọn trong Settings chỉ rộng vừa lựa chọn đang hiện |
 | LOOKUP-175 | `97d52d7` | Extension 1.6.99: lấy độ dài từng câu phụ đề YouTube khi tạo bài |
 | LOOKUP-176 | `f982cf9` | Popup từ: chữ kana không có furigana giờ cách pill nghĩa bằng chữ Hán, không còn xa hơn |
-| LOOKUP-177 | 4611618 | Quick back sentences join the look-up zones |
-| LOOKUP-178 | 821916b | Click looks up despite stray selection; word page sentences and examples look up; popup pills evenly spaced |
-| LOOKUP-179 | 82d00f5 | Return in the word popup keeps an edited example translation (as a click outside); Quick repaints its card after a popup from its sentence |
-| LOOKUP-180 | 630ebbf | Clicking a sentence card's own word opens the same popup as ✏️ (sentence and translation editable) |
+| LOOKUP-177 | `4611618` | Quick back sentences join the look-up zones |
+| LOOKUP-178 | `821916b` | Click looks up despite stray selection; word page sentences and examples look up; popup pills evenly spaced |
+| LOOKUP-179 | `82d00f5` | Return in the word popup keeps an edited example translation (as a click outside); Quick repaints its card after a popup from its sentence |
+| LOOKUP-180 | `630ebbf` | Clicking a sentence card's own word opens the same popup as ✏️ (sentence and translation editable) |
 
 Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, `showWordView`, `showVocabAddPopup`, `fitLookupMarks`, `fitHighlights`.
 
@@ -2049,15 +2049,16 @@ Hàm chính: `highlightVocabInHtml`, `markLookup`, `markTip`, `showVocabPopup`, 
 | BOOKS-34 | `856f4ab` | 🔒 của level trên bìa và trong Search chỉ còn hình khóa, bỏ số đỏ để không che gì |
 | BOOKS-35 | `1a82654` | Tắt Library là tắt hết: không còn trong Statistics, thùng rác, menu thư mục, gợi ý topic, câu tìm cho từ, đọc và extension |
 | BOOKS-36 | `8702420` | Tắt Library thì số lần ôn trong sách cũng không tính vào streak, lịch, Today, Statistics, số từ đã học |
-| BOOKS-37 | 83be9b0 | Collected words go into the book that already holds the word |
-| BOOKS-38 | d49e033 | Hover ⚡ on a book: thin outline in the accent colour |
-| BOOKS-39 | 8f1af96 | Every tile shows the same ⚡, no ▶ |
-| BOOKS-40 | 01c2998 | 📖 words lock in both modes and on folder books and covers, lesson flag kept |
-| BOOKS-41 | de5ddd5 | Book ⚡ ring with no background; side buttons accent ring |
-| BOOKS-42 | 3727b51 | Book ⚡ ring and bolt in a light accent tint with a soft dark edge; not greyed on locked covers |
-| BOOKS-43 | 7f86b74 | Words-first lock mark is a light ⚡ (not 📖), never greyed, hidden while the round ⚡ button shows |
-| BOOKS-44 | db54cd3 | Book ⚡ always shown, bright yellow, no ring; fills with words ✓ in Quick; crackles when it becomes full and on hover |
-| BOOKS-45 | b4a9cba | Name covers for books without video everywhere (map, banner), no undefined level badge, ⚡ at the cover top; no white hover on clear buttons; side buttons edge = background |
+| BOOKS-37 | `83be9b0` | Collected words go into the book that already holds the word |
+| BOOKS-38 | `d49e033` | Hover ⚡ on a book: thin outline in the accent colour |
+| BOOKS-39 | `8f1af96` | Every tile shows the same ⚡, no ▶ |
+| BOOKS-40 | `01c2998` | 📖 words lock in both modes and on folder books and covers, lesson flag kept |
+| BOOKS-41 | `de5ddd5` | Book ⚡ ring with no background; side buttons accent ring |
+| BOOKS-42 | `3727b51` | Book ⚡ ring and bolt in a light accent tint with a soft dark edge; not greyed on locked covers |
+| BOOKS-43 | `7f86b74` | Words-first lock mark is a light ⚡ (not 📖), never greyed, hidden while the round ⚡ button shows |
+| BOOKS-44 | `db54cd3` | Book ⚡ always shown, bright yellow, no ring; fills with words ✓ in Quick; crackles when it becomes full and on hover |
+| BOOKS-45 | `b4a9cba` | Name covers for books without video everywhere (map, banner), no undefined level badge, ⚡ at the cover top; no white hover on clear buttons; side buttons edge = background |
+| BOOKS-46 | `6df7639` | Map books: one ⚡ each, also for books without a level (no ▶ Learn beside Quick) |
 
 ## Cách dùng
 
