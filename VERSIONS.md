@@ -812,6 +812,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-315 | `9d7a605` | Quick: 🔀 hidden with one card left |
 | FLASH-316 | `10b83fb` | Quick: Shift makes a word from a selection on the back |
 | FLASH-317 | `42d36a4` | Quick: S/🔊 stop, shuffle changes the top word, back in 3 sizes |
+| FLASH-318 | `766f87d` | Quick keeps a run left part way; only the studied word yellow |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1483,6 +1484,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-122 | `7b4d46f` | Levels never lock another lesson; lock marks, toasts and gates removed |
 | TODAY-123 | `89ceb1f` | Task book lists every book held back by its words; rounds shared by ⚡, ring and Quick |
 | TODAY-124 | `7014f40` | Level quiz, stars, ✓ ribbon and the 🎯 day-goal picker removed |
+| TODAY-125 | `766f87d` | ⚡ centred and larger on small covers; rounds blue, green, red |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
