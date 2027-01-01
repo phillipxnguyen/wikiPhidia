@@ -3567,7 +3567,7 @@ window.onYouTubeIframeAPIReady = function(){
   .dz-line{stroke-width:1;opacity:.9;stroke-dasharray:100;}
   .dz-crack{stroke:#2b2622;stroke-width:3;opacity:.55;stroke-dasharray:100;}
   .dz-shade{stroke:rgba(0,0,0,.22);stroke-width:12;}
-  .cut-half{position:fixed;inset:0;pointer-events:none;will-change:transform;filter:drop-shadow(0 8px 12px rgba(0,0,0,.2));}
+  .cut-half{position:fixed;inset:0;pointer-events:none;will-change:transform;}
   .bolt{position:fixed;inset:0;z-index:1510;width:100%;height:100%;pointer-events:none;overflow:visible;}
   .bolt path{fill:none;stroke-linecap:round;stroke-linejoin:round;}
   .bolt .bolt-core{stroke:#8fb2e8;stroke-width:3;}
@@ -20810,20 +20810,30 @@ function stormCut(make, box, z, focus) {
   return at + grow + 20;
 }
 
+function backdropOf(el) {
+  const layers = [];
+  for (let a = el.parentElement; a; a = a.parentElement) layers.push(getComputedStyle(a).backgroundColor);
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = 1;
+  const g = cv.getContext("2d", {
+    willReadFrequently: true
+  });
+  g.fillStyle = "#fff";
+  g.fillRect(0, 0, 1, 1);
+  layers.reverse().forEach(c => {
+    g.fillStyle = "#fff";
+    g.fillStyle = c;
+    g.fillRect(0, 0, 1, 1);
+  });
+  const [ r, gr, b ] = g.getImageData(0, 0, 1, 1).data;
+  return `rgb(${r}, ${gr}, ${b})`;
+}
+
 function stormAway(parts, round) {
   if (reducedMotion()) return false;
   const shown = parts.filter(el => el && el.isConnected && el.getBoundingClientRect().height > 1);
   if (!shown.length) return false;
-  const clear = el => /^(transparent|rgba\([^)]*,\s*0\))$/.test(getComputedStyle(el).backgroundColor);
-  const covered = el => {
-    const r = el.getBoundingClientRect();
-    return [ ...el.querySelectorAll(":scope > *, :scope > * > *") ].some(d => {
-      const q = d.getBoundingClientRect();
-      return !clear(d) && Math.abs(q.width - r.width) < 2 && Math.abs(q.height - r.height) < 2;
-    });
-  };
-  const flat = shown.every(el => clear(el) && !covered(el)), pad = flat ? 8 : 0;
-  const rs = shown.map(el => el.getBoundingClientRect()), L = Math.min(...rs.map(r => r.left)) - pad, T = Math.min(...rs.map(r => r.top)) - pad, R = Math.max(...rs.map(r => r.right)) + pad, B = Math.max(...rs.map(r => r.bottom)) + pad;
+  const rs = shown.map(el => el.getBoundingClientRect()), L = Math.min(...rs.map(r => r.left)), T = Math.min(...rs.map(r => r.top)), R = Math.max(...rs.map(r => r.right)), B = Math.max(...rs.map(r => r.bottom));
   let vl = 0, vt = 0, vr = innerWidth, vb = viewH();
   for (let a = shown[0].parentElement; a && a !== document.body; a = a.parentElement) {
     const st = getComputedStyle(a);
@@ -20850,15 +20860,7 @@ function stormAway(parts, round) {
       height: Math.round(B - T) + "px",
       borderRadius: radius
     });
-    const layers = [];
-    for (let a = shown[0].parentElement; a; a = a.parentElement) {
-      const v = getComputedStyle(a).backgroundColor, m = v.match(/rgba?\(([^)]*)\)/), alpha = m && m[1].split(",").length > 3 ? parseFloat(m[1].split(",")[3]) : 1;
-      if (!m || alpha === 0) continue;
-      layers.push(v);
-      if (alpha >= 1) break;
-    }
-    const base = layers.length && !/rgba\([^)]*,\s*0?\.\d+\)$/.test(layers[layers.length - 1]) ? layers.pop() : getComputedStyle(document.documentElement).backgroundColor || "#fff";
-    sheet.style.background = layers.map(c => `linear-gradient(${c}, ${c})`).concat(base).join(", ");
+    sheet.style.background = backdropOf(shown[0]);
     stage.appendChild(sheet);
     shown.forEach(el => stage.appendChild(liveCopy(el, false, round ? radius : "")));
     return stage;
@@ -27564,16 +27566,7 @@ function liveCopy(el, bare, radius) {
     });
   }
   if (bare) [ c, ...c.querySelectorAll("[id]") ].forEach(n => n.removeAttribute("id"));
-  const clear = v => !v || v === "transparent" || /rgba\([^)]*,\s*0\)$/.test(v);
-  if (clear(getComputedStyle(el).backgroundColor)) {
-    let a = el.parentElement, bg = "";
-    while (a && !bg) {
-      const v = getComputedStyle(a).backgroundColor;
-      if (!clear(v)) bg = v;
-      a = a.parentElement;
-    }
-    c.style.backgroundColor = bg || getComputedStyle(document.body).backgroundColor;
-  }
+  if (/^transparent$|[,/]\s*0\)$/.test(getComputedStyle(el).backgroundColor)) c.style.backgroundColor = backdropOf(el);
   if (c.tagName === "TR") {
     const cells = [ ...el.children ], copies = [ ...c.children ];
     copies.forEach((td, i) => cells[i] && (td.style.width = Math.round(cells[i].getBoundingClientRect().width) + "px"));
