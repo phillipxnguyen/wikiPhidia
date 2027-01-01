@@ -811,6 +811,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-314 | `866808b` | Quick end screen: ✕ solid red |
 | FLASH-315 | `9d7a605` | Quick: 🔀 hidden with one card left |
 | FLASH-316 | `10b83fb` | Quick: Shift makes a word from a selection on the back |
+| FLASH-317 | `42d36a4` | Quick: S/🔊 stop, shuffle changes the top word, back in 3 sizes |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1594,6 +1595,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-104 | `78c60a0` | Word books and lessons show the finished flag when all their words are Done |
 | LAYOUT-105 | `a029b85` | Sidebar keeps the Today notepad when every lesson is a word book |
 | LAYOUT-106 | `8d6faeb` | Topic folder button level with the box beside it in Add and the YouTube box |
+| LAYOUT-107 | `42d36a4` | No focus ring after a click, app-wide |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
