@@ -2826,13 +2826,9 @@ window.onYouTubeIframeAPIReady = function(){
   .qk-card{position:relative;box-sizing:border-box;width:100%;height:100%;cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;outline:0;--ok:0;--no:0;transition:transform .32s cubic-bezier(.2,.7,.3,1), opacity .32s ease-in;will-change:transform;}
   .qk-card.drag{transition:none;}
   .qk-pile > .qk-card:not(.qk-next){z-index:1;}
-  .qk-pile > .qk-card.qk-ghost{position:absolute;inset:0;z-index:0;pointer-events:none;}
-  .qk-card.qk-ghost.l{animation:qkShufL .36s cubic-bezier(.3,.6,.3,1) both;}
-  .qk-card.qk-ghost.r{animation:qkShufR .36s cubic-bezier(.3,.6,.3,1) both;}
-  .qk-card.shuf{animation:qkShufC .36s ease-out;}
-  @keyframes qkShufL{0%{transform:none;}50%{transform:translateX(-10%) rotate(-5deg);}100%{transform:none;}}
-  @keyframes qkShufR{0%{transform:none;}50%{transform:translateX(10%) rotate(5deg);}100%{transform:none;}}
-  @keyframes qkShufC{50%{transform:scale(.96);}100%{transform:none;}}
+  .qk-pile > .qk-card.qk-old{position:absolute;inset:0;z-index:2;pointer-events:none;}
+  .qk-wipe{position:absolute;left:0;top:50%;z-index:3;width:240px;height:270px;margin-top:-136px;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18));}
+  .qk-wipe svg{display:block;}
   .qk-card.qk-next{position:absolute;inset:0;z-index:0;pointer-events:none;--p:0;transform:translateY(calc(12px - var(--p) * 12px)) scale(calc(.96 + var(--p) * .04));transition:transform .32s cubic-bezier(.2,.7,.3,1);animation:qkIn .2s ease-out;}
   .qk-pile:not(.drag):not(.fly) .qk-next{visibility:hidden;}
   .qk-pile.drag .qk-next{transition:none;}
@@ -37867,35 +37863,53 @@ const QK_SWAP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" str
 
 const QK_ON = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>', QK_OFF = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" opacity=".35"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>';
 
+const QK_RAG = '<svg viewBox="0 0 160 180" width="240" height="270"><path d="M22 78q58-14 116 4l-6 70q-14 14-36 8-22 12-44 2-20 10-34-4z" fill="#e3ebf6" stroke="#8da2bf" stroke-width="4" stroke-linejoin="round"/><path d="M40 100q40-8 84 2M36 124q44-8 90 2" fill="none" stroke="#b9c7da" stroke-width="4" stroke-linecap="round"/><rect x="44" y="40" width="72" height="56" rx="26" fill="#f6c9a2" stroke="#b97c52" stroke-width="4"/><rect x="48" y="12" width="16" height="44" rx="8" fill="#f6c9a2" stroke="#b97c52" stroke-width="4"/><rect x="66" y="6" width="16" height="48" rx="8" fill="#f6c9a2" stroke="#b97c52" stroke-width="4"/><rect x="84" y="8" width="16" height="46" rx="8" fill="#f6c9a2" stroke="#b97c52" stroke-width="4"/><rect x="102" y="16" width="14" height="40" rx="7" fill="#f6c9a2" stroke="#b97c52" stroke-width="4"/><path d="M46 70q-22-6-26-24" fill="none" stroke="#b97c52" stroke-width="16" stroke-linecap="round"/><path d="M46 70q-22-6-26-24" fill="none" stroke="#f6c9a2" stroke-width="8" stroke-linecap="round"/></svg>';
+
 function quickShuffle() {
   if (!quick || quick.q.length < 2) return;
   if (quick.busy) quickFinish();
-  const was = quick.q.slice();
+  const was = quick.q.slice(), pile = quick.el.querySelector(".qk-pile"), top = pile && pile.querySelector(".qk-card:not(.qk-next)");
+  const old = top && !reducedMotion() ? top.cloneNode(true) : null;
   quick.q = shuffled(was);
   quickPush({
     redo: () => quickShuffle(),
     undo: () => quick.q = was
   });
   quickPaint();
-  const pile = quick.el.querySelector(".qk-pile"), card = pile && pile.querySelector(".qk-card:not(.qk-next)");
-  if (!card) return;
-  pile.querySelectorAll(".qk-ghost").forEach(g => g.remove());
-  ["l", "r"].forEach(side => {
-    const g = document.createElement("div");
-    g.className = "qk-card qk-ghost " + side;
-    g.style.cssText = card.style.cssText;
-    g.setAttribute("aria-hidden", "true");
-    g.innerHTML = '<div class="qk-face"></div>';
-    g.addEventListener("animationend", () => g.remove(), {
-      once: true
-    });
-    pile.appendChild(g);
-  });
+  const now = quick.el.querySelector(".qk-pile"), card = now && now.querySelector(".qk-card:not(.qk-next)");
+  if (!old || !card) return;
+  now.querySelectorAll(".qk-wipe, .qk-old").forEach(x => x.remove());
+  old.className = old.className.replace(/\b(in|now)\b/g, "") + " qk-old";
+  old.setAttribute("aria-hidden", "true");
+  old.inert = true;
+  const hand = document.createElement("div"), W = now.clientWidth, ms = 560, edge = .8;
+  hand.className = "qk-wipe";
+  hand.setAttribute("aria-hidden", "true");
+  hand.innerHTML = QK_RAG;
   card.classList.remove("in");
-  card.classList.add("shuf");
-  card.addEventListener("animationend", () => card.classList.remove("shuf"), {
-    once: true
-  });
+  now.append(old, hand);
+  old.animate([ {
+    clipPath: "inset(0 0 0 0)"
+  }, {
+    clipPath: "inset(0 0 0 100%)"
+  } ], {
+    duration: Math.round(ms * edge),
+    easing: "linear",
+    fill: "forwards"
+  }).finished.then(() => old.remove(), () => old.remove());
+  hand.animate([ 0, .25, .5, .75, 1 ].map((k, n) => ({
+    offset: k * edge,
+    transform: `translate(${Math.round(W * k - 120)}px, ${[ 0, -20, 16, -16, 0 ][n]}px) rotate(${[ -10, 8, -8, 8, 0 ][n]}deg)`,
+    opacity: 1
+  })).concat({
+    offset: 1,
+    transform: `translate(${W + 40}px, 0) rotate(0deg)`,
+    opacity: 0
+  }), {
+    duration: ms,
+    easing: "linear",
+    fill: "forwards"
+  }).finished.then(() => hand.remove(), () => hand.remove());
 }
 
 function quickLookVars(q) {
