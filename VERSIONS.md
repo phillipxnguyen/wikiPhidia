@@ -1741,6 +1741,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-53 | 8f1af96 | Delete tear: what is shown, real background, rounded, no paper texture |
 | MOVE-54 | 9265dc7 | Delete tear: exactly the area shown, no frame around a card |
 | MOVE-55 | 01c2998 | List delete of a word's last card tears the whole word |
+| MOVE-56 | eb847d0 | Delete tear keeps the exact look: backdrop composited from real colours, no margin or sheet, no drop shadow |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
