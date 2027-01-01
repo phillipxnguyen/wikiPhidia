@@ -1415,7 +1415,6 @@ button.dd:hover{border-color:var(--green);color:var(--green);}
 
   chrome.runtime.onMessage.addListener(msg => {
     if (msg && msg.type === "collectAll" && on()) collect();
-    if (msg && msg.type === "collectOpen" && on()) paintSents(true);
     if (msg && msg.type === "toast") toast(msg.text);
     if (msg && msg.type === "ytFail") ytFinish(false, msg.text);
     if (msg && msg.type === "open" && on()) {
