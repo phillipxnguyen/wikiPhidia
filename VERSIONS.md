@@ -876,6 +876,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-19 | `4deb125` | Word list: no 🆕 ⏳ ✅ mark on its cards; README describes Vocabulary as ⚡ Quick only |
 | WORDS-20 | `d36f159` | Exit-arrow badge on the word book cover that leads back to Vocab |
 | WORDS-21 | `89ceb1f` | Exit arrow centred on the word book cover, pointing back, large and yellow |
+| WORDS-22 | `7371c1f` | Word book cover exit icon: a plain ← arrow |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
