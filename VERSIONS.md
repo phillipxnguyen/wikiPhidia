@@ -1639,6 +1639,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-114 | `47e8693` | All small covers get the upright status bar |
 | LAYOUT-115 | `58ac168` | Upright bar clear of the ✓ ribbon and the edge |
 | LAYOUT-116 | `8721fd9` | Upright bar centred on the visible cover |
+| LAYOUT-117 | `225eaee` | Upright bar on the edge, long, evenly spaced |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
