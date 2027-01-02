@@ -896,6 +896,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-24 | `3066165` | Word book cover tilts on hover; white ← arrow |
 | WORDS-25 | `198a4c7` | Words first counts every word made so far; new words lock again |
 | WORDS-26 | `1def5a7` | ⚡ colour follows the Words first lock |
+| WORDS-27 | `5da696a` | Words first removed; ⚡ always yellow |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
@@ -1659,6 +1660,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-127 | `7f78ae1` | Status bars without gaps |
 | LAYOUT-128 | `60faa2b` | ✓ ribbon covers the cover edge, bar re-centred |
 | LAYOUT-129 | `4271146` | ⚡ above cover names; Due green; ribbon overhang reverted |
+| LAYOUT-130 | `5da696a` | No hover jitter on lifted covers and buttons; ☰ List; x/x always on books |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
