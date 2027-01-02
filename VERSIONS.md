@@ -1654,6 +1654,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-123 | `7cfb973` | Status bars in Hogwarts house colours, Done stands out |
 | LAYOUT-124 | `c5996c4` | Done bar plain scarlet, no edge |
 | LAYOUT-125 | `7994808` | Status bars in ribbon order: New, later, Due, Done |
+| LAYOUT-126 | `8a84f2c` | Status bars: three kinds like the counts |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
