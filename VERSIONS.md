@@ -1657,6 +1657,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-126 | `8a84f2c` | Status bars: three kinds like the counts |
 | LAYOUT-127 | `7f78ae1` | Status bars without gaps |
 | LAYOUT-128 | `60faa2b` | ✓ ribbon covers the cover edge, bar re-centred |
+| LAYOUT-129 | `4271146` | ⚡ above cover names; Due green; ribbon overhang reverted |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
