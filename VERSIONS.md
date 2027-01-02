@@ -1513,6 +1513,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-143 | `de74f55` | Word book ring no longer pushed under the phone top bar |
 | TODAY-144 | `31d0fdd` | Word books drawn as flat decks of cards (desk, banner, Map, Level up, notepad) |
 | TODAY-145 | `d0e8268` | Map button icon drawn and centred |
+| TODAY-146 | `61a4847` | Decks lose the duplicate bar at their foot (desk, banner, Map, Level up, notepad) |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
