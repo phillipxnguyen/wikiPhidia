@@ -1501,6 +1501,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-134 | `0349c1e` | Desk card holds Lessons' roads on its landscape; tinted frame removed |
 | TODAY-135 | `2232ad2` | Lessons' roads move into the language banner, out of the desk |
 | TODAY-136 | `91ebc41` | Map without subtitle and Close, bolder title and topics; banner Lessons heading dropped |
+| TODAY-137 | `0317422` | Map and Level up books show only the ⚡, no stray ▶ |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
