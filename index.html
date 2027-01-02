@@ -2433,8 +2433,10 @@ window.onYouTubeIframeAPIReady = function(){
   @keyframes lvFall{to{transform:translateY(110vh) rotate(540deg);}}
   @media (max-width:600px){.td-title{font-size:26px;line-height:32px;}.mp-node{width:84px;}.mp-link{width:32px;}}
   @media (prefers-reduced-motion: reduce){.mp-node.gate .mp-book, .mp-node:is(.just, .next) .mp-book, .mp-node.just + .mp-link, .lv-wind path.just, .lv-up, .lv-up-box, .lv-up > i{animation:none;}.lv-up > i{display:none;}}
-  #viewToday:not([hidden]), #viewWords{display:flex;flex-direction:column;gap:20px;}
-  #viewToday > *, #viewWords > *{margin-top:0;margin-bottom:0;}
+  #viewToday:not([hidden]), #viewWords, .today-desk{display:flex;flex-direction:column;gap:20px;}
+  #viewToday > *, #viewWords > *, .today-desk > *{margin-top:0;margin-bottom:0;}
+  .today-desk{padding:16px;border:1px solid color-mix(in srgb, var(--warm) 28%, var(--border));border-radius:28px;background:color-mix(in srgb, var(--warm) 12%, var(--surface));}
+  @media (max-width:600px){.today-desk{padding:8px;gap:16px;border-radius:24px;}}
   #viewWords:empty{display:none;}
   .pad-shelf + *, .today-pad .pad-text + .pad-shelf{margin-top:6px;}
   .today-pad > .pad-text b{font-size:13px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;}
@@ -3906,8 +3908,10 @@ window.onYouTubeIframeAPIReady = function(){
 </section>
 
 <section id="viewToday" hidden>
-  <div id="todayGoal" class="panel today-goal"></div>
-  <div id="viewWords" class="today-words"></div>
+  <div class="today-desk">
+    <div id="todayGoal" class="panel today-goal"></div>
+    <div id="viewWords" class="today-words"></div>
+  </div>
   <div class="today-board">
     <div id="todayNext" class="panel today-next"></div>
     <div id="todayTrack" class="panel today-track"></div>
@@ -24839,6 +24843,13 @@ function levelGet(k, f) {
   return levelMemo.map.get(k);
 }
 
+function wordPath(t) {
+  return levelPath(t).filter(id => {
+    const l = library.find(x => x.id === id);
+    return l && lessonHasWords(l);
+  });
+}
+
 function levelPath(t) {
   return levelGet("p:" + t, () => library.filter(l => !isVirtualId(l.id) && !bookHidden(l) && topicOf(l) === t).sort((a, b) => Math.floor((a.createdAt || 0) / 6e4) - Math.floor((b.createdAt || 0) / 6e4) || (a.name || "").localeCompare(b.name || "", undefined, {
     numeric: true
@@ -24889,7 +24900,7 @@ function levelOf(l) {
     const w = levelWords(l);
     return {
       n: i + 1,
-      cleared: w.known >= levelNeed(w)
+      cleared: w.all > 0 && w.known >= levelNeed(w)
     };
   });
 }
@@ -35727,8 +35738,8 @@ function levelMapShow(html, fresh) {
 }
 
 function openLevelMap() {
-  const topics = [ ...new Set(levelBooks().map(topicOf).filter(Boolean)) ].sort((a, b) => a.localeCompare(b));
-  const roads = topics.map(t => `<div class="lv-topic"><span class="lw-t">${escapeHtml(t)}</span>${levelWindHtml(t, levelPath(t))}</div>`).join("");
+  const topics = [ ...new Set(levelBooks().filter(lessonHasWords).map(topicOf).filter(Boolean)) ].sort((a, b) => a.localeCompare(b));
+  const roads = topics.map(t => `<div class="lv-topic"><span class="lw-t">${escapeHtml(t)}</span>${levelWindHtml(t, wordPath(t))}</div>`).join("");
   levelMapShow(`<div class="lv-up-box"><strong>Map</strong><span>Each topic's books, one after another</span>${roads || '<span>Put lessons in a topic to make a road of books.</span>'}<button type="button" class="primary">Close</button></div>`);
 }
 
@@ -35785,7 +35796,7 @@ function vocabShelvesHtml(only) {
       return `<div class="lw-topic"><span class="lw-t">${escapeHtml(t)}</span><div class="mp-road" style="--c1:${topicColors(t)[0]};--c2:${topicColors(t)[1]}">${path.map(node).join('<i class="mp-link" aria-hidden="true"></i>')}</div></div>`;
     }).join("");
     const free = mine.filter(l => !topicOf(l));
-    if (only) return `<div class="panel ta-panel lw-lang lw-one"><div class="mp-head"><b>Lessons</b><span>${countOf(mine.length, "lesson")} · ${countOf(words, "word")}</span></div>${roads}${free.length ? `<div class="mp-road lw-free">${free.map(node).join("")}</div>` : ""}</div>`;
+    if (only) return `<div class="panel ta-panel lw-lang lw-one"><div class="mp-head"><b>Lessons</b></div>${roads}${free.length ? `<div class="mp-road lw-free">${free.map(node).join("")}</div>` : ""}</div>`;
     return `<div class="mp-path lw-lang"><div class="mp-head"><b>${WORD_WORLDS[wd][0]}</b><span>${countOf(words, "word")} · ${countOf(mine.length, "lesson")}</span><button type="button" class="mp-quick lw-list" data-lw-list="${wd}" title="Every word of ${WORD_WORLDS[wd][0]} in a list">☰ Words</button>${btn}</div>${roads}${free.length ? `<div class="mp-road lw-free">${free.map(node).join("")}</div>` : ""}</div>`;
   }).join("");
 }
@@ -35807,7 +35818,7 @@ function todayHeroHtml(paths) {
     if (!p.t) return mapNodeHtml(p.gate);
     if (seen.has(p.t)) return "";
     seen.add(p.t);
-    const path = levelPath(p.t), mine = paths.filter(x => x.t === p.t), own = new Map(mine.map(x => [ x.gate.l.id, x.gate ])), at = mine.map(x => path.indexOf(x.gate.l.id)).filter(i => i >= 0);
+    const path = wordPath(p.t), mine = paths.filter(x => x.t === p.t), own = new Map(mine.map(x => [ x.gate.l.id, x.gate ])), at = mine.map(x => path.indexOf(x.gate.l.id)).filter(i => i >= 0);
     if (!at.length) return mine.map(x => mapNodeHtml(x.gate)).join("");
     return levelRoadHtml(p.t, path.slice(Math.max(0, Math.min(...at) - 1), Math.max(...at) + 2), own);
   }).join("");
@@ -35845,7 +35856,7 @@ function levelUpCheck() {
   const fresh = done.filter(id => !was.includes(id)).map(id => library.find(x => x.id === id))[0];
   if (!fresh || document.querySelector(".lv-up")) return;
   const t = topicOf(fresh);
-  levelMapShow(`<div class="lv-up-box${t ? " wide" : ""}"><b>🎉</b><strong>Level up!</strong><span>${escapeHtml(fresh.name || "Untitled lesson")}</span>${t ? levelWindHtml(t, levelPath(t)) : ""}<button type="button" class="primary">Keep going</button></div>${Array.from({ length: 24 }, (_, i) => `<i style="left:${Math.round(i * 4.2)}%;animation-delay:${i % 6 * 80}ms;background:${[ "#e8590c", "#2f9e5b", "#3b7dd8", "#f0b400" ][i % 4]}"></i>`).join("")}`, fresh.id);
+  levelMapShow(`<div class="lv-up-box${t ? " wide" : ""}"><b>🎉</b><strong>Level up!</strong><span>${escapeHtml(fresh.name || "Untitled lesson")}</span>${t ? levelWindHtml(t, wordPath(t)) : ""}<button type="button" class="primary">Keep going</button></div>${Array.from({ length: 24 }, (_, i) => `<i style="left:${Math.round(i * 4.2)}%;animation-delay:${i % 6 * 80}ms;background:${[ "#e8590c", "#2f9e5b", "#3b7dd8", "#f0b400" ][i % 4]}"></i>`).join("")}`, fresh.id);
 }
 
 function renderToday() {
@@ -36032,7 +36043,7 @@ function todayItemHtml() {
     const act = qn ? `<span class="bk-act bk-q bk-bolt" role="button" tabindex="-1" data-pad-quick="${id}"${boltAttrs(n.l)} title="Study: ${qn} words" aria-label="Study: ${escapeAttr(name)}">▶</span>` : `<span class="bk-act bk-go bk-bolt" role="button" tabindex="-1" data-pad-go="${id}"${boltAttrs(n.l)} title="Learn" aria-label="Learn: ${escapeAttr(name)}">▶</span>`;
     return `<span class="sb-cover pad-book mini" data-pad-book="${id}" style="--c1:${topicColors(p.t)[0]};--c2:${topicColors(p.t)[1]}" title="${escapeAttr(name + ": " + p.left + " more word" + (p.left === 1 ? "" : "s") + " to learn")}">${lessonThumbHtml(n.l)}<i class="pad-fill"><b style="width:${pct}%"></b></i><span class="bk-acts">${act}</span></span>`;
   };
-  const body = paths.length ? `<div class="pad-text"><b>${countOf(paths.length, "book")} · ${countOf(left, "word")}</b></div><div class="pad-shelf">${paths.map(book).join("")}</div>` : `<div class="pad-row"><div class="pad-ring">${todayRingSvg(28, 6, 100, 64)}<b>✓</b></div><div class="pad-text"><b>All books learnt</b><span>${x.streak ? "🔥 " + x.streak : "Review with ⚡ Quick"}</span></div></div>`;
+  const body = paths.length ? `<div class="pad-shelf">${paths.map(book).join("")}</div>` : `<div class="pad-row"><div class="pad-ring">${todayRingSvg(28, 6, 100, 64)}<b>✓</b></div><div class="pad-text"><b>All books learnt</b><span>${x.streak ? "🔥 " + x.streak : "Review with ⚡ Quick"}</span></div></div>`;
   return `<div class="today-pad${active ? " active" : ""}${paths.length ? "" : " done"}" data-today-pad="1" role="button" tabindex="0" aria-label="${escapeAttr(label)}" title="${escapeAttr(label)}"${active ? ' aria-current="page"' : ""}>${body}</div>`;
 }
 
