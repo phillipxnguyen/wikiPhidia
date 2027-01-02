@@ -758,6 +758,7 @@ window.onYouTubeIframeAPIReady = function(){
   .tf-bi .lesson-thumb{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0;background:transparent;}
   .tf-bi .lesson-thumb img{width:100%;height:100%;object-fit:cover;}
   .tf-bi .lesson-thumb.words{color:transparent;}
+  .tf-bi > .lesson-tile-bar{position:absolute;left:6px;right:4px;bottom:16px;z-index:1;width:auto;max-width:none;margin:0;background:rgba(255, 255, 255, .3);box-shadow:0 1px 2px rgba(0, 0, 0, .4);}
   .tf-front{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;justify-content:center;gap:8px;height:36%;padding:0 12px;border-radius:12px 12px 14px 14px;background:linear-gradient(170deg, var(--c1), var(--c2));box-shadow:0 -2px 8px rgba(0, 0, 0, .25);}
   .tf-name{min-width:0;overflow:hidden;font-size:18px;line-height:22px;font-weight:900;white-space:nowrap;text-overflow:ellipsis;}
   .topic-fan .sb-due{top:4px;right:-8px;}
@@ -5831,17 +5832,15 @@ function watchReshuffle() {
 function watchQueueSync() {
   const now = Date.now(), held = taskRun && taskRun.theater && taskRun.theaterIds, open = watch.lines.filter(r => cardReady(r, "Listen", now)), ready = held ? open.filter(r => held.has(r.uid)) : limitRows(open), ids = new Set(ready.map(r => r.id));
   const before = (watch.queue || []).join(",");
-  const timeOf = new Map(watch.lines.map(r => [ r.id, r.time ]));
   if (!watch.queue) {
-    const due = shuffleReviewSlots(ready.filter(r => srsOf(r).reps), () => true), fresh = ready.filter(r => !srsOf(r).reps).sort(byVideoTime);
+    const due = shuffleReviewSlots(ready.filter(r => srsOf(r).reps), () => true), fresh = shuffled(ready.filter(r => !srsOf(r).reps));
     watch.queue = (studyRules.order === "new" ? fresh.concat(due) : studyRules.order === "mixed" ? interleave(due, fresh) : due.concat(fresh)).map(r => r.id);
   } else {
     watch.queue = watch.queue.filter(id => ids.has(id));
     ready.slice().sort(byVideoTime).forEach(r => {
       if (watch.queue.includes(r.id)) return;
       if (watch.again && watch.again.has(r.id) && !watch.undone) return watch.queue.push(r.id);
-      const at = watch.queue.findIndex(id => (timeOf.get(id) || 0) > r.time && !(watch.again && watch.again.has(id)));
-      if (at < 0) watch.queue.push(r.id); else watch.queue.splice(at, 0, r.id);
+      watch.queue.splice(Math.floor(Math.random() * (watch.queue.length + 1)), 0, r.id);
       if (watch.again) watch.again.delete(r.id);
     });
   }
@@ -19134,13 +19133,10 @@ function cardKind(r, mode, now) {
 
 function dueScoreCompare(mode) {
   const now = Date.now();
-  const position = new Map(rows.map((r, i) => [ r.id, i ]));
   const pool = k => k === 0 ? 1 : k;
   return (a, b) => {
     const ka = pool(cardKind(a, mode, now)), kb = pool(cardKind(b, mode, now));
     if (ka !== kb) return ka - kb;
-    if (ka === 2) return position.get(a.id) - position.get(b.id);
-    if (ka === 3) return srsOf(a, mode).due - srsOf(b, mode).due;
     return (a.shuffleKeyTable || 0) - (b.shuffleKeyTable || 0);
   };
 }
@@ -25039,7 +25035,7 @@ function topicTileHtml(t, ls) {
   const active = ls.some(l => l.id === currentLessonId && (currentView === "study" || currentView === "vocab"));
   return `<div class="topic-tile topic-fan${active ? " active" : ""}" data-topic="${escapeAttr(t)}" data-tip="${escapeAttr(lessonTileTip(t, sum))}" style="--c1:${c1};--c2:${c2}"><button type="button" class="ts-head" aria-label="${escapeAttr(t)}"><span class="tf-back"></span><span class="tf-books" style="--c:${(books.length - 1) / 2}">${books.map((l, i) => {
     const c = lessonCountsFor(l), wm = wordLockMark(l);
-    return `<span class="tf-b" style="--i:${i}" data-book="${l.id}" data-tip="${escapeAttr(lessonTileTip(l.name || "Untitled lesson", c))}"><span class="tf-bi${wm ? " is-lock" : ""}">${lessonThumbHtml(l)}${wm}${tileChkHtml(c)}</span></span>`;
+    return `<span class="tf-b" style="--i:${i}" data-book="${l.id}" data-tip="${escapeAttr(lessonTileTip(l.name || "Untitled lesson", c))}"><span class="tf-bi${wm ? " is-lock" : ""}">${lessonThumbHtml(l)}${wm}${tileChkHtml(c)}${lessonTileBar(c)}</span></span>`;
   }).join("")}</span><span class="tf-front"><b class="tf-name">${escapeHtml(t)}</b>${lessonTileBar(sum)}</span><span class="tile-pick" aria-hidden="true"></span>${ls.length > 5 ? `<em class="sb-due">${ls.length}</em>` : ""}</button></div>`;
 }
 
@@ -37025,7 +37021,7 @@ function taskQueue(run) {
   const lists = taskParts(run).map(p => (m => m && taskLists(m.l, p))(maps(p.lessonId))).filter(Boolean);
   const order = (due, fresh) => studyRules.order === "new" ? fresh.concat(due) : studyRules.order === "mixed" ? interleave(due, fresh) : due.concat(fresh);
   const mixDue = list => shuffleReviewSlots(list, () => true);
-  const mixFresh = list => shuffleReviewSlots(list, p => p.k === "v");
+  const mixFresh = list => shuffleReviewSlots(list, () => true);
   if (run.mix) return lists.flatMap(x => order(spreadSameSentence(mixDue(x.due), keyOf), spreadSameSentence(mixFresh(x.fresh), keyOf))).filter(p => p.k !== "v");
   const join = k => spreadSameSentence((k === "due" ? mixDue : mixFresh)(lists.reduce((a, x) => interleave(a, x[k]), [])), keyOf);
   const due = join("due").filter(p => p.k !== "v"), fresh = join("fresh").filter(p => p.k !== "v");
@@ -37101,7 +37097,7 @@ async function taskAdvance() {
     const maps = taskMaps(), keyOf = taskKeyOf(maps);
     const reviewed = p => !!(taskStateOf(p, maps) || {}).reps;
     run.recent = (run.recent || []).concat([ keyOf(run.current) ]).slice(-RECENT_KEEP);
-    run.queue = taskByLesson(run, run.queue, g => spreadSameSentence(shuffleReviewSlots(shuffleReviewSlots(g, p => p.tries === 0 && reviewed(p)), p => p.tries === 0 && p.k === "v" && !reviewed(p)), keyOf, run.recent));
+    run.queue = taskByLesson(run, run.queue, g => spreadSameSentence(shuffleReviewSlots(shuffleReviewSlots(g, p => p.tries === 0 && reviewed(p)), p => p.tries === 0 && !reviewed(p)), keyOf, run.recent));
   }
   let next = run.cap && run.count >= run.cap || run.mix && !run.words && todaySum(routeTasks(todayTasks())).did >= DAY_GOAL ? -1 : taskNextIndex(run);
   run.current = next < 0 ? null : run.queue.splice(next, 1)[0];
