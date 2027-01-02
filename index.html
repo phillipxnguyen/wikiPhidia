@@ -2241,10 +2241,6 @@ window.onYouTubeIframeAPIReady = function(){
   .empty-state p{color:var(--text-2);margin:0 0 20px;}
   .empty-state .row-flex{justify-content:center;}
   .today-pad{grid-column:1 / -1;position:relative;display:flex;flex-direction:column;gap:6px;margin-top:8px;margin-bottom:0;padding:32px 12px 12px;background:linear-gradient(rgba(16,14,28,.45), rgba(16,14,28,.45)), var(--art) center bottom / cover no-repeat, linear-gradient(135deg, var(--warm), var(--warm-2));image-rendering:pixelated;border:0;border-radius:12px;box-shadow:0 6px 16px rgba(30,20,40,.18);color:var(--hero-ink);text-shadow:0 1px 2px rgba(0,0,0,.45);cursor:pointer;}
-  .wp-lang{position:relative;display:grid;grid-template-columns:32px minmax(0, 1fr);align-items:center;gap:6px 8px;padding:8px;overflow:hidden;border-radius:12px;background:linear-gradient(135deg, var(--w1), var(--w2));box-shadow:0 6px 12px -8px rgba(0,0,0,.5);transition:transform .15s;}
-  @media (hover:hover){.wp-lang:hover{transform:translateY(-1px);}}
-  .wp-lang.on{box-shadow:0 0 0 2px #fff, 0 6px 12px -8px rgba(0,0,0,.5);}
-  .wp-lang i{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:8px;font-style:normal;font-size:16px;line-height:20px;font-weight:900;background:rgba(255,255,255,.22);}
   .today-pad > *{image-rendering:auto;}
   .today-pad::before{content:"";position:absolute;z-index:1;top:-8px;left:12px;right:12px;height:32px;pointer-events:none;background:var(--ring-top) 0 0 / 36px 32px, radial-gradient(circle at 18px 26px, #1f2633 6px, transparent 6px) 0 0 / 36px 32px;background-repeat:space no-repeat;}
   .today-pad.active{box-shadow:0 0 0 2px var(--hero-ink), 0 6px 16px rgba(30,20,40,.18);}
@@ -25391,7 +25387,29 @@ function showListModes() {
   updateGroupUI();
 }
 
+const pageScrolls = new Map;
+
+let pageBackNext = false;
+
+function pageKey() {
+  if (currentView === "books") return "books|" + (bookShown || "") + "|" + (bookPage ? bookPage.n + bookPage.part : "");
+  if (currentView === "lives") return "lives|" + (livesScene ? 1 : "");
+  return currentView;
+}
+
+function pageBack() {
+  pageBackNext = false;
+  const y = pageScrolls.get(pageKey()) || 0;
+  window.scrollTo(0, y);
+  requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo(0, y)));
+}
+
+window.addEventListener("scroll", () => pageScrolls.set(pageKey(), window.scrollY), {
+  passive: true
+});
+
 function showView(view) {
+  pageScrolls.set(pageKey(), window.scrollY);
   if (view === "words") view = "today";
   dismissLookups();
   refreshReadCountsSoon();
@@ -25447,7 +25465,8 @@ function showView(view) {
   if (view === "add") renderAddView();
   if (view === "vocab" && changed) lessonListSoon(); else renderLessonList();
   syncTheater();
-  if (changed) window.scrollTo(0, 0);
+  if (changed && pageBackNext) pageBack(); else if (changed) window.scrollTo(0, 0);
+  pageBackNext = false;
 }
 
 function quickAddInline() {
@@ -35499,7 +35518,7 @@ function taskBooks() {
         gate: true
       }
     };
-  }).filter(Boolean).sort((a, b) => a.left - b.left || (a.gate.l.name || "").localeCompare(b.gate.l.name || ""));
+  }).filter(Boolean).sort((a, b) => (a.gate.l.createdAt || 0) - (b.gate.l.createdAt || 0));
 }
 
 function mapNodeHtml(n) {
@@ -42403,7 +42422,7 @@ document.getElementById("booksNav").onclick = e => {
     bookShown = null;
     bookPage = null;
     renderBooks();
-    return window.scrollTo(0, 0);
+    return pageBack();
   }
   openBooks();
 };
@@ -42428,7 +42447,7 @@ document.getElementById("viewBooks").addEventListener("click", e => {
     bookShown = null;
     bookPage = null;
     renderBooks();
-    return window.scrollTo(0, 0);
+    return pageBack();
   }
   const restore = e.target.closest("[data-restore]");
   if (restore) return restoreBookPart(bookUnitShown, restore.dataset.restore);
@@ -42451,7 +42470,7 @@ document.getElementById("viewBooks").addEventListener("click", e => {
   if (e.target.closest("[data-pageback]")) {
     bookPage = null;
     renderBooks();
-    return window.scrollTo(0, 0);
+    return pageBack();
   }
   const go = e.target.closest("[data-part]");
   if (go) {
@@ -42539,20 +42558,6 @@ function openAllVocabulary(only) {
 }
 
 document.getElementById("lessonList").addEventListener("click", e => {
-  if (e.target.closest("[data-word-pad]")) {
-    document.querySelector(".shell").classList.remove("drawer-open");
-    const lang = e.target.closest(".wp-lang[data-world]");
-    if (lang) {
-      wordWorld = lang.dataset.world;
-      saveWordLocal(WORD_WORLD_KEY, wordWorld);
-      wordAllDays = false;
-    }
-    if (currentView !== "words") showWords(); else {
-      wordAnim = !!lang;
-      showView("words");
-    }
-    return;
-  }
   const item = e.target.closest("[data-today-pad]");
   if (!item) return;
   document.querySelector(".shell").classList.remove("drawer-open");
@@ -46077,7 +46082,7 @@ document.getElementById("livesBox").addEventListener("click", e => {
     livesHush();
     livesScene = null;
     renderLives();
-    return window.scrollTo(0, 0);
+    return pageBack();
   }
   if (t.hasAttribute("data-lives-all")) return livesPlayAll();
   if (t.hasAttribute("data-lives-next")) return livesNext();
@@ -46353,7 +46358,7 @@ function paintWordListHead(items) {
 document.getElementById("wordListHead").addEventListener("click", e => {
   const lb = e.target.closest("[data-lbh]");
   if (lb) {
-    if (lb.dataset.lbh === "back") return openToday();
+    if (lb.dataset.lbh === "back") return pageBackNext = true, openToday();
     if (lb.dataset.lbh === "del") return deleteCurrentLesson();
     return openQuick({
       ids: new Set([ currentLessonId ]),
@@ -46362,7 +46367,7 @@ document.getElementById("wordListHead").addEventListener("click", e => {
   }
   const b = e.target.closest("[data-wlh]"), world = rows.length && rows[0].wordWorld;
   if (!b || !world) return;
-  if (b.dataset.wlh === "back") showWords(); else if (b.dataset.wlh === "study") openQuick(wordQuickScope(world));
+  if (b.dataset.wlh === "back") pageBackNext = true, showWords(); else if (b.dataset.wlh === "study") openQuick(wordQuickScope(world));
 });
 
 function wordTilesHtml(worlds) {
@@ -46428,13 +46433,6 @@ function renderWords() {
     if (c) r.scrollLeft = Math.max(0, Math.round(c.offsetLeft - (r.clientWidth - c.offsetWidth) / 2));
   });
 }
-
-document.getElementById("lessonList").addEventListener("keydown", e => {
-  if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-word-pad]")) {
-    e.preventDefault();
-    e.target.click();
-  }
-});
 
 document.getElementById("viewWords").addEventListener("click", e => {
   const b = e.target.closest("button");
