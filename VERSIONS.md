@@ -821,6 +821,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-324 | `033225f` | Quick end keys work while the last card is still leaving |
 | FLASH-325 | `fd0ad92` | Again on a new card adds 5 listens, not 10 |
 | FLASH-326 | `30919dd` | New, Due and Done each shuffled at random (all modes but YouTube) |
+| FLASH-327 | `9dd9736` | Shorter New/Due/Done hover lines from the settings |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
