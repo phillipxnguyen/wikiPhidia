@@ -1634,6 +1634,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-111 | `45cee8f` | Cleanup: four overridden CSS values folded away |
 | LAYOUT-112 | `30919dd` | Sidebar folder covers show their own status bar |
 | LAYOUT-113 | `dc8e67d` | Folder covers: upright status bar on the right edge |
+| LAYOUT-114 | `47e8693` | All small covers get the upright status bar |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
