@@ -2429,7 +2429,6 @@ window.onYouTubeIframeAPIReady = function(){
   @media (hover:hover){.td-map:hover{background:rgba(255, 255, 255, .36);}}
   @media (max-width:600px){.td-map{width:32px;height:32px;margin-left:8px;border-radius:16px;font-size:18px;line-height:20px;vertical-align:-2px;}.lv-up-box .lv-road{flex-direction:column;align-items:center;overflow:visible;}.lv-up-box .lv-road .mp-link{width:8px;height:40px;margin:0;background-size:8px 16px;background-repeat:repeat-y;}html.pixel .lv-up-box .lv-road .mp-link{background-image:linear-gradient(180deg, transparent 5px, var(--dot) 5px 11px, transparent 11px);}}
   .lv-up > i{position:absolute;top:-16px;width:8px;height:14px;border-radius:2px;animation:lvFall 1.8s ease-in forwards;}
-  @keyframes lvPop{from{transform:scale(.6);opacity:0;}to{transform:none;opacity:1;}}
   @keyframes lvFall{to{transform:translateY(110vh) rotate(540deg);}}
   @media (max-width:600px){.td-title{font-size:26px;line-height:32px;}.mp-node{width:84px;}.mp-link{width:32px;}}
   @media (prefers-reduced-motion: reduce){.mp-node.gate .mp-book, .lv-up, .lv-up-box, .lv-up > i{animation:none;}.lv-up > i{display:none;}}
@@ -24842,10 +24841,10 @@ function levelGet(k, f) {
 }
 
 function wordPath(t) {
-  return levelPath(t).filter(id => {
+  return levelGet("wp:" + t, () => levelPath(t).filter(id => {
     const l = library.find(x => x.id === id);
     return l && lessonHasWords(l);
-  });
+  }));
 }
 
 function levelPath(t) {
@@ -36101,7 +36100,7 @@ function quickMissSet(id, on) {
 }
 
 function quickPool(skip, scope) {
-  const sc = scope || quickToday(), had = new Set(quickMissed()), out = [], first = new Map(taskBooks().map((p, i) => [ p.gate.l.id, i ]));
+  const sc = scope || quickToday(), had = new Set(quickMissed()), out = [], first = new Map(sc.ids.size > 1 ? taskBooks().map((p, i) => [ p.gate.l.id, i ]) : []);
   library.filter(l => sc.ids.has(l.id) && !isVirtualId(l.id) && !bookHidden(l)).sort((a, b) => (first.has(a.id) ? first.get(a.id) : 1e3) - (first.has(b.id) ? first.get(b.id) : 1e3)).forEach(l => {
     const miss = [], words = [];
     const vp = "v:" + l.id + ":", mv = [ ...had ].filter(x => x.startsWith(vp));
@@ -36895,6 +36894,7 @@ function quickKey(e) {
   if (quick.editing || ownDictFloat || e.key === "Shift" || e.target !== document.body && e.target.closest && !e.target.closest(".qk") || document.querySelector(".paused-overlay:not([hidden])")) return;
   const k = e.key, end = !quick.q.length, g = gradeKey(e), mod = e.metaKey || e.ctrlKey;
   let hit = true;
+  if (end && quick.busy && !mod && k !== "Escape") quickFinish();
   if (mod) {
     if (e.code === "KeyZ") e.shiftKey ? quickRedo() : quickUndo(); else if (e.code === "KeyC" && !e.shiftKey && getSelection().isCollapsed) quickCopy(); else return;
   } else if (k === "Escape") closeQuick(); else if (end && (k === "Enter" || k === " ")) quick.el.querySelector(".qk-main").click(); else if (end && e.code === "KeyR" && quick.all.length) quickAgain(quick.all); else if (end) hit = k !== "Tab"; else if (e.repeat) hit = k !== "Tab"; else if (e.code === "Space") quick.busy ? quickFinish() : quickFlip(); else if (e.code === "KeyS" && !e.shiftKey) quickSay("tap"); else if (e.code === "KeyE" && !e.shiftKey) quickEdit(); else if (e.code === "BracketLeft" || e.code === "BracketRight") stepSpeed(e.code === "BracketLeft" ? -1 : 1); else if (k === "Enter" && !quick.open) quick.busy ? quickFinish() : quickFlip(); else if (g) quickPress(g === "again"); else if (e.code === "Delete" || e.code === "Backspace") quickDelete(); else hit = k !== "Tab";
