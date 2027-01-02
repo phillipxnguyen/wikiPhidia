@@ -1613,6 +1613,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-106 | `8d6faeb` | Topic folder button level with the box beside it in Add and the YouTube box |
 | LAYOUT-107 | `42d36a4` | No focus ring after a click, app-wide |
 | LAYOUT-108 | `0779d75` | YouTube window: rows split evenly, topic menu inside |
+| LAYOUT-109 | `a9e2ad4` | Word list leaves a right margin for the round buttons |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
