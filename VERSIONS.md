@@ -1651,6 +1651,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-120 | `c63caeb` | Cleanup: unused code and 64 doubled CSS rules folded |
 | LAYOUT-121 | `61c0c03` | Cover-name fitting cached across visits, measured in one pass |
 | LAYOUT-122 | `70bdb6a` | Small-cover ✓ ribbon flush right, bar centred under it |
+| LAYOUT-123 | `7cfb973` | Status bars in Hogwarts house colours, Done stands out |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
