@@ -1497,6 +1497,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-131 | `792aeba` | Books with no words left off the desk, Map, Level up and Lessons roads; desk and the page under it framed; repeated counts dropped |
 | TODAY-132 | `62ed2f2` | Books lift on hover (no tilt, no dark veil), no ring on the current book, roads scroll with no scrollbar |
 | TODAY-133 | `027ef2e` | Map topics as tinted countries with dashed borders; notepad counts tooltip removed |
+| TODAY-134 | `0349c1e` | Desk card holds Lessons' roads on its landscape; tinted frame removed |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
