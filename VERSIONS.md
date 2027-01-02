@@ -1622,6 +1622,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-108 | `0779d75` | YouTube window: rows split evenly, topic menu inside |
 | LAYOUT-109 | `a9e2ad4` | Word list leaves a right margin for the round buttons |
 | LAYOUT-110 | `a849898` | Word list right margin for the round buttons taken back out |
+| LAYOUT-111 | `45cee8f` | Cleanup: four overridden CSS values folded away |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
