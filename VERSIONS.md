@@ -817,6 +817,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-320 | `fedcf8b` | End screen ✕ bigger and bolder |
 | FLASH-321 | `c7b6a34` | End screen icons only: ✕ and ↻ Again |
 | FLASH-322 | `103bba1` | ↻ opened up, ✕ and ↻ lines 4 px |
+| FLASH-323 | `dd8642f` | Quick end: bars leave with the last card in one timing; ring and buttons rise together |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
