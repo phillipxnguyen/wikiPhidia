@@ -1508,6 +1508,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-140 | `fc806d8` | World-map Map (islands on a sea); banner Lessons without dashed line, even padding |
 | TODAY-141 | `6b57e02` | Map on the real world map, one continent per topic |
 | TODAY-142 | `a6e4310` | Full bolts no longer crackle; phone banner ring in the corner |
+| TODAY-143 | `de74f55` | Word book ring no longer pushed under the phone top bar |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
