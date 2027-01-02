@@ -1520,6 +1520,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-148 | `09d1a96` | Notepad decks centred, no bar, instant info on hover |
 | TODAY-149 | `6991013` | Banner topics aligned left and evenly spaced |
 | TODAY-150 | `f58948b` | Notepad decks centred below the rings |
+| TODAY-151 | `ad81fbc` | Map removed; Level up stays |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
