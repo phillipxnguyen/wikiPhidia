@@ -898,6 +898,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-26 | `1def5a7` | ⚡ colour follows the Words first lock |
 | WORDS-27 | `5da696a` | Words first removed; ⚡ always yellow |
 | WORDS-28 | `c5b0325` | Full ⚡ glows and jolts gently |
+| WORDS-29 | `cc41010` | Full ⚡ crackles with small sparks |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
