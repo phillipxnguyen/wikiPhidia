@@ -2338,6 +2338,9 @@ window.onYouTubeIframeAPIReady = function(){
   .bk-act.bk-bolt{--bolt:#ffd21f;}
   @keyframes bolt-hum{0%, 100%{filter:drop-shadow(0 1px 2px rgba(16,14,28,.7)) drop-shadow(0 0 3px rgba(255,214,64,.6));translate:0 0;}44%{filter:drop-shadow(0 1px 2px rgba(16,14,28,.7)) drop-shadow(0 0 8px rgba(255,226,110,.95));translate:0 0;}47%{filter:drop-shadow(0 1px 2px rgba(16,14,28,.7)) drop-shadow(0 0 4px rgba(255,226,110,.6));translate:1px 0;}50%{filter:drop-shadow(0 1px 2px rgba(16,14,28,.7)) drop-shadow(0 0 10px rgba(255,240,160,1));translate:-1px 0;}53%{translate:0 0;}}
   .bk-act.bk-bolt[data-full]{animation:bolt-hum 2s ease-in-out infinite;}
+  .bolt-zap{position:absolute;left:-12px;top:-12px;width:calc(100% + 24px);height:calc(100% + 24px);overflow:visible;pointer-events:none;}
+  .bolt-zap path{fill:none;stroke:#fff5c2;stroke-width:1;stroke-linecap:round;stroke-linejoin:round;}
+  .bolt-zap path.g{stroke:#ffd21f;stroke-width:3;opacity:.5;}
   @media (prefers-reduced-motion: reduce){.bk-act.bk-bolt[data-full]{animation:none;filter:drop-shadow(0 1px 2px rgba(16,14,28,.7)) drop-shadow(0 0 4px rgba(255,226,110,.7));}}
   .bk-act.bk-bolt::before{content:"";width:28px;height:28px;background:var(--bolt);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h8l-1 8 9-12h-8l1-8z' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h8l-1 8 9-12h-8l1-8z' fill='none' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;}
   .bk-act.bk-bolt::after{content:"";position:absolute;left:50%;top:50%;width:28px;height:28px;margin:-14px 0 0 -14px;background:var(--bolt);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h8l-1 8 9-12h-8l1-8z' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13 2 4 14h8l-1 8 9-12h-8l1-8z' fill='black' stroke='black' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;clip-path:inset(calc(100% - var(--f, 0%)) 0 0 0);transition:clip-path .6s ease;}
@@ -24861,6 +24864,44 @@ function boltAttrs(l) {
   const f = boltRound(l).f;
   return ` data-bolt="${escapeAttr(l.id)}" style="--f:${f}%"${f >= 100 ? " data-full" : ""}`;
 }
+
+let boltZapTimer = 0;
+
+function boltZapTick() {
+  const vw = innerWidth, vh = innerHeight, bolts = document.hidden || reducedMotion() ? [] : [ ...document.querySelectorAll(".bk-bolt[data-full]") ].filter(b => {
+    const r = b.getBoundingClientRect();
+    return r.width && r.bottom > 0 && r.top < vh && r.right > 0 && r.left < vw;
+  });
+  document.querySelectorAll(".bolt-zap").forEach(z => bolts.includes(z.parentElement) || z.remove());
+  if (!bolts.length) {
+    clearInterval(boltZapTimer);
+    boltZapTimer = 0;
+    return;
+  }
+  bolts.forEach(b => {
+    const size = b.offsetWidth, box = size + 24, c = box / 2;
+    let z = b.querySelector(":scope > .bolt-zap");
+    if (!z) {
+      b.insertAdjacentHTML("beforeend", '<svg class="bolt-zap" aria-hidden="true"></svg>');
+      z = b.lastElementChild;
+    }
+    z.setAttribute("viewBox", `0 0 ${box} ${box}`);
+    if (Math.random() < .5) return void (z.innerHTML = "");
+    const d = [];
+    for (let n = Math.random() < .35 ? 2 : 1; n > 0; n--) {
+      const a = Math.random() * Math.PI * 2, span = .5 + Math.random() * .6, rad = size * .34 + Math.random() * 5, pts = [];
+      for (let k = 0; k <= 3; k++) {
+        const t = a + span * k / 3, q = rad + (Math.random() - .5) * 4;
+        pts.push([ c + Math.cos(t) * q, c + Math.sin(t) * q ]);
+      }
+      const line = pts.slice(1).reduce((acc, p, k) => acc.concat(jagged(pts[k], p, 4, 1).slice(1)), [ pts[0] ]);
+      d.push("M" + line.map(p => p[0].toFixed(1) + " " + p[1].toFixed(1)).join("L"));
+    }
+    z.innerHTML = d.map(x => `<path class="g" d="${x}"/><path d="${x}"/>`).join("");
+  });
+}
+
+setInterval(() => !boltZapTimer && document.querySelector(".bk-bolt[data-full]") && (boltZapTimer = setInterval(boltZapTick, 110)), 1e3);
 
 function boltSet(b, {f: f}) {
   b.style.setProperty("--f", f + "%");
