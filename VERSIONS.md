@@ -1514,6 +1514,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-144 | `31d0fdd` | Word books drawn as flat decks of cards (desk, banner, Map, Level up, notepad) |
 | TODAY-145 | `d0e8268` | Map button icon drawn and centred |
 | TODAY-146 | `61a4847` | Decks lose the duplicate bar at their foot (desk, banner, Map, Level up, notepad) |
+| TODAY-147 | `7d866ac` | Dots between decks centred everywhere |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
