@@ -1516,6 +1516,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-146 | `61a4847` | Decks lose the duplicate bar at their foot (desk, banner, Map, Level up, notepad) |
 | TODAY-147 | `7d866ac` | Dots between decks centred everywhere |
 | TODAY-148 | `09d1a96` | Notepad decks centred, no bar, instant info on hover |
+| TODAY-149 | `6991013` | Banner topics aligned left and evenly spaced |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
