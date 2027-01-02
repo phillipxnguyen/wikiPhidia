@@ -893,6 +893,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-22 | `7371c1f` | Word book cover exit icon: a plain ← arrow |
 | WORDS-23 | `ed4c25f` | Rings show only the numbers, no Words label |
 | WORDS-24 | `3066165` | Word book cover tilts on hover; white ← arrow |
+| WORDS-25 | `198a4c7` | Words first counts every word made so far; new words lock again |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
