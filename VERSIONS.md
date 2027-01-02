@@ -816,6 +816,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-319 | `0779d75` | Quick end screen animation, bold ✕, keys go to windows over Quick |
 | FLASH-320 | `fedcf8b` | End screen ✕ bigger and bolder |
 | FLASH-321 | `c7b6a34` | End screen icons only: ✕ and ↻ Again |
+| FLASH-322 | `103bba1` | ↻ opened up, ✕ and ↻ lines 4 px |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
