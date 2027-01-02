@@ -1505,6 +1505,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-137 | `0317422` | Map and Level up books show only the ⚡, no stray ▶ |
 | TODAY-138 | `d524319` | Level up books shown at once and still, no pop or lift |
 | TODAY-139 | `033225f` | Vocab page renders about 3× faster (one-lesson counts skip ordering every book) |
+| TODAY-140 | `fc806d8` | World-map Map (islands on a sea); banner Lessons without dashed line, even padding |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
