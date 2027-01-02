@@ -814,6 +814,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-317 | `42d36a4` | Quick: S/🔊 stop, shuffle changes the top word, back in 3 sizes |
 | FLASH-318 | `766f87d` | Quick keeps a run left part way; only the studied word yellow |
 | FLASH-319 | `0779d75` | Quick end screen animation, bold ✕, keys go to windows over Quick |
+| FLASH-320 | `fedcf8b` | End screen ✕ bigger and bolder |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
