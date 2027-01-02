@@ -2437,10 +2437,14 @@ window.onYouTubeIframeAPIReady = function(){
   @keyframes lvFall{to{transform:translateY(110vh) rotate(540deg);}}
   @media (max-width:600px){.td-title{font-size:26px;line-height:32px;}.mp-node{width:84px;}.mp-link{width:32px;}}
   @media (prefers-reduced-motion: reduce){.mp-node.gate .mp-book, .mp-node:is(.just, .next) .mp-book, .mp-node.just + .mp-link, .lv-wind path.just, .lv-up, .lv-up-box, .lv-up > i{animation:none;}.lv-up > i{display:none;}}
-  #viewToday:not([hidden]), #viewWords, .today-desk{display:flex;flex-direction:column;gap:20px;}
-  #viewToday > *, #viewWords > *, .today-desk > *{margin-top:0;margin-bottom:0;}
-  .today-desk{padding:16px;border:1px solid color-mix(in srgb, var(--warm) 28%, var(--border));border-radius:28px;background:color-mix(in srgb, var(--warm) 12%, var(--surface));}
-  @media (max-width:600px){.today-desk{padding:8px;gap:16px;border-radius:24px;}}
+  #viewToday:not([hidden]), #viewWords{display:flex;flex-direction:column;gap:20px;}
+  #viewToday > *, #viewWords > *{margin-top:0;margin-bottom:0;}
+  .td-lessons:empty{display:none;}
+  .td-lessons{margin-top:4px;padding-top:16px;border-top:2px dashed rgba(255, 250, 240, .35);}
+  .td-lessons .lw-one{padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--hero-ink);}
+  .td-lessons .mp-head b{color:var(--hero-ink);text-shadow:0 1px 3px rgba(0, 0, 0, .5);}
+  .td-lessons .lw-t{color:var(--hero-ink-2);text-shadow:0 1px 3px rgba(0, 0, 0, .5);}
+  .td-lessons .up-empty{color:var(--hero-ink-2);}
   #viewWords:empty{display:none;}
   .pad-shelf + *, .today-pad .pad-text + .pad-shelf{margin-top:6px;}
   .today-pad > .pad-text b{font-size:13px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block;}
@@ -3912,10 +3916,8 @@ window.onYouTubeIframeAPIReady = function(){
 </section>
 
 <section id="viewToday" hidden>
-  <div class="today-desk">
-    <div id="todayGoal" class="panel today-goal"></div>
-    <div id="viewWords" class="today-words"></div>
-  </div>
+  <div id="todayGoal" class="panel today-goal"></div>
+  <div id="viewWords" class="today-words"></div>
   <div class="today-board">
     <div id="todayNext" class="panel today-next"></div>
     <div id="todayTrack" class="panel today-track"></div>
@@ -35816,7 +35818,7 @@ async function openLessonWords(id) {
 
 function todayHeroHtml(paths) {
   const g = paths[0];
-  if (!g) return `<div class="hero-main"><div class="hero-kicker">${new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</div><div class="td-title">All books learnt</div><div class="td-line">Review what is due with ⚡ Quick.</div></div>`;
+  if (!g) return `<div class="hero-main"><div class="hero-kicker">${new Date().toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" })}</div><div class="td-title">All books learnt</div><div class="td-line">Review what is due with ⚡ Quick.</div><div class="td-lessons"></div></div>`;
   const left = paths.reduce((a, p) => a + p.left, 0), seen = new Set;
   const books = paths.map(p => {
     if (!p.t) return mapNodeHtml(p.gate);
@@ -35826,7 +35828,7 @@ function todayHeroHtml(paths) {
     if (!at.length) return mine.map(x => mapNodeHtml(x.gate)).join("");
     return levelRoadHtml(p.t, path.slice(Math.max(0, Math.min(...at) - 1), Math.max(...at) + 2), own);
   }).join("");
-  return `<div class="hero-main td-books-main"><div class="hero-kicker">${countOf(paths.length, "book")} to learn · ${countOf(left, "word")}<button type="button" class="td-map" data-lv-map title="Map: every topic's books, one after another" aria-label="Map">🗺️</button></div><div class="td-shelf">${books}</div></div>`;
+  return `<div class="hero-main td-books-main"><div class="hero-kicker">${countOf(paths.length, "book")} to learn · ${countOf(left, "word")}<button type="button" class="td-map" data-lv-map title="Map: every topic's books, one after another" aria-label="Map">🗺️</button></div><div class="td-shelf">${books}</div><div class="td-lessons"></div></div>`;
 }
 
 function levelLearn(b) {
@@ -35888,10 +35890,6 @@ function renderToday() {
   document.getElementById("todayNext").innerHTML = "";
   document.getElementById("todayNext").hidden = true;
   renderWords();
-  document.querySelectorAll("#viewWords .mp-road").forEach(r => {
-    const c = r.querySelector(".mp-node.gate") || r.querySelector(".mp-node.cur");
-    if (c) r.scrollLeft = Math.max(0, Math.round(c.offsetLeft - (r.clientWidth - c.offsetWidth) / 2));
-  });
   levelUpCheck();
   bossUpdate(todayInfo(todayShown));
   document.getElementById("todayTrack").innerHTML = todayStatsHtml();
@@ -46601,11 +46599,23 @@ function renderWords() {
   wordAnim = false;
   const tiles = wordTilesHtml(worlds);
   if (!wordWorld) {
+    deskLessons("");
     box.innerHTML = tiles + '<div class="ta-panel ta-start"><b>No words yet</b><p>Click a word in a sentence in Lessons and give it a meaning: it lands in that card\'s Notes and shows up here under its language, with its own route.</p></div>';
     return;
   }
   const items = worlds[wordWorld], n = wordNumbers(items);
-  box.innerHTML = tiles + wordHeroHtml(wordWorld, items, n) + vocabShelvesHtml(wordWorld) + wordResultsHtml(wordWorld, items);
+  box.innerHTML = tiles + wordHeroHtml(wordWorld, items, n) + wordResultsHtml(wordWorld, items);
+  deskLessons(vocabShelvesHtml(wordWorld));
+}
+
+function deskLessons(html) {
+  const slot = document.querySelector("#todayGoal .td-lessons");
+  if (!slot) return;
+  slot.innerHTML = html;
+  slot.querySelectorAll(".mp-road").forEach(r => {
+    const c = r.querySelector(".mp-node.gate") || r.querySelector(".mp-node.cur");
+    if (c) r.scrollLeft = Math.max(0, Math.round(c.offsetLeft - (r.clientWidth - c.offsetWidth) / 2));
+  });
 }
 
 document.getElementById("lessonList").addEventListener("keydown", e => {
