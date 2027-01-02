@@ -24626,18 +24626,26 @@ function lessonThumbHtml(l) {
   return `<span class="lesson-thumb words" aria-hidden="true" data-name="${escapeAttr(name)}"><span></span></span>`;
 }
 
-const thumbFitObserver = new ResizeObserver(entries => entries.forEach(entry => fitThumbWords(entry.target)));
+const thumbFitObserver = new ResizeObserver(entries => entries.map(entry => thumbBox(entry.target)).forEach(fitThumbWords));
 
 new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => n.nodeType === 1 && (n.matches(".lesson-thumb.words") ? [ n ] : n.querySelectorAll(".lesson-thumb.words")).forEach(el => thumbFitObserver.observe(el))))).observe(document.documentElement, {
   childList: true,
   subtree: true
 });
 
-const thumbFitMemo = new Map;
+const THUMB_FIT_KEY = "flashcards.thumbFit";
 
-function fitThumbWords(el) {
+const thumbFitMemo = new Map(readLocal(THUMB_FIT_KEY) || []);
+
+let thumbFitSave = 0;
+
+function thumbBox(el) {
+  const cs = getComputedStyle(el);
+  return [ el, el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) ];
+}
+
+function fitThumbWords([ el, width, height ]) {
   const span = el.firstElementChild;
-  const cs = getComputedStyle(el), width = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), height = el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
   if (!span || width < 10 || height < 10) return;
   const name = el.dataset.name || "", memoKey = el.className + "\u0001" + width + "x" + height + "\u0001" + name;
   const known = thumbFitMemo.get(memoKey);
@@ -24676,6 +24684,12 @@ function fitThumbWords(el) {
   span.style.lineHeight = line + "px";
   if (thumbFitMemo.size >= 2e3) thumbFitMemo.clear();
   thumbFitMemo.set(memoKey, [ best[0], font, line ]);
+  clearTimeout(thumbFitSave);
+  thumbFitSave = setTimeout(() => {
+    try {
+      localStorage.setItem(THUMB_FIT_KEY, JSON.stringify([ ...thumbFitMemo ]));
+    } catch (e) {}
+  }, 2e3);
 }
 
 let revealLessonId = null;
@@ -25113,7 +25127,7 @@ document.addEventListener("click", e => {
       menu.innerHTML = topicMenuHtml(el.dataset.value || "", el.dataset.home);
       menu.style.maxHeight = "";
       placeTopicMenu(el);
-      menu.querySelectorAll(".lesson-thumb.words").forEach(fitThumbWords);
+      [ ...menu.querySelectorAll(".lesson-thumb.words") ].map(thumbBox).forEach(fitThumbWords);
       const on = menu.querySelector(".on");
       if (on && on.offsetTop + on.offsetHeight > menu.clientHeight) menu.scrollTop = on.offsetTop - 12;
     }
