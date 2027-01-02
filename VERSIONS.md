@@ -1650,6 +1650,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-119 | `320a091` | Folder bar longer, follows the folder front at any size |
 | LAYOUT-120 | `c63caeb` | Cleanup: unused code and 64 doubled CSS rules folded |
 | LAYOUT-121 | `61c0c03` | Cover-name fitting cached across visits, measured in one pass |
+| LAYOUT-122 | `70bdb6a` | Small-cover ✓ ribbon flush right, bar centred under it |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
