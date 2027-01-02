@@ -1614,6 +1614,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-107 | `42d36a4` | No focus ring after a click, app-wide |
 | LAYOUT-108 | `0779d75` | YouTube window: rows split evenly, topic menu inside |
 | LAYOUT-109 | `a9e2ad4` | Word list leaves a right margin for the round buttons |
+| LAYOUT-110 | `a849898` | Word list right margin for the round buttons taken back out |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
