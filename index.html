@@ -35665,20 +35665,24 @@ function levelRoadHtml(t, ids, own) {
   return `<div class="mp-road lv-road" style="--c1:${c1};--c2:${c2}">${ids.map(id => library.find(l => l.id === id)).filter(Boolean).map(l => mapNodeHtml(own && own.get(l.id) || mapNode(l))).join(MP_LINK)}</div>`;
 }
 
-const WIND_OFF = [ 0, 48, 0, -48 ];
+function windOff(id) {
+  let h = 2166136261;
+  for (const ch of String(id)) h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+  return Math.round(((h >>> 0) % 1e3 / 999 * 2 - 1) * 56);
+}
 
 function levelWindHtml(t, ids) {
   const [ c1, c2 ] = topicColors(t), ls = ids.map(id => library.find(l => l.id === id)).filter(Boolean), down = matchMedia("(max-width:600px)").matches;
   const step = 144, cross = down ? Math.max(304, Math.min(720, innerWidth - 32) - 56) : 0;
   const pts = ls.map((l, i) => down ? {
-    x: Math.round(cross / 2 + WIND_OFF[i % 4] * 3 / 2),
+    x: Math.round(cross / 2 + windOff(l.id) * 3 / 2),
     y: 66 + i * step
   } : {
     x: 56 + i * step,
-    y: 122 + WIND_OFF[i % 4]
+    y: 122 + windOff(l.id)
   });
   const nodes = ls.map((l, i) => {
-    const left = down && WIND_OFF[i % 4] > 0, x = down ? left ? pts[i].x + 40 - 192 : pts[i].x - 40 : pts[i].x - 48;
+    const left = down && windOff(l.id) > 0, x = down ? left ? pts[i].x + 40 - 192 : pts[i].x - 40 : pts[i].x - 48;
     return mapNodeHtml(mapNode(l)).replace('<div class="mp-node ', `<div style="left:${x}px;top:${pts[i].y - 58}px" class="${left ? "lw-l " : ""}mp-node `);
   }).join("");
   const segs = pts.slice(1).map((p, i) => {
@@ -35686,7 +35690,7 @@ function levelWindHtml(t, ids) {
     const d = down ? `M${a.x} ${a.y}C${a.x} ${a.y + h} ${p.x} ${p.y - h} ${p.x} ${p.y}` : `M${a.x} ${a.y}C${a.x + h} ${a.y} ${p.x - h} ${p.y} ${p.x} ${p.y}`;
     return `<path d="${d}" data-from="${escapeAttr(ls[i].id)}"${done ? ' class="on"' : ""}/>`;
   }).join("");
-  const w = down ? cross : 56 * 2 + (ls.length - 1) * step, hgt = down ? 66 * 2 + (ls.length - 1) * step : 122 + 48 + 128;
+  const w = down ? cross : 56 * 2 + (ls.length - 1) * step, hgt = down ? 66 * 2 + (ls.length - 1) * step : 122 + 56 + 128;
   return `<div class="mp-road lv-road" style="--c1:${c1};--c2:${c2}"><div class="lv-wind${down ? " down" : ""}" style="width:${w}px;height:${hgt}px"><svg viewBox="0 0 ${w} ${hgt}" width="${w}" height="${hgt}" aria-hidden="true">${segs}</svg>${nodes}</div></div>`;
 }
 
