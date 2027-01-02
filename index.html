@@ -2402,6 +2402,21 @@ window.onYouTubeIframeAPIReady = function(){
   .lv-map .lv-up-box > :is(strong, span, button){align-self:center;}
   .lv-up-box .lv-road{align-self:stretch;max-width:100%;justify-content:safe center;padding:8px 4px 8px;}
   .lv-topic{min-width:0;}
+  .lv-wind{position:relative;flex:none;margin:0 auto;}
+  .lv-wind svg{position:absolute;inset:0;overflow:visible;}
+  .lv-wind path{fill:none;stroke:var(--text-2);stroke-width:8px;stroke-linecap:round;stroke-dasharray:2 14;opacity:.55;}
+  .lv-wind path.on{stroke:#2f9e5b;opacity:1;}
+  .lv-wind path.just{animation:qkIn .5s ease-out .6s both;}
+  html.pixel .lv-wind path{stroke-dasharray:6 10;stroke-linecap:butt;}
+  .lv-wind .mp-node{position:absolute;}
+  .lv-wind.down .mp-node{display:grid;grid-template-columns:80px 104px;grid-template-rows:1fr auto auto 1fr;column-gap:8px;row-gap:2px;width:192px;height:116px;align-items:center;justify-items:start;text-align:left;}
+  .lv-wind.down .mp-node .mp-book{grid-column:1;grid-row:1 / 5;margin-top:4px;}
+  .lv-wind.down .mp-node :is(.mp-name, .mp-sub){grid-column:2;}
+  .lv-wind.down .mp-node .mp-name{grid-row:2;}
+  .lv-wind.down .mp-node .mp-sub{grid-row:3;}
+  .lv-wind.down .mp-node.lw-l{grid-template-columns:104px 80px;justify-items:end;text-align:right;}
+  .lv-wind.down .mp-node.lw-l .mp-book{grid-column:2;}
+  .lv-wind.down .mp-node.lw-l :is(.mp-name, .mp-sub){grid-column:1;}
   .lv-topic + .lv-topic{margin-top:8px;}
   .lv-up-box .mp-node .mp-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:18px;}
   .mp-node.just .mp-book{animation:lvPop .5s cubic-bezier(.3,1.6,.5,1) .2s both;}
@@ -2417,7 +2432,7 @@ window.onYouTubeIframeAPIReady = function(){
   @keyframes lvPop{from{transform:scale(.6);opacity:0;}to{transform:none;opacity:1;}}
   @keyframes lvFall{to{transform:translateY(110vh) rotate(540deg);}}
   @media (max-width:600px){.td-title{font-size:26px;line-height:32px;}.mp-node{width:84px;}.mp-link{width:32px;}}
-  @media (prefers-reduced-motion: reduce){.mp-node.gate .mp-book, .mp-node:is(.just, .next) .mp-book, .mp-node.just + .mp-link, .lv-up, .lv-up-box, .lv-up > i{animation:none;}.lv-up > i{display:none;}}
+  @media (prefers-reduced-motion: reduce){.mp-node.gate .mp-book, .mp-node:is(.just, .next) .mp-book, .mp-node.just + .mp-link, .lv-wind path.just, .lv-up, .lv-up-box, .lv-up > i{animation:none;}.lv-up > i{display:none;}}
   #viewToday:not([hidden]), #viewWords{display:flex;flex-direction:column;gap:20px;}
   #viewToday > *, #viewWords > *{margin-top:0;margin-bottom:0;}
   #viewWords:empty{display:none;}
@@ -35650,6 +35665,31 @@ function levelRoadHtml(t, ids, own) {
   return `<div class="mp-road lv-road" style="--c1:${c1};--c2:${c2}">${ids.map(id => library.find(l => l.id === id)).filter(Boolean).map(l => mapNodeHtml(own && own.get(l.id) || mapNode(l))).join(MP_LINK)}</div>`;
 }
 
+const WIND_OFF = [ 0, 48, 0, -48 ];
+
+function levelWindHtml(t, ids) {
+  const [ c1, c2 ] = topicColors(t), ls = ids.map(id => library.find(l => l.id === id)).filter(Boolean), down = matchMedia("(max-width:600px)").matches;
+  const step = 144, cross = down ? Math.max(304, Math.min(720, innerWidth - 32) - 56) : 0;
+  const pts = ls.map((l, i) => down ? {
+    x: Math.round(cross / 2 + WIND_OFF[i % 4] * 3 / 2),
+    y: 66 + i * step
+  } : {
+    x: 56 + i * step,
+    y: 122 + WIND_OFF[i % 4]
+  });
+  const nodes = ls.map((l, i) => {
+    const left = down && WIND_OFF[i % 4] > 0, x = down ? left ? pts[i].x + 40 - 192 : pts[i].x - 40 : pts[i].x - 48;
+    return mapNodeHtml(mapNode(l)).replace('<div class="mp-node ', `<div style="left:${x}px;top:${pts[i].y - 58}px" class="${left ? "lw-l " : ""}mp-node `);
+  }).join("");
+  const segs = pts.slice(1).map((p, i) => {
+    const a = pts[i], h = Math.round(step / 2), done = (levelOf(ls[i]) || {}).cleared;
+    const d = down ? `M${a.x} ${a.y}C${a.x} ${a.y + h} ${p.x} ${p.y - h} ${p.x} ${p.y}` : `M${a.x} ${a.y}C${a.x + h} ${a.y} ${p.x - h} ${p.y} ${p.x} ${p.y}`;
+    return `<path d="${d}" data-from="${escapeAttr(ls[i].id)}"${done ? ' class="on"' : ""}/>`;
+  }).join("");
+  const w = down ? cross : 56 * 2 + (ls.length - 1) * step, hgt = down ? 66 * 2 + (ls.length - 1) * step : 122 + 48 + 128;
+  return `<div class="mp-road lv-road" style="--c1:${c1};--c2:${c2}"><div class="lv-wind${down ? " down" : ""}" style="width:${w}px;height:${hgt}px"><svg viewBox="0 0 ${w} ${hgt}" width="${w}" height="${hgt}" aria-hidden="true">${segs}</svg>${nodes}</div></div>`;
+}
+
 function levelMapShow(html, fresh) {
   document.querySelectorAll(".lv-up").forEach(x => x.remove());
   const el = document.createElement("div");
@@ -35662,21 +35702,24 @@ function levelMapShow(html, fresh) {
   const just = fresh && el.querySelector(`.mp-node[data-mp="${CSS.escape(fresh)}"]`);
   if (just) {
     just.classList.add("just");
-    const next = just.nextElementSibling && just.nextElementSibling.nextElementSibling;
+    let next = just.nextElementSibling;
+    if (next && !next.matches(".mp-node")) next = next.nextElementSibling;
     if (next) next.classList.add("next");
+    const seg = el.querySelector(`.lv-wind path[data-from="${CSS.escape(fresh)}"]`);
+    if (seg) seg.classList.add("on", "just");
   }
   el.querySelectorAll(".lv-road").forEach(r => {
     const c = r.querySelector(".mp-node.just") || r.querySelector(".mp-node.gate");
     if (!c) return;
-    if (r.scrollWidth > r.clientWidth) r.scrollLeft = Math.max(0, Math.round(c.offsetLeft - (r.clientWidth - c.offsetWidth) / 2));
-    const box = r.closest(".lv-up-box");
-    if (box && box.scrollHeight > box.clientHeight) box.scrollTop = Math.max(0, Math.round(c.offsetTop - (box.clientHeight - c.offsetHeight) / 2));
+    const box = r.closest(".lv-up-box"), cb = c.getBoundingClientRect(), rb = r.getBoundingClientRect();
+    if (r.scrollWidth > r.clientWidth) r.scrollLeft = Math.max(0, Math.round(r.scrollLeft + cb.left - rb.left - (r.clientWidth - cb.width) / 2));
+    if (box && box.scrollHeight > box.clientHeight) box.scrollTop = Math.max(0, Math.round(box.scrollTop + cb.top - box.getBoundingClientRect().top - (box.clientHeight - cb.height) / 2));
   });
 }
 
 function openLevelMap() {
   const topics = [ ...new Set(levelBooks().map(topicOf).filter(Boolean)) ].sort((a, b) => a.localeCompare(b));
-  const roads = topics.map(t => `<div class="lv-topic"><span class="lw-t">${escapeHtml(t)}</span>${levelRoadHtml(t, levelPath(t))}</div>`).join("");
+  const roads = topics.map(t => `<div class="lv-topic"><span class="lw-t">${escapeHtml(t)}</span>${levelWindHtml(t, levelPath(t))}</div>`).join("");
   levelMapShow(`<div class="lv-up-box"><strong>Map</strong><span>Each topic's books, one after another</span>${roads || '<span>Put lessons in a topic to make a road of books.</span>'}<button type="button" class="primary">Close</button></div>`);
 }
 
@@ -35793,7 +35836,7 @@ function levelUpCheck() {
   const fresh = done.filter(id => !was.includes(id)).map(id => library.find(x => x.id === id))[0];
   if (!fresh || document.querySelector(".lv-up")) return;
   const t = topicOf(fresh);
-  levelMapShow(`<div class="lv-up-box${t ? " wide" : ""}"><b>🎉</b><strong>Level up!</strong><span>${escapeHtml(fresh.name || "Untitled lesson")}</span>${t ? levelRoadHtml(t, levelPath(t)) : ""}<button type="button" class="primary">Keep going</button></div>${Array.from({ length: 24 }, (_, i) => `<i style="left:${Math.round(i * 4.2)}%;animation-delay:${i % 6 * 80}ms;background:${[ "#e8590c", "#2f9e5b", "#3b7dd8", "#f0b400" ][i % 4]}"></i>`).join("")}`, fresh.id);
+  levelMapShow(`<div class="lv-up-box${t ? " wide" : ""}"><b>🎉</b><strong>Level up!</strong><span>${escapeHtml(fresh.name || "Untitled lesson")}</span>${t ? levelWindHtml(t, levelPath(t)) : ""}<button type="button" class="primary">Keep going</button></div>${Array.from({ length: 24 }, (_, i) => `<i style="left:${Math.round(i * 4.2)}%;animation-delay:${i % 6 * 80}ms;background:${[ "#e8590c", "#2f9e5b", "#3b7dd8", "#f0b400" ][i % 4]}"></i>`).join("")}`, fresh.id);
 }
 
 function renderToday() {
