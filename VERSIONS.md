@@ -1525,6 +1525,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-150 | `f58948b` | Notepad decks centred below the rings |
 | TODAY-151 | `ad81fbc` | Map removed; Level up stays |
 | TODAY-152 | `6c0a2ec` | Dots between decks evenly spaced around the back cards |
+| TODAY-153 | `10468ec` | Books to learn oldest first |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
@@ -1833,6 +1834,7 @@ Hàm chính: `studyingNow`, `placeStudyClock`, `STUDY_TIME_KEY`, `#focusClock`.
 | MOVE-54 | `9265dc7` | Delete tear: exactly the area shown, no frame around a card |
 | MOVE-55 | `01c2998` | List delete of a word's last card tears the whole word |
 | MOVE-56 | `eb847d0` | Delete tear keeps the exact look: backdrop composited from real colours, no margin or sheet, no drop shadow |
+| MOVE-57 | `10468ec` | Back keeps the scroll position |
 
 Hàm chính: `swipe`, `ghostFor`, `angelFly`, `cutLayer`, `playCut`.
 
