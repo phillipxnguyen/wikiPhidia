@@ -820,6 +820,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-323 | `dd8642f` | Quick end: bars leave with the last card in one timing; ring and buttons rise together |
 | FLASH-324 | `033225f` | Quick end keys work while the last card is still leaving |
 | FLASH-325 | `fd0ad92` | Again on a new card adds 5 listens, not 10 |
+| FLASH-326 | `30919dd` | New, Due and Done each shuffled at random (all modes but YouTube) |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1628,6 +1629,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-109 | `a9e2ad4` | Word list leaves a right margin for the round buttons |
 | LAYOUT-110 | `a849898` | Word list right margin for the round buttons taken back out |
 | LAYOUT-111 | `45cee8f` | Cleanup: four overridden CSS values folded away |
+| LAYOUT-112 | `30919dd` | Sidebar folder covers show their own status bar |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
