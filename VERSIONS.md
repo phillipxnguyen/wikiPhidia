@@ -823,6 +823,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-326 | `30919dd` | New, Due and Done each shuffled at random (all modes but YouTube) |
 | FLASH-327 | `9dd9736` | Shorter New/Due/Done hover lines from the settings |
 | FLASH-328 | `c63caeb` | Quick sentence front without pinyin; 得 read as de after verbs |
+| FLASH-329 | `2ca099e` | Study shortcuts work at once after a click |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -899,6 +900,7 @@ Hàm chính: `openBlind`, `closeBlind`, `blindItems`, `blindAutoItems`, `blindLi
 | WORDS-27 | `5da696a` | Words first removed; ⚡ always yellow |
 | WORDS-28 | `c5b0325` | Full ⚡ glows and jolts gently |
 | WORDS-29 | `cc41010` | Full ⚡ crackles with small sparks |
+| WORDS-30 | `2ca099e` | Lock back: words before the lesson; ⚡ only on locked lessons |
 
 Hàm chính: `openWords`, `closeWords`, `wordPopHtml`, `wordAct`, `hideWord`, `wordFly`.
 
