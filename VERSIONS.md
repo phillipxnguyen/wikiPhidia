@@ -1641,6 +1641,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-116 | `8721fd9` | Upright bar centred on the visible cover |
 | LAYOUT-117 | `225eaee` | Upright bar on the edge, long, evenly spaced |
 | LAYOUT-118 | `aaeb3da` | ✓ ribbon in line with the upright bar; notepad CSS folded |
+| LAYOUT-119 | `320a091` | Folder bar longer, follows the folder front at any size |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
