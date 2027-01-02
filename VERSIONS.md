@@ -1490,6 +1490,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-127 | `05ffc3c` | Level up shows the topic road; 🗺️ Map; desk books joined as a road |
 | TODAY-128 | `f93816e` | Book roads drawn dotted like the textbook road |
 | TODAY-129 | `a034438` | Level up and Map roads wind like the textbook road |
+| TODAY-130 | `fd17519` | Map roads wind unevenly, each book at its own offset |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
