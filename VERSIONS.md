@@ -818,6 +818,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-321 | `c7b6a34` | End screen icons only: ✕ and ↻ Again |
 | FLASH-322 | `103bba1` | ↻ opened up, ✕ and ↻ lines 4 px |
 | FLASH-323 | `dd8642f` | Quick end: bars leave with the last card in one timing; ring and buttons rise together |
+| FLASH-324 | `033225f` | Quick end keys work while the last card is still leaving |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1503,6 +1504,7 @@ Hàm chính: `updateTouchBar`, `sizeTouchBar`, `#tbSound`, `#tbMore`, `tools-ope
 | TODAY-136 | `91ebc41` | Map without subtitle and Close, bolder title and topics; banner Lessons heading dropped |
 | TODAY-137 | `0317422` | Map and Level up books show only the ⚡, no stray ▶ |
 | TODAY-138 | `d524319` | Level up books shown at once and still, no pop or lift |
+| TODAY-139 | `033225f` | Vocab page renders about 3× faster (one-lesson counts skip ordering every book) |
 
 Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `taskAdvance`, `leftToday`, `limitStudy`, `limitRows`.
 
