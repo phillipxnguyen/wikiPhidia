@@ -822,6 +822,7 @@ Hàm chính: `openWatch`, `closeWatch`, `syncTheater`, `paintWatch`, `watchPrefC
 | FLASH-325 | `fd0ad92` | Again on a new card adds 5 listens, not 10 |
 | FLASH-326 | `30919dd` | New, Due and Done each shuffled at random (all modes but YouTube) |
 | FLASH-327 | `9dd9736` | Shorter New/Due/Done hover lines from the settings |
+| FLASH-328 | `c63caeb` | Quick sentence front without pinyin; 得 read as de after verbs |
 
 Hàm chính: `buildVocabCard`, `fillVocabCard`, `otherLessonSentence`, `fetchWorld`, `worldSentences`, `worldFits`, `vocabBackInner`, `flipVocab`, `flyVocab`, `gradeVocab`, `settleVocabCard`, `showVocabDeck`, `fitVocabCards`, `CARD_LOOKS`, `cardType`, `TYPE_LATIN`, `TYPE_CJK`.
 
@@ -1647,6 +1648,7 @@ Hàm chính: `todayTasks`, `todayTaskCounts`, `taskQueue`, `startTaskSide`, `tas
 | LAYOUT-117 | `225eaee` | Upright bar on the edge, long, evenly spaced |
 | LAYOUT-118 | `aaeb3da` | ✓ ribbon in line with the upright bar; notepad CSS folded |
 | LAYOUT-119 | `320a091` | Folder bar longer, follows the folder front at any size |
+| LAYOUT-120 | `c63caeb` | Cleanup: unused code and 64 doubled CSS rules folded |
 
 Hàm chính: `switchToLesson`, `setAppMode`, `syncModeButtonHighlights`, `lessonInMode`, `lessonShown`, `bookHidden`.
 
